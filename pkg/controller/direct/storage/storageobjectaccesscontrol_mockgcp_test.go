@@ -195,6 +195,32 @@ func TestStorageObjectAccessControl(t *testing.T) {
 		}
 	})
 
+	t.Run("uniform access turned on later does not hold the delete", func(t *testing.T) {
+		u := &hflstoragev1alpha1.StorageObjectAccessControl{
+			ObjectMeta: metav1.ObjectMeta{Namespace: namespace, Name: "later-uniform", Labels: mockenv.Labels()},
+			Spec: hflstoragev1alpha1.StorageObjectAccessControlSpec{
+				BucketRef: &storagev1beta1.StorageBucketRef{Name: aclBucket},
+				Object:    mockenv.Ptr(objectName),
+				Entity:    "allAuthenticatedUsers",
+				Role:      "READER",
+			},
+		}
+		if err := env.Kube.Create(env.Ctx, u); err != nil {
+			t.Fatal(err)
+		}
+		env.WaitReady(aclGVK, namespace, "later-uniform")
+		on := &api.Bucket{IamConfiguration: &api.BucketIamConfiguration{
+			UniformBucketLevelAccess: &api.BucketIamConfigurationUniformBucketLevelAccess{Enabled: true},
+		}}
+		if _, err := gcs.Buckets.Patch(aclBucket, on).Context(env.Ctx).Do(); err != nil {
+			t.Fatal(err)
+		}
+		if err := env.Kube.Delete(env.Ctx, u); err != nil {
+			t.Fatal(err)
+		}
+		env.WaitGone(u)
+	})
+
 	t.Run("a bucket with uniform bucket-level access refuses the entry", func(t *testing.T) {
 		if _, err := gcs.Objects.Insert(uniformBucket, &api.Object{Name: "x.txt"}).Media(strings.NewReader("x")).Context(env.Ctx).Do(); err != nil {
 			t.Fatal(err)

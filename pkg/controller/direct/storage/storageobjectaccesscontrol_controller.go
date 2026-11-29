@@ -15,6 +15,7 @@ package storage
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -64,7 +65,7 @@ func (m *objectACLModel) AdapterForObject(ctx context.Context, op *directbase.Ad
 		if err := id.FromExternal(ext); err != nil {
 			return nil, err
 		}
-		return &objectACLAdapter{id: id, svc: svc, desired: obj}, nil
+		return &objectACLAdapter{id: id, svc: svc, desired: obj, deleting: true}, nil
 	}
 	if err := common.NormalizeReferences(ctx, op.Reader, obj, nil); err != nil {
 		return nil, fmt.Errorf("normalizing references: %w", err)
@@ -91,6 +92,8 @@ type objectACLAdapter struct {
 	svc     *api.Service
 	desired *krm.StorageObjectAccessControl
 	actual  *api.ObjectAccessControl
+	// deleting: the object is being deleted, from its status.externalRef.
+	deleting bool
 }
 
 var _ directbase.Adapter = &objectACLAdapter{}
@@ -102,6 +105,13 @@ func (a *objectACLAdapter) Find(ctx context.Context) (bool, error) {
 	actual, err := a.svc.ObjectAccessControls.Get(a.id.Bucket, a.id.Object, a.id.Entity).Context(ctx).Do()
 	if err != nil {
 		if direct.IsNotFound(err) {
+			return false, nil
+		}
+		if a.deleting && uniformRefusal(err) {
+			// Uniform bucket-level access was turned on after the entry was
+			// written: the API no longer reads or applies object ACLs, so
+			// there is nothing to take back (HFL-909 review).
+			klog.FromContext(ctx).Info("deleting StorageObjectAccessControl without a call: the bucket has uniform bucket-level access", "name", a.id)
 			return false, nil
 		}
 		return false, fmt.Errorf("getting StorageObjectAccessControl %s: %w", a.id, err)
@@ -172,4 +182,10 @@ func (a *objectACLAdapter) updateStatus(ctx context.Context, op directbase.Opera
 		ExternalRef:   direct.LazyPtr(a.id.String()),
 		ObservedState: st,
 	}, nil)
+}
+
+// uniformRefusal is the API's 400 for an ACL call on a bucket with uniform
+// bucket-level access.
+func uniformRefusal(err error) bool {
+	return direct.HasHTTPCode(err, 400) && strings.Contains(err.Error(), "uniform bucket-level access")
 }
