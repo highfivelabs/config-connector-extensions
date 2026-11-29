@@ -438,7 +438,7 @@ items:
       The measured lists. The generator maps Terraform's renames (`nodeConfig` for `config`, `clusterAutoscaling`
       for `autoscaling`, `enableShieldedNodes` for `shieldedNodes.enabled`, a node pool's fields counted against
       the cluster's `nodePools[]` too); what is left is real or in nested names it cannot match. Split 2026-11-28
-      (HFL-908): 36 of the 526 paths were Terraform's names, now aliases (the maintenance window, exclusions and
+      (HFL-908): 37 of the 526 paths were Terraform's names, now aliases (the maintenance window, exclusions and
       recurring window; `componentConfig.enableComponents`; the authorized networks, global access and private
       endpoint subnet under `controlPlaneEndpointsConfig`; the deprecated `clusterIpv4Cidr` and
       `servicesIpv4Cidr`; a node config's boot disk key, logging variant, resource manager tags and registry host
