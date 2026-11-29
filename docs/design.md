@@ -536,6 +536,24 @@ another configuration was rolled out by hand. mockgcp has no Service
 Management, so a fake in front of it serves the calls
 (`docs/fake-cloud.md`). `docs/kinds/EndpointsService.md` has the rest.
 
+Then `RunDomainMapping` (`run.gcp.hfl.dev/v1alpha1`, 2026-11-29, HFL-909,
+from `docs/coverage/upjet-gaps.csv`: its rows `Domainmapping` and
+`NamespaceDomainmapping`, both `google_cloud_run_domain_mapping`),
+hand-written for the same reasons: a Cloud Run v1 domain mapping is a
+Knative object (`domains.cloudrun.com/v1`, metadata and spec nested)
+served per region at `<region>-run.googleapis.com`, which is not a
+discokind shape, and Config Connector has no Cloud Run v1 code (its Cloud
+Run kinds are v2, which has no domain mappings) on `master` or in an open
+pull request (read 2026-11-29). The API has no update, so every field is
+immutable; an acquired mapping with another route or certificate mode is
+refused. The object is Ready when the mapping exists, not when its DNS
+and certificate are; the API's conditions are in `observedState`. mockgcp
+has no domain mappings, so a small fake in front of it serves them
+(`pkg/controller/direct/run/domainmappingfake`, `docs/fake-cloud.md`). It
+skips live: the API maps only a domain the caller has verified, and the
+live-test service account has none (`E2E_RUN_DOMAIN`).
+`docs/kinds/RunDomainMapping.md` has the rest.
+
 Then `IAMPolicyBinding` (`iam.gcp.hfl.dev/v1alpha1`, 2026-11-13),
 hand-written: an IAM v3 policy binding, which binds a principal access
 boundary policy to the principals of an organization, folder or project

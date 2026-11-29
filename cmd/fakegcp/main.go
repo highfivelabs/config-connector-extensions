@@ -41,6 +41,7 @@ import (
 	_ "github.com/highfivelabs/config-connector-extensions/pkg/controller"
 	acmfake "github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/accesscontextmanager/fake"
 	chroniclefake "github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/chronicle/fake"
+	dmfake "github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/run/domainmappingfake"
 	smfake "github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/servicemanagement/fake"
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind"
 	discofake "github.com/highfivelabs/config-connector-extensions/pkg/discokind/fake"
@@ -82,7 +83,7 @@ func run(ctx context.Context, addr string, projects []string) error {
 	}()
 	// The discokind kinds' collections, Service Management, the Chronicle API
 	// and Access Context Manager's user access bindings in front of mockgcp.
-	cloud := discofake.New(chroniclefake.New(smfake.New(acmfake.New(mock))), discokind.Kinds())
+	cloud := discofake.New(chroniclefake.New(smfake.New(dmfake.New(acmfake.New(mock)))), discokind.Kinds())
 	httpClient := &http.Client{Transport: cloud}
 	ctx = context.WithValue(ctx, oauth2.HTTPClient, httpClient)
 	for _, p := range projects {

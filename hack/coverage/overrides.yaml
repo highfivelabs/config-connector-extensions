@@ -179,6 +179,9 @@ kinds:
   PrivateCACAPoolFields: [privateca.googleapis.com/CaPool]
   PrivateCACertificateTemplateFields: [privateca.googleapis.com/CertificateTemplate]
   StorageBucketFields: [storage.googleapis.com/Bucket]
+  # One Cloud Run v1 domain mapping, which Discovery lists under
+  # namespaces and under projects.locations (HFL-909).
+  RunDomainMapping: [run.googleapis.com/Domainmapping, run.googleapis.com/NamespaceDomainmapping]
 
 # Kinds that are not an API resource with a create method (IAM policy
 # attachments, associations), with the reason.
