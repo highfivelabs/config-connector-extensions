@@ -10,32 +10,32 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Platform foundation | 150 | 105 | 1707 | 50.6% | 13.7% | 35.7% |
-| Security-adjacent | 82 | 69 | 705 | 76.6% | 8.5% | 14.9% |
+| Platform foundation | 150 | 105 | 1750 | 49.4% | 14.3% | 36.2% |
+| Security-adjacent | 82 | 69 | 747 | 77.2% | 8.2% | 14.6% |
 
 By service:
 
 | Category | Service | Resources | Attributes | Official | Ours beyond | Uncovered |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| foundation | `compute.googleapis.com` | 26 | 470 | 59.4% | 26.2% | 14.5% |
+| foundation | `compute.googleapis.com` | 26 | 484 | 57.6% | 26.9% | 15.5% |
 | foundation | `container.googleapis.com` | 2 | 440 | 49.3% | 0.0% | 50.7% |
 | foundation | `gkehub.googleapis.com` | 9 | 170 | 17.1% | 4.7% | 78.2% |
 | foundation | `networkconnectivity.googleapis.com` | 14 | 153 | 60.1% | 15.0% | 24.8% |
-| foundation | `iam.googleapis.com` | 16 | 101 | 40.6% | 28.7% | 30.7% |
-| foundation | `logging.googleapis.com` | 33 | 88 | 46.6% | 37.5% | 15.9% |
-| foundation | `dns.googleapis.com` | 7 | 80 | 60.0% | 11.2% | 28.8% |
+| foundation | `iam.googleapis.com` | 16 | 106 | 38.7% | 27.4% | 34.0% |
+| foundation | `logging.googleapis.com` | 33 | 98 | 41.8% | 43.9% | 14.3% |
+| foundation | `dns.googleapis.com` | 7 | 90 | 53.3% | 10.0% | 36.7% |
 | foundation | `cloudidentity.googleapis.com` | 8 | 47 | 21.3% | 0.0% | 78.7% |
 | foundation | `cloudkms.googleapis.com` | 8 | 42 | 42.9% | 0.0% | 57.1% |
 | foundation | `cloudresourcemanager.googleapis.com` | 12 | 41 | 61.0% | 22.0% | 17.1% |
 | foundation | `billingbudgets.googleapis.com` | 1 | 28 | 85.7% | 0.0% | 14.3% |
-| foundation | `orgpolicy.googleapis.com` | 4 | 21 | 95.2% | 0.0% | 4.8% |
+| foundation | `orgpolicy.googleapis.com` | 4 | 25 | 88.0% | 0.0% | 12.0% |
 | foundation | `vpcaccess.googleapis.com` | 1 | 10 | 100.0% | 0.0% | 0.0% |
 | foundation | `cloudbilling.googleapis.com` | 4 | 9 | 22.2% | 0.0% | 77.8% |
 | foundation | `servicenetworking.googleapis.com` | 2 | 4 | 100.0% | 0.0% | 0.0% |
 | foundation | `essentialcontacts.googleapis.com` | 3 | 3 | 100.0% | 0.0% | 0.0% |
-| security | `networksecurity.googleapis.com` | 31 | 199 | 77.9% | 1.5% | 20.6% |
+| security | `networksecurity.googleapis.com` | 31 | 237 | 79.7% | 1.3% | 19.0% |
 | security | `privateca.googleapis.com` | 4 | 100 | 73.0% | 13.0% | 14.0% |
-| security | `accesscontextmanager.googleapis.com` | 5 | 86 | 57.0% | 33.7% | 9.3% |
+| security | `accesscontextmanager.googleapis.com` | 5 | 90 | 57.8% | 33.3% | 8.9% |
 | security | `certificatemanager.googleapis.com` | 6 | 44 | 75.0% | 11.4% | 13.6% |
 | security | `securityposture.googleapis.com` | 2 | 44 | 93.2% | 0.0% | 6.8% |
 | security | `securitycenter.googleapis.com` | 16 | 40 | 85.0% | 5.0% | 10.0% |

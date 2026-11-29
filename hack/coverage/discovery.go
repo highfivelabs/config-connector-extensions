@@ -396,7 +396,7 @@ func identOf(anchors []identAnchor, path string) string {
 		}
 		return a.ref + rel // the schema is itself an array or a map
 	}
-	return path
+	return "" // no schema: countDistinct falls back to the resource and path
 }
 
 var outputOnly = regexp.MustCompile(`(?i)^\s*(?:[A-Za-z ,]{0,30}\.\s*)?(?:\[?output[ -]only\]?|read[- ]only)\b`)

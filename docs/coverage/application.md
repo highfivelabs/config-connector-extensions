@@ -10,37 +10,37 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 372 | 9530 | 52.6% | 2.8% | 44.7% |
+| Application | 549 | 372 | 9888 | 52.9% | 2.8% | 44.3% |
 
 By service:
 
 | Category | Service | Resources | Attributes | Official | Ours beyond | Uncovered |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| application | `aiplatform.googleapis.com` | 62 | 1358 | 51.5% | 0.0% | 48.5% |
-| application | `compute.googleapis.com` | 63 | 1008 | 65.6% | 7.1% | 27.3% |
-| application | `dialogflow.googleapis.com` | 44 | 583 | 46.3% | 0.0% | 53.7% |
+| application | `aiplatform.googleapis.com` | 62 | 1433 | 53.5% | 0.0% | 46.5% |
+| application | `compute.googleapis.com` | 63 | 1093 | 62.4% | 7.9% | 29.7% |
+| application | `dialogflow.googleapis.com` | 44 | 599 | 47.1% | 0.0% | 52.9% |
 | application | `apigee.googleapis.com` | 55 | 419 | 19.3% | 1.2% | 79.5% |
-| application | `chronicle.googleapis.com` | 10 | 404 | 17.1% | 0.0% | 82.9% |
-| application | `monitoring.googleapis.com` | 12 | 395 | 54.4% | 0.0% | 45.6% |
+| application | `dlp.googleapis.com` | 22 | 417 | 71.5% | 0.0% | 28.5% |
+| application | `monitoring.googleapis.com` | 12 | 412 | 56.3% | 0.0% | 43.7% |
+| application | `chronicle.googleapis.com` | 10 | 409 | 18.1% | 0.0% | 81.9% |
 | application | `bigquery.googleapis.com` | 5 | 394 | 37.1% | 0.0% | 62.9% |
-| application | `dlp.googleapis.com` | 22 | 372 | 68.0% | 0.0% | 32.0% |
+| application | `dataproc.googleapis.com` | 9 | 326 | 74.2% | 0.0% | 25.8% |
+| application | `networkservices.googleapis.com` | 21 | 314 | 54.5% | 12.7% | 32.8% |
 | application | `dataplex.googleapis.com` | 22 | 295 | 83.1% | 8.5% | 8.5% |
-| application | `dataproc.googleapis.com` | 9 | 291 | 75.9% | 0.0% | 24.1% |
-| application | `networkservices.googleapis.com` | 21 | 284 | 60.2% | 14.1% | 25.7% |
-| application | `discoveryengine.googleapis.com` | 27 | 267 | 52.1% | 0.0% | 47.9% |
+| application | `discoveryengine.googleapis.com` | 27 | 270 | 51.5% | 0.0% | 48.5% |
+| application | `run.googleapis.com` | 6 | 258 | 46.1% | 7.8% | 46.1% |
 | application | `cloudbuild.googleapis.com` | 10 | 246 | 57.3% | 1.2% | 41.5% |
+| application | `servicemanagement.googleapis.com` | 3 | 245 | 0.0% | 0.0% | 100.0% |
 | application | `sqladmin.googleapis.com` | 6 | 245 | 41.6% | 0.4% | 58.0% |
-| application | `run.googleapis.com` | 6 | 244 | 45.9% | 8.2% | 45.9% |
-| application | `servicemanagement.googleapis.com` | 3 | 238 | 0.0% | 0.0% | 100.0% |
-| application | `dataflow.googleapis.com` | 7 | 187 | 3.2% | 0.0% | 96.8% |
+| application | `dataflow.googleapis.com` | 7 | 191 | 3.1% | 0.0% | 96.9% |
+| application | `clouddeploy.googleapis.com` | 7 | 168 | 81.5% | 3.6% | 14.9% |
 | application | `storage.googleapis.com` | 10 | 167 | 38.3% | 4.8% | 56.9% |
 | application | `appengine.googleapis.com` | 7 | 159 | 66.0% | 0.0% | 34.0% |
-| application | `clouddeploy.googleapis.com` | 7 | 156 | 80.1% | 3.8% | 16.0% |
 | application | `notebooks.googleapis.com` | 5 | 116 | 90.5% | 0.0% | 9.5% |
 | application | `alloydb.googleapis.com` | 4 | 104 | 56.7% | 0.0% | 43.3% |
 | application | `pubsub.googleapis.com` | 4 | 102 | 40.2% | 0.0% | 59.8% |
+| application | `gkebackup.googleapis.com` | 6 | 98 | 90.8% | 3.1% | 6.1% |
 | application | `bigtableadmin.googleapis.com` | 9 | 95 | 42.1% | 0.0% | 57.9% |
-| application | `gkebackup.googleapis.com` | 6 | 93 | 90.3% | 3.2% | 6.5% |
 | application | `workstations.googleapis.com` | 3 | 88 | 52.3% | 0.0% | 47.7% |
 | application | `composer.googleapis.com` | 3 | 86 | 95.3% | 0.0% | 4.7% |
 | application | `vmwareengine.googleapis.com` | 12 | 80 | 83.8% | 0.0% | 16.2% |
@@ -56,9 +56,9 @@ By service:
 | application | `managedkafka.googleapis.com` | 8 | 47 | 63.8% | 0.0% | 36.2% |
 | application | `cloudtasks.googleapis.com` | 2 | 45 | 26.7% | 0.0% | 73.3% |
 | application | `analyticshub.googleapis.com` | 3 | 42 | 66.7% | 0.0% | 33.3% |
+| application | `tpu.googleapis.com` | 2 | 42 | 95.2% | 0.0% | 4.8% |
 | application | `bigqueryconnection.googleapis.com` | 1 | 41 | 39.0% | 0.0% | 61.0% |
 | application | `firestore.googleapis.com` | 5 | 38 | 34.2% | 0.0% | 65.8% |
-| application | `tpu.googleapis.com` | 2 | 37 | 94.6% | 0.0% | 5.4% |
 | application | `datafusion.googleapis.com` | 2 | 36 | 33.3% | 0.0% | 66.7% |
 | application | `bigqueryreservation.googleapis.com` | 4 | 32 | 53.1% | 0.0% | 46.9% |
 | application | `modelarmor.googleapis.com` | 1 | 29 | 65.5% | 0.0% | 34.5% |

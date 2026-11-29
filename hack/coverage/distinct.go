@@ -20,12 +20,18 @@ import (
 //     not a record: its fields count at each place it is used, under the
 //     schema that uses it (BackendService's timeouts are different fields,
 //     although each is a Duration).
+//   - A schema its parent uses for more than one field is not one field
+//     reached twice but two settings (a Disk's four *EncryptionKey fields,
+//     a ServicePerimeter's spec and status, Dataproc's master and worker
+//     configs): those uses count under the parent and the field, like a
+//     value. The same schema under different parents still
+//     counts once.
 //   - An identity is covered when any of its paths in the service is: official
 //     when an official kind covers one of them, else ours beyond official
 //     when one of ours does, else uncovered.
 //   - It is counted under one resource, its owner: the resource where it sits
-//     at the fewest path segments, then the first by resource ID, then by
-//     path.
+//     at the fewest path segments, then the first by resource ID, then the
+//     first in walk order.
 //   - A path inside an embedded child collection, an array or map whose items
 //     are the body of another resource of the service (Cluster.nodePools[]
 //     is NodePool, the body of ClusterNodePool), never owns an identity: the
@@ -59,16 +65,27 @@ func embeddedChild(a Attr, self *APIResource, bodies map[string][]string) string
 const valueLeaves = 3
 
 // resolveIdents sets Attr.Ident on every attribute of the service's
-// resources: the innermost schema on its path that is not a value.
+// resources: the innermost schema on its path that anchors. A schema does not
+// anchor where it is a value, or where its parent schema uses it for more
+// than one field (siblings).
 func resolveIdents(rows []*resRow) {
 	type occ struct{ ref, base string }
+	type use struct{ parent, ref string }
 	leaves := map[string]int{}
+	fields := map[use]map[string]bool{}
 	for _, rr := range rows {
 		n := map[occ]int{}
 		for _, a := range rr.r.Attrs {
-			for _, an := range a.Anchors {
+			for j, an := range a.Anchors {
 				if len(a.Path) > len(an.base) {
 					n[occ{an.ref, an.base}]++
+				}
+				if j > 0 {
+					u := use{a.Anchors[j-1].ref, an.ref}
+					if fields[u] == nil {
+						fields[u] = map[string]bool{}
+					}
+					fields[u][strings.TrimPrefix(an.base[len(a.Anchors[j-1].base):], ".")] = true
 				}
 			}
 		}
@@ -83,7 +100,7 @@ func resolveIdents(rows []*resRow) {
 			a := &rr.r.Attrs[i]
 			var keep []identAnchor
 			for j, an := range a.Anchors {
-				if j == 0 || leaves[an.ref] > valueLeaves {
+				if j == 0 || leaves[an.ref] > valueLeaves && len(fields[use{a.Anchors[j-1].ref, an.ref}]) < 2 {
 					keep = append(keep, an)
 				}
 			}
