@@ -109,16 +109,16 @@ apigee.googleapis.com,apigee.googleapis.com/Environment,14,ApigeeEnvironment,3,,
 apigee.googleapis.com,apigee.googleapis.com/EnvironmentAnalyticExport,7,,0,,0,7,false,api=v1:organizations.environments.analytics.exports; request-wrapper=GoogleCloudApigeeV1ExportRequest
 apigee.googleapis.com,apigee.googleapis.com/EnvironmentApiRevisionDebugsession,6,,0,,0,6,false,api=v1:organizations.environments.apis.revisions.debugsessions
 apigee.googleapis.com,apigee.googleapis.com/EnvironmentArchiveDeployment,3,,0,,0,3,false,api=v1:organizations.environments.archiveDeployments
-apigee.googleapis.com,apigee.googleapis.com/EnvironmentKeystore,1,,0,,0,1,false,api=v1:organizations.environments.keystores
+apigee.googleapis.com,apigee.googleapis.com/EnvironmentKeystore,1,,0,ApigeeEnvKeystore,1,0,false,api=v1:organizations.environments.keystores; ours-spec-fields-unmatched=4/4
 apigee.googleapis.com,apigee.googleapis.com/EnvironmentKeystoreAliase,3,,0,,0,3,false,api=v1:organizations.environments.keystores.aliases
 apigee.googleapis.com,apigee.googleapis.com/EnvironmentKeyvaluemap,3,,0,,0,3,false,api=v1:organizations.environments.keyvaluemaps
 apigee.googleapis.com,apigee.googleapis.com/EnvironmentKeyvaluemapEntry,2,,0,,0,2,false,api=v1:organizations.environments.keyvaluemaps.entries
 apigee.googleapis.com,apigee.googleapis.com/EnvironmentQuery,15,,0,,0,15,false,api=v1:organizations.environments.queries
-apigee.googleapis.com,apigee.googleapis.com/EnvironmentReference,4,,0,,0,4,false,api=v1:organizations.environments.references
+apigee.googleapis.com,apigee.googleapis.com/EnvironmentReference,4,,0,ApigeeEnvReference,4,0,false,api=v1:organizations.environments.references; ours-spec-fields-unmatched=4/7
 apigee.googleapis.com,apigee.googleapis.com/EnvironmentResourcefile,3,,0,,0,3,false,api=v1:organizations.environments.resourcefiles
 apigee.googleapis.com,apigee.googleapis.com/EnvironmentSecurityAction,21,,0,,0,21,false,api=v1:organizations.environments.securityActions
 apigee.googleapis.com,apigee.googleapis.com/EnvironmentSecurityReport,15,,0,,0,15,false,api=v1:organizations.environments.securityReports
-apigee.googleapis.com,apigee.googleapis.com/EnvironmentTargetserver,17,,0,,0,17,false,api=v1:organizations.environments.targetservers
+apigee.googleapis.com,apigee.googleapis.com/EnvironmentTargetserver,17,,0,ApigeeTargetServer,17,0,false,api=v1:organizations.environments.targetservers; ours-spec-fields-unmatched=4/20
 apigee.googleapis.com,apigee.googleapis.com/EnvironmentTraceConfigOverride,4,,0,,0,4,false,api=v1:organizations.environments.traceConfig.overrides
 apigee.googleapis.com,apigee.googleapis.com/HostQuery,15,,0,,0,15,false,api=v1:organizations.hostQueries
 apigee.googleapis.com,apigee.googleapis.com/HostSecurityReport,15,,0,,0,15,false,api=v1:organizations.hostSecurityReports
