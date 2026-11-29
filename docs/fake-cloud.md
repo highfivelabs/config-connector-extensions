@@ -372,6 +372,13 @@ holds only CRDs: by default the `sql`, `iam`, `resourcemanager` and
   anything, so a GPU `nodeSelector` is stored but never checked against
   the region's GPUs or quota, and `invokerIamDisabled` changes nothing it
   serves.
+- **GKE cluster DNS, default kubelet config and authorized networks**
+  (`ContainerClusterFields`, ours). Patch 0070: `clusters.update` takes
+  `desiredDnsConfig` and `desiredNodeKubeletConfig`, and writes
+  `desiredMasterAuthorizedNetworksConfig` to the control plane's copy too
+  (the read mirrored the stale copy back). It does not show: that the real
+  API needs Cloud DNS for an additive VPC scope domain, or which GKE
+  versions take the Ray, checkpointing and Lustre add-ons.
 - **Cloud Run jobs in mockgcp** (`RunJob`, ours). Patch 0069: `jobs.patch`
   (`UpdateJob`, which takes no mask) replaces the job's labels,
   annotations, client fields, launch stage and Binary Authorization
