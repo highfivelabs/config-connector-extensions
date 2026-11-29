@@ -118,6 +118,15 @@ type Config struct {
 	// as the body's name, and has no ID parameter (Apigee's environment
 	// references); the API returns the ID as name too.
 	IDInBody bool `json:"idInBody,omitempty"`
+	// ServerAssignedID: the API makes the ID (a Firebase Rules ruleset's, a
+	// Dialogflow CX version's); the create takes none, and the name the
+	// create answers goes to status.externalRef. spec.resourceID acquires
+	// an existing resource.
+	ServerAssignedID bool `json:"serverAssignedID,omitempty"`
+	// PatchWrapper: the patch's body is a request message holding the
+	// resource under this field, with the update mask beside it in the
+	// body, not a query parameter (Firebase Rules' UpdateReleaseRequest).
+	PatchWrapper string `json:"patchWrapper,omitempty"`
 	// MissingIs403: the API answers a get of a resource that does not
 	// exist 403 PERMISSION_DENIED rather than 404 (BigLake catalogs), which
 	// the Discovery document does not say (Kind.MissingIs403).
@@ -548,7 +557,10 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 		if c.IDInBody && (k.idParam != "" || c.NameInBody) {
 			return nil, fmt.Errorf("idInBody: %s.create has an ID parameter or nameInBody is set", c.Resource)
 		}
-		if k.idParam == "" && !c.NameInBody && !c.IDInBody {
+		if c.ServerAssignedID && (k.idParam != "" || c.NameInBody || c.IDInBody) {
+			return nil, fmt.Errorf("serverAssignedID: %s.create takes an ID, or nameInBody or idInBody is set", c.Resource)
+		}
+		if k.idParam == "" && !c.NameInBody && !c.IDInBody && !c.ServerAssignedID {
 			return nil, fmt.Errorf("%s.create has no ID query parameter (nameInBody, if it takes the name in the body)", c.Resource)
 		}
 	}
