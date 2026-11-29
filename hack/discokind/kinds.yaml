@@ -28,7 +28,11 @@
 # mask); idParam (the create's query parameter that carries the ID, where
 # its name does not end in Id: Apigee's name); idInBody (the create takes
 # the ID itself, not the full name, as the body's name, and has no ID
-# parameter: Apigee's environment references).
+# parameter: Apigee's environment references); serverAssignedID (the API
+# makes the ID and the create takes none; the name it answers goes to
+# status.externalRef, and spec.resourceID acquires one); patchWrapper (the
+# patch's body is a request message with the resource under this field
+# and the update mask beside it).
 
 - kind: LoggingSavedQuery
   group: logging.gcp.hfl.dev
@@ -1001,3 +1005,45 @@
     status.accessLevels: {target: AccessContextManagerAccessLevel}
     status.egressPolicies[].egressFrom.sources[].accessLevel: {target: AccessContextManagerAccessLevel}
     status.ingressPolicies[].ingressFrom.sources[].accessLevel: {target: AccessContextManagerAccessLevel}
+
+# Firebase Security Rules and a Dialogflow CX flow's versions (HFL-909,
+# docs/coverage/upjet-gaps.csv): Config Connector has no kind for either
+# on master or in an open pull request (read 2026-11-29). Both APIs make
+# the resource's ID (serverAssignedID). Names are Terraform's in Config
+# Connector's families (decision 18): google_firebaserules_* as Config
+# Connector's FirebaseHosting* kinds are named, google_dialogflow_cx_version
+# as its DialogflowCX* kinds.
+
+- kind: FirebaseRulesRuleset
+  group: firebaserules.gcp.hfl.dev
+  version: v1alpha1
+  discovery: firebaserules.v1
+  resource: projects.rulesets
+  parents: [project]
+  terraform: google_firebaserules_ruleset
+  serverAssignedID: true
+  note: "A Firebase Security Rules ruleset: the rules source for Cloud Firestore, Cloud Storage for Firebase or the Realtime Database. The API makes its ID and cannot change it, so every field is immutable; a FirebaseRulesRelease points a service at one."
+
+- kind: FirebaseRulesRelease
+  group: firebaserules.gcp.hfl.dev
+  version: v1alpha1
+  discovery: firebaserules.v1
+  resource: projects.releases
+  parents: [project]
+  terraform: google_firebaserules_release
+  nameInBody: true
+  patchWrapper: release
+  refs:
+    rulesetName: {target: FirebaseRulesRuleset}
+  note: "A Firebase Security Rules release: points a service (its ID, such as cloud.firestore or firebase.storage/BUCKET) at a ruleset, which can be changed in place."
+
+- kind: DialogflowCXVersion
+  group: dialogflowcx.gcp.hfl.dev
+  version: v1alpha1
+  discovery: dialogflow.v3
+  resource: projects.locations.agents.flows.versions
+  parents: [project]
+  terraform: google_dialogflow_cx_version
+  serverAssignedID: true
+  locationHost: true
+  note: "A version of a Dialogflow CX flow: a snapshot of the flow that an environment can serve. The API makes its ID; agent and flow are the agent's and the flow's IDs. Outside the global location the API is served at <location>-dialogflow.googleapis.com."

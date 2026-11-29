@@ -437,7 +437,25 @@ keystore cannot change, and its aliases (the keys and certificates in
 it) are left to the API. `environment` takes a reference to Config
 Connector's `ApigeeEnvironment` (`environmentRef`, Upjet's `env_id`).
 All three skip live until the live-test project has an Apigee
-organization.
+organization. Then (2026-11-29, HFL-909, the same list) two collections
+whose API makes the ID: Firebase Security Rules' `FirebaseRulesRuleset`
+and `FirebaseRulesRelease`, and a Dialogflow CX flow's
+`DialogflowCXVersion` (`v1alpha1`; Terraform's names in Config
+Connector's `FirebaseHosting*` and `DialogflowCX*` families, decision 18;
+neither on `master` nor in an open pull request, read 2026-11-29).
+`kinds.yaml` `serverAssignedID` marks such a kind: the create goes to the
+collection with no ID, the name it answers goes to `status.externalRef`
+and is the object's from then on, and `spec.resourceID` acquires an
+existing resource instead. A create whose answer is lost before status
+records it leaves a resource the next create does not know about, as
+Terraform's would; the controller records the name before it reads the
+resource back, to keep that window small. A release changes its ruleset
+through `UpdateReleaseRequest` (`patchWrapper: release`: the resource
+under `release`, the mask beside it in the body). `rulesetNameRef` names
+a `FirebaseRulesRuleset`. A release whose ID holds a slash (Cloud
+Storage's `firebase.storage/BUCKET`) is not supported yet: the name rules
+take the ID as the last segment. The version skips live until its test
+makes a Dialogflow CX agent.
 Then (2026-11-13) a collection with no create: `DiscoveryEngineCmekConfig`
 (`v1alpha1`, no Config Connector kind; Terraform's name, decision 18;
 the catalog's `ai-applications` module). Discovery Engine makes a CMEK

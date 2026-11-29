@@ -604,6 +604,15 @@ has been released yet; each release moves its entries out of
   alpha only, so ours are stable equivalents (decision 26). Other resources
   are named by their paths (a TLS inspection policy, a CA pool), not by
   references.
+- **`firebaserules.gcp.hfl.dev/v1alpha1` `FirebaseRulesRuleset` and
+  `FirebaseRulesRelease`, and `dialogflowcx.gcp.hfl.dev/v1alpha1`
+  `DialogflowCXVersion`**, generated from Discovery
+  (`google_firebaserules_ruleset`, `google_firebaserules_release`,
+  `google_dialogflow_cx_version`; HFL-909). The API makes a ruleset's and
+  a version's ID: `status.externalRef` records it, and `spec.resourceID`
+  acquires an existing one. A ruleset cannot be changed; a release's
+  `rulesetNameRef` names a ruleset. A release ID with a slash (Cloud
+  Storage's) is not supported yet.
 - **`apigee.gcp.hfl.dev/v1alpha1` `ApigeeEnvKeystore`,
   `ApigeeEnvReference` and `ApigeeTargetServer`**, generated from
   Discovery: an Apigee environment's keystores, references and target

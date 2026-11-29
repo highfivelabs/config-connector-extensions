@@ -674,6 +674,14 @@ reads it). It checks none of a reference's `refers` or a target server's
 TLS settings. An update (PUT) must carry the ID as the body's `name`,
 as the API's does.
 
+Server-assigned IDs (2026-11-29, HFL-909): for a `serverAssignedID` kind
+the fake makes a UUID, where Firebase Rules makes its own and Dialogflow
+CX numbers versions 1, 2, ... in a flow. It checks no ruleset's source
+(the API compiles it and refuses one that does not), no release's
+ruleset (the API needs it to exist), and no version's agent or flow; and
+a `patchWrapper` patch must name the resource in the request message, as
+the API's does.
+
 ## Service Management's fake (`pkg/controller/direct/servicemanagement/fake`)
 
 mockgcp does not serve Service Management (`servicemanagement.googleapis.com`),
