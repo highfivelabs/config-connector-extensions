@@ -37,9 +37,10 @@ type upjetAt struct {
 
 type upjetEntry struct {
 	Ours struct {
-		Service   string   `json:"service"`
-		Resource  string   `json:"resource"`
-		OursKinds []string `json:"oursKinds"`
+		Service       string   `json:"service"`
+		Resource      string   `json:"resource"`
+		OfficialKinds []string `json:"officialKinds"`
+		OursKinds     []string `json:"oursKinds"`
 	} `json:"ours"`
 	Facts struct {
 		Terraform    string `json:"terraform"`
@@ -70,9 +71,10 @@ type upjetEntry struct {
 			At   string `json:"at"`
 		} `json:"customCode"`
 		Examples []struct {
-			At     string   `json:"at"`
-			Origin string   `json:"origin"`
-			Fields []string `json:"fields"`
+			At                 string   `json:"at"`
+			Origin             string   `json:"origin"`
+			Fields             []string `json:"fields"`
+			ManualIntervention string   `json:"manualIntervention"`
 		} `json:"examples"`
 	} `json:"facts"`
 	TargetsOurs map[string][]string `json:"targetsOurs"`
@@ -696,7 +698,13 @@ func upjetFiles(repo string, m *model, files map[string][]byte) (string, error) 
 		}
 	}
 	files["docs/coverage/upjet.csv"] = upjetCSV(pairs)
-	files["docs/coverage/upjet.md"] = []byte(upjetMD(s, pairs, discoTF))
+	prio, err := loadPriority(repo)
+	if err != nil {
+		return "", err
+	}
+	gaps := upjetGaps(s, m, prio)
+	files["docs/coverage/upjet-gaps.csv"] = upjetGapsCSV(gaps)
+	files["docs/coverage/upjet.md"] = []byte(upjetMD(s, pairs, discoTF) + upjetGapsMD(gaps))
 	t := upjetTotalsOf(pairs, discoTF)
 	return fmt.Sprintf("Against Crossplane's Upjet provider (%s): %d of our kinds have an Upjet resource; of the %d references Upjet resolves on them, %d are references here and %d are plain strings to a kind served here; %d secret fields are secrets here and %d are open ([`upjet.md`](docs/coverage/upjet.md)).", s.Provider.Tag, t.kinds, t.refs, t.refRef, t.refServed, t.secretOK, t.secretWaived+t.secretPlain), nil
 }

@@ -157,6 +157,9 @@ kinds:
   StorageAnywhereCache: [storage.googleapis.com/AnywhereCach]
   StorageRapidCache: [storage.googleapis.com/RapidCach]
   APIQuotaPreference: [cloudquotas.googleapis.com/QuotaPreference]
+  # google_app_engine_firewall_rule; the API calls a rule an ingress rule
+  # (HFL-909, from upjet-gaps.csv).
+  AppEngineFirewallRule: [appengine.googleapis.com/AppFirewallIngressRule]
 
 # Kinds that are not an API resource with a create method (IAM policy
 # attachments, associations), with the reason.
