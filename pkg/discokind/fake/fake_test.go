@@ -351,6 +351,12 @@ func TestIDInBody(t *testing.T) {
 	if got["name"] != "r1" {
 		t.Errorf("name = %v, want r1", got["name"])
 	}
+	if _, err := api.Do(ctx, http.MethodPut, coll+"/r1", nil, map[string]any{"refers": "y"}); !direct.HasHTTPCode(err, 400) {
+		t.Errorf("an update without the ID in the body: err = %v, want 400", err)
+	}
+	if _, err := api.Do(ctx, http.MethodPut, coll+"/r1", nil, map[string]any{"name": "r1", "refers": "y"}); err != nil {
+		t.Errorf("an update with the ID in the body: %v", err)
+	}
 }
 
 // TestBigLakeCascade: deleting a BigLake catalog deletes its databases and

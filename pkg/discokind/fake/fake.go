@@ -500,6 +500,13 @@ func (c *Cloud) serveObject(req *http.Request, k *discokind.Kind, name string) (
 		if err != nil {
 			return errorResponse(req, http.StatusBadRequest, "INVALID_ARGUMENT", err.Error())
 		}
+		if req.Method == http.MethodPut && (k.IDInBody || k.IDParam == "name") {
+			// Apigee's update: the whole resource, its name the ID.
+			if got, _ := body["name"].(string); got != name[strings.LastIndex(name, "/")+1:] {
+				return errorResponse(req, http.StatusBadRequest, "INVALID_ARGUMENT", fmt.Sprintf("the body's name is %q, not the resource's ID", got))
+			}
+			delete(body, "name")
+		}
 		if k.InsertStyle {
 			// name and fingerprint come back as read; a stale
 			// fingerprint is refused, as Compute Engine does.

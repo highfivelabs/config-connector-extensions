@@ -522,6 +522,11 @@ func (a *adapter) Update(ctx context.Context, op *directbase.UpdateOperation) er
 			// A replace (Kind.UpdatePUT, a named PUT method such as
 			// replacePlatformPolicy): the whole spec, no mask.
 			body, query = runtime.DeepCopyJSON(a.desired), nil
+			if a.kind.IDInBody || a.kind.IDParam == "name" {
+				// Apigee's replace takes the whole resource, its required
+				// name the ID, as its create did (HFL-909 review).
+				body["name"] = a.name[len(CollectionOf(a.name))+1:]
+			}
 		}
 		if a.kind.InsertStyle {
 			query = nil

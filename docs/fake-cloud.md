@@ -644,7 +644,8 @@ organization); it answers a reference's ID as its `name`, as the API
 does, but a keystore's or target server's full name, where the API
 answers the ID (the controller takes the name from status, so neither
 reads it). It checks none of a reference's `refers` or a target server's
-TLS settings.
+TLS settings. An update (PUT) must carry the ID as the body's `name`,
+as the API's does.
 
 ## Service Management's fake (`pkg/controller/direct/servicemanagement/fake`)
 
