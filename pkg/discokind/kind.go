@@ -360,6 +360,9 @@ func (k *Kind) Render(parent, id string, params map[string]string) (string, erro
 	if strings.ContainsAny(id, "?#%\\ \t\r\n") {
 		return "", fmt.Errorf("%s: the ID %q may not hold ?, #, %%, a backslash or a space", k.GVK.Kind, id)
 	}
+	if strings.ContainsAny(parent, "?#%\\ \t\r\n") {
+		return "", fmt.Errorf("%s: the parent %q may not hold ?, #, %%, a backslash or a space", k.GVK.Kind, parent)
+	}
 	return out, nil
 }
 
