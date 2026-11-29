@@ -134,6 +134,12 @@ has been released yet; each release moves its entries out of
 
 ### Added
 
+- **`appengine.gcp.hfl.dev/v1alpha1` `AppEngineApplicationURLDispatchRules`**:
+  the URL dispatch rules of a project's App Engine application
+  (`google_app_engine_application_url_dispatch_rules`; HFL-909). It
+  owns the rules only, on an application that exists, and its delete
+  removes the rules, not the application. One object per application.
+
 - **`BigQueryDataset`** (`bigquery.gcp.hfl.dev/v1alpha1`, ours): a BigQuery
   dataset with the fields Config Connector's `BigQueryDataset` lacks:
   `externalCatalogDatasetOptions`, `externalDatasetReference` (a federated

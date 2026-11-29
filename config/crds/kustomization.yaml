@@ -13,6 +13,7 @@ resources:
 - apigee.gcp.hfl.dev_apigeeenvreferences.yaml
 - apigee.gcp.hfl.dev_apigeenataddresses.yaml
 - apigee.gcp.hfl.dev_apigeetargetservers.yaml
+- appengine.gcp.hfl.dev_appengineapplicationurldispatchrules.yaml
 - artifactregistry.gcp.hfl.dev_artifactregistryrepositories.yaml
 - artifactregistry.gcp.hfl.dev_artifactregistrytags.yaml
 - asset.gcp.hfl.dev_assetfeeds.yaml

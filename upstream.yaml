@@ -237,6 +237,7 @@ patches:
   - {file: patches/k8s-config-connector/0070-mockgcp-container-cluster-dns-and-default-kubelet-updates.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0071-mockgcp-storage-bucket-rpo-and-encryption-enforcement.patch, pin: k8s-config-connector, upstream_candidate: "yes (both pull requests carry it)"}
   - {file: patches/k8s-config-connector/0073-mockgcp-bigquery-dataset-fields.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
+  - {file: patches/k8s-config-connector/0080-mockgcp-appengine-applications.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0036-mockgcp-spanner-instance-config-labels.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0035-mockgcp-dns-response-policy-rules.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
 
@@ -244,6 +245,8 @@ patches:
 # paths at the pin, or at a pull request's head). also_prs: a pull request
 # whose change was carried into the copy too.
 copied:
+  - here: [apis/appengine/v1alpha1/groupversion_info.go]
+    from: {pin: k8s-config-connector, paths: [apis/appengine/v1alpha1/groupversion_info.go]}
   - here: [apis/sql/v1beta1/groupversion_info.go]
     from: {pin: k8s-config-connector, paths: [apis/sql/v1beta1/groupversion_info.go]}
   - here: [apis/sql/v1beta1/sqluser_types.go]
