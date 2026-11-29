@@ -260,8 +260,58 @@ aliases:
     nodePools[].config: nodePools[].nodeConfig
     nodePools[].locations: nodePools[].nodeLocations
     nodePools[].maxPodsConstraint.maxPodsPerNode: nodePools[].maxPodsPerNode
+    # Checked against ContainerCluster's CRD at the pin (HFL-908,
+    # 2026-11-28): the same settings under Terraform's names and shapes.
+    # The maintenance window's wrapper is flattened, its exclusions are a
+    # list keyed by exclusionName, not a map.
+    maintenancePolicy.window.dailyMaintenanceWindow: maintenancePolicy.dailyMaintenanceWindow
+    maintenancePolicy.window.recurringWindow.recurrence: maintenancePolicy.recurringWindow.recurrence
+    maintenancePolicy.window.recurringWindow.window.startTime: maintenancePolicy.recurringWindow.startTime
+    maintenancePolicy.window.recurringWindow.window.endTime: maintenancePolicy.recurringWindow.endTime
+    maintenancePolicy.window.maintenanceExclusions{}.startTime: maintenancePolicy.maintenanceExclusion[].startTime
+    maintenancePolicy.window.maintenanceExclusions{}.endTime: maintenancePolicy.maintenanceExclusion[].endTime
+    maintenancePolicy.window.maintenanceExclusions{}.maintenanceExclusionOptions.scope: maintenancePolicy.maintenanceExclusion[].exclusionOptions.scope
+    # The components to log and monitor, without the componentConfig wrapper.
+    loggingConfig.componentConfig.enableComponents: loggingConfig.enableComponents
+    monitoringConfig.componentConfig.enableComponents: monitoringConfig.enableComponents
+    # The API's newer place for the authorized networks, global access and
+    # the private endpoint's subnet; the CRD sets them at the older
+    # places, which the API keeps in step.
+    controlPlaneEndpointsConfig.ipEndpointsConfig.authorizedNetworksConfig.cidrBlocks: masterAuthorizedNetworksConfig.cidrBlocks
+    controlPlaneEndpointsConfig.ipEndpointsConfig.authorizedNetworksConfig.gcpPublicCidrsAccessEnabled: masterAuthorizedNetworksConfig.gcpPublicCidrsAccessEnabled
+    controlPlaneEndpointsConfig.ipEndpointsConfig.globalAccess: privateClusterConfig.masterGlobalAccessConfig.enabled
+    controlPlaneEndpointsConfig.ipEndpointsConfig.privateEndpointSubnetwork: privateClusterConfig.privateEndpointSubnetwork
+    # The deprecated twins of the CIDR blocks.
+    ipAllocationPolicy.clusterIpv4Cidr: ipAllocationPolicy.clusterIpv4CidrBlock
+    ipAllocationPolicy.servicesIpv4Cidr: ipAllocationPolicy.servicesIpv4CidrBlock
+    # Consumption metering under Terraform's flag name.
+    resourceUsageExportConfig.consumptionMeteringConfig.enabled: resourceUsageExportConfig.enableResourceConsumptionMetering
+    # Node config fields under Terraform's names: the boot disk's key is a
+    # reference (named without "Ref", as the matcher keys references), the logging variant and the resource manager tags lose
+    # their wrappers, a registry host's secrets are references.
+    nodeConfig.bootDiskKmsKey: nodeConfig.bootDiskKMSCryptoKey
+    nodeConfig.loggingConfig.variantConfig.variant: nodeConfig.loggingVariant
+    nodeConfig.resourceManagerTags.tags: nodeConfig.resourceManagerTags
+    nodeConfig.containerdConfig.registryHosts[].hosts[].ca[].gcpSecretManagerSecretUri: nodeConfig.containerdConfig.registryHosts[].hosts[].ca[].secret
+    nodeConfig.containerdConfig.registryHosts[].hosts[].client[].cert.gcpSecretManagerSecretUri: nodeConfig.containerdConfig.registryHosts[].hosts[].client[].cert.secret
+    nodeConfig.containerdConfig.registryHosts[].hosts[].client[].key.gcpSecretManagerSecretUri: nodeConfig.containerdConfig.registryHosts[].hosts[].client[].key.secret
+    nodePools[].config.bootDiskKmsKey: nodePools[].nodeConfig.bootDiskKMSCryptoKey
+    nodePools[].config.loggingConfig.variantConfig.variant: nodePools[].nodeConfig.loggingVariant
+    nodePools[].config.resourceManagerTags.tags: nodePools[].nodeConfig.resourceManagerTags
+    nodePools[].config.containerdConfig.registryHosts[].hosts[].ca[].gcpSecretManagerSecretUri: nodePools[].nodeConfig.containerdConfig.registryHosts[].hosts[].ca[].secret
+    nodePools[].config.containerdConfig.registryHosts[].hosts[].client[].cert.gcpSecretManagerSecretUri: nodePools[].nodeConfig.containerdConfig.registryHosts[].hosts[].client[].cert.secret
+    nodePools[].config.containerdConfig.registryHosts[].hosts[].client[].key.gcpSecretManagerSecretUri: nodePools[].nodeConfig.containerdConfig.registryHosts[].hosts[].client[].key.secret
+    nodePoolAutoConfig.resourceManagerTags.tags: nodePoolAutoConfig.resourceManagerTags
+    nodePoolDefaults.nodeConfigDefaults.loggingConfig.variantConfig.variant: nodePoolDefaults.nodeConfigDefaults.loggingVariant
   container.googleapis.com/ClusterNodePool:
     config: nodeConfig
+    # As the cluster's node config (HFL-908, 2026-11-28).
+    config.bootDiskKmsKey: nodeConfig.bootDiskKMSCryptoKey
+    config.loggingConfig.variantConfig.variant: nodeConfig.loggingVariant
+    config.resourceManagerTags.tags: nodeConfig.resourceManagerTags
+    config.containerdConfig.registryHosts[].hosts[].ca[].gcpSecretManagerSecretUri: nodeConfig.containerdConfig.registryHosts[].hosts[].ca[].secret
+    config.containerdConfig.registryHosts[].hosts[].client[].cert.gcpSecretManagerSecretUri: nodeConfig.containerdConfig.registryHosts[].hosts[].client[].cert.secret
+    config.containerdConfig.registryHosts[].hosts[].client[].key.gcpSecretManagerSecretUri: nodeConfig.containerdConfig.registryHosts[].hosts[].client[].key.secret
     locations: nodeLocations
     maxPodsConstraint.maxPodsPerNode: maxPodsPerNode
   # Terraform's names for a record set's routing policy fencing and trickle
