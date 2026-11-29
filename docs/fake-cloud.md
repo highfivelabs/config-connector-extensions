@@ -451,6 +451,16 @@ holds only CRDs: by default the `sql`, `iam`, `resourcemanager` and
   (the fake takes every path), the checks themselves (nothing is probed:
   no ping, no OIDC token, no status code), and `disabled` and
   `logCheckFailures` (its protos lack them).
+- **Cloud Storage buckets' rpo and encryption enforcement**
+  (`StorageBucketFields`). mockgcp's `buckets.patch` sets `rpo` and
+  replaces `encryption` (patch 0071; it left both alone), a dual-region
+  bucket keeps the `rpo` it is made with, and `ASYNC_TURBO` is refused on a
+  bucket that is not dual-region. It does not show: whether the API merges
+  or replaces `encryption` on a patch (the fake replaces it), what the API
+  answers for enforcement configs nobody set, the KMS key existing or the
+  service agent's access to it, `ifMetagenerationMatch` (the fake ignores
+  it), the enforcement itself (no object is written), and Config
+  Connector's Terraform update (the test sends a patch like it by hand).
 - **Pub/Sub subscriptions' transforms and exports**
   (`PubSubSubscriptionFields`). mockgcp's `subscriptions.patch` takes the
   update mask paths `messageTransforms` and `bigtableConfig` (patch 0065;

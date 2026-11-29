@@ -161,4 +161,5 @@ resources:
 - spanner.gcp.hfl.dev_spannerinstanceconfigs.yaml
 - sql.gcp.hfl.dev_sqlusers.yaml
 - sqladmin.gcp.hfl.dev_sqladminbackups.yaml
+- storage.gcp.hfl.dev_storagebucketfields.yaml
 - storage.gcp.hfl.dev_storagebucketobjects.yaml

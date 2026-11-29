@@ -535,6 +535,16 @@ job image and deletes them; the named Binary Authorization policy only with
 roles above cover it; the sweeper deletes worker pools in us-central1
 whose name carries a run ID.
 
+`StorageBucketFields` (package `storage`, 2026-11-29, live pending): `task
+test-live PROJECT=$GCP_PROJECT KINDS=storage LIVE_RUN=TestStorageBucketFields`
+makes one empty dual-region bucket (NAM4) with a default KMS key and
+deletes it; it needs `E2E_STORAGE_KMS_KEY` (a key in `us` the project's
+Cloud Storage service agent may use; the test skips without it) and
+`roles/storage.admin` for the live-test account. The sweeper deletes
+buckets whose name carries a run ID. First to check live: that Config
+Connector's `StorageBucket` with a `kmsKeyRef` leaves the enforcement
+configs alone across its resyncs.
+
 `PubSubSubscriptionFields` (package `pubsub`, 2026-11-23, live pending):
 `task test-live PROJECT=$GCP_PROJECT KINDS=pubsub
 LIVE_RUN=TestPubSubSubscriptionFields` makes one topic and one pull

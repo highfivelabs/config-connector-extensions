@@ -175,6 +175,7 @@ kinds:
   ComputeSecurityPolicyFields: [compute.googleapis.com/SecurityPolicy]
   PrivateCACAPoolFields: [privateca.googleapis.com/CaPool]
   PrivateCACertificateTemplateFields: [privateca.googleapis.com/CertificateTemplate]
+  StorageBucketFields: [storage.googleapis.com/Bucket]
 
 # Kinds that are not an API resource with a create method (IAM policy
 # attachments, associations), with the reason.
