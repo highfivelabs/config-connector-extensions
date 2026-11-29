@@ -30,6 +30,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	api "google.golang.org/api/pubsub/v1"
+	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
@@ -224,6 +225,40 @@ func TestPubSubTopicFields(t *testing.T) {
 			t.Errorf("setting the import changed the transforms: %+v", got.MessageTransforms)
 		}
 		resyncWritesNothing(t, "fields")
+	})
+
+	t.Run("an AI inference transform is set", func(t *testing.T) {
+		if mockenv.Live() {
+			t.Skip("a live AI inference transform needs a Vertex AI endpoint the topic's service agent can call, which the live-test project does not set up (docs/kinds/PubSubTopicFields.md)")
+		}
+		endpoint := "projects/" + mockenv.Project + "/locations/us-central1/publishers/google/models/gemini-2.5-flash"
+		var before []krm.MessageTransform
+		update(t, "fields", func(o *krm.PubSubTopicFields) {
+			before = o.Spec.MessageTransforms
+			o.Spec.MessageTransforms = append(append([]krm.MessageTransform{}, before...), krm.MessageTransform{
+				AiInference: &krm.AIInference{
+					Endpoint:              mockenv.Ptr(endpoint),
+					UnstructuredInference: &krm.AIInferenceUnstructuredInference{Parameters: &apiextensionsv1.JSON{Raw: []byte(`{"temperature":0.2,"prompt":"Summarize"}`)}},
+				},
+			})
+		})
+		settle(t, "fields", func(got *api.Topic) bool {
+			return len(got.MessageTransforms) == 3 && got.MessageTransforms[2].AiInference != nil && got.MessageTransforms[2].AiInference.Endpoint == endpoint
+		})
+		if p := get(t).MessageTransforms[2].AiInference.UnstructuredInference; p == nil || !strings.Contains(string(p.Parameters), "Summarize") {
+			t.Errorf("the inference parameters were not kept: %+v", p)
+		}
+		resyncWritesNothing(t, "fields")
+
+		// Both kinds of transform in one entry are refused.
+		bad := getObj(t, "fields")
+		bad.Spec.MessageTransforms[2].JavascriptUdf = &krm.JavaScriptUdf{FunctionName: mockenv.Ptr("f"), Code: mockenv.Ptr("function f(m) { return m; }")}
+		if err := env.Kube.Update(env.Ctx, bad); err == nil || !strings.Contains(err.Error(), "set one of javascriptUdf and aiInference") {
+			t.Errorf("updating with both transforms in one entry: %v, want the CRD to refuse it", err)
+		}
+
+		update(t, "fields", func(o *krm.PubSubTopicFields) { o.Spec.MessageTransforms = before })
+		settle(t, "fields", func(got *api.Topic) bool { return len(got.MessageTransforms) == 2 })
 	})
 
 	t.Run("the CRD refuses two sources and no field", func(t *testing.T) {

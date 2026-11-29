@@ -460,7 +460,8 @@ holds only CRDs: by default the `sql`, `iam`, `resourcemanager` and
   beside a push endpoint or another export; the controller refuses that
   before any call), the export's table, bucket or service account
   existing or being writable (an export's `state` stays `ACTIVE`), the
-  JavaScript of a transform (never parsed or run), and subscription
+  JavaScript of a transform (never parsed or run) or an AI inference
+  transform's endpoint (never called), and subscription
   creation's eventual consistency beyond its fixed two seconds.
 - **Pub/Sub topics' ingestion and transforms** (`PubSubTopicFields`).
   mockgcp's `topics.patch` takes the update mask paths

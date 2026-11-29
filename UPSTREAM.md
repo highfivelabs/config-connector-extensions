@@ -415,6 +415,19 @@ close ours and follow it). Patch 0025 keeps carrying the feature here; when
 | Read on | 2026-11-10 (open draft, review required, last updated 2025-06-22) |
 | Verdict | follow; patch 0025 stays until it merges |
 
+Upstream's `PubSubSubscription` gains `bigqueryConfig.useTableSchema` in an
+open pull request, #13712. Nothing is copied from it (the field is the API's);
+`PubSubSubscriptionFields` owns the field meanwhile (decision 39). When a
+release carries #13712, take the field out of `PubSubSubscriptionFields`
+(section 3.4 of `docs/design.md`).
+
+| | |
+| --- | --- |
+| Watched PR | #13712 "feat(pubsub): enable useTableSchema in PubSubSubscription" |
+| PR head | `93c7e2edde9b98e268fd8e0d99630cad3090dd2d` |
+| Read on | 2026-11-29 (open) |
+| Verdict | follow; retire our field when it is released |
+
 ## Updating the pin
 
 1. Change the "Commit" row (and date, release) above.
