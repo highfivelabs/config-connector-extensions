@@ -1,7 +1,7 @@
 rank,service,resource,tier,category,terraform,upjet_kind,upjet_tested,external_name,references,references_to_served,hand_examples,manual_intervention,terraform_served_by,check_mapping
-1,storage.googleapis.com,storage.googleapis.com/ObjectAccessControl,2,application,google_storage_default_object_access_control google_storage_object_access_control,storage.gcp.upbound.io/DefaultObjectAccessControl storage.gcp.upbound.io/ObjectAccessControl,yes,provider,3,3,2,Needs permissions for provide access to ACL,,false
-2,run.googleapis.com,run.googleapis.com/Domainmapping,2,application,google_cloud_run_domain_mapping,cloudrun.gcp.upbound.io/DomainMapping,yes,provider,2,2,1,,,false
-3,run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,2,application,google_cloud_run_domain_mapping,cloudrun.gcp.upbound.io/DomainMapping,yes,provider,2,2,1,,,false
+1,run.googleapis.com,run.googleapis.com/Domainmapping,2,application,google_cloud_run_domain_mapping,cloudrun.gcp.upbound.io/DomainMapping,yes,provider,2,2,1,,,false
+2,run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,2,application,google_cloud_run_domain_mapping,cloudrun.gcp.upbound.io/DomainMapping,yes,provider,2,2,1,,,false
+3,storage.googleapis.com,storage.googleapis.com/ObjectAccessControl,2,application,google_storage_object_access_control,storage.gcp.upbound.io/ObjectAccessControl,yes,provider,2,2,1,Needs permissions for provide access to ACL,,false
 4,appengine.googleapis.com,appengine.googleapis.com/App,2,application,google_app_engine_application_url_dispatch_rules,appengine.gcp.upbound.io/ApplicationURLDispatchRules,yes,template,1,1,1,The default service (StandardAppVersion) cannot be deleted.,,false
 5,dialogflow.googleapis.com,dialogflow.googleapis.com/AgentFlowVersion,2,application,google_dialogflow_cx_version,dialogflowcx.gcp.upbound.io/Version,yes,provider,1,1,1,,,false
 6,firebaserules.googleapis.com,firebaserules.googleapis.com/Release,3,other,google_firebaserules_release,firebaserules.gcp.upbound.io/Release,yes,template,1,0,1,,,false

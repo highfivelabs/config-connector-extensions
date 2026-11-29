@@ -191,6 +191,7 @@ func TestUpjetGaps(t *testing.T) {
 	add("Thing", "google_x_thing_two", nil, nil, true)
 	add("Odd", "google_unrelated_name", nil, nil, true)
 	add("LocationServed", "google_x_served", nil, nil, true)
+	add("Thing", "google_x_served", nil, nil, true)
 	built := &resRow{r: &APIResource{Service: "x.googleapis.com", Name: "BuiltSince"}, ours: []*Match{{CRD: &CRD{Kind: "XBuiltSince"}}}}
 	m := &model{byHost: map[string][]*resRow{"x.googleapis.com": {built}}, offCRDs: []*CRD{{Kind: "XServed", Service: "x"}}}
 	gaps := upjetGaps(s, m, &Priority{Tier: map[string]int{"x.googleapis.com": 2}})
@@ -200,7 +201,7 @@ func TestUpjetGaps(t *testing.T) {
 	if g := gaps[2]; g.resource != "x.googleapis.com/LocationServed" || g.elsewhere != "XServed" {
 		t.Errorf("last gap = %+v, want served by XServed and ranked last", g)
 	}
-	if g := gaps[0]; g.resource != "x.googleapis.com/Thing" || g.terraform != "google_x_thing google_x_thing_two" || g.tested != "no" || g.doubt {
+	if g := gaps[0]; g.resource != "x.googleapis.com/Thing" || g.terraform != "google_x_thing google_x_thing_two" || g.tested != "no" || g.doubt || g.elsewhere != "" {
 		t.Errorf("first gap = %+v", g)
 	}
 	if g := gaps[1]; g.resource != "x.googleapis.com/Odd" || !g.doubt {

@@ -207,9 +207,9 @@ API resources with an Upjet resource and no kind here, Config Connector's or our
 
 | Rank | Resource | Tier | Category | Terraform | Tested | References (to served) | Hand examples |
 | ---: | --- | ---: | --- | --- | --- | ---: | ---: |
-| 1 | `storage.googleapis.com/ObjectAccessControl` | 2 | application | `google_storage_default_object_access_control`, `google_storage_object_access_control` | yes | 3 (3) | 2 |
-| 2 | `run.googleapis.com/Domainmapping` | 2 | application | `google_cloud_run_domain_mapping` | yes | 2 (2) | 1 |
-| 3 | `run.googleapis.com/NamespaceDomainmapping` | 2 | application | `google_cloud_run_domain_mapping` | yes | 2 (2) | 1 |
+| 1 | `run.googleapis.com/Domainmapping` | 2 | application | `google_cloud_run_domain_mapping` | yes | 2 (2) | 1 |
+| 2 | `run.googleapis.com/NamespaceDomainmapping` | 2 | application | `google_cloud_run_domain_mapping` | yes | 2 (2) | 1 |
+| 3 | `storage.googleapis.com/ObjectAccessControl` | 2 | application | `google_storage_object_access_control` | yes | 2 (2) | 1 |
 | 4 | `appengine.googleapis.com/App` | 2 | application | `google_app_engine_application_url_dispatch_rules` | yes | 1 (1) | 1 |
 | 5 | `dialogflow.googleapis.com/AgentFlowVersion` | 2 | application | `google_dialogflow_cx_version` | yes | 1 (1) | 1 |
 | 6 | `firebaserules.googleapis.com/Release` | 3 | other | `google_firebaserules_release` | yes | 1 (0) | 1 |

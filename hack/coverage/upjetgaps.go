@@ -72,6 +72,20 @@ func upjetGaps(s *upjetSlice, m *model, prio *Priority) []upjetGap {
 	var gaps []upjetGap
 	for _, k := range keys {
 		es := byRes[k]
+		// A Terraform resource a kind here serves is not part of the gap
+		// when another of the row's is not: leave it out of the row, so it
+		// neither names nor scores it (HFL-909 review). A row whose every
+		// Terraform resource is served keeps them all, under
+		// terraform_served_by.
+		var open []*upjetEntry
+		for _, e := range es {
+			if len(tfKinds[e.Facts.Terraform]) == 0 {
+				open = append(open, e)
+			}
+		}
+		if len(open) > 0 {
+			es = open
+		}
 		svc := es[0].Ours.Service
 		g := upjetGap{service: svc, resource: k, tier: prio.TierOf(svc), category: prio.Category(svc, k), tested: "yes"}
 		var tfs, kinds, elsewhere []string
