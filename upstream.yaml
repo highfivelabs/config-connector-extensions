@@ -233,6 +233,7 @@ patches:
   - {file: patches/k8s-config-connector/0066-mockgcp-monitoring-update-clears-unset-masked-fields.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0067-mockgcp-monitoring-alert-policy-alert-strategy.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0068-mockgcp-artifactregistry-vulnerability-scanning-config.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
+  - {file: patches/k8s-config-connector/0080-mockgcp-appengine-applications.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0069-mockgcp-run-job-update-replaces-the-job.patch, pin: k8s-config-connector, upstream_candidate: "yes, with the golden logs of Config Connector's RunJob fixtures updated"}
   - {file: patches/k8s-config-connector/0070-mockgcp-container-cluster-dns-and-default-kubelet-updates.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0071-mockgcp-storage-bucket-rpo-and-encryption-enforcement.patch, pin: k8s-config-connector, upstream_candidate: "yes (both pull requests carry it)"}
@@ -312,6 +313,8 @@ copied:
     also_prs: [GoogleCloudPlatform/k8s-config-connector#13517]
   - here: [apis/storage/v1beta1/groupversion_info.go]
     from: {pin: k8s-config-connector, paths: [apis/storage/v1alpha1/groupversion_info.go]}
+  - here: [apis/appengine/v1alpha1/groupversion_info.go]
+    from: {pin: k8s-config-connector, paths: [apis/appengine/v1alpha1/groupversion_info.go]}
   - here: [apis/compute/v1alpha1/groupversion_info.go]
     from: {pin: k8s-config-connector, paths: [apis/compute/v1alpha1/groupversion_info.go]}
   - here: [apis/compute/v1beta1/computeregionnetworkfirewallpolicy_types.go]
