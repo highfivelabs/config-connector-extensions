@@ -9,10 +9,8 @@ resources:
 - apigateway.gcp.hfl.dev_apigatewayapiconfigs.yaml
 - apigateway.gcp.hfl.dev_apigatewaygateways.yaml
 - apigee.gcp.hfl.dev_apigeednszones.yaml
-- apigee.gcp.hfl.dev_apigeeenvkeystores.yaml
-- apigee.gcp.hfl.dev_apigeeenvreferences.yaml
 - apigee.gcp.hfl.dev_apigeenataddresses.yaml
-- apigee.gcp.hfl.dev_apigeetargetservers.yaml
+- appengine.gcp.hfl.dev_appengineapplicationurldispatchrules.yaml
 - artifactregistry.gcp.hfl.dev_artifactregistryrepositories.yaml
 - artifactregistry.gcp.hfl.dev_artifactregistrytags.yaml
 - asset.gcp.hfl.dev_assetfeeds.yaml
@@ -20,7 +18,6 @@ resources:
 - biglake.gcp.hfl.dev_biglakecatalogs.yaml
 - biglake.gcp.hfl.dev_biglakedatabases.yaml
 - biglake.gcp.hfl.dev_biglaketables.yaml
-- bigquery.gcp.hfl.dev_bigquerydatasets.yaml
 - binaryauthorization.gcp.hfl.dev_binaryauthorizationplatformpolicies.yaml
 - certificatemanager.gcp.hfl.dev_certificatemanagercertificateissuanceconfigs.yaml
 - certificatemanager.gcp.hfl.dev_certificatemanagertrustconfigs.yaml
@@ -165,5 +162,4 @@ resources:
 - spanner.gcp.hfl.dev_spannerinstanceconfigs.yaml
 - sql.gcp.hfl.dev_sqlusers.yaml
 - sqladmin.gcp.hfl.dev_sqladminbackups.yaml
-- storage.gcp.hfl.dev_storagebucketfields.yaml
 - storage.gcp.hfl.dev_storagebucketobjects.yaml
