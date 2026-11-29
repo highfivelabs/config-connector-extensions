@@ -293,10 +293,9 @@ cloudidentity.googleapis.com,cloudidentity.googleapis.com/Policy,6,,0,,0,6,false
 cloudiot.googleapis.com,cloudiot.googleapis.com/Device,28,CloudIOTDevice,11,,0,17,false,api=v1:google.cloud.iot.v1.DeviceManager.CreateDevice; official-spec-fields-unmatched=2/12
 cloudiot.googleapis.com,cloudiot.googleapis.com/DeviceRegistry,16,CloudIOTDeviceRegistry,15,,0,1,false,api=v1:google.cloud.iot.v1.DeviceManager.CreateDeviceRegistry; official-spec-fields-unmatched=3/10
 cloudkms.googleapis.com,cloudkms.googleapis.com/EkmConnection,6,KMSEkmConnection,6,,0,0,false,api=v1:projects.locations.ekmConnections; official-spec-fields-unmatched=4/10
-cloudkms.googleapis.com,cloudkms.googleapis.com/KMSCryptoKeyFields,0,,0,KMSCryptoKeyFields,0,0,false,"outside-denominator; a field kind, the keyAccessJustificationsPolicy of a key Config Connector's KMSCryptoKey owns, written with cryptoKeys.patch (decision 37)"
 cloudkms.googleapis.com,cloudkms.googleapis.com/KeyHandle,2,KMSKeyHandle,2,,0,0,false,api=v1:projects.locations.keyHandles; official-spec-fields-unmatched=3/4
 cloudkms.googleapis.com,cloudkms.googleapis.com/KeyRing,0,KMSKeyRing,0,,0,0,false,api=v1:projects.locations.keyRings; official-spec-fields-unmatched=2/2
-cloudkms.googleapis.com,cloudkms.googleapis.com/KeyRingCryptoKey,10,KMSCryptoKey,7,,0,3,false,api=v1:projects.locations.keyRings.cryptoKeys; official-spec-fields-unmatched=3/9
+cloudkms.googleapis.com,cloudkms.googleapis.com/KeyRingCryptoKey,10,KMSCryptoKey,7,KMSCryptoKeyFields,1,2,false,api=v1:projects.locations.keyRings.cryptoKeys; official-spec-fields-unmatched=3/9; ours-spec-fields-unmatched=1/2
 cloudkms.googleapis.com,cloudkms.googleapis.com/KeyRingCryptoKeyCryptoKeyVersion,5,KMSCryptoKeyVersion,1,,0,4,false,api=v1:projects.locations.keyRings.cryptoKeys.cryptoKeyVersions; official-spec-fields-unmatched=2/3
 cloudkms.googleapis.com,cloudkms.googleapis.com/KeyRingImportJob,3,KMSImportJob;KMSKeyRingImportJob,2,,0,1,false,api=v1:projects.locations.keyRings.importJobs
 cloudkms.googleapis.com,cloudkms.googleapis.com/SingleTenantHsmInstance,3,,0,,0,3,false,api=v1:projects.locations.singleTenantHsmInstances
@@ -342,7 +341,6 @@ compute.googleapis.com,compute.googleapis.com/BackendBucket,21,ComputeBackendBuc
 compute.googleapis.com,compute.googleapis.com/BackendService,135,ComputeBackendService,84,,0,51,false,api=v1:backendServices; official-spec-fields-unmatched=13/96
 compute.googleapis.com,compute.googleapis.com/ComputeDiskResourcePolicyAttachment,0,,0,ComputeDiskResourcePolicyAttachment,0,0,false,outside-denominator; no API resource named like diskresourcepolicyattachment/computediskresourcepolicyattachment in compute.googleapis.com
 compute.googleapis.com,compute.googleapis.com/ComputeNetworkEndpoint,0,,0,ComputeNetworkEndpoint,0,0,false,outside-denominator; no API resource named like networkendpoint/computenetworkendpoint in compute.googleapis.com
-compute.googleapis.com,compute.googleapis.com/ComputeNetworkFields,0,,0,ComputeNetworkFields,0,0,false,"outside-denominator; a field kind, the BGP best path selection of a network Config Connector's ComputeNetwork owns, written with networks.patch (decision 37)"
 compute.googleapis.com,compute.googleapis.com/ComputePerInstanceConfig,0,,0,ComputePerInstanceConfig,0,0,false,outside-denominator; no API resource named like perinstanceconfig/computeperinstanceconfig in compute.googleapis.com
 compute.googleapis.com,compute.googleapis.com/ComputeProjectDefaultNetworkTier,0,,0,ComputeProjectDefaultNetworkTier,0,0,false,"outside-denominator; a project's default network tier, written with projects.setDefaultNetworkTier (it always exists)"
 compute.googleapis.com,compute.googleapis.com/ComputeProjectMetadataItem,0,,0,ComputeProjectMetadataItem,0,0,false,"outside-denominator; one key of a project's common instance metadata, written with projects.setCommonInstanceMetadata (no create method)"
@@ -350,9 +348,6 @@ compute.googleapis.com,compute.googleapis.com/ComputeRegionDiskResourcePolicyAtt
 compute.googleapis.com,compute.googleapis.com/ComputeRegionNetworkEndpoint,0,,0,ComputeRegionNetworkEndpoint,0,0,false,"outside-denominator; an endpoint of a regional network endpoint group, written with regionNetworkEndpointGroups.attachNetworkEndpoints"
 compute.googleapis.com,compute.googleapis.com/ComputeRegionPerInstanceConfig,0,,0,ComputeRegionPerInstanceConfig,0,0,false,outside-denominator; no API resource named like regionperinstanceconfig/computeregionperinstanceconfig in compute.googleapis.com
 compute.googleapis.com,compute.googleapis.com/ComputeRouterRoutePolicy,0,,0,ComputeRouterRoutePolicy,0,0,false,"outside-denominator; a route policy of a Cloud Router, written with routers.patchRoutePolicy"
-compute.googleapis.com,compute.googleapis.com/ComputeSecurityPolicyFields,0,,0,ComputeSecurityPolicyFields,0,0,false,"outside-denominator; a field kind, Adaptive Protection threshold configs and the request body inspection size of a security policy Config Connector's ComputeSecurityPolicy owns, written with securityPolicies.patch (decision 37)"
-compute.googleapis.com,compute.googleapis.com/ComputeServiceAttachmentFields,0,,0,ComputeServiceAttachmentFields,0,0,false,"outside-denominator; a field kind, reconcileConnections and propagatedConnectionLimit of a service attachment Config Connector's ComputeServiceAttachment owns, written with serviceAttachments.patch (decision 37)"
-compute.googleapis.com,compute.googleapis.com/ComputeSubnetworkFields,0,,0,ComputeSubnetworkFields,0,0,false,"outside-denominator; a field kind, allowSubnetCidrRoutesOverlap of a subnet Config Connector's ComputeSubnetwork owns, written with subnetworks.patch (decision 37)"
 compute.googleapis.com,compute.googleapis.com/CrossSiteNetwork,2,ComputeCrossSiteNetwork,2,ComputeCrossSiteNetwork,0,0,false,api=v1:crossSiteNetworks; official-spec-fields-unmatched=2/3; ours-spec-fields-unmatched=2/3
 compute.googleapis.com,compute.googleapis.com/Disk,48,ComputeDisk,27,,0,21,false,api=v1:disks; official-spec-fields-unmatched=8/33
 compute.googleapis.com,compute.googleapis.com/ExternalVpnGateway,8,ComputeExternalVPNGateway,5,,0,3,false,api=v1:externalVpnGateways; official-spec-fields-unmatched=1/5
@@ -382,7 +377,7 @@ compute.googleapis.com,compute.googleapis.com/InterconnectAttachmentGroup,5,Comp
 compute.googleapis.com,compute.googleapis.com/InterconnectGroup,4,ComputeInterconnectGroup,4,ComputeInterconnectGroup,0,0,false,api=v1:interconnectGroups; official-spec-fields-unmatched=2/5; ours-spec-fields-unmatched=3/6
 compute.googleapis.com,compute.googleapis.com/License,16,,0,,0,16,false,api=v1:licenses
 compute.googleapis.com,compute.googleapis.com/MachineImage,20,ComputeMachineImage,8,,0,12,false,api=v1:machineImages; official-spec-fields-unmatched=2/9
-compute.googleapis.com,compute.googleapis.com/Network,14,ComputeNetwork,9,,0,5,false,api=v1:networks; official-spec-fields-unmatched=2/10
+compute.googleapis.com,compute.googleapis.com/Network,14,ComputeNetwork,9,ComputeNetworkFields,3,2,false,api=v1:networks; official-spec-fields-unmatched=2/10; ours-spec-fields-unmatched=1/4
 compute.googleapis.com,compute.googleapis.com/NetworkAttachment,6,ComputeNetworkAttachment,6,ComputeNetworkAttachment,0,0,false,api=v1:networkAttachments; official-spec-fields-unmatched=4/9; ours-spec-fields-unmatched=3/8
 compute.googleapis.com,compute.googleapis.com/NetworkEdgeSecurityService,3,ComputeNetworkEdgeSecurityService,3,,0,0,false,api=v1:networkEdgeSecurityServices; official-spec-fields-unmatched=4/6
 compute.googleapis.com,compute.googleapis.com/NetworkEndpointGroup,17,ComputeNetworkEndpointGroup,6,,0,11,false,api=v1:networkEndpointGroups; official-spec-fields-unmatched=2/7
@@ -424,13 +419,13 @@ compute.googleapis.com,compute.googleapis.com/ResourcePolicy,29,ComputeResourceP
 compute.googleapis.com,compute.googleapis.com/RolloutPlan,15,ComputeRolloutPlan,15,ComputeRolloutPlan,0,0,false,api=v1:rolloutPlans; official-spec-fields-unmatched=2/16; ours-spec-fields-unmatched=2/16
 compute.googleapis.com,compute.googleapis.com/Route,13,ComputeRoute,11,,0,2,false,api=v1:routes; official-spec-fields-unmatched=1/11
 compute.googleapis.com,compute.googleapis.com/Router,81,ComputeRouter;ComputeRouterInterface;ComputeRouterNAT;ComputeRouterPeer,57,ComputeRouter,19,5,true,api=v1:routers; ours-spec-fields-unmatched=6/81
-compute.googleapis.com,compute.googleapis.com/SecurityPolicy,86,ComputeSecurityPolicy,36,,0,50,false,api=v1:securityPolicies; official-spec-fields-unmatched=14/49
-compute.googleapis.com,compute.googleapis.com/ServiceAttachment,17,ComputeServiceAttachment,9,ComputeServiceAttachment,7,1,false,api=v1:serviceAttachments; official-spec-fields-unmatched=3/11; ours-spec-fields-unmatched=6/21
+compute.googleapis.com,compute.googleapis.com/SecurityPolicy,86,ComputeSecurityPolicy,36,ComputeSecurityPolicyFields,12,38,false,api=v1:securityPolicies; official-spec-fields-unmatched=14/49; ours-spec-fields-unmatched=1/13
+compute.googleapis.com,compute.googleapis.com/ServiceAttachment,17,ComputeServiceAttachment,9,ComputeServiceAttachment;ComputeServiceAttachmentFields,7,1,false,api=v1:serviceAttachments; official-spec-fields-unmatched=3/11
 compute.googleapis.com,compute.googleapis.com/Snapshot,27,ComputeSnapshot,12,,0,15,false,api=v1:snapshots; official-spec-fields-unmatched=2/12
 compute.googleapis.com,compute.googleapis.com/SslCertificate,8,ComputeManagedSSLCertificate;ComputeSSLCertificate,6,,0,2,false,api=v1:sslCertificates
 compute.googleapis.com,compute.googleapis.com/SslPolicy,6,ComputeSSLPolicy,5,,0,1,false,api=v1:sslPolicies; official-spec-fields-unmatched=1/5
 compute.googleapis.com,compute.googleapis.com/StoragePool,14,ComputeStoragePool,8,,0,6,false,api=v1:storagePools; official-spec-fields-unmatched=3/10
-compute.googleapis.com,compute.googleapis.com/Subnetwork,30,ComputeSubnetwork,20,ComputeSubnetwork,9,1,false,api=v1:subnetworks; official-spec-fields-unmatched=1/20; ours-spec-fields-unmatched=3/31
+compute.googleapis.com,compute.googleapis.com/Subnetwork,30,ComputeSubnetwork,20,ComputeSubnetwork;ComputeSubnetworkFields,9,1,false,api=v1:subnetworks; official-spec-fields-unmatched=1/20
 compute.googleapis.com,compute.googleapis.com/TargetGrpcProxy,4,ComputeTargetGRPCProxy,4,,0,0,false,api=v1:targetGrpcProxies; official-spec-fields-unmatched=1/4
 compute.googleapis.com,compute.googleapis.com/TargetHttpProxy,5,ComputeTargetHTTPProxy,5,,0,0,false,api=v1:targetHttpProxies; official-spec-fields-unmatched=2/6
 compute.googleapis.com,compute.googleapis.com/TargetHttpsProxy,12,ComputeTargetHTTPSProxy,10,,0,2,false,api=v1:targetHttpsProxies; official-spec-fields-unmatched=3/12
@@ -485,10 +480,8 @@ contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/QaScor
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/QaScorecardRevision,5,CCInsightsQAScorecardRevision,3,,0,2,false,api=v1:projects.locations.qaScorecards.revisions; official-spec-fields-unmatched=2/4
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/QaScorecardRevisionQaQuestion,18,CCInsightsQaQuestion,15,,0,3,false,api=v1:projects.locations.qaScorecards.revisions.qaQuestions; official-spec-fields-unmatched=3/17
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/View,3,CCInsightsView,3,,0,0,false,api=v1:projects.locations.views; official-spec-fields-unmatched=3/5
-container.googleapis.com,container.googleapis.com/Cluster,715,ContainerCluster;ContainerNodePool,325,,0,390,false,api=v1:projects.locations.clusters; request-wrapper=CreateClusterRequest
-container.googleapis.com,container.googleapis.com/ClusterNodePool,213,ContainerNodePool,114,,0,99,false,api=v1:projects.locations.clusters.nodePools; request-wrapper=CreateNodePoolRequest; official-spec-fields-unmatched=7/120
-container.googleapis.com,container.googleapis.com/ContainerClusterFields,0,,0,ContainerClusterFields,0,0,false,"outside-denominator; a field kind, fields of a cluster Config Connector's ContainerCluster owns, written with clusters.update (decision 37)"
-container.googleapis.com,container.googleapis.com/ContainerNodePoolFields,0,,0,ContainerNodePoolFields,0,0,false,"outside-denominator; a field kind, kubelet fields of a node pool Config Connector's ContainerNodePool owns, written with nodePools.update (decision 37)"
+container.googleapis.com,container.googleapis.com/Cluster,715,ContainerCluster;ContainerNodePool,325,ContainerClusterFields,16,374,false,api=v1:projects.locations.clusters; request-wrapper=CreateClusterRequest; ours-spec-fields-unmatched=1/17
+container.googleapis.com,container.googleapis.com/ClusterNodePool,213,ContainerNodePool,114,ContainerNodePoolFields,28,71,false,api=v1:projects.locations.clusters.nodePools; request-wrapper=CreateNodePoolRequest; official-spec-fields-unmatched=7/120; ours-spec-fields-unmatched=1/29
 containeranalysis.googleapis.com,containeranalysis.googleapis.com/LocationNote,183,,0,,0,183,false,api=v1:projects.locations.notes
 containeranalysis.googleapis.com,containeranalysis.googleapis.com/LocationOccurrence,419,,0,,0,419,false,api=v1:projects.locations.occurrences
 containeranalysis.googleapis.com,containeranalysis.googleapis.com/Note,183,ContainerAnalysisNote;GrafeasNote,152,,0,31,false,api=v1:projects.notes
@@ -679,10 +672,9 @@ dlp.googleapis.com,dlp.googleapis.com/projects.locations.connections,7,DLPConnec
 dlp.googleapis.com,dlp.googleapis.com/projects.locations.discoveryConfigs,102,DLPDiscoveryConfig,97,,0,5,false,api=v2:projects.locations.discoveryConfigs; request-wrapper=GooglePrivacyDlpV2CreateDiscoveryConfigRequest; official-spec-fields-unmatched=3/100
 dlp.googleapis.com,dlp.googleapis.com/projects.storedInfoTypes,14,DLPStoredInfoType,11,,0,3,false,api=v2:projects.storedInfoTypes; request-wrapper=GooglePrivacyDlpV2CreateStoredInfoTypeRequest; official-spec-fields-unmatched=5/16
 dns.googleapis.com,dns.googleapis.com/Change,104,,0,,0,104,false,api=v1:changes
-dns.googleapis.com,dns.googleapis.com/DNSPolicyFields,0,,0,DNSPolicyFields,0,0,false,"outside-denominator; a field kind, dns64Config of a DNS server policy Config Connector's DNSPolicy owns, written with policies.patch (decision 37)"
 dns.googleapis.com,dns.googleapis.com/ManagedZone,26,DNSManagedZone,17,,0,9,false,api=v1:managedZones; official-spec-fields-unmatched=4/19
 dns.googleapis.com,dns.googleapis.com/OutboundEndpoint,8,,0,DNSOutboundEndpoint,8,0,false,api=v1:outboundEndpoints; ours-spec-fields-unmatched=3/10
-dns.googleapis.com,dns.googleapis.com/Policy,11,DNSPolicy,7,,0,4,false,api=v1:policies; official-spec-fields-unmatched=1/7
+dns.googleapis.com,dns.googleapis.com/Policy,11,DNSPolicy,7,DNSPolicyFields,1,3,false,api=v1:policies; official-spec-fields-unmatched=1/7; ours-spec-fields-unmatched=1/2
 dns.googleapis.com,dns.googleapis.com/ResourceRecordSet,50,DNSRecordSet,46,,0,4,false,api=v1:resourceRecordSets; official-spec-fields-unmatched=2/48
 dns.googleapis.com,dns.googleapis.com/ResponsePolicy,6,DNSResponsePolicy,3,DNSResponsePolicy,1,2,false,api=v1:responsePolicies; official-spec-fields-unmatched=2/5; ours-spec-fields-unmatched=4/7
 dns.googleapis.com,dns.googleapis.com/ResponsePolicyRule,53,DNSResponsePolicyRule,6,DNSResponsePolicyRule,0,47,false,api=v1:responsePolicyRules; official-spec-fields-unmatched=3/9; ours-spec-fields-unmatched=4/10
@@ -859,28 +851,27 @@ livestream.googleapis.com,livestream.googleapis.com/DvrSession,5,LiveStreamDVRSe
 livestream.googleapis.com,livestream.googleapis.com/Event,11,,0,,0,11,false,api=v1:google.cloud.video.livestream.v1.LivestreamService.CreateEvent
 livestream.googleapis.com,livestream.googleapis.com/Input,14,LiveStreamInput,14,,0,0,false,api=v1:google.cloud.video.livestream.v1.LivestreamService.CreateInput; official-spec-fields-unmatched=3/16
 logging.googleapis.com,logging.googleapis.com/BillingAccountExclusion,4,LoggingLogExclusion,4,,0,0,false,api=v2:billingAccounts.exclusions; official-spec-fields-unmatched=5/8
-logging.googleapis.com,logging.googleapis.com/BillingAccountLocationBucket,8,LoggingLogBucket,3,,0,5,false,api=v2:billingAccounts.locations.buckets; official-spec-fields-unmatched=7/10
+logging.googleapis.com,logging.googleapis.com/BillingAccountLocationBucket,8,LoggingLogBucket,3,LoggingLogBucketFields,4,1,false,api=v2:billingAccounts.locations.buckets; official-spec-fields-unmatched=7/10; ours-spec-fields-unmatched=1/5
 logging.googleapis.com,logging.googleapis.com/BillingAccountLocationBucketLink,1,,0,LoggingLink,1,0,false,api=v2:billingAccounts.locations.buckets.links; ours-spec-fields-unmatched=8/9
 logging.googleapis.com,logging.googleapis.com/BillingAccountLocationBucketView,2,LoggingLogView,2,,0,0,false,api=v2:billingAccounts.locations.buckets.views; official-spec-fields-unmatched=7/9
 logging.googleapis.com,logging.googleapis.com/BillingAccountSink,13,,0,LoggingBillingAccountSink,10,3,false,api=v2:billingAccounts.sinks; ours-spec-fields-unmatched=5/14
-logging.googleapis.com,logging.googleapis.com/Bucket,8,LoggingLogBucket,3,,0,5,false,api=v2:locations.buckets; official-spec-fields-unmatched=7/10
+logging.googleapis.com,logging.googleapis.com/Bucket,8,LoggingLogBucket,3,LoggingLogBucketFields,4,1,false,api=v2:locations.buckets; official-spec-fields-unmatched=7/10; ours-spec-fields-unmatched=1/5
 logging.googleapis.com,logging.googleapis.com/BucketLink,1,LoggingLink,1,LoggingLink,0,0,false,api=v2:locations.buckets.links; official-spec-fields-unmatched=2/3; ours-spec-fields-unmatched=8/9
 logging.googleapis.com,logging.googleapis.com/BucketView,2,LoggingLogView,2,,0,0,false,api=v2:locations.buckets.views; official-spec-fields-unmatched=7/9
 logging.googleapis.com,logging.googleapis.com/Exclusion,4,LoggingLogExclusion,4,,0,0,false,api=v2:exclusions; official-spec-fields-unmatched=5/8
 logging.googleapis.com,logging.googleapis.com/FolderExclusion,4,LoggingLogExclusion,4,,0,0,false,api=v2:folders.exclusions; official-spec-fields-unmatched=5/8
-logging.googleapis.com,logging.googleapis.com/FolderLocationBucket,8,LoggingLogBucket,3,,0,5,false,api=v2:folders.locations.buckets; official-spec-fields-unmatched=7/10
+logging.googleapis.com,logging.googleapis.com/FolderLocationBucket,8,LoggingLogBucket,3,LoggingLogBucketFields,4,1,false,api=v2:folders.locations.buckets; official-spec-fields-unmatched=7/10; ours-spec-fields-unmatched=1/5
 logging.googleapis.com,logging.googleapis.com/FolderLocationBucketLink,1,,0,LoggingLink,1,0,false,api=v2:folders.locations.buckets.links; ours-spec-fields-unmatched=8/9
 logging.googleapis.com,logging.googleapis.com/FolderLocationBucketView,2,LoggingLogView,2,,0,0,false,api=v2:folders.locations.buckets.views; official-spec-fields-unmatched=7/9
 logging.googleapis.com,logging.googleapis.com/FolderSink,13,LoggingLogSink,11,LoggingLogSink,1,1,false,api=v2:folders.sinks; official-spec-fields-unmatched=8/18; ours-spec-fields-unmatched=9/20
-logging.googleapis.com,logging.googleapis.com/LocationBucket,8,LoggingLogBucket,3,,0,5,false,api=v2:projects.locations.buckets; official-spec-fields-unmatched=7/10
+logging.googleapis.com,logging.googleapis.com/LocationBucket,8,LoggingLogBucket,3,LoggingLogBucketFields,4,1,false,api=v2:projects.locations.buckets; official-spec-fields-unmatched=7/10; ours-spec-fields-unmatched=1/5
 logging.googleapis.com,logging.googleapis.com/LocationBucketLink,1,,0,LoggingLink,1,0,false,api=v2:projects.locations.buckets.links; ours-spec-fields-unmatched=8/9
 logging.googleapis.com,logging.googleapis.com/LocationBucketView,2,LoggingLogView,2,,0,0,false,api=v2:projects.locations.buckets.views; official-spec-fields-unmatched=7/9
 logging.googleapis.com,logging.googleapis.com/LogScope,2,LoggingLogScope,1,,0,1,false,api=v2:folders.locations.logScopes; official-spec-fields-unmatched=8/9
-logging.googleapis.com,logging.googleapis.com/LoggingLogBucketFields,0,,0,LoggingLogBucketFields,0,0,false,"outside-denominator; a field kind, indexConfigs, restrictedFields and cmekSettings of a log bucket Config Connector's LoggingLogBucket owns, written with buckets.patch (decision 37)"
 logging.googleapis.com,logging.googleapis.com/LoggingSettings,0,,0,LoggingSettings,0,0,false,"outside-denominator; the Log Router settings of an organization or folder, written with updateSettings (they always exist)"
 logging.googleapis.com,logging.googleapis.com/Metric,30,LoggingLogMetric,23,,0,7,false,api=v2:projects.metrics; official-spec-fields-unmatched=3/25
 logging.googleapis.com,logging.googleapis.com/OrganizationExclusion,4,LoggingLogExclusion,4,,0,0,false,api=v2:organizations.exclusions; official-spec-fields-unmatched=5/8
-logging.googleapis.com,logging.googleapis.com/OrganizationLocationBucket,8,LoggingLogBucket,3,,0,5,false,api=v2:organizations.locations.buckets; official-spec-fields-unmatched=7/10
+logging.googleapis.com,logging.googleapis.com/OrganizationLocationBucket,8,LoggingLogBucket,3,LoggingLogBucketFields,4,1,false,api=v2:organizations.locations.buckets; official-spec-fields-unmatched=7/10; ours-spec-fields-unmatched=1/5
 logging.googleapis.com,logging.googleapis.com/OrganizationLocationBucketLink,1,,0,LoggingLink,1,0,false,api=v2:organizations.locations.buckets.links; ours-spec-fields-unmatched=8/9
 logging.googleapis.com,logging.googleapis.com/OrganizationLocationBucketView,2,LoggingLogView,2,,0,0,false,api=v2:organizations.locations.buckets.views; official-spec-fields-unmatched=7/9
 logging.googleapis.com,logging.googleapis.com/OrganizationSink,13,LoggingLogSink,11,LoggingLogSink,1,1,false,api=v2:organizations.sinks; official-spec-fields-unmatched=8/18; ours-spec-fields-unmatched=9/20
@@ -931,20 +922,18 @@ ml.googleapis.com,ml.googleapis.com/ModelVersion,31,,0,,0,31,false,api=v1:projec
 ml.googleapis.com,ml.googleapis.com/Study,18,,0,,0,18,false,api=v1:projects.locations.studies; recursive-cut=1
 ml.googleapis.com,ml.googleapis.com/StudyTrial,11,,0,,0,11,false,api=v1:projects.locations.studies.trials
 modelarmor.googleapis.com,modelarmor.googleapis.com/Template,29,ModelArmorTemplate,19,,0,10,false,api=v1:google.cloud.modelarmor.v1.ModelArmor.CreateTemplate; official-spec-fields-unmatched=3/21
-monitoring.googleapis.com,monitoring.googleapis.com/AlertPolicy,74,MonitoringAlertPolicy,64,,0,10,false,api=v3:projects.alertPolicies; official-spec-fields-unmatched=1/64
+monitoring.googleapis.com,monitoring.googleapis.com/AlertPolicy,74,MonitoringAlertPolicy,64,MonitoringAlertPolicyFields,4,6,false,api=v3:projects.alertPolicies; official-spec-fields-unmatched=1/64; ours-spec-fields-unmatched=1/5
 monitoring.googleapis.com,monitoring.googleapis.com/CollectdTimeSery,51,,0,,0,51,false,api=v3:projects.collectdTimeSeries; request-wrapper=CreateCollectdTimeSeriesRequest
 monitoring.googleapis.com,monitoring.googleapis.com/Dashboard,1776,MonitoringDashboard,802,,0,974,false,api=v1:projects.dashboards; official-spec-fields-unmatched=6/807
 monitoring.googleapis.com,monitoring.googleapis.com/Group,4,MonitoringGroup,4,,0,0,false,api=v3:projects.groups; official-spec-fields-unmatched=2/6
 monitoring.googleapis.com,monitoring.googleapis.com/MetricDescriptor,15,MonitoringMetricDescriptor,14,,0,1,false,api=v3:projects.metricDescriptors; official-spec-fields-unmatched=1/14
 monitoring.googleapis.com,monitoring.googleapis.com/MetricsScope,1,MonitoringMonitoredProject,1,,0,0,false,api=v1:locations.global.metricsScopes.projects; official-spec-fields-unmatched=2/2
-monitoring.googleapis.com,monitoring.googleapis.com/MonitoringAlertPolicyFields,0,,0,MonitoringAlertPolicyFields,0,0,false,"outside-denominator; a field kind, the documentation's subject and links and the notification prompts of an alert policy Config Connector's MonitoringAlertPolicy owns, written with alertPolicies.patch (decision 37)"
-monitoring.googleapis.com,monitoring.googleapis.com/MonitoringUptimeCheckConfigFields,0,,0,MonitoringUptimeCheckConfigFields,0,0,false,"outside-denominator; a field kind, userLabels and HTTP check fields of an uptime check Config Connector's MonitoringUptimeCheckConfig owns, written with uptimeCheckConfigs.patch (decision 37)"
 monitoring.googleapis.com,monitoring.googleapis.com/NotificationChannel,12,MonitoringNotificationChannel,5,,0,7,false,api=v3:projects.notificationChannels; official-spec-fields-unmatched=5/9
 monitoring.googleapis.com,monitoring.googleapis.com/Service,33,MonitoringService,3,,0,30,false,api=v3:services; official-spec-fields-unmatched=2/4
 monitoring.googleapis.com,monitoring.googleapis.com/ServiceServiceLevelObjective,37,MonitoringServiceLevelObjective,36,,0,1,false,api=v3:services.serviceLevelObjectives; official-spec-fields-unmatched=11/46
 monitoring.googleapis.com,monitoring.googleapis.com/Snooze,6,,0,,0,6,false,api=v3:projects.snoozes
 monitoring.googleapis.com,monitoring.googleapis.com/TimeSery,30,,0,,0,30,false,api=v3:projects.timeSeries
-monitoring.googleapis.com,monitoring.googleapis.com/UptimeCheckConfig,43,MonitoringUptimeCheckConfig,23,,0,20,false,api=v3:projects.uptimeCheckConfigs; official-spec-fields-unmatched=2/24
+monitoring.googleapis.com,monitoring.googleapis.com/UptimeCheckConfig,43,MonitoringUptimeCheckConfig,23,MonitoringUptimeCheckConfigFields,6,14,false,api=v3:projects.uptimeCheckConfigs; official-spec-fields-unmatched=2/24; ours-spec-fields-unmatched=1/7
 netapp.googleapis.com,netapp.googleapis.com/ActiveDirectory,19,NetAppActiveDirectory,19,,0,0,false,api=v1:projects.locations.activeDirectories; official-spec-fields-unmatched=3/21
 netapp.googleapis.com,netapp.googleapis.com/BackupPolicy,7,NetAppBackupPolicy,6,,0,1,false,api=v1:projects.locations.backupPolicies; official-spec-fields-unmatched=3/8
 netapp.googleapis.com,netapp.googleapis.com/BackupVault,12,NetAppBackupVault,2,,0,10,false,api=v1:projects.locations.backupVaults; official-spec-fields-unmatched=3/4
@@ -1066,21 +1055,17 @@ policysimulator.googleapis.com,policysimulator.googleapis.com/OrgPolicyViolation
 policysimulator.googleapis.com,policysimulator.googleapis.com/Replay,11,,0,,0,11,false,api=v1:folders.locations.replays
 policysimulator.googleapis.com,policysimulator.googleapis.com/organizations.locations.replays,11,,0,,0,11,false,api=v1:organizations.locations.replays
 policysimulator.googleapis.com,policysimulator.googleapis.com/projects.locations.replays,11,,0,,0,11,false,api=v1:projects.locations.replays
-privateca.googleapis.com,privateca.googleapis.com/CaPool,55,PrivateCACAPool,41,,0,14,false,api=v1:projects.locations.caPools; official-spec-fields-unmatched=4/44
+privateca.googleapis.com,privateca.googleapis.com/CaPool,55,PrivateCACAPool,41,PrivateCACAPoolFields,10,4,false,api=v1:projects.locations.caPools; official-spec-fields-unmatched=4/44; ours-spec-fields-unmatched=1/11
 privateca.googleapis.com,privateca.googleapis.com/CaPoolCertificate,60,PrivateCACertificate,42,,0,18,false,api=v1:projects.locations.caPools.certificates; official-spec-fields-unmatched=7/48
 privateca.googleapis.com,privateca.googleapis.com/CaPoolCertificateAuthority,64,PrivateCACertificateAuthority,43,PrivateCACertificateAuthority,14,7,false,api=v1:projects.locations.caPools.certificateAuthorities; official-spec-fields-unmatched=5/47; ours-spec-fields-unmatched=5/60
-privateca.googleapis.com,privateca.googleapis.com/CertificateTemplate,44,PrivateCACertificateTemplate,33,,0,11,false,api=v1:projects.locations.certificateTemplates; official-spec-fields-unmatched=3/35
-privateca.googleapis.com,privateca.googleapis.com/PrivateCACAPoolFields,0,,0,PrivateCACAPoolFields,0,0,false,"outside-denominator; a field kind, backdateDuration and baseline name constraints of a CA pool Config Connector's PrivateCACAPool owns, written with caPools.patch (decision 37)"
-privateca.googleapis.com,privateca.googleapis.com/PrivateCACertificateTemplateFields,0,,0,PrivateCACertificateTemplateFields,0,0,false,"outside-denominator; a field kind, maximumLifetime and name constraints of a certificate template Config Connector's PrivateCACertificateTemplate owns, written with certificateTemplates.patch (decision 37)"
+privateca.googleapis.com,privateca.googleapis.com/CertificateTemplate,44,PrivateCACertificateTemplate,33,PrivateCACertificateTemplateFields,10,1,false,api=v1:projects.locations.certificateTemplates; official-spec-fields-unmatched=3/35; ours-spec-fields-unmatched=1/11
 privilegedaccessmanager.googleapis.com,privilegedaccessmanager.googleapis.com/Entitlement,14,PrivilegedAccessManagerEntitlement,11,,0,3,false,api=v1:google.cloud.privilegedaccessmanager.v1.PrivilegedAccessManager.CreateEntitlement; official-spec-fields-unmatched=7/17
 privilegedaccessmanager.googleapis.com,privilegedaccessmanager.googleapis.com/Grant,4,,0,,0,4,false,api=v1:google.cloud.privilegedaccessmanager.v1.PrivilegedAccessManager.CreateGrant
 publicca.googleapis.com,publicca.googleapis.com/ExternalAccountKey,0,,0,,0,0,false,api=v1:projects.locations.externalAccountKeys
-pubsub.googleapis.com,pubsub.googleapis.com/PubSubSubscriptionFields,0,,0,PubSubSubscriptionFields,0,0,false,"outside-denominator; a field kind, messageTransforms, bigtableConfig and export fields of a subscription Config Connector's PubSubSubscription owns, written with subscriptions.patch (decision 37)"
-pubsub.googleapis.com,pubsub.googleapis.com/PubSubTopicFields,0,,0,PubSubTopicFields,0,0,false,"outside-denominator; a field kind, ingestionDataSourceSettings and messageTransforms of a topic Config Connector's PubSubTopic owns, written with topics.patch (decision 37)"
 pubsub.googleapis.com,pubsub.googleapis.com/Schema,5,PubSubSchema,3,,0,2,false,api=v1:projects.schemas; official-spec-fields-unmatched=2/4
 pubsub.googleapis.com,pubsub.googleapis.com/Snapshot,3,PubSubSnapshot,1,,0,2,false,api=v1:projects.snapshots; official-spec-fields-unmatched=4/5
-pubsub.googleapis.com,pubsub.googleapis.com/Subscription,55,PubSubSubscription,29,,0,26,false,api=v1:projects.subscriptions; official-spec-fields-unmatched=2/29
-pubsub.googleapis.com,pubsub.googleapis.com/Topic,48,PubSubTopic,8,,0,40,false,api=v1:projects.topics; official-spec-fields-unmatched=1/7
+pubsub.googleapis.com,pubsub.googleapis.com/Subscription,55,PubSubSubscription,29,PubSubSubscriptionFields,13,13,false,api=v1:projects.subscriptions; official-spec-fields-unmatched=2/29; ours-spec-fields-unmatched=1/14
+pubsub.googleapis.com,pubsub.googleapis.com/Topic,48,PubSubTopic,8,PubSubTopicFields,31,9,false,api=v1:projects.topics; official-spec-fields-unmatched=1/7; ours-spec-fields-unmatched=1/32
 pubsublite.googleapis.com,pubsublite.googleapis.com/AdminReservation,2,PubSubLiteReservation,2,,0,0,false,api=v1:admin.projects.locations.reservations; official-spec-fields-unmatched=3/4
 pubsublite.googleapis.com,pubsublite.googleapis.com/AdminSubscription,6,PubSubLiteSubscription,3,,0,3,false,api=v1:admin.projects.locations.subscriptions; official-spec-fields-unmatched=4/6
 pubsublite.googleapis.com,pubsublite.googleapis.com/AdminTopic,8,PubSubLiteTopic,7,,0,1,false,api=v1:admin.projects.locations.topics; official-spec-fields-unmatched=4/10
