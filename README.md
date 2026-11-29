@@ -127,7 +127,7 @@ Tier 1, 16 services, most covered attributes first:
 
 </details>
 
-<details><summary>Tier 3: 85 other services where something is covered</summary>
+<details><summary>Tier 3: 86 other services where something is covered</summary>
 
 | Tier | Category | Service | Coverage | Official | Ours beyond | Uncovered | Attributes | Paths | Terraform `google-beta` | Terraform `google` |
 | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
