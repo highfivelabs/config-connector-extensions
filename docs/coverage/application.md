@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 373 | 24523 | 42.4% | 1.6% | 56.0% |
+| Application | 549 | 373 | 24523 | 42.4% | 1.7% | 55.9% |
 
 By service:
 
@@ -25,7 +25,7 @@ By service:
 | application | `cloudbuild.googleapis.com` | 10 | 667 | 38.7% | 0.4% | 60.9% |
 | application | `run.googleapis.com` | 6 | 599 | 38.1% | 5.8% | 56.1% |
 | application | `discoveryengine.googleapis.com` | 27 | 573 | 59.2% | 0.0% | 40.8% |
-| application | `bigquery.googleapis.com` | 5 | 552 | 27.0% | 0.0% | 73.0% |
+| application | `bigquery.googleapis.com` | 5 | 552 | 27.0% | 2.2% | 70.8% |
 | application | `apigee.googleapis.com` | 55 | 478 | 16.9% | 1.0% | 82.0% |
 | application | `chronicle.googleapis.com` | 10 | 474 | 15.6% | 0.0% | 84.4% |
 | application | `dataflow.googleapis.com` | 7 | 409 | 1.5% | 0.0% | 98.5% |
@@ -96,7 +96,7 @@ What these numbers miss, for the application services:
 | 2 | [Cloud Storage bucket fields (soft delete, hierarchical namespace, encryption enforcement)](#2-cloud-storage-bucket-fields-soft-delete-hierarchical-namespace-encryption-enforcement) | A | field | 4 | M | 43 / 89 (47.2%) | in progress: PRs #13713 (`rpo`) and #15145 (encryption enforcement) on the Terraform-based kind, and #11533 (a direct controller), none merg... |
 | 3 | [Monitoring uptime checks and alert policies fields](#3-monitoring-uptime-checks-and-alert-policies-fields) | A | field | 2 | M | 20 / 117 (74.4%) | none found for these fields; `MonitoringAlertPolicy` has an opt-in direct controller on master |
 | 4 | [Artifact Registry repository fields (vulnerability scanning, platform logs)](#4-artifact-registry-repository-fields-vulnerability-scanning-platform-logs) | A | field | 1 | S | 3 / 47 (61.7%) | none: upstream's direct types generate `vulnerabilityScanningConfig` as unreachable and leave the others out; our `ArtifactRegistryRepositor... |
-| 5 | [BigQuery dataset fields (external catalog options, linked datasets, resource tags)](#5-bigquery-dataset-fields-external-catalog-options-linked-datasets-resource-tags) | A | field | 1 | S | 14 / 40 (65.0%) | master's direct `BigQueryDataset` (opt-in) has none of them; no pull request adds them. |
+| 5 | [BigQuery dataset fields (external catalog options, linked datasets, resource tags)](#5-bigquery-dataset-fields-external-catalog-options-linked-datasets-resource-tags) | A | field | 1 | S | 2 / 40 (65.0%) | master's direct `BigQueryDataset` (opt-in) has none of them; no pull request adds them. |
 | 6 | [Cloud Run job and worker pool template fields](#6-cloud-run-job-and-worker-pool-template-fields) | A | field | 1 | L | 90 / 254 (59.1%) | both kinds have opt-in direct controllers on master; not read further. |
 | 7 | [Cloud SQL instance fields](#7-cloud-sql-instance-fields) | A | field | 1 | L | 116 / 199 (41.7%) | in progress: PRs #14854, #7227, #14419, #14431 on the direct kind (design section 6.3, rank 4). |
 | 8 | [Cloud Run domain mappings](#8-cloud-run-domain-mappings) | C | whole | 0 | M | 32 / 32 (0.0%) | none: no kind on master or in a pull request. |
@@ -153,12 +153,12 @@ What these numbers miss, for the application services:
 
 - **Importance** A, **gap** field, **size** S, **modules** 1 (bigquery-dataset).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `bigquery.googleapis.com/Dataset`: 26 / 0 / 14 of 40; BigQueryDatasetAccess (alpha), BigQueryDataset
+  - `bigquery.googleapis.com/Dataset`: 26 / 12 / 2 of 40; BigQueryDatasetAccess (alpha), BigQueryDataset, BigQueryDataset (ours)
 - **Missing, whole resources:** `externalCatalogDatasetOptions`, `externalDatasetReference`, `linkedDatasetSource`, `defaultRoundingMode`, `resourceTags`.
 - **Missing, attributes that matter:** The measured list.
-  - uncovered in `bigquery.googleapis.com/Dataset` (measured): `access[].condition.description`, `access[].condition.expression`, `access[].condition.location`, `access[].condition.title`, `datasetReference.datasetId`, `datasetReference.projectId`, `defaultRoundingMode`, `externalCatalogDatasetOptions.defaultStorageLocationUri`, `externalCatalogDatasetOptions.parameters{}`, `externalDatasetReference.connection` and 4 more
+  - uncovered in `bigquery.googleapis.com/Dataset` (measured): `datasetReference.datasetId`, `datasetReference.projectId`
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-23): master's direct `BigQueryDataset` (opt-in) has none of them; no pull request adds them.
-- **Build:** A field kind (`BigQueryDatasetFields`) if Terraform's dataset update (a PUT of the whole dataset) can be shown to keep them, else wait; to be decided when the row is reached. Decided 2026-11-23: wait. Terraform's `google_bigquery_dataset` update (the default; read at the pin's fork) is a `datasets.update` PUT of the dataset built from its own schema, which has none of these fields, and BigQuery's update replaces the whole dataset: every Config Connector change would clear a field kind's fields (decision 11's case, not the partial one). `externalDatasetReference` and `linkedDatasetSource` are taken only at create, so they need a whole-object kind anyway. Built when a workload needs them: a whole-object `BigQueryDataset` of ours from master's opt-in direct controller (which updates with a field mask, `DatasetMetadataToUpdate`).
+- **Build:** A field kind (`BigQueryDatasetFields`) if Terraform's dataset update (a PUT of the whole dataset) can be shown to keep them, else wait; to be decided when the row is reached. Decided 2026-11-23: wait. Terraform's `google_bigquery_dataset` update (the default; read at the pin's fork) is a `datasets.update` PUT of the dataset built from its own schema, which has none of these fields, and BigQuery's update replaces the whole dataset: every Config Connector change would clear a field kind's fields (decision 11's case, not the partial one). `externalDatasetReference` and `linkedDatasetSource` are taken only at create, so they need a whole-object kind anyway. Built when a workload needs them: a whole-object `BigQueryDataset` of ours from master's opt-in direct controller (which updates with a field mask, `DatasetMetadataToUpdate`). Decision 39 replaces "wait": built 2026-11-29 (HFL-910), `BigQueryDataset` (`bigquery.gcp.hfl.dev/v1alpha1`), copied from master's opt-in direct controller onto the REST client (the Go veneer client has no field for four of them), with all five fields and an access entry's `condition`; one `datasets.patch` of what differs; mockgcp patch 0073; live pending. Not built: the output-only `tags`, `catalogSource`, `restrictions` and `linkedDatasetMetadata`.
 
 ### 6. Cloud Run job and worker pool template fields
 
@@ -213,6 +213,7 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | BigLakeCatalog | biglake.googleapis.com/Catalog | 0 | false |
 | BigLakeDatabase | biglake.googleapis.com/CatalogDatabase | 0 | false |
 | BigLakeTable | biglake.googleapis.com/CatalogDatabaseTable | 0 | false |
+| BigQueryDataset | bigquery.googleapis.com/Dataset | 12 | false |
 | ChronicleReferenceList | chronicle.googleapis.com/ReferenceList | 0 | false |
 | ChronicleRule | chronicle.googleapis.com/Rule | 0 | false |
 | CloudBuildConnection | cloudbuild.googleapis.com/Connection | 0 | false |
@@ -656,7 +657,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `biglake.googleapis.com/Catalog` | BigLakeCatalog (alpha) | BigLakeCatalog | 0 | 0 | 0 | 0 | - |
 | application | `biglake.googleapis.com/CatalogDatabase` | BigLakeDatabase (alpha) | BigLakeDatabase | 3 | 3 | 0 | 0 | - |
 | application | `biglake.googleapis.com/CatalogDatabaseTable` | BigLakeTable | BigLakeTable | 7 | 7 | 0 | 0 | - |
-| application | `bigquery.googleapis.com/Dataset` | BigQueryDatasetAccess (alpha), BigQueryDataset | - | 40 | 26 | 0 | 14 | 5 |
+| application | `bigquery.googleapis.com/Dataset` | BigQueryDatasetAccess (alpha), BigQueryDataset | BigQueryDataset | 40 | 26 | 12 | 2 | 5 |
 | application | `bigquery.googleapis.com/Job` | BigQueryJob | - | 254 | 58 | 0 | 196 | - |
 | application | `bigquery.googleapis.com/Routine` | BigQueryRoutine | - | 60 | 9 | 0 | 51 | - |
 | application | `bigquery.googleapis.com/RowAccessPolicy` | BigQueryRowAccessPolicy (alpha) | - | 6 | 2 | 0 | 4 | - |

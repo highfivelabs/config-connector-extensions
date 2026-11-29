@@ -172,7 +172,12 @@ items:
       dataset: every Config Connector change would clear a field kind's fields (decision 11's case, not the
       partial one). `externalDatasetReference` and `linkedDatasetSource` are taken only at create, so they need
       a whole-object kind anyway. Built when a workload needs them: a whole-object `BigQueryDataset` of ours from
-      master's opt-in direct controller (which updates with a field mask, `DatasetMetadataToUpdate`).
+      master's opt-in direct controller (which updates with a field mask, `DatasetMetadataToUpdate`). Decision 39
+      replaces "wait": built 2026-11-29 (HFL-910), `BigQueryDataset` (`bigquery.gcp.hfl.dev/v1alpha1`), copied from
+      master's opt-in direct controller onto the REST client (the Go veneer client has no field for four of them),
+      with all five fields and an access entry's `condition`; one `datasets.patch` of what differs; mockgcp patch
+      0073; live pending. Not built: the output-only `tags`, `catalogSource`, `restrictions` and
+      `linkedDatasetMetadata`.
   - title: Cloud Run job and worker pool template fields
     importance: A
     gap: field

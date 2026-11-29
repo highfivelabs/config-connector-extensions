@@ -1,0 +1,48 @@
+config-connector-extensions patch 0073: mockgcp's BigQuery datasets.patch keeps the fields it is not sent.
+
+For bigquery.gcp.hfl.dev BigQueryDataset (ours; application queue item 5),
+which patches only the fields that differ. The API's datasets.patch leaves
+a field the request does not set as it is; the fake kept only some of them,
+so a patch dropped the default encryption configuration, the default
+rounding mode, the external catalog dataset options and the resource tags.
+Now it keeps those too, and both datasets.patch and datasets.update keep
+externalDatasetReference and linkedDatasetSource, which the API takes only
+at insert. Upstream candidate: yes.
+
+diff --git a/mockgcp/mockbigquery/datasets.go b/mockgcp/mockbigquery/datasets.go
+index d6ce970d..8f4905f5 100644
+--- a/mockgcp/mockbigquery/datasets.go
++++ b/mockgcp/mockbigquery/datasets.go
+@@ -208,6 +208,9 @@ func (s *datasetsServer) UpdateDataset(ctx context.Context, req *pb.UpdateDatase
+ 		updated.IsCaseInsensitive = existing.IsCaseInsensitive
+ 	}
+ 	updated.Type = existing.Type
++	// Taken only at insert.
++	updated.ExternalDatasetReference = existing.ExternalDatasetReference
++	updated.LinkedDatasetSource = existing.LinkedDatasetSource
+ 	updated.SelfLink = PtrTo("https://bigquery.googleapis.com/bigquery/v2/" + name.String())
+ 
+ 	sortAccess(updated)
+@@ -278,6 +281,22 @@ func (s *datasetsServer) PatchDataset(ctx context.Context, req *pb.PatchDatasetR
+ 	if updated.Type == nil {
+ 		updated.Type = existing.Type
+ 	}
++	// A patch leaves the fields it does not set as they are, these too.
++	if updated.DefaultEncryptionConfiguration == nil {
++		updated.DefaultEncryptionConfiguration = existing.DefaultEncryptionConfiguration
++	}
++	if updated.DefaultRoundingMode == nil {
++		updated.DefaultRoundingMode = existing.DefaultRoundingMode
++	}
++	if updated.ExternalCatalogDatasetOptions == nil {
++		updated.ExternalCatalogDatasetOptions = existing.ExternalCatalogDatasetOptions
++	}
++	if updated.ResourceTags == nil {
++		updated.ResourceTags = existing.ResourceTags
++	}
++	// Taken only at insert.
++	updated.ExternalDatasetReference = existing.ExternalDatasetReference
++	updated.LinkedDatasetSource = existing.LinkedDatasetSource
+ 	updated.SelfLink = PtrTo("https://bigquery.googleapis.com/bigquery/v2/" + name.String())
+ 
+ 	if len(updated.Access) == 0 {
