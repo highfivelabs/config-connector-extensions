@@ -301,6 +301,8 @@ func (c *Cloud) create(req *http.Request, k *discokind.Kind, coll string) (*http
 		id, _ = body["name"].(string)
 	case k.IDParam != "":
 		id = req.URL.Query().Get(k.IDParam)
+	case k.IDInBody:
+		id, _ = body["name"].(string)
 	case k.NameInBody:
 		// No ID parameter: the ID is the last segment of the body's name.
 		if got, _ := body["name"].(string); strings.HasPrefix(got, coll+"/") {
@@ -365,8 +367,9 @@ func newObject(k *discokind.Kind, name, id string, body map[string]any) map[stri
 		body[f] = v
 	}
 	body["name"] = name
-	if k.InsertStyle {
-		// Compute Engine: name is the ID; the URL is selfLink.
+	if k.InsertStyle || k.IDInBody {
+		// Compute Engine: name is the ID; the URL is selfLink. Apigee's
+		// environment references: name is the ID the create took.
 		body["name"] = id
 	}
 	for _, f := range k.Output {
