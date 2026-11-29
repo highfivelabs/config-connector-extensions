@@ -24,7 +24,7 @@ baremetalsolution.googleapis.com,4,0,0,76,0,0,76,0.0,0.0,100.0
 batch.googleapis.com,1,1,0,97,86,0,11,88.7,0.0,11.3
 beyondcorp.googleapis.com,2,0,0,31,0,0,31,0.0,0.0,100.0
 biglake.googleapis.com,3,3,0,10,10,0,0,100.0,0.0,0.0
-bigquery.googleapis.com,5,5,0,552,149,0,403,27.0,0.0,73.0
+bigquery.googleapis.com,5,5,0,552,149,12,391,27.0,2.2,70.8
 bigqueryconnection.googleapis.com,1,1,0,46,16,0,30,34.8,0.0,65.2
 bigquerydatapolicy.googleapis.com,1,1,0,9,4,0,5,44.4,0.0,55.6
 bigquerydatatransfer.googleapis.com,2,2,0,46,34,0,12,73.9,0.0,26.1

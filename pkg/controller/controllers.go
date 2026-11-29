@@ -48,6 +48,7 @@ import (
 	apigeev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/apigee/v1beta1"
 	artifactregistryv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/artifactregistry/v1beta1"
 	assetv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/asset/v1beta1"
+	bigqueryv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/bigquery/v1alpha1"
 	chroniclev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/chronicle/v1alpha1"
 	chroniclev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/chronicle/v1beta1"
 	computev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1alpha1"
@@ -83,6 +84,7 @@ import (
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/apigee"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/artifactregistry"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/asset"
+	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/bigquery"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/chronicle"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/compute"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/container"
@@ -138,6 +140,7 @@ var Kinds = []kind{
 	{gvk: runv1beta1.RunServiceGVK, crdName: "runservices.run.gcp.hfl.dev", model: run.NewRunServiceModel, labels: slotguard.Spec},
 	{gvk: runv1beta1.RunWorkerPoolGVK, crdName: "runworkerpools.run.gcp.hfl.dev", model: run.NewWorkerPoolModel, labels: slotguard.Spec},
 	{gvk: runv1alpha1.RunJobGVK, crdName: "runjobs.run.gcp.hfl.dev", model: run.NewRunJobModel, labels: slotguard.Metadata},
+	{gvk: bigqueryv1alpha1.BigQueryDatasetGVK, crdName: "bigquerydatasets.bigquery.gcp.hfl.dev", model: bigquery.NewDatasetModel, labels: slotguard.Metadata},
 	{gvk: computev1beta1.ComputeRegionNetworkEndpointGVK, crdName: "computeregionnetworkendpoints.compute.gcp.hfl.dev", model: compute.NewRegionNetworkEndpointModel},
 	{gvk: computev1beta1.ComputeNetworkEndpointGVK, crdName: "computenetworkendpoints.compute.gcp.hfl.dev", model: compute.NewComputeNetworkEndpointModel},
 	{gvk: computev1beta1.ComputeAutoscalerGVK, crdName: "computeautoscalers.compute.gcp.hfl.dev", model: compute.NewComputeAutoscalerModel},
@@ -245,6 +248,7 @@ func AddToScheme(scheme *runtime.Scheme) error {
 		containerv1beta1.AddToScheme,
 		accesscontextmanagerv1beta1.AddToScheme,
 		pubsubv1alpha1.AddToScheme,
+		bigqueryv1alpha1.AddToScheme,
 		storagev1alpha1.AddToScheme,
 		monitoringv1alpha1.AddToScheme,
 	} {
