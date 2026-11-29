@@ -384,6 +384,15 @@ holds only CRDs: by default the `sql`, `iam`, `resourcemanager` and
   exist (any name is kept), a GPU's quota, or an execution (it runs
   none). Its protos lack `volumeMounts[].subPath`, which `RunJob` does not
   build for that reason.
+- **BigQuery datasets in mockgcp** (`BigQueryDataset`, ours). Patch 0073:
+  `datasets.patch` keeps the default encryption configuration, rounding
+  mode, external catalog options and resource tags when the request leaves
+  them unset (it dropped them), and patch and update keep
+  `externalDatasetReference` and `linkedDatasetSource`, taken only at
+  insert. It does not show: the access entries the real API adds, an IAM
+  condition's checks (any expression is kept), a tag key or value that
+  must exist, a source dataset or connection that must exist, or a linked
+  dataset's read-only behaviour.
 - **Cloud Run worker pools in mockgcp** (`RunWorkerPool`, ours, unpatched).
   `workerPools.patch` honours an update mask. Its worker pool template
   protos lack `gpuZonalRedundancyDisabled` and `volumeMounts[].subPath`

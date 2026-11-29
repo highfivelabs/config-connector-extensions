@@ -833,7 +833,7 @@ if [[ "${E2E_VERTEX_AI:-}" == true ]]; then
   done
 fi
 
-# BigQuery datasets (the IAMMember test's), by the run's name with its
+# BigQuery datasets (the IAMMember and BigQueryDataset tests'), by the run's name with its
 # dashes as underscores (a dataset ID takes no dashes), their tables with
 # them, only where the live-test account has BigQuery
 # (E2E_BIGQUERY_ADMIN=true); without it the test does not run live.

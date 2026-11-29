@@ -219,6 +219,7 @@ patches:
   - {file: patches/k8s-config-connector/0067-mockgcp-monitoring-alert-policy-alert-strategy.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0068-mockgcp-artifactregistry-vulnerability-scanning-config.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0069-mockgcp-run-job-update-replaces-the-job.patch, pin: k8s-config-connector, upstream_candidate: "yes, with the golden logs of Config Connector's RunJob fixtures updated"}
+  - {file: patches/k8s-config-connector/0073-mockgcp-bigquery-dataset-fields.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0036-mockgcp-spanner-instance-config-labels.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0035-mockgcp-dns-response-policy-rules.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
 
@@ -699,6 +700,14 @@ copied:
     from: {pin: k8s-config-connector, paths: [pkg/controller/direct/run/runjob_controller.go]}
   - here: [pkg/controller/direct/run/runjob_mapper.go]
     from: {pin: k8s-config-connector, paths: [pkg/controller/direct/run/mapper.generated.go]}
+  - here: [apis/bigquery/v1alpha1/groupversion_info.go]
+    from: {pin: k8s-config-connector, paths: [apis/bigquery/v1beta1/groupversion_info.go]}
+  - here: [apis/bigquery/v1alpha1/bigquerydataset_types.go]
+    from: {pin: k8s-config-connector, paths: [apis/bigquery/v1beta1/bigquerydataset_types.go, apis/bigquery/v1beta1/types.generated.go]}
+  - here: [apis/bigquery/v1alpha1/bigquerydataset_identity.go]
+    from: {pin: k8s-config-connector, paths: [apis/bigquery/v1beta1/bigquerydataset_identity.go]}
+  - here: [pkg/controller/direct/bigquery/bigquerydataset_controller.go]
+    from: {pin: k8s-config-connector, paths: [pkg/controller/direct/bigquerydataset/bigquerydataset_controller.go, pkg/controller/direct/bigquerydataset/utils.go]}
   - here:
       - apis/iam/v1beta1/iambinding_types.go
       - apis/iam/v1beta1/iambinding_identity.go

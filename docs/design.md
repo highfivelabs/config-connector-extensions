@@ -2538,6 +2538,19 @@ change would clear a field kind's fields; two of them
 (`externalDatasetReference`, `linkedDatasetSource`) are taken only at
 create. Built when a workload needs them, as a whole-object
 `BigQueryDataset` of ours from master's opt-in direct controller.
+Decision 39 replaced "wait": built 2026-11-29 (HFL-910) as
+`BigQueryDataset` (`bigquery.gcp.hfl.dev/v1alpha1`, decision 27), with
+all five fields and an access entry's `condition`. Upstream read again
+first (read-only): master at the pin has the opt-in direct controller on
+`cloud.google.com/go/bigquery`, whose `DatasetMetadata` has no field for
+`externalCatalogDatasetOptions`, `linkedDatasetSource`,
+`defaultRoundingMode` or `resourceTags`, and no open pull request adds
+them. So ours keeps that controller's shape on the REST client
+(`google.golang.org/api/bigquery/v2`), with a mapper written here on the
+API's names, and patches only the fields that differ
+(`datasets.patch`; a `datasets.update` of the dataset as read when a
+label is removed). mockgcp patch 0073; live pending
+(`docs/kinds/BigQueryDataset.md`).
 
 Row 6 (Cloud Run jobs), measured by hand: the really missing fields are
 `labels` and `template.labels` (Config Connector's service mapping

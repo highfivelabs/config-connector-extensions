@@ -127,6 +127,13 @@ has been released yet; each release moves its entries out of
 
 ### Added
 
+- **`BigQueryDataset`** (`bigquery.gcp.hfl.dev/v1alpha1`, ours): a BigQuery
+  dataset with the fields Config Connector's `BigQueryDataset` lacks:
+  `externalCatalogDatasetOptions`, `externalDatasetReference` (a federated
+  dataset), `linkedDatasetSource` (a linked dataset), `defaultRoundingMode`,
+  `resourceTags` and an access entry's `condition`
+  (`docs/kinds/BigQueryDataset.md`). The application queue's row 5.
+
 - **`RunWorkerPool`** (`run.gcp.hfl.dev/v1beta1`): a stable Cloud Run
   worker pool, where Config Connector's `RunWorkerPool` is alpha only, with
   the revision template's `labels` and `binaryAuthorization.policy`

@@ -527,6 +527,17 @@ carries a run ID. It shows the server defaults the real API gives a job
 beyond mockgcp's, whether it takes a gRPC startup probe on a job's
 container, and whether it keeps `maxRetries` 0.
 
+`BigQueryDataset` (package `bigquery`, 2026-11-29, live pending): `task
+test-live PROJECT=$GCP_PROJECT KINDS=bigquery` with `E2E_BIGQUERY_ADMIN=true`
+makes two empty datasets (free without tables) and deletes them; it skips
+without that variable, as `IAMMember`'s BigQuery case does, and needs the
+same BigQuery role. The resource tags and the federated dataset run only in
+the fake cloud (a tag key in the organization, a connection to an external
+catalog). The sweeper deletes datasets whose ID carries the run ID with
+underscores. It shows the entries the API adds to `access`, whether it
+takes a conditional entry on a special group, and catalog options on an
+ordinary dataset.
+
 `RunWorkerPool` (package `run`, 2026-11-23, live pending): `task
 test-live PROJECT=$GCP_PROJECT KINDS=run LIVE_RUN=TestRunWorkerPool` makes
 two worker pools scaled to no instances (free) on Cloud Run's public sample
