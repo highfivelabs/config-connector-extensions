@@ -2611,6 +2611,23 @@ Run v1, so it needs a fake of our own, and a live run needs a domain
 verified for the live-test account; no tracked module creates one and the
 feature is in preview. Built when a workload asks, the domain first.
 
+Row 2 again (2026-11-29, HFL-910), under decision 39 (never wait):
+`StorageBucketFields` (`storage.gcp.hfl.dev/v1alpha1`, a field kind) owns
+`rpo` and the three encryption enforcement configs, the fields of the
+still-open pull requests #13713 and #15145 (read 2026-11-29, heads
+`de307ee2` and `0db38f4d`), with their mockgcp changes in patch 0071.
+Terraform's bucket update never sends `rpo`; `encryption` is the partial
+case when Config Connector's `StorageBucket` has a `kmsKeyRef`, and a fight
+when it has none (Terraform's `encryption` is not computed, so it nulls an
+encryption object it did not write on every resync), so ours refuses
+encryption there. Delete turns turbo replication off and leaves the
+enforcement configs (lifting a restriction unasked is the worse failure).
+Decided with a review agent (HFL-910's rule for questions). Fake tested;
+live pending (`docs/kinds/StorageBucketFields.md`). Still not built:
+`hierarchicalNamespace` and `objectRetention` (insert only),
+`sizeAboveBytes` and `sizeBelowBytes`, and `softDeletePolicy.hardDeletePause`
+(the Go client has it at v0.310.0, mockgcp's protos do not).
+
 ### 6.8 Serving what `master` has and no release has (proposed 2026-11-24)
 
 Decision 39 says our build serves what Config Connector has merged on

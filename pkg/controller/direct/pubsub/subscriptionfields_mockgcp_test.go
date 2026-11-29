@@ -382,12 +382,22 @@ func TestPubSubSubscriptionFields(t *testing.T) {
 		}
 		env.WaitGone(bt)
 
+		// useTableSchema, from Config Connector pull request #13712, is set
+		// beside the service account, and goes the same partial way.
+		update(t, "bq", func(o *krm.PubSubSubscriptionFields) {
+			o.Spec.BigqueryConfig.UseTableSchema = mockenv.Ptr(true)
+		})
+		settle(t, "bq", bq, func(got *api.Subscription) bool {
+			return got.BigqueryConfig.UseTableSchema && got.BigqueryConfig.ServiceAccountEmail == writer && got.BigqueryConfig.DropUnknownFields
+		})
+		resyncWritesNothing(t, "bq", bq)
+
 		if err := env.Kube.Delete(env.Ctx, o); err != nil {
 			t.Fatal(err)
 		}
 		env.WaitGone(o)
-		if got := get(t, bq).BigqueryConfig; got == nil || got.ServiceAccountEmail != "" || got.Table != table {
-			t.Errorf("after delete the export is %+v, want its table and no service account", got)
+		if got := get(t, bq).BigqueryConfig; got == nil || got.ServiceAccountEmail != "" || got.UseTableSchema || got.Table != table {
+			t.Errorf("after delete the export is %+v, want its table, no service account and not the table's schema", got)
 		}
 	})
 

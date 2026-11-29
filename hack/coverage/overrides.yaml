@@ -157,6 +157,25 @@ kinds:
   StorageAnywhereCache: [storage.googleapis.com/AnywhereCach]
   StorageRapidCache: [storage.googleapis.com/RapidCach]
   APIQuotaPreference: [cloudquotas.googleapis.com/QuotaPreference]
+  # Field kinds (decision 37): each owns fields of the resource Config
+  # Connector's kind owns, so its spec counts against that resource; its
+  # resourceRef matches no attribute.
+  KMSCryptoKeyFields: [cloudkms.googleapis.com/KeyRingCryptoKey]
+  ContainerClusterFields: [container.googleapis.com/Cluster]
+  ContainerNodePoolFields: [container.googleapis.com/ClusterNodePool]
+  ComputeServiceAttachmentFields: [compute.googleapis.com/ServiceAttachment]
+  LoggingLogBucketFields: [logging.googleapis.com/BillingAccountLocationBucket, logging.googleapis.com/Bucket, logging.googleapis.com/FolderLocationBucket, logging.googleapis.com/LocationBucket, logging.googleapis.com/OrganizationLocationBucket]
+  ComputeNetworkFields: [compute.googleapis.com/Network]
+  ComputeSubnetworkFields: [compute.googleapis.com/Subnetwork]
+  PubSubTopicFields: [pubsub.googleapis.com/Topic]
+  PubSubSubscriptionFields: [pubsub.googleapis.com/Subscription]
+  MonitoringUptimeCheckConfigFields: [monitoring.googleapis.com/UptimeCheckConfig]
+  MonitoringAlertPolicyFields: [monitoring.googleapis.com/AlertPolicy]
+  DNSPolicyFields: [dns.googleapis.com/Policy]
+  ComputeSecurityPolicyFields: [compute.googleapis.com/SecurityPolicy]
+  PrivateCACAPoolFields: [privateca.googleapis.com/CaPool]
+  PrivateCACertificateTemplateFields: [privateca.googleapis.com/CertificateTemplate]
+  StorageBucketFields: [storage.googleapis.com/Bucket]
 
 # Kinds that are not an API resource with a create method (IAM policy
 # attachments, associations), with the reason.
@@ -167,21 +186,6 @@ no_resource:
   ProjectDefaultServiceAccounts: what a project does to its default service accounts, written with serviceAccounts.delete, disable and the project's setIamPolicy (no create method)
   ComputeRegionNetworkEndpoint: an endpoint of a regional network endpoint group, written with regionNetworkEndpointGroups.attachNetworkEndpoints
   ComputeRouterRoutePolicy: a route policy of a Cloud Router, written with routers.patchRoutePolicy
-  KMSCryptoKeyFields: a field kind, the keyAccessJustificationsPolicy of a key Config Connector's KMSCryptoKey owns, written with cryptoKeys.patch (decision 37)
-  ContainerClusterFields: a field kind, fields of a cluster Config Connector's ContainerCluster owns, written with clusters.update (decision 37)
-  ContainerNodePoolFields: a field kind, kubelet fields of a node pool Config Connector's ContainerNodePool owns, written with nodePools.update (decision 37)
-  ComputeServiceAttachmentFields: a field kind, reconcileConnections and propagatedConnectionLimit of a service attachment Config Connector's ComputeServiceAttachment owns, written with serviceAttachments.patch (decision 37)
-  LoggingLogBucketFields: a field kind, indexConfigs, restrictedFields and cmekSettings of a log bucket Config Connector's LoggingLogBucket owns, written with buckets.patch (decision 37)
-  ComputeNetworkFields: a field kind, the BGP best path selection of a network Config Connector's ComputeNetwork owns, written with networks.patch (decision 37)
-  ComputeSubnetworkFields: a field kind, allowSubnetCidrRoutesOverlap of a subnet Config Connector's ComputeSubnetwork owns, written with subnetworks.patch (decision 37)
-  PubSubTopicFields: a field kind, ingestionDataSourceSettings and messageTransforms of a topic Config Connector's PubSubTopic owns, written with topics.patch (decision 37)
-  PubSubSubscriptionFields: a field kind, messageTransforms, bigtableConfig and export fields of a subscription Config Connector's PubSubSubscription owns, written with subscriptions.patch (decision 37)
-  MonitoringUptimeCheckConfigFields: a field kind, userLabels and HTTP check fields of an uptime check Config Connector's MonitoringUptimeCheckConfig owns, written with uptimeCheckConfigs.patch (decision 37)
-  MonitoringAlertPolicyFields: a field kind, the documentation's subject and links and the notification prompts of an alert policy Config Connector's MonitoringAlertPolicy owns, written with alertPolicies.patch (decision 37)
-  DNSPolicyFields: a field kind, dns64Config of a DNS server policy Config Connector's DNSPolicy owns, written with policies.patch (decision 37)
-  ComputeSecurityPolicyFields: a field kind, Adaptive Protection threshold configs and the request body inspection size of a security policy Config Connector's ComputeSecurityPolicy owns, written with securityPolicies.patch (decision 37)
-  PrivateCACAPoolFields: a field kind, backdateDuration and baseline name constraints of a CA pool Config Connector's PrivateCACAPool owns, written with caPools.patch (decision 37)
-  PrivateCACertificateTemplateFields: a field kind, maximumLifetime and name constraints of a certificate template Config Connector's PrivateCACertificateTemplate owns, written with certificateTemplates.patch (decision 37)
   DiscoveryEngineCmekConfig: a Vertex AI Search CMEK config, made and changed with cmekConfigs.patch (no create method)
   LoggingSettings: the Log Router settings of an organization or folder, written with updateSettings (they always exist)
   SecretManagerSecretVersion: a secret version, written with secrets.addVersion

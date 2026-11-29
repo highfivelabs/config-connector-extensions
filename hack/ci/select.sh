@@ -58,10 +58,11 @@ classify() {
   esac
 }
 
-# pkgs GROUP: the group's Go packages that exist.
+# pkgs GROUP: the group's Go packages that exist. hack/coverage is a
+# module of its own, so its tests run apart (run_groups).
 pkgs() {
   local d
-  if [[ "$1" == coverage ]]; then echo ./hack/coverage/...; return; fi
+  if [[ "$1" == coverage ]]; then return; fi
   for d in "apis/$1" "pkg/controller/direct/$1"; do
     [[ -d "$d" ]] && echo "./$d/..."
   done
@@ -110,6 +111,12 @@ run_groups() {
     echo "select.sh: the tests of $*: $all"
     task test:pkgs PKGS="$all"
   fi
+  for g in "$@"; do
+    if [[ "$g" == coverage ]]; then
+      echo "select.sh: the tests of coverage: hack/coverage (its own module)"
+      (cd hack/coverage && go test ./... -count=1)
+    fi
+  done
 }
 
 case "${1:-}" in

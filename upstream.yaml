@@ -29,6 +29,11 @@ pull_requests:
     read_on: "2026-11-07"
     role: watched
     for: upstream's direct SQLUser; not adequate while databaseRoles is commented out
+  - ref: GoogleCloudPlatform/k8s-config-connector#13712
+    head: 93c7e2edde9b98e268fd8e0d99630cad3090dd2d
+    read_on: "2026-11-29"
+    role: watched
+    for: PubSubSubscription bigqueryConfig.useTableSchema; PubSubSubscriptionFields owns it until a release carries it (retire then)
   - ref: GoogleCloudPlatform/k8s-config-connector#12553
     head: 9611a6de02e08aca9a624affaf59bc104d1cb88f
     read_on: "2026-11-07"
@@ -69,6 +74,16 @@ pull_requests:
     read_on: "2026-11-08"
     role: copied
     for: ArtifactRegistryRepository with customRepository
+  - ref: GoogleCloudPlatform/k8s-config-connector#13713
+    head: de307ee20702d46897ec479c2762712953e3e55a
+    read_on: "2026-11-29"
+    role: copied
+    for: StorageBucketFields rpo (field name and values) and its mockgcp change in patch 0071
+  - ref: GoogleCloudPlatform/k8s-config-connector#15145
+    head: 0db38f4d5d611630d7ec8d5ef29df8dcd7821622
+    read_on: "2026-11-29"
+    role: copied
+    for: StorageBucketFields encryption enforcement configs (field names and values) and its mockgcp change in patch 0071
   - ref: GoogleCloudPlatform/k8s-config-connector#14202
     head: 2fe675c285623d7de638513ba9862f69a7679c77
     read_on: "2026-11-23"
@@ -220,6 +235,7 @@ patches:
   - {file: patches/k8s-config-connector/0068-mockgcp-artifactregistry-vulnerability-scanning-config.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0069-mockgcp-run-job-update-replaces-the-job.patch, pin: k8s-config-connector, upstream_candidate: "yes, with the golden logs of Config Connector's RunJob fixtures updated"}
   - {file: patches/k8s-config-connector/0070-mockgcp-container-cluster-dns-and-default-kubelet-updates.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
+  - {file: patches/k8s-config-connector/0071-mockgcp-storage-bucket-rpo-and-encryption-enforcement.patch, pin: k8s-config-connector, upstream_candidate: "yes (both pull requests carry it)"}
   - {file: patches/k8s-config-connector/0073-mockgcp-bigquery-dataset-fields.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0036-mockgcp-spanner-instance-config-labels.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0035-mockgcp-dns-response-policy-rules.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
@@ -320,6 +336,10 @@ copied:
     from: {pin: k8s-config-connector, paths: [pkg/controller/direct/compute/computefirewallpolicyrule_controller.go, pkg/controller/direct/compute/computefirewallpolicyrule_mapper.go, pkg/controller/direct/compute/firewallpolicyrule_resolverefs.go]}
   - here: [apis/compute/v1alpha1/computeregionsecuritypolicyrule_types.go]
     from: {pin: k8s-config-connector, paths: [apis/compute/v1beta1/computesecuritypolicy_types.go, apis/compute/v1beta1/types.generated.go]}
+  - here: [apis/storage/v1alpha1/groupversion_info.go]
+    from: {pin: k8s-config-connector, paths: [apis/storage/v1alpha1/groupversion_info.go]}
+  - here: [apis/storage/v1alpha1/storagebucketfields_types.go]
+    from: {pr: GoogleCloudPlatform/k8s-config-connector#13713, paths: [apis/storage/v1beta1/storagebucket_types.go]}
   - here: [apis/pubsub/v1alpha1/groupversion_info.go]
     from: {pin: k8s-config-connector, paths: [apis/pubsub/v1beta1/groupversion_info.go]}
   - here: [apis/pubsub/v1alpha1/pubsubtopicfields_types.go]

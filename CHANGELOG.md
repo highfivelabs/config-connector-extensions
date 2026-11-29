@@ -134,6 +134,14 @@ has been released yet; each release moves its entries out of
   `resourceTags` and an access entry's `condition`
   (`docs/kinds/BigQueryDataset.md`). The application queue's row 5.
 
+- **`PubSubSubscriptionFields` takes a BigQuery export's
+  `useTableSchema`**, which Config Connector's `PubSubSubscription` gains
+  only in open pull request #13712 (sent with the export as read, like
+  `serviceAccountEmail`), and **both Pub/Sub field kinds take the
+  `aiInference` transform** (a Vertex AI endpoint, with its service
+  account and unstructured inference parameters) beside `javascriptUdf`
+  (HFL-910, the application queue's first row).
+
 - **`RunWorkerPool`** (`run.gcp.hfl.dev/v1beta1`): a stable Cloud Run
   worker pool, where Config Connector's `RunWorkerPool` is alpha only, with
   the revision template's `labels` and `binaryAuthorization.policy`
@@ -170,6 +178,15 @@ has been released yet; each release moves its entries out of
   `MonitoringUptimeCheckConfig` owns, and only those
   (`docs/kinds/MonitoringUptimeCheckConfigFields.md`). Application queue
   row 3, its uptime check half.
+
+- **`StorageBucketFields`** (`storage.gcp.hfl.dev/v1alpha1`, a field kind,
+  in a new version of our storage group): sets `rpo` (turbo replication)
+  and the encryption enforcement configs (Google-managed,
+  customer-managed, customer-supplied) on a bucket Config Connector's
+  `StorageBucket` owns, and only those; the fields of the open upstream
+  pull requests #13713 and #15145 (`docs/kinds/StorageBucketFields.md`).
+  Encryption is refused on a `StorageBucket` with no `kmsKeyRef`, whose
+  Terraform update would clear it. Application queue row 2.
 
 - **`PubSubSubscriptionFields`** (`pubsub.gcp.hfl.dev/v1alpha1`, a field
   kind): sets `messageTransforms` (JavaScript UDFs), `bigtableConfig` (an

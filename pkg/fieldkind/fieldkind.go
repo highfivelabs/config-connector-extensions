@@ -47,6 +47,13 @@ func NotFoundError(kind, resource string) error {
 // status.externalRef, which it writes on its first successful reconcile, or
 // from spec.resourceRef.external.
 func CheckSoleOwner(ctx context.Context, reader client.Reader, gvk schema.GroupVersionKind, obj client.Object, external string) error {
+	return CheckSoleOwnerBy(ctx, reader, gvk, obj, external, sameResource)
+}
+
+// CheckSoleOwnerBy is CheckSoleOwner with the kind's own test of whether
+// two references name the same resource (a bucket, whose name is global,
+// is the same whatever project or form its reference gives).
+func CheckSoleOwnerBy(ctx context.Context, reader client.Reader, gvk schema.GroupVersionKind, obj client.Object, external string, same func(a, b string) bool) error {
 	list := &unstructured.UnstructuredList{}
 	list.SetGroupVersionKind(gvk.GroupVersion().WithKind(gvk.Kind + "List"))
 	if err := reader.List(ctx, list, client.InNamespace(obj.GetNamespace())); err != nil {
@@ -61,7 +68,7 @@ func CheckSoleOwner(ctx context.Context, reader client.Reader, gvk schema.GroupV
 		if ref == "" {
 			ref, _, _ = unstructured.NestedString(u.Object, "spec", "resourceRef", "external")
 		}
-		if sameResource(ref, external) && older(&u, obj) {
+		if same(ref, external) && older(&u, obj) {
 			owners = append(owners, u)
 		}
 	}
