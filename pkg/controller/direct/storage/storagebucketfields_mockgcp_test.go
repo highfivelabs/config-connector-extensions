@@ -190,7 +190,11 @@ func TestStorageBucketFields(t *testing.T) {
 				GoogleManagedEncryptionEnforcementConfig:    &hflstoragev1alpha1.EncryptionEnforcementConfig{RestrictionMode: mockenv.Ptr("NotRestricted")},
 			}
 		})
-		settle(t, "fields", func(b *api.Bucket) bool { return csek(b) == "FullyRestricted" && gmek(b) == "NotRestricted" })
+		// NotRestricted is what a config the API leaves out means, so the
+		// controller sends it only over another mode.
+		settle(t, "fields", func(b *api.Bucket) bool {
+			return csek(b) == "FullyRestricted" && (gmek(b) == "" || gmek(b) == "NotRestricted")
+		})
 		got := get(t)
 		if got.Rpo != "ASYNC_TURBO" {
 			t.Errorf("setting encryption changed rpo to %q", got.Rpo)
@@ -204,8 +208,10 @@ func TestStorageBucketFields(t *testing.T) {
 	t.Run("Terraform's patch of other fields keeps them", func(t *testing.T) {
 		// What Config Connector's StorageBucket (Terraform) sends when its
 		// labels change: those fields, never rpo or encryption.
-		labels := mockenv.Labels()
-		labels["changed-by"] = "config-connector"
+		labels := map[string]string{"changed-by": "config-connector"}
+		for k, v := range mockenv.Labels() {
+			labels[k] = v
+		}
 		if _, err := gcs.Buckets.Patch(name, &api.Bucket{Labels: labels}).Context(env.Ctx).Do(); err != nil {
 			t.Fatal(err)
 		}
@@ -245,6 +251,7 @@ func TestStorageBucketFields(t *testing.T) {
 		nokey.SetGroupVersionKind(storagev1beta1.StorageBucketGVK)
 		nokey.SetNamespace(namespace)
 		nokey.SetName("no-key")
+		nokey.SetAnnotations(map[string]string{"cnrm.cloud.google.com/project-id": mockenv.Project})
 		if err := env.Kube.Create(env.Ctx, nokey); err != nil {
 			t.Fatal(err)
 		}
