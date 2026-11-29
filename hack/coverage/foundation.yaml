@@ -437,7 +437,19 @@ items:
     attributes: >-
       The measured lists. The generator maps Terraform's renames (`nodeConfig` for `config`, `clusterAutoscaling`
       for `autoscaling`, `enableShieldedNodes` for `shieldedNodes.enabled`, a node pool's fields counted against
-      the cluster's `nodePools[]` too); what is left is real or in nested names it cannot match.
+      the cluster's `nodePools[]` too); what is left is real or in nested names it cannot match. Split 2026-11-28
+      (HFL-908): 36 of the 526 paths were Terraform's names, now aliases (the maintenance window, exclusions and
+      recurring window; `componentConfig.enableComponents`; the authorized networks, global access and private
+      endpoint subnet under `controlPlaneEndpointsConfig`; the deprecated `clusterIpv4Cidr` and
+      `servicesIpv4Cidr`; a node config's boot disk key, logging variant, resource manager tags and registry host
+      secrets; consumption metering). The 489 paths left are 313 distinct fields: a node config's fields count
+      three times (the cluster's `nodeConfig`, its `nodePools[].config` and the node pool's `config`). Of those,
+      `nodePoolAutoConfig.nodeKubeletConfig` and `nodePoolDefaults.nodeConfigDefaults.nodeKubeletConfig` (87)
+      are the shared `NodeKubeletConfig` message, where the API takes only the read-only port; `conditions[]`,
+      `maintenancePolicy.resourceVersion`, `parent`, `projectId` and `zone` are server-set or path fields; and
+      `authenticatorGroupsConfig.enabled` and `masterAuthorizedNetworksConfig.enabled` are set by the presence
+      of Config Connector's block. Our field kinds' fields are real but not counted (they sit outside the
+      denominator; HFL-914 counts them): 73 more paths with them.
     upstream: >-
       active. Open PRs: #14187 (`kubeletConfig.allowedUnsafeSysctls`, node pool and cluster, 2026-11-08), #14182
       (`ContainerNodePool` `spec.autoscaling.enabled`), #14193 (maintenance exclusion `EndTimeBehavior`), #8135
@@ -458,7 +470,21 @@ items:
       `advancedMachineFeatures.performanceMonitoringUnit` (set when the node pool is made, which a field kind
       never does; they need our own node pool kind, which this item says not to build); and the cluster's
       `controlPlaneDiskEncryptionKey`, maintenance exclusion `endTimeBehavior` and Managed Lustre CSI add-on,
-      which have upstream pull requests (#8135, #14193, #12906).
+      which have upstream pull requests (#8135, #14193, #12906). Built 2026-11-28 on `ContainerClusterFields`
+      (HFL-908; decision 39 replaces the wait: build now, retire when upstream releases), the cluster fields the
+      Fabric modules set that the API changes in place: `addonsConfig`'s `rayOperatorConfig`,
+      `highScaleCheckpointingConfig` and `lustreCsiDriverConfig` (`enabled`, `enableLegacyLustrePort`; #12906
+      watched), `nodePoolDefaults.nodeConfigDefaults.nodeKubeletConfig.insecureKubeletReadonlyPortEnabled`,
+      `masterAuthorizedNetworksConfig.privateEndpointEnforcementEnabled` and
+      `networkConfig.dnsConfig.additiveVpcScopeDnsDomain` (the last two sent inside the cluster's own config,
+      the partial case); fake tested (patch 0070), live pending. Next (decided 2026-11-28 with a reviewer: extend
+      `ContainerNodePoolFields`, not patches to Config Connector's Terraform kinds, which never reach the
+      controller users run): `linuxNodeConfig` hugepages and transparent hugepages, then the fields
+      `nodePools.update` takes that mockgcp needs a patch for. Not buildable at the pin: fields the Go client
+      v1.56.0 lacks (`containerLogMaxWorkers`, `containerLogMonitorInterval`, `reservedSystemCpus`,
+      `linuxNodeConfig.timeZone`, `additionalEtcHosts`, `kernelOverrides`, `nodeImageConfig`) and the cluster
+      fields mockgcp's protos lack (`agentSandboxConfig`, `secretSyncConfig`, `podSnapshotConfig`,
+      `dnsEndpointConfig.enableK8sCertsViaDns`).
   - title: Cloud DNS fields (routing policies, forwarding and peering zones)
     importance: A
     gap: field
