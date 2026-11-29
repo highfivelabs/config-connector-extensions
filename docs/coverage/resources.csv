@@ -1090,10 +1090,10 @@ retail.googleapis.com,retail.googleapis.com/CatalogBranchProduct,47,,0,,0,47,fal
 retail.googleapis.com,retail.googleapis.com/CatalogControl,28,RetailControl,28,,0,0,false,api=v2:projects.locations.catalogs.controls; official-spec-fields-unmatched=3/30,28,28,0,0
 retail.googleapis.com,retail.googleapis.com/CatalogModel,8,RetailModel,8,,0,0,false,api=v2:projects.locations.catalogs.models; official-spec-fields-unmatched=3/10,8,8,0,0
 retail.googleapis.com,retail.googleapis.com/CatalogServingConfig,20,RetailServingConfig,20,,0,0,false,api=v2:projects.locations.catalogs.servingConfigs; official-spec-fields-unmatched=3/22,20,20,0,0
-run.googleapis.com,run.googleapis.com/Domainmapping,32,,0,,0,32,false,api=v1:projects.locations.domainmappings,32,0,0,32
+run.googleapis.com,run.googleapis.com/Domainmapping,32,,0,RunDomainMapping,4,28,false,api=v1:projects.locations.domainmappings; ours-spec-fields-unmatched=5/9,32,0,4,28
 run.googleapis.com,run.googleapis.com/Instance,121,,0,,0,121,false,api=v2:projects.locations.instances,109,56,0,53
 run.googleapis.com,run.googleapis.com/Job,128,RunJob,68,RunJob,12,48,false,api=v2:projects.locations.jobs; official-spec-fields-unmatched=3/70; ours-spec-fields-unmatched=3/81,29,15,5,9
-run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,32,,0,,0,32,false,api=v1:namespaces.domainmappings,0,0,0,0
+run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,32,,0,RunDomainMapping,4,28,false,api=v1:namespaces.domainmappings; ours-spec-fields-unmatched=5/9,0,0,0,0
 run.googleapis.com,run.googleapis.com/Service,160,RunService,78,RunService,21,61,false,api=v2:projects.locations.services; official-spec-fields-unmatched=3/79; ours-spec-fields-unmatched=3/96,61,26,13,22
 run.googleapis.com,run.googleapis.com/WorkerPool,126,RunWorkerPool,82,RunWorkerPool,2,42,false,api=v2:projects.locations.workerPools; official-spec-fields-unmatched=3/84; ours-spec-fields-unmatched=3/86,27,22,2,3
 saasservicemgmt.googleapis.com,saasservicemgmt.googleapis.com/Release,9,SaasServiceMgmtRelease,7,,0,2,false,api=v1:projects.locations.releases; official-spec-fields-unmatched=3/9,9,7,0,2
