@@ -6,7 +6,7 @@ apiVersion: container.gcp.hfl.dev/v1beta1
 
 `container.gcp.hfl.dev/v1beta1` (since 2026-11-16, decision 27; first `v1alpha1`)
 
-**Gap it fills.** GKE cluster and node pool fields Config Connector's `ContainerCluster` and `ContainerNodePool` lack, set beside them as field kinds (`docs/design.md` section 6.6, pattern 2, and decision 37): on a cluster, `secretManagerConfig`, `rbacBindingConfig`, `anonymousAuthenticationConfig`, `addonsConfig.statefulHaConfig` and `nodePoolAutoConfig.nodeKubeletConfig.insecureKubeletReadonlyPortEnabled`; on a node pool, `config.kubeletConfig`'s `insecureKubeletReadonlyPortEnabled`, `containerLogMaxSize`, `containerLogMaxFiles`, `allowedUnsafeSysctls` and `maxParallelImagePulls`, and (2026-11-23) `evictionSoft`, `evictionSoftGracePeriod`, `evictionMinimumReclaim`, `evictionMaxPodGracePeriodSeconds`, `memoryManager`, `topologyManager` and `singleProcessOomKill`
+**Gap it fills.** GKE cluster and node pool fields Config Connector's `ContainerCluster` and `ContainerNodePool` lack, set beside them as field kinds (`docs/design.md` section 6.6, pattern 2, and decision 37): on a cluster, `secretManagerConfig`, `rbacBindingConfig`, `anonymousAuthenticationConfig`, `addonsConfig.statefulHaConfig` and `nodePoolAutoConfig.nodeKubeletConfig.insecureKubeletReadonlyPortEnabled`, and (2026-11-28, HFL-908) `addonsConfig`'s `rayOperatorConfig`, `highScaleCheckpointingConfig` and `lustreCsiDriverConfig`, `nodePoolDefaults.nodeConfigDefaults.nodeKubeletConfig.insecureKubeletReadonlyPortEnabled`, `masterAuthorizedNetworksConfig.privateEndpointEnforcementEnabled` and `networkConfig.dnsConfig.additiveVpcScopeDnsDomain`; on a node pool, `config.kubeletConfig`'s `insecureKubeletReadonlyPortEnabled`, `containerLogMaxSize`, `containerLogMaxFiles`, `allowedUnsafeSysctls` and `maxParallelImagePulls`, and (2026-11-23) `evictionSoft`, `evictionSoftGracePeriod`, `evictionMinimumReclaim`, `evictionMaxPodGracePeriodSeconds`, `memoryManager`, `topologyManager` and `singleProcessOomKill`
 
 **Source.** written here from the GKE API; the references are Config Connector's `ContainerClusterRef` and `ContainerNodePoolRef`, and the operation wait is copied from Config Connector's direct `ContainerNodePool`
 
@@ -43,6 +43,22 @@ waited for), and refuse a second object of the same kind for the same
 resource in the namespace. Patch 0053 makes mockgcp's `clusters.update`
 take the five `desired*` fields and merge `desiredAddonsConfig` (it
 replaced the whole add-ons config).
+
+2026-11-28 (HFL-908): three more add-ons, each sent alone in
+`desiredAddonsConfig`; the default kubelet config of new node pools
+(`desiredNodeKubeletConfig`; the API takes only the read-only port
+there); and two fields the API takes only inside a message Config
+Connector also writes: `privateEndpointEnforcementEnabled` goes in
+`desiredMasterAuthorizedNetworksConfig` and `additiveVpcScopeDnsDomain`
+in `desiredDnsConfig`, each with the cluster's own config as read and only
+the owned field changed. Terraform sends those two messages whole when
+Config Connector's own authorized networks or DNS config change, without
+our field, which can reset it until our next reconcile (the partial case,
+as the node pool's kubelet config). Patch 0070 makes mockgcp take
+`desiredDnsConfig` and `desiredNodeKubeletConfig`, and keep the two
+copies of the authorized networks in step. Fake tested; live pending (the
+test cluster has no Cloud DNS or authorized networks, so the live run
+skips this case).
 
 Both passed live on 2026-11-16 (run `cce-11160848-7b8d`); with their
 CRDs unchanged they can move to `v1beta1` under decision 27 (not done in

@@ -67,6 +67,55 @@ spec:
                 description: Add-ons Config Connector's addonsConfig lacks (desiredAddonsConfig,
                   sent with only these add-ons set).
                 properties:
+                  highScaleCheckpointingConfig:
+                    description: The high scale checkpointing add-on.
+                    properties:
+                      enabled:
+                        description: Enable the add-on.
+                        type: boolean
+                    required:
+                    - enabled
+                    type: object
+                  lustreCsiDriverConfig:
+                    description: The Managed Lustre CSI driver add-on.
+                    properties:
+                      enableLegacyLustrePort:
+                        description: Use port 6988 for Lustre, for instances made
+                          before the default port changed.
+                        type: boolean
+                      enabled:
+                        description: Enable the add-on.
+                        type: boolean
+                    required:
+                    - enabled
+                    type: object
+                  rayOperatorConfig:
+                    description: The Ray Operator add-on.
+                    properties:
+                      enabled:
+                        description: Enable the add-on.
+                        type: boolean
+                      rayClusterLoggingConfig:
+                        description: Logging of the Ray clusters the operator runs.
+                        properties:
+                          enabled:
+                            description: Enable the add-on.
+                            type: boolean
+                        required:
+                        - enabled
+                        type: object
+                      rayClusterMonitoringConfig:
+                        description: Monitoring of the Ray clusters the operator runs.
+                        properties:
+                          enabled:
+                            description: Enable the add-on.
+                            type: boolean
+                        required:
+                        - enabled
+                        type: object
+                    required:
+                    - enabled
+                    type: object
                   statefulHaConfig:
                     description: The Stateful HA add-on.
                     properties:
@@ -90,6 +139,37 @@ spec:
                 required:
                 - mode
                 type: object
+              masterAuthorizedNetworksConfig:
+                description: The part of the authorized networks Config Connector's
+                  masterAuthorizedNetworksConfig lacks (desiredMasterAuthorizedNetworksConfig,
+                  sent with the cluster's own authorized networks and only this field
+                  changed).
+                properties:
+                  privateEndpointEnforcementEnabled:
+                    description: Enforce the authorized networks on the control plane's
+                      private endpoint too.
+                    type: boolean
+                required:
+                - privateEndpointEnforcementEnabled
+                type: object
+              networkConfig:
+                description: The part of the cluster's network config Config Connector
+                  lacks.
+                properties:
+                  dnsConfig:
+                    description: The part of the cluster's DNS config this kind owns.
+                    properties:
+                      additiveVpcScopeDnsDomain:
+                        description: 'The additive VPC scope DNS domain: Cloud DNS
+                          answers for the cluster''s services under it from anywhere
+                          in the VPC, beside the cluster scope.'
+                        type: string
+                    required:
+                    - additiveVpcScopeDnsDomain
+                    type: object
+                required:
+                - dnsConfig
+                type: object
               nodePoolAutoConfig:
                 description: Settings of auto-provisioned node pools Config Connector's
                   nodePoolAutoConfig lacks (desiredNodePoolAutoConfigKubeletConfig).
@@ -102,6 +182,28 @@ spec:
                           (10255).
                         type: boolean
                     type: object
+                type: object
+              nodePoolDefaults:
+                description: Defaults for new node pools Config Connector's nodePoolDefaults
+                  lacks (desiredNodeKubeletConfig).
+                properties:
+                  nodeConfigDefaults:
+                    description: Node config defaults for new node pools.
+                    properties:
+                      nodeKubeletConfig:
+                        description: Kubelet defaults for new node pools (the API
+                          takes only the read-only port here).
+                        properties:
+                          insecureKubeletReadonlyPortEnabled:
+                            description: Enable the kubelet's insecure read-only port
+                              (10255).
+                            type: boolean
+                        type: object
+                    required:
+                    - nodeKubeletConfig
+                    type: object
+                required:
+                - nodeConfigDefaults
                 type: object
               rbacBindingConfig:
                 description: The RBAC bindings to system:anonymous and the system:unauthenticated
@@ -178,7 +280,8 @@ spec:
             - message: set at least one field
               rule: has(self.secretManagerConfig) || has(self.rbacBindingConfig) ||
                 has(self.anonymousAuthenticationConfig) || has(self.addonsConfig)
-                || has(self.nodePoolAutoConfig)
+                || has(self.nodePoolAutoConfig) || has(self.nodePoolDefaults) || has(self.masterAuthorizedNetworksConfig)
+                || has(self.networkConfig)
           status:
             description: ContainerClusterFieldsStatus defines the observed state.
             properties:

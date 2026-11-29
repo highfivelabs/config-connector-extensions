@@ -30,7 +30,7 @@ var ContainerClusterFieldsGVK = GroupVersion.WithKind("ContainerClusterFields")
 
 // ContainerClusterFieldsSpec is the fields of a GKE cluster this object
 // owns. A field left out is not owned: it is never read or written.
-// +kubebuilder:validation:XValidation:rule="has(self.secretManagerConfig) || has(self.rbacBindingConfig) || has(self.anonymousAuthenticationConfig) || has(self.addonsConfig) || has(self.nodePoolAutoConfig)",message="set at least one field"
+// +kubebuilder:validation:XValidation:rule="has(self.secretManagerConfig) || has(self.rbacBindingConfig) || has(self.anonymousAuthenticationConfig) || has(self.addonsConfig) || has(self.nodePoolAutoConfig) || has(self.nodePoolDefaults) || has(self.masterAuthorizedNetworksConfig) || has(self.networkConfig)",message="set at least one field"
 type ContainerClusterFieldsSpec struct {
 	// Immutable. The cluster: Config Connector's ContainerCluster by name
 	// (container.cnrm.cloud.google.com), or any cluster by external, as
@@ -63,6 +63,22 @@ type ContainerClusterFieldsSpec struct {
 	// nodePoolAutoConfig lacks (desiredNodePoolAutoConfigKubeletConfig).
 	// +optional
 	NodePoolAutoConfig *NodePoolAutoConfig `json:"nodePoolAutoConfig,omitempty"`
+
+	// Defaults for new node pools Config Connector's nodePoolDefaults
+	// lacks (desiredNodeKubeletConfig).
+	// +optional
+	NodePoolDefaults *NodePoolDefaults `json:"nodePoolDefaults,omitempty"`
+
+	// The part of the authorized networks Config Connector's
+	// masterAuthorizedNetworksConfig lacks
+	// (desiredMasterAuthorizedNetworksConfig, sent with the cluster's own
+	// authorized networks and only this field changed).
+	// +optional
+	MasterAuthorizedNetworksConfig *MasterAuthorizedNetworksConfig `json:"masterAuthorizedNetworksConfig,omitempty"`
+
+	// The part of the cluster's network config Config Connector lacks.
+	// +optional
+	NetworkConfig *ClusterNetworkConfig `json:"networkConfig,omitempty"`
 }
 
 // SecretManagerConfig is GKE's SecretManagerConfig.
@@ -107,11 +123,102 @@ type AnonymousAuthenticationConfig struct {
 	Mode string `json:"mode"`
 }
 
-// AddonsConfig is the part of GKE's AddonsConfig this kind owns.
+// AddonsConfig is the part of GKE's AddonsConfig this kind owns. Each
+// add-on is written on its own, and the add-ons it does not name are left
+// as they are.
 type AddonsConfig struct {
 	// The Stateful HA add-on.
 	// +optional
 	StatefulHAConfig *StatefulHAConfig `json:"statefulHaConfig,omitempty"`
+
+	// The Ray Operator add-on.
+	// +optional
+	RayOperatorConfig *RayOperatorConfig `json:"rayOperatorConfig,omitempty"`
+
+	// The high scale checkpointing add-on.
+	// +optional
+	HighScaleCheckpointingConfig *AddonEnabled `json:"highScaleCheckpointingConfig,omitempty"`
+
+	// The Managed Lustre CSI driver add-on.
+	// +optional
+	LustreCSIDriverConfig *LustreCSIDriverConfig `json:"lustreCsiDriverConfig,omitempty"`
+}
+
+// AddonEnabled is an add-on that is only on or off.
+type AddonEnabled struct {
+	// Enable the add-on.
+	// +required
+	Enabled bool `json:"enabled"`
+}
+
+// RayOperatorConfig is GKE's RayOperatorConfig.
+type RayOperatorConfig struct {
+	// Enable the add-on.
+	// +required
+	Enabled bool `json:"enabled"`
+
+	// Logging of the Ray clusters the operator runs.
+	// +optional
+	RayClusterLoggingConfig *AddonEnabled `json:"rayClusterLoggingConfig,omitempty"`
+
+	// Monitoring of the Ray clusters the operator runs.
+	// +optional
+	RayClusterMonitoringConfig *AddonEnabled `json:"rayClusterMonitoringConfig,omitempty"`
+}
+
+// LustreCSIDriverConfig is GKE's LustreCsiDriverConfig.
+type LustreCSIDriverConfig struct {
+	// Enable the add-on.
+	// +required
+	Enabled bool `json:"enabled"`
+
+	// Use port 6988 for Lustre, for instances made before the default
+	// port changed.
+	// +optional
+	EnableLegacyLustrePort *bool `json:"enableLegacyLustrePort,omitempty"`
+}
+
+// NodePoolDefaults is the part of GKE's NodePoolDefaults this kind owns.
+type NodePoolDefaults struct {
+	// Node config defaults for new node pools.
+	// +required
+	NodeConfigDefaults *NodeConfigDefaults `json:"nodeConfigDefaults"`
+}
+
+// NodeConfigDefaults is the part of GKE's NodeConfigDefaults this kind
+// owns.
+type NodeConfigDefaults struct {
+	// Kubelet defaults for new node pools (the API takes only the
+	// read-only port here).
+	// +required
+	NodeKubeletConfig *AutoConfigKubeletConfig `json:"nodeKubeletConfig"`
+}
+
+// MasterAuthorizedNetworksConfig is the part of GKE's
+// MasterAuthorizedNetworksConfig this kind owns.
+type MasterAuthorizedNetworksConfig struct {
+	// Enforce the authorized networks on the control plane's private
+	// endpoint too.
+	// +required
+	PrivateEndpointEnforcementEnabled *bool `json:"privateEndpointEnforcementEnabled"`
+}
+
+// ClusterNetworkConfig is the part of GKE's NetworkConfig this kind owns.
+type ClusterNetworkConfig struct {
+	// The part of the cluster's DNS config this kind owns.
+	// +required
+	DNSConfig *ClusterDNSConfig `json:"dnsConfig"`
+}
+
+// ClusterDNSConfig is the part of GKE's DNSConfig this kind owns
+// (desiredDnsConfig, sent with the cluster's own DNS config and only this
+// field changed).
+type ClusterDNSConfig struct {
+	// The additive VPC scope DNS domain: Cloud DNS answers for the
+	// cluster's services under it from anywhere in the VPC, beside the
+	// cluster scope.
+	// +required
+	AdditiveVPCScopeDNSDomain *string `json:"additiveVpcScopeDnsDomain"`
 }
 
 // StatefulHAConfig is GKE's StatefulHAConfig.

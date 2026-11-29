@@ -37,6 +37,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -106,11 +107,24 @@ func (m *clusterFieldsModel) AdapterForURL(ctx context.Context, url string) (dir
 }
 
 // clusterUpdate is one owned field: whether the cluster has the value
-// wanted, and the ClusterUpdate that sets it.
+// wanted, and the ClusterUpdate that sets it (update, or build when the
+// API takes the field only inside a message whose other fields are the
+// cluster's: build gets the cluster as read and changes only this field).
 type clusterUpdate struct {
 	field  string
 	has    func(*pb.Cluster) bool
 	update *pb.ClusterUpdate
+	build  func(*pb.Cluster) *pb.ClusterUpdate
+}
+
+// addonUpdate is one add-on, sent alone: the API leaves the add-ons a
+// request does not name as they are.
+func addonUpdate(field string, has func(*pb.AddonsConfig) bool, want *pb.AddonsConfig) clusterUpdate {
+	return clusterUpdate{
+		field:  "addonsConfig." + field,
+		has:    func(cl *pb.Cluster) bool { return has(cl.GetAddonsConfig()) },
+		update: &pb.ClusterUpdate{DesiredAddonsConfig: want},
+	}
 }
 
 // clusterUpdates turns the spec into one update per owned field, in a
@@ -191,6 +205,93 @@ func clusterUpdates(s *krm.ContainerClusterFieldsSpec) ([]clusterUpdate, error) 
 			update: &pb.ClusterUpdate{DesiredAddonsConfig: &pb.AddonsConfig{StatefulHaConfig: want}},
 		})
 	}
+	if c := s.AddonsConfig; c != nil && c.RayOperatorConfig != nil {
+		r := c.RayOperatorConfig
+		want := &pb.RayOperatorConfig{Enabled: r.Enabled}
+		if r.RayClusterLoggingConfig != nil {
+			want.RayClusterLoggingConfig = &pb.RayClusterLoggingConfig{Enabled: r.RayClusterLoggingConfig.Enabled}
+		}
+		if r.RayClusterMonitoringConfig != nil {
+			want.RayClusterMonitoringConfig = &pb.RayClusterMonitoringConfig{Enabled: r.RayClusterMonitoringConfig.Enabled}
+		}
+		out = append(out, addonUpdate("rayOperatorConfig", func(a *pb.AddonsConfig) bool {
+			got := a.GetRayOperatorConfig()
+			if got.GetEnabled() != want.GetEnabled() {
+				return false
+			}
+			if want.RayClusterLoggingConfig != nil && got.GetRayClusterLoggingConfig().GetEnabled() != want.GetRayClusterLoggingConfig().GetEnabled() {
+				return false
+			}
+			return want.RayClusterMonitoringConfig == nil || got.GetRayClusterMonitoringConfig().GetEnabled() == want.GetRayClusterMonitoringConfig().GetEnabled()
+		}, &pb.AddonsConfig{RayOperatorConfig: want}))
+	}
+	if c := s.AddonsConfig; c != nil && c.HighScaleCheckpointingConfig != nil {
+		want := &pb.HighScaleCheckpointingConfig{Enabled: c.HighScaleCheckpointingConfig.Enabled}
+		out = append(out, addonUpdate("highScaleCheckpointingConfig", func(a *pb.AddonsConfig) bool {
+			return a.GetHighScaleCheckpointingConfig().GetEnabled() == want.GetEnabled()
+		}, &pb.AddonsConfig{HighScaleCheckpointingConfig: want}))
+	}
+	if c := s.AddonsConfig; c != nil && c.LustreCSIDriverConfig != nil {
+		l := c.LustreCSIDriverConfig
+		want := &pb.LustreCsiDriverConfig{Enabled: l.Enabled, EnableLegacyLustrePort: l.EnableLegacyLustrePort != nil && *l.EnableLegacyLustrePort}
+		out = append(out, addonUpdate("lustreCsiDriverConfig", func(a *pb.AddonsConfig) bool {
+			got := a.GetLustreCsiDriverConfig()
+			if got.GetEnabled() != want.GetEnabled() {
+				return false
+			}
+			return l.EnableLegacyLustrePort == nil || got.GetEnableLegacyLustrePort() == want.GetEnableLegacyLustrePort()
+		}, &pb.AddonsConfig{LustreCsiDriverConfig: want}))
+	}
+	if c := s.NodePoolDefaults; c != nil && c.NodeConfigDefaults != nil && c.NodeConfigDefaults.NodeKubeletConfig != nil && c.NodeConfigDefaults.NodeKubeletConfig.InsecureKubeletReadonlyPortEnabled != nil {
+		enabled := *c.NodeConfigDefaults.NodeKubeletConfig.InsecureKubeletReadonlyPortEnabled
+		out = append(out, clusterUpdate{
+			field: "nodePoolDefaults.nodeConfigDefaults.nodeKubeletConfig",
+			has: func(cl *pb.Cluster) bool {
+				got := cl.GetNodePoolDefaults().GetNodeConfigDefaults().GetNodeKubeletConfig()
+				return got != nil && got.InsecureKubeletReadonlyPortEnabled != nil && got.GetInsecureKubeletReadonlyPortEnabled() == enabled
+			},
+			update: &pb.ClusterUpdate{DesiredNodeKubeletConfig: &pb.NodeKubeletConfig{InsecureKubeletReadonlyPortEnabled: &enabled}},
+		})
+	}
+	if c := s.MasterAuthorizedNetworksConfig; c != nil && c.PrivateEndpointEnforcementEnabled != nil {
+		enforce := *c.PrivateEndpointEnforcementEnabled
+		out = append(out, clusterUpdate{
+			field: "masterAuthorizedNetworksConfig.privateEndpointEnforcementEnabled",
+			has: func(cl *pb.Cluster) bool {
+				got := cl.GetMasterAuthorizedNetworksConfig()
+				return got != nil && got.PrivateEndpointEnforcementEnabled != nil && got.GetPrivateEndpointEnforcementEnabled() == enforce
+			},
+			// The API takes the authorized networks whole: send the
+			// cluster's own, with only this field changed.
+			build: func(cl *pb.Cluster) *pb.ClusterUpdate {
+				want := &pb.MasterAuthorizedNetworksConfig{}
+				if got := cl.GetMasterAuthorizedNetworksConfig(); got != nil {
+					want = proto.CloneOf(got)
+				}
+				want.PrivateEndpointEnforcementEnabled = &enforce
+				return &pb.ClusterUpdate{DesiredMasterAuthorizedNetworksConfig: want}
+			},
+		})
+	}
+	if c := s.NetworkConfig; c != nil && c.DNSConfig != nil && c.DNSConfig.AdditiveVPCScopeDNSDomain != nil {
+		domain := *c.DNSConfig.AdditiveVPCScopeDNSDomain
+		out = append(out, clusterUpdate{
+			field: "networkConfig.dnsConfig.additiveVpcScopeDnsDomain",
+			has: func(cl *pb.Cluster) bool {
+				return cl.GetNetworkConfig().GetDnsConfig().GetAdditiveVpcScopeDnsDomain() == domain
+			},
+			// The API takes the DNS config whole: send the cluster's own,
+			// with only this field changed.
+			build: func(cl *pb.Cluster) *pb.ClusterUpdate {
+				want := &pb.DNSConfig{}
+				if got := cl.GetNetworkConfig().GetDnsConfig(); got != nil {
+					want = proto.CloneOf(got)
+				}
+				want.AdditiveVpcScopeDnsDomain = domain
+				return &pb.ClusterUpdate{DesiredDnsConfig: want}
+			},
+		})
+	}
 	if c := s.NodePoolAutoConfig; c != nil && c.NodeKubeletConfig != nil && c.NodeKubeletConfig.InsecureKubeletReadonlyPortEnabled != nil {
 		enabled := *c.NodeKubeletConfig.InsecureKubeletReadonlyPortEnabled
 		out = append(out, clusterUpdate{
@@ -242,7 +343,11 @@ func (a *clusterFieldsAdapter) Update(ctx context.Context, updateOp *directbase.
 			continue
 		}
 		klog.FromContext(ctx).V(2).Info("setting a field of a GKE cluster", "name", a.id, "field", u.field)
-		op, err := a.client.UpdateCluster(ctx, &pb.UpdateClusterRequest{Name: a.id.String(), Update: u.update})
+		update := u.update
+		if u.build != nil {
+			update = u.build(a.actual)
+		}
+		op, err := a.client.UpdateCluster(ctx, &pb.UpdateClusterRequest{Name: a.id.String(), Update: update})
 		if err == nil {
 			err = waitForOperation(ctx, a.client, a.id.Project, a.id.Location, op)
 		}
