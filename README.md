@@ -197,6 +197,7 @@ Tier 1, 16 services, most covered attributes first:
 | 3 | other | `devicestreaming.googleapis.com` | ![devicestreaming.googleapis.com](docs/coverage/bars/devicestreaming.googleapis.com.svg) | 77.8% | 0.0% | 22.2% | 9 | 9 | 0.0% | 0.0% |
 | 3 | other | `ftp.googleapis.com` | ![ftp.googleapis.com](docs/coverage/bars/ftp.googleapis.com.svg) | 35.0% | 0.0% | 65.0% | 20 | 20 | 80.0% | 80.0% |
 | 3 | other | `licensemanager.googleapis.com` | ![licensemanager.googleapis.com](docs/coverage/bars/licensemanager.googleapis.com.svg) | 100.0% | 0.0% | 0.0% | 7 | 7 | 28.6% | 28.6% |
+| 3 | other | `managedidentities.googleapis.com` | ![managedidentities.googleapis.com](docs/coverage/bars/managedidentities.googleapis.com.svg) | 0.0% | 63.6% | 36.4% | 11 | 11 | 72.7% | 45.5% |
 | 3 | other | `testing.googleapis.com` | ![testing.googleapis.com](docs/coverage/bars/testing.googleapis.com.svg) | 7.4% | 0.0% | 92.6% | 95 | 99 | 0.0% | 0.0% |
 | 3 | other | `appoptimize.googleapis.com` | ![appoptimize.googleapis.com](docs/coverage/bars/appoptimize.googleapis.com.svg) | 100.0% | 0.0% | 0.0% | 6 | 6 | 0.0% | 0.0% |
 | 3 | other | `bigquerymigration.googleapis.com` | ![bigquerymigration.googleapis.com](docs/coverage/bars/bigquerymigration.googleapis.com.svg) | 15.0% | 0.0% | 85.0% | 40 | 40 | 0.0% | 0.0% |
