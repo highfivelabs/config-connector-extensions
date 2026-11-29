@@ -1,0 +1,46 @@
+config-connector-extensions patch 0071: a bucket's patch takes rpo and
+encryption.
+
+PatchBucket left rpo and encryption as they were, so a patch of either
+did nothing, and InsertBucket reset a dual-region bucket's rpo to
+DEFAULT. StorageBucketFields (ours; application queue item 2) patches
+both. The rpo half is Config Connector PR #13713's (head de307ee2), the
+encryption half PR #15145's (head 0db38f4d); ours also refuses
+ASYNC_TURBO on a bucket that is not dual-region, as the API does.
+Upstream candidate: yes (both pull requests carry it).
+
+--- a/mockgcp/mockstorage/bucket.go
++++ b/mockgcp/mockstorage/bucket.go
+@@ -146,7 +146,11 @@
+ 	switch obj.GetLocation() {
+ 	case "ASIA1", "EUR4", "EUR5", "EUR7", "EUR8", "NAM4":
+ 		obj.LocationType = PtrTo("dual-region")
+-		obj.Rpo = PtrTo("DEFAULT")
++		// config-connector-extensions patch 0071: a dual-region bucket keeps
++		// the rpo it is made with (from Config Connector PR #13713).
++		if obj.Rpo == nil {
++			obj.Rpo = PtrTo("DEFAULT")
++		}
+ 	case "EU", "US", "ASIA":
+ 		obj.LocationType = PtrTo("multi-region")
+ 		obj.Rpo = PtrTo("DEFAULT")
+@@ -320,6 +324,19 @@
+ 		if patch.IpFilter != nil {
+ 			obj.IpFilter = patch.IpFilter
+ 		}
++		// config-connector-extensions patch 0071: a patch sets rpo (from
++		// Config Connector PR #13713) and replaces encryption (from PR
++		// #15145), for StorageBucketFields; the API refuses ASYNC_TURBO on a
++		// bucket that is not dual-region.
++		if patch.Rpo != nil {
++			if patch.GetRpo() == "ASYNC_TURBO" && obj.GetLocationType() != "dual-region" {
++				return nil, status.Errorf(codes.InvalidArgument, "The bucket's location type does not support the specified RPO setting.")
++			}
++			obj.Rpo = patch.Rpo
++		}
++		if patch.Encryption != nil {
++			obj.Encryption = patch.Encryption
++		}
+ 
+ 		if patch.SoftDeletePolicy != nil {
+ 			if patch.SoftDeletePolicy.RetentionDurationSeconds != nil {

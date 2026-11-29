@@ -34,7 +34,7 @@ By service:
 | application | `servicemanagement.googleapis.com` | 3 | 283 | 0.0% | 0.0% | 100.0% |
 | application | `sqladmin.googleapis.com` | 6 | 245 | 41.6% | 0.4% | 58.0% |
 | application | `clouddeploy.googleapis.com` | 7 | 240 | 60.4% | 2.5% | 37.1% |
-| application | `storage.googleapis.com` | 10 | 202 | 31.7% | 4.0% | 64.4% |
+| application | `storage.googleapis.com` | 10 | 202 | 31.7% | 5.9% | 62.4% |
 | application | `appengine.googleapis.com` | 7 | 169 | 63.9% | 0.0% | 36.1% |
 | application | `bigtableadmin.googleapis.com` | 9 | 135 | 30.4% | 0.0% | 69.6% |
 | application | `notebooks.googleapis.com` | 5 | 133 | 91.7% | 0.0% | 8.3% |
@@ -93,7 +93,7 @@ What these numbers miss, for the application services:
 | # | Item | Imp. | Gap | Modules | Size | Measured: attributes uncovered / total (official) | Upstream |
 | ---: | --- | :-: | --- | ---: | :-: | --- | --- |
 | 1 | [Pub/Sub topic ingestion and message transforms, subscription exports](#1-pubsub-topic-ingestion-and-message-transforms-subscription-exports) | A | field | 4 | M | 15 / 103 (35.9%) | none |
-| 2 | [Cloud Storage bucket fields (soft delete, hierarchical namespace, encryption enforcement)](#2-cloud-storage-bucket-fields-soft-delete-hierarchical-namespace-encryption-enforcement) | A | field | 4 | M | 47 / 89 (47.2%) | in progress: PRs #13713 (`rpo`) and #15145 (encryption enforcement) on the Terraform-based kind, and #11533 (a direct controller), none merg... |
+| 2 | [Cloud Storage bucket fields (soft delete, hierarchical namespace, encryption enforcement)](#2-cloud-storage-bucket-fields-soft-delete-hierarchical-namespace-encryption-enforcement) | A | field | 4 | M | 43 / 89 (47.2%) | in progress: PRs #13713 (`rpo`) and #15145 (encryption enforcement) on the Terraform-based kind, and #11533 (a direct controller), none merg... |
 | 3 | [Monitoring uptime checks and alert policies fields](#3-monitoring-uptime-checks-and-alert-policies-fields) | A | field | 2 | M | 20 / 117 (74.4%) | none found for these fields; `MonitoringAlertPolicy` has an opt-in direct controller on master |
 | 4 | [Artifact Registry repository fields (vulnerability scanning, platform logs)](#4-artifact-registry-repository-fields-vulnerability-scanning-platform-logs) | A | field | 1 | S | 3 / 47 (61.7%) | none: upstream's direct types generate `vulnerabilityScanningConfig` as unreachable and leave the others out; our `ArtifactRegistryRepositor... |
 | 5 | [BigQuery dataset fields (external catalog options, linked datasets, resource tags)](#5-bigquery-dataset-fields-external-catalog-options-linked-datasets-resource-tags) | A | field | 1 | S | 14 / 40 (65.0%) | master's direct `BigQueryDataset` (opt-in) has none of them; no pull request adds them. |
@@ -118,12 +118,12 @@ What these numbers miss, for the application services:
 
 - **Importance** A, **gap** field, **size** M, **modules** 4 (gcs, cloud-function-v1, cloud-function-v2, geap-agent-runtime).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `storage.googleapis.com/Bucket`: 42 / 0 / 47 of 89; StorageBucket
+  - `storage.googleapis.com/Bucket`: 42 / 4 / 43 of 89; StorageBucket, StorageBucketFields (ours)
 - **Missing, whole resources:** On `StorageBucket`: `encryption`'s enforcement configs (Google-managed, customer-managed, customer-supplied), `softDeletePolicy`, `hierarchicalNamespace`, `ipFilter`, `rpo`, `autoclass.terminalStorageClass`, `objectRetention`. Many of the measured `acl`/`defaultObjectAcl` attributes are Config Connector's separate access control kinds (naming).
 - **Missing, attributes that matter:** The measured list, less the ACLs and output-only fields (`softDeleteTime`, `hardDeleteTime`).
-  - uncovered in `storage.googleapis.com/Bucket` (measured): `acl[].bucket`, `acl[].domain`, `acl[].email`, `acl[].entity`, `acl[].entityId`, `acl[].id`, `acl[].projectTeam.team`, `acl[].role`, `autoclass.terminalStorageClassUpdateTime`, `autoclass.toggleTime` and 37 more
+  - uncovered in `storage.googleapis.com/Bucket` (measured): `acl[].bucket`, `acl[].domain`, `acl[].email`, `acl[].entity`, `acl[].entityId`, `acl[].id`, `acl[].projectTeam.team`, `acl[].role`, `autoclass.terminalStorageClassUpdateTime`, `autoclass.toggleTime` and 33 more
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-23): in progress: PRs #13713 (`rpo`) and #15145 (encryption enforcement) on the Terraform-based kind, and #11533 (a direct controller), none merged (design section 6.3, rank 6: wait for the release unless critical).
-- **Build:** Wait for the release for the two fields in pull requests (section 6.1); for the rest a field kind (`StorageBucketFields`): Terraform's bucket update is a `buckets.patch` of the bucket it builds from its own schema, and a patch leaves fields it does not send alone, so the pattern looks safe (to be confirmed live). Decided 2026-11-23, measured by hand at the pin: no field kind is left to build. The two pull requests are still open (wait). Of the rest, `autoclass.terminalStorageClass` and `ipFilter` are no gaps (Config Connector's `StorageBucket` has them at the pin); `encryption.defaultKmsKeyName` is `encryption.kmsKeyRef` and `lifecycle.rule[].condition.isLive` is `withState` (naming); `matchesPattern` is allowlisted early access; the times, `id`, `owner`, `locationType` and `satisfiesPZ*` are output only. What is left cannot be a field kind's: `hierarchicalNamespace` and `objectRetention` are taken only at insert (a bucket made by a kind of ours, a whole-object `StorageBucket`, size L), the lifecycle conditions `sizeAboveBytes` and `sizeBelowBytes` are inside the rule list Config Connector owns, and `softDeletePolicy.hardDeletePause` is newer than the pinned Go client (`google.golang.org/api` v0.287.1). Built when a workload needs one of them, as that whole-object kind, copied from pull request #11533's direct controller if it has merged by then.
+- **Build:** Wait for the release for the two fields in pull requests (section 6.1); for the rest a field kind (`StorageBucketFields`): Terraform's bucket update is a `buckets.patch` of the bucket it builds from its own schema, and a patch leaves fields it does not send alone, so the pattern looks safe (to be confirmed live). Decided 2026-11-23, measured by hand at the pin: no field kind is left to build. The two pull requests are still open (wait). Of the rest, `autoclass.terminalStorageClass` and `ipFilter` are no gaps (Config Connector's `StorageBucket` has them at the pin); `encryption.defaultKmsKeyName` is `encryption.kmsKeyRef` and `lifecycle.rule[].condition.isLive` is `withState` (naming); `matchesPattern` is allowlisted early access; the times, `id`, `owner`, `locationType` and `satisfiesPZ*` are output only. What is left cannot be a field kind's: `hierarchicalNamespace` and `objectRetention` are taken only at insert (a bucket made by a kind of ours, a whole-object `StorageBucket`, size L), the lifecycle conditions `sizeAboveBytes` and `sizeBelowBytes` are inside the rule list Config Connector owns, and `softDeletePolicy.hardDeletePause` is newer than the pinned Go client (`google.golang.org/api` v0.287.1). Built when a workload needs one of them, as that whole-object kind, copied from pull request #11533's direct controller if it has merged by then. Decision 39 (never wait) replaces that: built 2026-11-29 (HFL-910), `StorageBucketFields` (`storage.gcp.hfl.dev/v1alpha1`) owns `rpo` and the three encryption enforcement configs, the fields of the open pull requests #13713 and #15145, patched with `buckets.patch` (Terraform's update never sends `rpo` and sends `encryption` only with its own KMS key, the partial case); delete turns turbo replication off and leaves the enforcement configs; mockgcp patch 0071; live pending. Still not built: `hierarchicalNamespace` and `objectRetention` (insert only: a whole-object bucket kind, size L), `sizeAboveBytes` and `sizeBelowBytes` (in Config Connector's rule list), and `softDeletePolicy.hardDeletePause` (the Go client has it now, at v0.310.0; mockgcp's storage protos do not).
 
 ### 3. Monitoring uptime checks and alert policies fields
 
@@ -260,6 +260,7 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | SQLAdminBackup | sqladmin.googleapis.com/BackupRun | 0 | true |
 | SQLUser | sqladmin.googleapis.com/User | 1 | false |
 | SpannerInstanceConfig | spanner.googleapis.com/InstanceConfig | 0 | false |
+| StorageBucketFields | storage.googleapis.com/Bucket | 4 | true |
 | StorageBucketObject | storage.googleapis.com/Object | 8 | false |
 
 ## Official but alpha-only
@@ -1027,7 +1028,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `sqladmin.googleapis.com/SslCert` | SQLSSLCert | - | 1 | 1 | 0 | 0 | - |
 | application | `sqladmin.googleapis.com/User` | SQLUser | SQLUser | 17 | 9 | 1 | 7 | - |
 | application | `storage.googleapis.com/AnywhereCach` | StorageAnywhereCache | - | 11 | 4 | 0 | 7 | - |
-| application | `storage.googleapis.com/Bucket` | StorageBucket | - | 89 | 42 | 0 | 47 | 2 |
+| application | `storage.googleapis.com/Bucket` | StorageBucket | StorageBucketFields | 89 | 42 | 4 | 43 | 2 |
 | application | `storage.googleapis.com/BucketAccessControl` | StorageBucketAccessControl | - | 8 | 3 | 0 | 5 | - |
 | application | `storage.googleapis.com/DefaultObjectAccessControl` | StorageDefaultObjectAccessControl | - | 9 | 4 | 0 | 5 | - |
 | application | `storage.googleapis.com/Folder` | StorageFolder (alpha) | - | 6 | 1 | 0 | 5 | - |

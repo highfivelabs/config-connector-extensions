@@ -90,7 +90,14 @@ items:
       whole-object `StorageBucket`, size L), the lifecycle conditions `sizeAboveBytes` and `sizeBelowBytes` are
       inside the rule list Config Connector owns, and `softDeletePolicy.hardDeletePause` is newer than the pinned
       Go client (`google.golang.org/api` v0.287.1). Built when a workload needs one of them, as that whole-object
-      kind, copied from pull request #11533's direct controller if it has merged by then.
+      kind, copied from pull request #11533's direct controller if it has merged by then. Decision 39 (never
+      wait) replaces that: built 2026-11-29 (HFL-910), `StorageBucketFields` (`storage.gcp.hfl.dev/v1alpha1`) owns
+      `rpo` and the three encryption enforcement configs, the fields of the open pull requests #13713 and #15145,
+      patched with `buckets.patch` (Terraform's update never sends `rpo` and sends `encryption` only with its own
+      KMS key, the partial case); delete turns turbo replication off and leaves the enforcement configs; mockgcp
+      patch 0071; live pending. Still not built: `hierarchicalNamespace` and `objectRetention` (insert only: a
+      whole-object bucket kind, size L), `sizeAboveBytes` and `sizeBelowBytes` (in Config Connector's rule list), and
+      `softDeletePolicy.hardDeletePause` (the Go client has it now, at v0.310.0; mockgcp's storage protos do not).
   - title: Monitoring uptime checks and alert policies fields
     importance: A
     gap: field
