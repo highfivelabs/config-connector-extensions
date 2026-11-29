@@ -30,6 +30,7 @@ package v1alpha1
 import (
 	pubsubv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/pubsub/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
@@ -57,6 +58,7 @@ type PubSubTopicFieldsSpec struct {
 	// Transforms applied to messages published to the topic, in order.
 	// +optional
 	// +listType=atomic
+	// +kubebuilder:validation:MaxItems=20
 	// +kcc:proto:field=google.pubsub.v1.Topic.message_transforms
 	MessageTransforms []MessageTransform `json:"messageTransforms,omitempty"`
 }
@@ -267,11 +269,18 @@ type PlatformLogsSettings struct {
 }
 
 // +kcc:proto=google.pubsub.v1.MessageTransform
+// +kubebuilder:validation:XValidation:rule="has(self.javascriptUdf) != has(self.aiInference)",message="set one of javascriptUdf and aiInference"
 type MessageTransform struct {
 	// Optional. JavaScript User Defined Function. If multiple JavaScriptUDF's
 	//  are specified on a resource, each must have a unique `function_name`.
 	// +kcc:proto:field=google.pubsub.v1.MessageTransform.javascript_udf
 	JavascriptUdf *JavaScriptUdf `json:"javascriptUdf,omitempty"`
+
+	// Optional. AI Inference: the Vertex AI endpoint that messages are sent
+	// to for inference, replacing each message's data with the endpoint's
+	// response.
+	// +kcc:proto:field=google.pubsub.v1.MessageTransform.ai_inference
+	AiInference *AIInference `json:"aiInference,omitempty"`
 
 	// Optional. This field is deprecated, use the `disabled` field to disable
 	//  transforms.
@@ -282,6 +291,42 @@ type MessageTransform struct {
 	//  messages. Defaults to `false`.
 	// +kcc:proto:field=google.pubsub.v1.MessageTransform.disabled
 	Disabled *bool `json:"disabled,omitempty"`
+}
+
+// +kcc:proto=google.pubsub.v1.AIInference
+type AIInference struct {
+	// Required. The Vertex AI endpoint to send messages to, as
+	// "projects/{{projectID}}/locations/{{location}}/endpoints/{{endpointID}}"
+	// or a publisher model,
+	// "projects/{{projectID}}/locations/{{location}}/publishers/{{publisher}}/models/{{model}}".
+	// +required
+	// +kcc:proto:field=google.pubsub.v1.AIInference.endpoint
+	Endpoint *string `json:"endpoint"`
+
+	// Optional. Requests go to a model that takes and returns arbitrary
+	// JSON, with these parameters.
+	// +optional
+	// +kcc:proto:field=google.pubsub.v1.AIInference.unstructured_inference
+	UnstructuredInference *AIInferenceUnstructuredInference `json:"unstructuredInference,omitempty"`
+
+	// Optional. The service account that calls the endpoint. If unset, the
+	// Pub/Sub service agent is used. The caller that sets it needs
+	// iam.serviceAccounts.actAs on the service account.
+	// +optional
+	// +kcc:proto:field=google.pubsub.v1.AIInference.service_account_email
+	ServiceAccountEmail *string `json:"serviceAccountEmail,omitempty"`
+}
+
+// +kcc:proto=google.pubsub.v1.AIInference.UnstructuredInference
+type AIInferenceUnstructuredInference struct {
+	// Optional. A parameters object added to each request sent to the
+	// endpoint, as a JSON object.
+	// +optional
+	// +kubebuilder:pruning:PreserveUnknownFields
+	// +kubebuilder:validation:Schemaless
+	// +kubebuilder:validation:Type=object
+	// +kcc:proto:field=google.pubsub.v1.AIInference.UnstructuredInference.parameters
+	Parameters *apiextensionsv1.JSON `json:"parameters,omitempty"`
 }
 
 // +kcc:proto=google.pubsub.v1.JavaScriptUDF

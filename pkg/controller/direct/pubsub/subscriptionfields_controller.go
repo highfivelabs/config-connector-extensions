@@ -19,8 +19,9 @@ package pubsub
 // section 6.6, pattern 2; decision 37), PubSubTopicFields' twin. No Config
 // Connector code or pull request sets a subscription's messageTransforms
 // or bigtableConfig, or its exports' service accounts, filename datetime
-// format, maximum messages per file or Avro useTopicSchema. (useTableSchema
-// is left to Config Connector pull request #13712.) The subscription is
+// format, maximum messages per file or Avro useTopicSchema, or a BigQuery
+// export's useTableSchema (Config Connector pull request #13712 adds it to
+// PubSubSubscription; open, so built here, decision 39). The subscription is
 // read with subscriptions.get and written with subscriptions.patch.
 //
 // Config Connector's PubSubSubscription runs Terraform by default, whose
@@ -253,21 +254,34 @@ func (a *subscriptionFieldsAdapter) changes(clear bool) ([]change, error) {
 		}
 	}
 
-	if f := d.BigqueryConfig; f != nil && f.ServiceAccountEmail != nil {
+	if f := d.BigqueryConfig; f != nil {
 		if s.BigqueryConfig == nil || s.BigqueryConfig.Table == "" {
 			if !clear {
 				return nil, fmt.Errorf("Pub/Sub subscription %s has no BigQuery export: spec.bigqueryConfig sets fields of the one Config Connector's PubSubSubscription makes (its spec.bigqueryConfig)", a.id)
 			}
 		} else {
-			want := ""
-			if !clear {
-				want = *f.ServiceAccountEmail
-			}
-			if s.BigqueryConfig.ServiceAccountEmail != want {
-				// The API takes the export whole: as read, with ours set.
-				c := *s.BigqueryConfig
-				c.State = ""
+			// The API takes the export whole: as read, with ours set.
+			have := s.BigqueryConfig
+			c := *have
+			c.State = ""
+			differs := false
+			if f.ServiceAccountEmail != nil {
+				want := ""
+				if !clear {
+					want = *f.ServiceAccountEmail
+				}
+				differs = differs || have.ServiceAccountEmail != want
 				c.ServiceAccountEmail = want
+			}
+			if f.UseTableSchema != nil {
+				want := !clear && *f.UseTableSchema
+				if want && have.UseTopicSchema {
+					return nil, fmt.Errorf("Pub/Sub subscription %s's BigQuery export uses the topic's schema: spec.bigqueryConfig.useTableSchema cannot go with it (take useTopicSchema out of Config Connector's PubSubSubscription first)", a.id)
+				}
+				differs = differs || have.UseTableSchema != want
+				c.UseTableSchema = want
+			}
+			if differs {
 				out = append(out, change{"bigqueryConfig", func(b *api.Subscription) { b.BigqueryConfig = &c }})
 			}
 		}

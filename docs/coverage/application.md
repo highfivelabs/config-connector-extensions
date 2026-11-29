@@ -39,7 +39,7 @@ By service:
 | application | `bigtableadmin.googleapis.com` | 9 | 135 | 30.4% | 0.0% | 69.6% |
 | application | `notebooks.googleapis.com` | 5 | 133 | 91.7% | 0.0% | 8.3% |
 | application | `alloydb.googleapis.com` | 4 | 112 | 56.2% | 0.0% | 43.8% |
-| application | `pubsub.googleapis.com` | 4 | 111 | 36.9% | 39.6% | 23.4% |
+| application | `pubsub.googleapis.com` | 4 | 111 | 36.9% | 45.9% | 17.1% |
 | application | `gkebackup.googleapis.com` | 6 | 98 | 90.8% | 3.1% | 6.1% |
 | application | `dataform.googleapis.com` | 8 | 93 | 53.8% | 0.0% | 46.2% |
 | application | `workstations.googleapis.com` | 3 | 88 | 52.3% | 0.0% | 47.7% |
@@ -92,7 +92,7 @@ What these numbers miss, for the application services:
 
 | # | Item | Imp. | Gap | Modules | Size | Measured: attributes uncovered / total (official) | Upstream |
 | ---: | --- | :-: | --- | ---: | :-: | --- | --- |
-| 1 | [Pub/Sub topic ingestion and message transforms, subscription exports](#1-pubsub-topic-ingestion-and-message-transforms-subscription-exports) | A | field | 4 | M | 22 / 103 (35.9%) | none |
+| 1 | [Pub/Sub topic ingestion and message transforms, subscription exports](#1-pubsub-topic-ingestion-and-message-transforms-subscription-exports) | A | field | 4 | M | 15 / 103 (35.9%) | none |
 | 2 | [Cloud Storage bucket fields (soft delete, hierarchical namespace, encryption enforcement)](#2-cloud-storage-bucket-fields-soft-delete-hierarchical-namespace-encryption-enforcement) | A | field | 4 | M | 43 / 89 (47.2%) | in progress: PRs #13713 (`rpo`) and #15145 (encryption enforcement) on the Terraform-based kind, and #11533 (a direct controller), none merg... |
 | 3 | [Monitoring uptime checks and alert policies fields](#3-monitoring-uptime-checks-and-alert-policies-fields) | A | field | 2 | M | 20 / 117 (74.4%) | none found for these fields; `MonitoringAlertPolicy` has an opt-in direct controller on master |
 | 4 | [Artifact Registry repository fields (vulnerability scanning, platform logs)](#4-artifact-registry-repository-fields-vulnerability-scanning-platform-logs) | A | field | 1 | S | 3 / 47 (61.7%) | none: upstream's direct types generate `vulnerabilityScanningConfig` as unreachable and leave the others out; our `ArtifactRegistryRepositor... |
@@ -105,14 +105,14 @@ What these numbers miss, for the application services:
 
 - **Importance** A, **gap** field, **size** M, **modules** 4 (gcs, gke-cluster-standard, gke-cluster-autopilot, pubsub).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `pubsub.googleapis.com/Topic`: 8 / 31 / 9 of 48; PubSubTopic, PubSubTopicFields (ours)
-  - `pubsub.googleapis.com/Subscription`: 29 / 13 / 13 of 55; PubSubSubscription, PubSubSubscriptionFields (ours)
+  - `pubsub.googleapis.com/Topic`: 8 / 34 / 6 of 48; PubSubTopic, PubSubTopicFields (ours)
+  - `pubsub.googleapis.com/Subscription`: 29 / 17 / 9 of 55; PubSubSubscription, PubSubSubscriptionFields (ours)
 - **Missing, whole resources:** On `PubSubTopic`: `ingestionDataSourceSettings` (import from Kinesis, Cloud Storage, Event Hubs, MSK, Confluent Cloud, with its platform logs settings) and `messageTransforms` (single message transforms, UDFs). On `PubSubSubscription`: `messageTransforms`, a Cloud Storage export's Avro and service account settings, a Bigtable export.
 - **Missing, attributes that matter:** The measured lists; ingestion is how a topic is fed from outside Google Cloud.
-  - uncovered in `pubsub.googleapis.com/Topic` (measured): `messageTransforms[].aiInference.endpoint`, `messageTransforms[].aiInference.serviceAccountEmail`, `messageTransforms[].aiInference.unstructuredInference.parameters{}`, `messageTransforms[].compression.compressionAlgorithm`, `messageTransforms[].compression.compressionMode`, `satisfiesPzs`, `schemaSettings.firstRevisionId`, `schemaSettings.lastRevisionId`, `tags{}`
-  - uncovered in `pubsub.googleapis.com/Subscription` (measured): `bigqueryConfig.useTableSchema`, `bigtableConfig.columnFamilyMapping.delimitedKey.delimiter`, `bigtableConfig.columnFamilyMapping.delimitedKey.keyFields[]`, `bigtableConfig.columnFamilyMapping.rowKeySchema`, `cloudStorageConfig.textConfig`, `detached`, `messageTransforms[].aiInference.endpoint`, `messageTransforms[].aiInference.serviceAccountEmail`, `messageTransforms[].aiInference.unstructuredInference.parameters{}`, `messageTransforms[].compression.compressionAlgorithm` and 3 more
+  - uncovered in `pubsub.googleapis.com/Topic` (measured): `messageTransforms[].compression.compressionAlgorithm`, `messageTransforms[].compression.compressionMode`, `satisfiesPzs`, `schemaSettings.firstRevisionId`, `schemaSettings.lastRevisionId`, `tags{}`
+  - uncovered in `pubsub.googleapis.com/Subscription` (measured): `bigtableConfig.columnFamilyMapping.delimitedKey.delimiter`, `bigtableConfig.columnFamilyMapping.delimitedKey.keyFields[]`, `bigtableConfig.columnFamilyMapping.rowKeySchema`, `cloudStorageConfig.textConfig`, `detached`, `messageTransforms[].compression.compressionAlgorithm`, `messageTransforms[].compression.compressionMode`, `pushConfig.pubsubWrapper`, `tags{}`
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-23): none. Master's direct `PubSubTopic` (opt-in; Terraform is the default) generates `IngestionDataSourceSettings` as unreachable, and its CRD has neither field; no pull request adds them.
-- **Build:** A field kind (decision 37, `PubSubTopicFields`, `PubSubSubscriptionFields`): Terraform's `google_pubsub_topic` update patches with an update mask of the fields it changed (read at the pin's fork), so a field kind that patches only its own fields is safe beside Config Connector's (section 6.6, pattern 2); to be confirmed live, as for the other field kinds. Built 2026-11-23 for the topic: `PubSubTopicFields` (`pubsub.gcp.hfl.dev/v1alpha1`) owns `ingestionDataSourceSettings` and `messageTransforms`, patched with a mask naming only them (the opt-in direct controller's mask leaves them out too: it diffs only its spec's fields); mockgcp patch 0064; live pending. Built 2026-11-23 for the subscription: `PubSubSubscriptionFields` owns `messageTransforms` and `bigtableConfig` (neither Config Connector path sends them) and, the partial case, the BigQuery and Cloud Storage exports' `serviceAccountEmail`, `filenameDatetimeFormat`, `maxMessages` and `avroConfig.useTopicSchema` (sent with the export as read, since the API takes an export whole); mockgcp patch 0065; live pending. Left: `bigqueryConfig.useTableSchema` (open pull request #13712), `bigtableConfig.columnFamilyMapping` (newer than the pinned client), the `aiInference` and `compression` transforms, and `tags` (create only).
+- **Build:** A field kind (decision 37, `PubSubTopicFields`, `PubSubSubscriptionFields`): Terraform's `google_pubsub_topic` update patches with an update mask of the fields it changed (read at the pin's fork), so a field kind that patches only its own fields is safe beside Config Connector's (section 6.6, pattern 2); to be confirmed live, as for the other field kinds. Built 2026-11-23 for the topic: `PubSubTopicFields` (`pubsub.gcp.hfl.dev/v1alpha1`) owns `ingestionDataSourceSettings` and `messageTransforms`, patched with a mask naming only them (the opt-in direct controller's mask leaves them out too: it diffs only its spec's fields); mockgcp patch 0064; live pending. Built 2026-11-23 for the subscription: `PubSubSubscriptionFields` owns `messageTransforms` and `bigtableConfig` (neither Config Connector path sends them) and, the partial case, the BigQuery and Cloud Storage exports' `serviceAccountEmail`, `filenameDatetimeFormat`, `maxMessages` and `avroConfig.useTopicSchema` (sent with the export as read, since the API takes an export whole); mockgcp patch 0065; live pending. Built 2026-11-29 (HFL-910, decision 39: never wait): `PubSubSubscriptionFields` owns `bigqueryConfig.useTableSchema` (open pull request #13712; the same partial case), and both kinds own the `aiInference` transform; live pending. Left: `bigtableConfig.columnFamilyMapping` and the `compression` transform (mockgcp's protos, `pubsub/v2` v2.5.1, lack both), and `tags` (create only).
 
 ### 2. Cloud Storage bucket fields (soft delete, hierarchical namespace, encryption enforcement)
 
@@ -252,8 +252,8 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | NetworkServicesAgentGateway | networkservices.googleapis.com/AgentGateway | 13 | false |
 | NetworkServicesAuthzExtension | networkservices.googleapis.com/AuthzExtension | 2 | false |
 | NetworkServicesGateway | networkservices.googleapis.com/Gateway | 10 | false |
-| PubSubSubscriptionFields | pubsub.googleapis.com/Subscription | 13 | false |
-| PubSubTopicFields | pubsub.googleapis.com/Topic | 31 | false |
+| PubSubSubscriptionFields | pubsub.googleapis.com/Subscription | 17 | false |
+| PubSubTopicFields | pubsub.googleapis.com/Topic | 34 | false |
 | RunJob | run.googleapis.com/Job | 12 | false |
 | RunService | run.googleapis.com/Service | 21 | false |
 | RunWorkerPool | run.googleapis.com/WorkerPool | 2 | false |
@@ -988,8 +988,8 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `privilegedaccessmanager.googleapis.com/Grant` | - | - | 4 | 0 | 0 | 4 | - |
 | application | `pubsub.googleapis.com/Schema` | PubSubSchema | - | 5 | 3 | 0 | 2 | - |
 | application | `pubsub.googleapis.com/Snapshot` | PubSubSnapshot | - | 3 | 1 | 0 | 2 | - |
-| application | `pubsub.googleapis.com/Subscription` | PubSubSubscription | PubSubSubscriptionFields | 55 | 29 | 13 | 13 | 1 |
-| application | `pubsub.googleapis.com/Topic` | PubSubTopic | PubSubTopicFields | 48 | 8 | 31 | 9 | 1 |
+| application | `pubsub.googleapis.com/Subscription` | PubSubSubscription | PubSubSubscriptionFields | 55 | 29 | 17 | 9 | 1 |
+| application | `pubsub.googleapis.com/Topic` | PubSubTopic | PubSubTopicFields | 48 | 8 | 34 | 6 | 1 |
 | application | `redis.googleapis.com/AclPolicy` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `redis.googleapis.com/Cluster` | RedisCluster | - | 48 | 32 | 0 | 16 | - |
 | application | `redis.googleapis.com/Instance` | RedisInstance | - | 31 | 27 | 0 | 4 | - |

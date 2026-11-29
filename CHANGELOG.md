@@ -127,6 +127,14 @@ has been released yet; each release moves its entries out of
 
 ### Added
 
+- **`PubSubSubscriptionFields` takes a BigQuery export's
+  `useTableSchema`**, which Config Connector's `PubSubSubscription` gains
+  only in open pull request #13712 (sent with the export as read, like
+  `serviceAccountEmail`), and **both Pub/Sub field kinds take the
+  `aiInference` transform** (a Vertex AI endpoint, with its service
+  account and unstructured inference parameters) beside `javascriptUdf`
+  (HFL-910, the application queue's first row).
+
 - **`RunWorkerPool`** (`run.gcp.hfl.dev/v1beta1`): a stable Cloud Run
   worker pool, where Config Connector's `RunWorkerPool` is alpha only, with
   the revision template's `labels` and `binaryAuthorization.policy`
