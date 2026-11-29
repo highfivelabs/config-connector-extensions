@@ -1,7 +1,7 @@
 rank,service,resource,tier,category,terraform,upjet_kind,upjet_tested,external_name,references,references_to_served,hand_examples,manual_intervention,terraform_served_by,check_mapping
-1,storage.googleapis.com,storage.googleapis.com/ObjectAccessControl,2,application,google_storage_default_object_access_control google_storage_object_access_control,storage.gcp.upbound.io/DefaultObjectAccessControl storage.gcp.upbound.io/ObjectAccessControl,yes,provider,3,3,2,Needs permissions for provide access to ACL,,false
-2,run.googleapis.com,run.googleapis.com/Domainmapping,2,application,google_cloud_run_domain_mapping,cloudrun.gcp.upbound.io/DomainMapping,yes,provider,2,2,1,,,false
-3,run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,2,application,google_cloud_run_domain_mapping,cloudrun.gcp.upbound.io/DomainMapping,yes,provider,2,2,1,,,false
+1,run.googleapis.com,run.googleapis.com/Domainmapping,2,application,google_cloud_run_domain_mapping,cloudrun.gcp.upbound.io/DomainMapping,yes,provider,2,2,1,,,false
+2,run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,2,application,google_cloud_run_domain_mapping,cloudrun.gcp.upbound.io/DomainMapping,yes,provider,2,2,1,,,false
+3,storage.googleapis.com,storage.googleapis.com/ObjectAccessControl,2,application,google_storage_object_access_control,storage.gcp.upbound.io/ObjectAccessControl,yes,provider,2,2,1,Needs permissions for provide access to ACL,,false
 4,apigee.googleapis.com,apigee.googleapis.com/EnvironmentKeystore,2,application,google_apigee_env_keystore,apigee.gcp.upbound.io/EnvKeystore,yes,template,1,1,1,,,false
 5,apigee.googleapis.com,apigee.googleapis.com/EnvironmentReference,2,application,google_apigee_env_references,apigee.gcp.upbound.io/EnvReferences,yes,template,1,1,1,,,false
 6,apigee.googleapis.com,apigee.googleapis.com/EnvironmentTargetserver,2,application,google_apigee_target_server,apigee.gcp.upbound.io/TargetServer,yes,template,1,1,1,,,false

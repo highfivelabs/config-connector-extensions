@@ -207,9 +207,9 @@ API resources with an Upjet resource and no kind here, Config Connector's or our
 
 | Rank | Resource | Tier | Category | Terraform | Tested | References (to served) | Hand examples |
 | ---: | --- | ---: | --- | --- | --- | ---: | ---: |
-| 1 | `storage.googleapis.com/ObjectAccessControl` | 2 | application | `google_storage_default_object_access_control`, `google_storage_object_access_control` | yes | 3 (3) | 2 |
-| 2 | `run.googleapis.com/Domainmapping` | 2 | application | `google_cloud_run_domain_mapping` | yes | 2 (2) | 1 |
-| 3 | `run.googleapis.com/NamespaceDomainmapping` | 2 | application | `google_cloud_run_domain_mapping` | yes | 2 (2) | 1 |
+| 1 | `run.googleapis.com/Domainmapping` | 2 | application | `google_cloud_run_domain_mapping` | yes | 2 (2) | 1 |
+| 2 | `run.googleapis.com/NamespaceDomainmapping` | 2 | application | `google_cloud_run_domain_mapping` | yes | 2 (2) | 1 |
+| 3 | `storage.googleapis.com/ObjectAccessControl` | 2 | application | `google_storage_object_access_control` | yes | 2 (2) | 1 |
 | 4 | `apigee.googleapis.com/EnvironmentKeystore` | 2 | application | `google_apigee_env_keystore` | yes | 1 (1) | 1 |
 | 5 | `apigee.googleapis.com/EnvironmentReference` | 2 | application | `google_apigee_env_references` | yes | 1 (1) | 1 |
 | 6 | `apigee.googleapis.com/EnvironmentTargetserver` | 2 | application | `google_apigee_target_server` | yes | 1 (1) | 1 |
