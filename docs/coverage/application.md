@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 373 | 24523 | 42.4% | 1.4% | 56.1% |
+| Application | 549 | 373 | 24523 | 42.4% | 1.7% | 55.9% |
 
 By service:
 
@@ -20,13 +20,13 @@ By service:
 | application | `dlp.googleapis.com` | 22 | 3138 | 59.7% | 0.0% | 40.3% |
 | application | `compute.googleapis.com` | 63 | 2560 | 56.3% | 4.5% | 39.2% |
 | application | `dialogflow.googleapis.com` | 44 | 2455 | 44.8% | 0.0% | 55.2% |
-| application | `monitoring.googleapis.com` | 12 | 2082 | 45.7% | 0.0% | 54.3% |
+| application | `monitoring.googleapis.com` | 12 | 2082 | 45.7% | 0.5% | 53.8% |
 | application | `dataproc.googleapis.com` | 9 | 1093 | 47.5% | 0.0% | 52.5% |
 | application | `cloudbuild.googleapis.com` | 10 | 667 | 38.7% | 0.4% | 60.9% |
 | application | `run.googleapis.com` | 6 | 599 | 38.1% | 5.8% | 56.1% |
 | application | `discoveryengine.googleapis.com` | 27 | 573 | 59.2% | 0.0% | 40.8% |
-| application | `bigquery.googleapis.com` | 5 | 552 | 27.0% | 0.0% | 73.0% |
-| application | `apigee.googleapis.com` | 55 | 478 | 16.9% | 5.6% | 77.4% |
+| application | `bigquery.googleapis.com` | 5 | 552 | 27.0% | 2.2% | 70.8% |
+| application | `apigee.googleapis.com` | 55 | 478 | 16.9% | 1.0% | 82.0% |
 | application | `chronicle.googleapis.com` | 10 | 474 | 15.6% | 0.0% | 84.4% |
 | application | `dataflow.googleapis.com` | 7 | 409 | 1.5% | 0.0% | 98.5% |
 | application | `networkservices.googleapis.com` | 21 | 356 | 54.2% | 11.2% | 34.6% |
@@ -34,12 +34,12 @@ By service:
 | application | `servicemanagement.googleapis.com` | 3 | 283 | 0.0% | 0.0% | 100.0% |
 | application | `sqladmin.googleapis.com` | 6 | 245 | 41.6% | 0.4% | 58.0% |
 | application | `clouddeploy.googleapis.com` | 7 | 240 | 60.4% | 2.5% | 37.1% |
-| application | `storage.googleapis.com` | 10 | 202 | 31.7% | 4.0% | 64.4% |
+| application | `storage.googleapis.com` | 10 | 202 | 31.7% | 5.9% | 62.4% |
 | application | `appengine.googleapis.com` | 7 | 169 | 63.9% | 0.0% | 36.1% |
 | application | `bigtableadmin.googleapis.com` | 9 | 135 | 30.4% | 0.0% | 69.6% |
 | application | `notebooks.googleapis.com` | 5 | 133 | 91.7% | 0.0% | 8.3% |
 | application | `alloydb.googleapis.com` | 4 | 112 | 56.2% | 0.0% | 43.8% |
-| application | `pubsub.googleapis.com` | 4 | 111 | 36.9% | 0.0% | 63.1% |
+| application | `pubsub.googleapis.com` | 4 | 111 | 36.9% | 45.9% | 17.1% |
 | application | `gkebackup.googleapis.com` | 6 | 98 | 90.8% | 3.1% | 6.1% |
 | application | `dataform.googleapis.com` | 8 | 93 | 53.8% | 0.0% | 46.2% |
 | application | `workstations.googleapis.com` | 3 | 88 | 52.3% | 0.0% | 47.7% |
@@ -92,11 +92,11 @@ What these numbers miss, for the application services:
 
 | # | Item | Imp. | Gap | Modules | Size | Measured: attributes uncovered / total (official) | Upstream |
 | ---: | --- | :-: | --- | ---: | :-: | --- | --- |
-| 1 | [Pub/Sub topic ingestion and message transforms, subscription exports](#1-pubsub-topic-ingestion-and-message-transforms-subscription-exports) | A | field | 4 | M | 66 / 103 (35.9%) | none |
-| 2 | [Cloud Storage bucket fields (soft delete, hierarchical namespace, encryption enforcement)](#2-cloud-storage-bucket-fields-soft-delete-hierarchical-namespace-encryption-enforcement) | A | field | 4 | M | 47 / 89 (47.2%) | in progress: PRs #13713 (`rpo`) and #15145 (encryption enforcement) on the Terraform-based kind, and #11533 (a direct controller), none merg... |
-| 3 | [Monitoring uptime checks and alert policies fields](#3-monitoring-uptime-checks-and-alert-policies-fields) | A | field | 2 | M | 30 / 117 (74.4%) | none found for these fields; `MonitoringAlertPolicy` has an opt-in direct controller on master |
+| 1 | [Pub/Sub topic ingestion and message transforms, subscription exports](#1-pubsub-topic-ingestion-and-message-transforms-subscription-exports) | A | field | 4 | M | 15 / 103 (35.9%) | none |
+| 2 | [Cloud Storage bucket fields (soft delete, hierarchical namespace, encryption enforcement)](#2-cloud-storage-bucket-fields-soft-delete-hierarchical-namespace-encryption-enforcement) | A | field | 4 | M | 43 / 89 (47.2%) | in progress: PRs #13713 (`rpo`) and #15145 (encryption enforcement) on the Terraform-based kind, and #11533 (a direct controller), none merg... |
+| 3 | [Monitoring uptime checks and alert policies fields](#3-monitoring-uptime-checks-and-alert-policies-fields) | A | field | 2 | M | 20 / 117 (74.4%) | none found for these fields; `MonitoringAlertPolicy` has an opt-in direct controller on master |
 | 4 | [Artifact Registry repository fields (vulnerability scanning, platform logs)](#4-artifact-registry-repository-fields-vulnerability-scanning-platform-logs) | A | field | 1 | S | 3 / 47 (61.7%) | none: upstream's direct types generate `vulnerabilityScanningConfig` as unreachable and leave the others out; our `ArtifactRegistryRepositor... |
-| 5 | [BigQuery dataset fields (external catalog options, linked datasets, resource tags)](#5-bigquery-dataset-fields-external-catalog-options-linked-datasets-resource-tags) | A | field | 1 | S | 14 / 40 (65.0%) | master's direct `BigQueryDataset` (opt-in) has none of them; no pull request adds them. |
+| 5 | [BigQuery dataset fields (external catalog options, linked datasets, resource tags)](#5-bigquery-dataset-fields-external-catalog-options-linked-datasets-resource-tags) | A | field | 1 | S | 2 / 40 (65.0%) | master's direct `BigQueryDataset` (opt-in) has none of them; no pull request adds them. |
 | 6 | [Cloud Run job and worker pool template fields](#6-cloud-run-job-and-worker-pool-template-fields) | A | field | 1 | L | 90 / 254 (59.1%) | both kinds have opt-in direct controllers on master; not read further. |
 | 7 | [Cloud SQL instance fields](#7-cloud-sql-instance-fields) | A | field | 1 | L | 116 / 199 (41.7%) | in progress: PRs #14854, #7227, #14419, #14431 on the direct kind (design section 6.3, rank 4). |
 | 8 | [Cloud Run domain mappings](#8-cloud-run-domain-mappings) | C | whole | 0 | M | 32 / 32 (0.0%) | none: no kind on master or in a pull request. |
@@ -105,36 +105,36 @@ What these numbers miss, for the application services:
 
 - **Importance** A, **gap** field, **size** M, **modules** 4 (gcs, gke-cluster-standard, gke-cluster-autopilot, pubsub).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `pubsub.googleapis.com/Topic`: 8 / 0 / 40 of 48; PubSubTopic
-  - `pubsub.googleapis.com/Subscription`: 29 / 0 / 26 of 55; PubSubSubscription
+  - `pubsub.googleapis.com/Topic`: 8 / 34 / 6 of 48; PubSubTopic, PubSubTopicFields (ours)
+  - `pubsub.googleapis.com/Subscription`: 29 / 17 / 9 of 55; PubSubSubscription, PubSubSubscriptionFields (ours)
 - **Missing, whole resources:** On `PubSubTopic`: `ingestionDataSourceSettings` (import from Kinesis, Cloud Storage, Event Hubs, MSK, Confluent Cloud, with its platform logs settings) and `messageTransforms` (single message transforms, UDFs). On `PubSubSubscription`: `messageTransforms`, a Cloud Storage export's Avro and service account settings, a Bigtable export.
 - **Missing, attributes that matter:** The measured lists; ingestion is how a topic is fed from outside Google Cloud.
-  - uncovered in `pubsub.googleapis.com/Topic` (measured): `ingestionDataSourceSettings.awsKinesis.awsRoleArn`, `ingestionDataSourceSettings.awsKinesis.consumerArn`, `ingestionDataSourceSettings.awsKinesis.gcpServiceAccount`, `ingestionDataSourceSettings.awsKinesis.streamArn`, `ingestionDataSourceSettings.awsMsk.awsRoleArn`, `ingestionDataSourceSettings.awsMsk.clusterArn`, `ingestionDataSourceSettings.awsMsk.gcpServiceAccount`, `ingestionDataSourceSettings.awsMsk.topic`, `ingestionDataSourceSettings.azureEventHubs.clientId`, `ingestionDataSourceSettings.azureEventHubs.eventHub` and 30 more
-  - uncovered in `pubsub.googleapis.com/Subscription` (measured): `bigqueryConfig.serviceAccountEmail`, `bigqueryConfig.useTableSchema`, `bigtableConfig.appProfileId`, `bigtableConfig.columnFamilyMapping.delimitedKey.delimiter`, `bigtableConfig.columnFamilyMapping.delimitedKey.keyFields[]`, `bigtableConfig.columnFamilyMapping.rowKeySchema`, `bigtableConfig.serviceAccountEmail`, `bigtableConfig.table`, `bigtableConfig.writeMetadata`, `cloudStorageConfig.avroConfig.useTopicSchema` and 16 more
+  - uncovered in `pubsub.googleapis.com/Topic` (measured): `messageTransforms[].compression.compressionAlgorithm`, `messageTransforms[].compression.compressionMode`, `satisfiesPzs`, `schemaSettings.firstRevisionId`, `schemaSettings.lastRevisionId`, `tags{}`
+  - uncovered in `pubsub.googleapis.com/Subscription` (measured): `bigtableConfig.columnFamilyMapping.delimitedKey.delimiter`, `bigtableConfig.columnFamilyMapping.delimitedKey.keyFields[]`, `bigtableConfig.columnFamilyMapping.rowKeySchema`, `cloudStorageConfig.textConfig`, `detached`, `messageTransforms[].compression.compressionAlgorithm`, `messageTransforms[].compression.compressionMode`, `pushConfig.pubsubWrapper`, `tags{}`
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-23): none. Master's direct `PubSubTopic` (opt-in; Terraform is the default) generates `IngestionDataSourceSettings` as unreachable, and its CRD has neither field; no pull request adds them.
-- **Build:** A field kind (decision 37, `PubSubTopicFields`, `PubSubSubscriptionFields`): Terraform's `google_pubsub_topic` update patches with an update mask of the fields it changed (read at the pin's fork), so a field kind that patches only its own fields is safe beside Config Connector's (section 6.6, pattern 2); to be confirmed live, as for the other field kinds. Built 2026-11-23 for the topic: `PubSubTopicFields` (`pubsub.gcp.hfl.dev/v1alpha1`) owns `ingestionDataSourceSettings` and `messageTransforms`, patched with a mask naming only them (the opt-in direct controller's mask leaves them out too: it diffs only its spec's fields); mockgcp patch 0064; live pending. Built 2026-11-23 for the subscription: `PubSubSubscriptionFields` owns `messageTransforms` and `bigtableConfig` (neither Config Connector path sends them) and, the partial case, the BigQuery and Cloud Storage exports' `serviceAccountEmail`, `filenameDatetimeFormat`, `maxMessages` and `avroConfig.useTopicSchema` (sent with the export as read, since the API takes an export whole); mockgcp patch 0065; live pending. Left: `bigqueryConfig.useTableSchema` (open pull request #13712), `bigtableConfig.columnFamilyMapping` (newer than the pinned client), the `aiInference` and `compression` transforms, and `tags` (create only).
+- **Build:** A field kind (decision 37, `PubSubTopicFields`, `PubSubSubscriptionFields`): Terraform's `google_pubsub_topic` update patches with an update mask of the fields it changed (read at the pin's fork), so a field kind that patches only its own fields is safe beside Config Connector's (section 6.6, pattern 2); to be confirmed live, as for the other field kinds. Built 2026-11-23 for the topic: `PubSubTopicFields` (`pubsub.gcp.hfl.dev/v1alpha1`) owns `ingestionDataSourceSettings` and `messageTransforms`, patched with a mask naming only them (the opt-in direct controller's mask leaves them out too: it diffs only its spec's fields); mockgcp patch 0064; live pending. Built 2026-11-23 for the subscription: `PubSubSubscriptionFields` owns `messageTransforms` and `bigtableConfig` (neither Config Connector path sends them) and, the partial case, the BigQuery and Cloud Storage exports' `serviceAccountEmail`, `filenameDatetimeFormat`, `maxMessages` and `avroConfig.useTopicSchema` (sent with the export as read, since the API takes an export whole); mockgcp patch 0065; live pending. Built 2026-11-29 (HFL-910, decision 39: never wait): `PubSubSubscriptionFields` owns `bigqueryConfig.useTableSchema` (open pull request #13712; the same partial case), and both kinds own the `aiInference` transform; live pending. Left: `bigtableConfig.columnFamilyMapping` and the `compression` transform (mockgcp's protos, `pubsub/v2` v2.5.1, lack both), and `tags` (create only).
 
 ### 2. Cloud Storage bucket fields (soft delete, hierarchical namespace, encryption enforcement)
 
 - **Importance** A, **gap** field, **size** M, **modules** 4 (gcs, cloud-function-v1, cloud-function-v2, geap-agent-runtime).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `storage.googleapis.com/Bucket`: 42 / 0 / 47 of 89; StorageBucket
+  - `storage.googleapis.com/Bucket`: 42 / 4 / 43 of 89; StorageBucket, StorageBucketFields (ours)
 - **Missing, whole resources:** On `StorageBucket`: `encryption`'s enforcement configs (Google-managed, customer-managed, customer-supplied), `softDeletePolicy`, `hierarchicalNamespace`, `ipFilter`, `rpo`, `autoclass.terminalStorageClass`, `objectRetention`. Many of the measured `acl`/`defaultObjectAcl` attributes are Config Connector's separate access control kinds (naming).
 - **Missing, attributes that matter:** The measured list, less the ACLs and output-only fields (`softDeleteTime`, `hardDeleteTime`).
-  - uncovered in `storage.googleapis.com/Bucket` (measured): `acl[].bucket`, `acl[].domain`, `acl[].email`, `acl[].entity`, `acl[].entityId`, `acl[].id`, `acl[].projectTeam.team`, `acl[].role`, `autoclass.terminalStorageClassUpdateTime`, `autoclass.toggleTime` and 37 more
+  - uncovered in `storage.googleapis.com/Bucket` (measured): `acl[].bucket`, `acl[].domain`, `acl[].email`, `acl[].entity`, `acl[].entityId`, `acl[].id`, `acl[].projectTeam.team`, `acl[].role`, `autoclass.terminalStorageClassUpdateTime`, `autoclass.toggleTime` and 33 more
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-23): in progress: PRs #13713 (`rpo`) and #15145 (encryption enforcement) on the Terraform-based kind, and #11533 (a direct controller), none merged (design section 6.3, rank 6: wait for the release unless critical).
-- **Build:** Wait for the release for the two fields in pull requests (section 6.1); for the rest a field kind (`StorageBucketFields`): Terraform's bucket update is a `buckets.patch` of the bucket it builds from its own schema, and a patch leaves fields it does not send alone, so the pattern looks safe (to be confirmed live). Decided 2026-11-23, measured by hand at the pin: no field kind is left to build. The two pull requests are still open (wait). Of the rest, `autoclass.terminalStorageClass` and `ipFilter` are no gaps (Config Connector's `StorageBucket` has them at the pin); `encryption.defaultKmsKeyName` is `encryption.kmsKeyRef` and `lifecycle.rule[].condition.isLive` is `withState` (naming); `matchesPattern` is allowlisted early access; the times, `id`, `owner`, `locationType` and `satisfiesPZ*` are output only. What is left cannot be a field kind's: `hierarchicalNamespace` and `objectRetention` are taken only at insert (a bucket made by a kind of ours, a whole-object `StorageBucket`, size L), the lifecycle conditions `sizeAboveBytes` and `sizeBelowBytes` are inside the rule list Config Connector owns, and `softDeletePolicy.hardDeletePause` is newer than the pinned Go client (`google.golang.org/api` v0.287.1). Built when a workload needs one of them, as that whole-object kind, copied from pull request #11533's direct controller if it has merged by then.
+- **Build:** Wait for the release for the two fields in pull requests (section 6.1); for the rest a field kind (`StorageBucketFields`): Terraform's bucket update is a `buckets.patch` of the bucket it builds from its own schema, and a patch leaves fields it does not send alone, so the pattern looks safe (to be confirmed live). Decided 2026-11-23, measured by hand at the pin: no field kind is left to build. The two pull requests are still open (wait). Of the rest, `autoclass.terminalStorageClass` and `ipFilter` are no gaps (Config Connector's `StorageBucket` has them at the pin); `encryption.defaultKmsKeyName` is `encryption.kmsKeyRef` and `lifecycle.rule[].condition.isLive` is `withState` (naming); `matchesPattern` is allowlisted early access; the times, `id`, `owner`, `locationType` and `satisfiesPZ*` are output only. What is left cannot be a field kind's: `hierarchicalNamespace` and `objectRetention` are taken only at insert (a bucket made by a kind of ours, a whole-object `StorageBucket`, size L), the lifecycle conditions `sizeAboveBytes` and `sizeBelowBytes` are inside the rule list Config Connector owns, and `softDeletePolicy.hardDeletePause` is newer than the pinned Go client (`google.golang.org/api` v0.287.1). Built when a workload needs one of them, as that whole-object kind, copied from pull request #11533's direct controller if it has merged by then. Decision 39 (never wait) replaces that: built 2026-11-29 (HFL-910), `StorageBucketFields` (`storage.gcp.hfl.dev/v1alpha1`) owns `rpo` and the three encryption enforcement configs, the fields of the open pull requests #13713 and #15145, patched with `buckets.patch` (Terraform's update never sends `rpo` and sends `encryption` only with its own KMS key, the partial case); delete turns turbo replication off and leaves the enforcement configs; mockgcp patch 0071; live pending. Still not built: `hierarchicalNamespace` and `objectRetention` (insert only: a whole-object bucket kind, size L), `sizeAboveBytes` and `sizeBelowBytes` (in Config Connector's rule list), and `softDeletePolicy.hardDeletePause` (the Go client has it now, at v0.310.0; mockgcp's storage protos do not).
 
 ### 3. Monitoring uptime checks and alert policies fields
 
 - **Importance** A, **gap** field, **size** M, **modules** 2 (project, billing-account).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `monitoring.googleapis.com/UptimeCheckConfig`: 23 / 0 / 20 of 43; MonitoringUptimeCheckConfig
-  - `monitoring.googleapis.com/AlertPolicy`: 64 / 0 / 10 of 74; MonitoringAlertPolicy
+  - `monitoring.googleapis.com/UptimeCheckConfig`: 23 / 6 / 14 of 43; MonitoringUptimeCheckConfig, MonitoringUptimeCheckConfigFields (ours)
+  - `monitoring.googleapis.com/AlertPolicy`: 64 / 4 / 6 of 74; MonitoringAlertPolicy, MonitoringAlertPolicyFields (ours)
 - **Missing, whole resources:** On `MonitoringUptimeCheckConfig` (DCL-based): `syntheticMonitor`, `logCheckFailures`, `disabled`, the HTTP check's service agent authentication and ping config, `userLabels`. On `MonitoringAlertPolicy`: the documentation's `subject` and `links`, `severity`-adjacent strategy fields.
 - **Missing, attributes that matter:** The measured lists (output-only records excluded).
-  - uncovered in `monitoring.googleapis.com/UptimeCheckConfig` (measured): `checkerType`, `contentMatchers[].jsonPathMatcher.jsonMatcher`, `contentMatchers[].jsonPathMatcher.jsonPath`, `disabled`, `httpCheck.acceptedResponseStatusCodes[].statusClass`, `httpCheck.acceptedResponseStatusCodes[].statusValue`, `httpCheck.customContentType`, `httpCheck.pingConfig.pingsCount`, `httpCheck.serviceAgentAuthentication.type`, `internalCheckers[].displayName` and 10 more
-  - uncovered in `monitoring.googleapis.com/AlertPolicy` (measured): `alertStrategy.notificationPrompts[]`, `conditions[].conditionPrometheusQueryLanguage.disableMetricValidation`, `creationRecord.mutateTime`, `creationRecord.mutatedBy`, `documentation.links[].displayName`, `documentation.links[].url`, `documentation.subject`, `mutationRecord.mutateTime`, `mutationRecord.mutatedBy`, `userLabels{}`
+  - uncovered in `monitoring.googleapis.com/UptimeCheckConfig` (measured): `checkerType`, `contentMatchers[].jsonPathMatcher.jsonMatcher`, `contentMatchers[].jsonPathMatcher.jsonPath`, `disabled`, `internalCheckers[].displayName`, `internalCheckers[].gcpZone`, `internalCheckers[].name`, `internalCheckers[].network`, `internalCheckers[].peerProjectId`, `internalCheckers[].state` and 4 more
+  - uncovered in `monitoring.googleapis.com/AlertPolicy` (measured): `conditions[].conditionPrometheusQueryLanguage.disableMetricValidation`, `creationRecord.mutateTime`, `creationRecord.mutatedBy`, `mutationRecord.mutateTime`, `mutationRecord.mutatedBy`, `userLabels{}`
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-23): none found for these fields; `MonitoringAlertPolicy` has an opt-in direct controller on master. `MonitoringUptimeCheckConfig` is DCL-based on master too; read again 2026-11-23 (master `a5456d80`, open pull request heads to #16337): no pull request touches either kind's fields.
 - **Build:** Field kinds (decision 37). DCL's uptime check update sends a mask of the nested paths it changed (`dcl.UpdateMask`), so fields DCL lacks are safe beside it. Built 2026-11-23: `MonitoringUptimeCheckConfigFields` (`monitoring.gcp.hfl.dev/v1alpha1`) owns `userLabels` and the HTTP check's `customContentType`, `acceptedResponseStatusCodes`, `pingConfig` and `serviceAgentAuthentication`, patched by their own (nested) mask paths; mockgcp patch 0066; live pending. Not built: `checkerType` and `syntheticMonitor` (create only), `contentMatchers[].jsonPathMatcher` (in a list Config Connector owns), `disabled` and `logCheckFailures` (newer than mockgcp's protos). Alert policies: Terraform's update (the default) sends `documentation` and `alertStrategy` whole, so their `subject`, `links` and `notificationPrompts` are the partial case (as a node pool's `kubeletConfig` is). Built 2026-11-23: `MonitoringAlertPolicyFields` owns them, sending `documentation` and `alertStrategy` as read with its fields set; mockgcp patch 0067; live pending. Not built: a PromQL condition's `disableMetricValidation` (in a list Config Connector owns); `userLabels` is the object's `metadata.labels` (naming).
 
@@ -153,12 +153,12 @@ What these numbers miss, for the application services:
 
 - **Importance** A, **gap** field, **size** S, **modules** 1 (bigquery-dataset).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `bigquery.googleapis.com/Dataset`: 26 / 0 / 14 of 40; BigQueryDatasetAccess (alpha), BigQueryDataset
+  - `bigquery.googleapis.com/Dataset`: 26 / 12 / 2 of 40; BigQueryDatasetAccess (alpha), BigQueryDataset, BigQueryDataset (ours)
 - **Missing, whole resources:** `externalCatalogDatasetOptions`, `externalDatasetReference`, `linkedDatasetSource`, `defaultRoundingMode`, `resourceTags`.
 - **Missing, attributes that matter:** The measured list.
-  - uncovered in `bigquery.googleapis.com/Dataset` (measured): `access[].condition.description`, `access[].condition.expression`, `access[].condition.location`, `access[].condition.title`, `datasetReference.datasetId`, `datasetReference.projectId`, `defaultRoundingMode`, `externalCatalogDatasetOptions.defaultStorageLocationUri`, `externalCatalogDatasetOptions.parameters{}`, `externalDatasetReference.connection` and 4 more
+  - uncovered in `bigquery.googleapis.com/Dataset` (measured): `datasetReference.datasetId`, `datasetReference.projectId`
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-23): master's direct `BigQueryDataset` (opt-in) has none of them; no pull request adds them.
-- **Build:** A field kind (`BigQueryDatasetFields`) if Terraform's dataset update (a PUT of the whole dataset) can be shown to keep them, else wait; to be decided when the row is reached. Decided 2026-11-23: wait. Terraform's `google_bigquery_dataset` update (the default; read at the pin's fork) is a `datasets.update` PUT of the dataset built from its own schema, which has none of these fields, and BigQuery's update replaces the whole dataset: every Config Connector change would clear a field kind's fields (decision 11's case, not the partial one). `externalDatasetReference` and `linkedDatasetSource` are taken only at create, so they need a whole-object kind anyway. Built when a workload needs them: a whole-object `BigQueryDataset` of ours from master's opt-in direct controller (which updates with a field mask, `DatasetMetadataToUpdate`).
+- **Build:** A field kind (`BigQueryDatasetFields`) if Terraform's dataset update (a PUT of the whole dataset) can be shown to keep them, else wait; to be decided when the row is reached. Decided 2026-11-23: wait. Terraform's `google_bigquery_dataset` update (the default; read at the pin's fork) is a `datasets.update` PUT of the dataset built from its own schema, which has none of these fields, and BigQuery's update replaces the whole dataset: every Config Connector change would clear a field kind's fields (decision 11's case, not the partial one). `externalDatasetReference` and `linkedDatasetSource` are taken only at create, so they need a whole-object kind anyway. Built when a workload needs them: a whole-object `BigQueryDataset` of ours from master's opt-in direct controller (which updates with a field mask, `DatasetMetadataToUpdate`). Decision 39 replaces "wait": built 2026-11-29 (HFL-910), `BigQueryDataset` (`bigquery.gcp.hfl.dev/v1alpha1`), copied from master's opt-in direct controller onto the REST client (the Go veneer client has no field for four of them), with all five fields and an access entry's `condition`; one `datasets.patch` of what differs; mockgcp patch 0073; live pending. Not built: the output-only `tags`, `catalogSource`, `restrictions` and `linkedDatasetMetadata`.
 
 ### 6. Cloud Run job and worker pool template fields
 
@@ -206,16 +206,14 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | APIGatewayAPIConfig | apigateway.googleapis.com/ApiConfig | 2 | false |
 | APIGatewayGateway | apigateway.googleapis.com/Gateway | 2 | false |
 | ApigeeDnsZone | apigee.googleapis.com/DnsZone | 5 | false |
-| ApigeeEnvKeystore | apigee.googleapis.com/EnvironmentKeystore | 1 | false |
-| ApigeeEnvReference | apigee.googleapis.com/EnvironmentReference | 4 | false |
 | ApigeeNATAddress | apigee.googleapis.com/InstanceNatAddress | 0 | false |
-| ApigeeTargetServer | apigee.googleapis.com/EnvironmentTargetserver | 17 | false |
 | ArtifactRegistryRepository | artifactregistry.googleapis.com/Repository | 15 | true |
 | ArtifactRegistryTag | artifactregistry.googleapis.com/RepositoryPackageTag | 2 | false |
 | BackupDRManagementServer | backupdr.googleapis.com/ManagementServer | 0 | false |
 | BigLakeCatalog | biglake.googleapis.com/Catalog | 0 | false |
 | BigLakeDatabase | biglake.googleapis.com/CatalogDatabase | 0 | false |
 | BigLakeTable | biglake.googleapis.com/CatalogDatabaseTable | 0 | false |
+| BigQueryDataset | bigquery.googleapis.com/Dataset | 12 | false |
 | ChronicleReferenceList | chronicle.googleapis.com/ReferenceList | 0 | false |
 | ChronicleRule | chronicle.googleapis.com/Rule | 0 | false |
 | CloudBuildConnection | cloudbuild.googleapis.com/Connection | 0 | false |
@@ -249,16 +247,21 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | GKEBackupRestoreChannel | gkebackup.googleapis.com/RestoreChannel | 0 | false |
 | GKEBackupRestorePlan | gkebackup.googleapis.com/RestorePlan | 0 | false |
 | LookerInstance | looker.googleapis.com/Instance | 56 | false |
+| MonitoringAlertPolicyFields | monitoring.googleapis.com/AlertPolicy | 4 | false |
+| MonitoringUptimeCheckConfigFields | monitoring.googleapis.com/UptimeCheckConfig | 6 | false |
 | NetworkServicesAgentConnectivityTemplate | networkservices.googleapis.com/AgentConnectivityTemplate | 15 | false |
 | NetworkServicesAgentGateway | networkservices.googleapis.com/AgentGateway | 13 | false |
 | NetworkServicesAuthzExtension | networkservices.googleapis.com/AuthzExtension | 2 | false |
 | NetworkServicesGateway | networkservices.googleapis.com/Gateway | 10 | false |
+| PubSubSubscriptionFields | pubsub.googleapis.com/Subscription | 17 | false |
+| PubSubTopicFields | pubsub.googleapis.com/Topic | 34 | false |
 | RunJob | run.googleapis.com/Job | 12 | false |
 | RunService | run.googleapis.com/Service | 21 | false |
 | RunWorkerPool | run.googleapis.com/WorkerPool | 2 | false |
 | SQLAdminBackup | sqladmin.googleapis.com/BackupRun | 0 | true |
 | SQLUser | sqladmin.googleapis.com/User | 1 | false |
 | SpannerInstanceConfig | spanner.googleapis.com/InstanceConfig | 0 | false |
+| StorageBucketFields | storage.googleapis.com/Bucket | 4 | true |
 | StorageBucketObject | storage.googleapis.com/Object | 8 | false |
 
 ## Official but alpha-only
@@ -601,16 +604,16 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `apigee.googleapis.com/EnvironmentAnalyticExport` | - | - | 7 | 0 | 0 | 7 | - |
 | application | `apigee.googleapis.com/EnvironmentApiRevisionDebugsession` | - | - | 6 | 0 | 0 | 6 | - |
 | application | `apigee.googleapis.com/EnvironmentArchiveDeployment` | - | - | 3 | 0 | 0 | 3 | - |
-| application | `apigee.googleapis.com/EnvironmentKeystore` | - | ApigeeEnvKeystore | 1 | 0 | 1 | 0 | - |
+| application | `apigee.googleapis.com/EnvironmentKeystore` | - | - | 1 | 0 | 0 | 1 | - |
 | application | `apigee.googleapis.com/EnvironmentKeystoreAliase` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `apigee.googleapis.com/EnvironmentKeyvaluemap` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `apigee.googleapis.com/EnvironmentKeyvaluemapEntry` | - | - | 2 | 0 | 0 | 2 | - |
 | application | `apigee.googleapis.com/EnvironmentQuery` | - | - | 15 | 0 | 0 | 15 | - |
-| application | `apigee.googleapis.com/EnvironmentReference` | - | ApigeeEnvReference | 4 | 0 | 4 | 0 | - |
+| application | `apigee.googleapis.com/EnvironmentReference` | - | - | 4 | 0 | 0 | 4 | - |
 | application | `apigee.googleapis.com/EnvironmentResourcefile` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `apigee.googleapis.com/EnvironmentSecurityAction` | - | - | 21 | 0 | 0 | 21 | - |
 | application | `apigee.googleapis.com/EnvironmentSecurityReport` | - | - | 15 | 0 | 0 | 15 | - |
-| application | `apigee.googleapis.com/EnvironmentTargetserver` | - | ApigeeTargetServer | 17 | 0 | 17 | 0 | - |
+| application | `apigee.googleapis.com/EnvironmentTargetserver` | - | - | 17 | 0 | 0 | 17 | - |
 | application | `apigee.googleapis.com/EnvironmentTraceConfigOverride` | - | - | 4 | 0 | 0 | 4 | - |
 | application | `apigee.googleapis.com/HostQuery` | - | - | 15 | 0 | 0 | 15 | - |
 | application | `apigee.googleapis.com/HostSecurityReport` | - | - | 15 | 0 | 0 | 15 | - |
@@ -654,7 +657,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `biglake.googleapis.com/Catalog` | BigLakeCatalog (alpha) | BigLakeCatalog | 0 | 0 | 0 | 0 | - |
 | application | `biglake.googleapis.com/CatalogDatabase` | BigLakeDatabase (alpha) | BigLakeDatabase | 3 | 3 | 0 | 0 | - |
 | application | `biglake.googleapis.com/CatalogDatabaseTable` | BigLakeTable | BigLakeTable | 7 | 7 | 0 | 0 | - |
-| application | `bigquery.googleapis.com/Dataset` | BigQueryDatasetAccess (alpha), BigQueryDataset | - | 40 | 26 | 0 | 14 | 5 |
+| application | `bigquery.googleapis.com/Dataset` | BigQueryDatasetAccess (alpha), BigQueryDataset | BigQueryDataset | 40 | 26 | 12 | 2 | 5 |
 | application | `bigquery.googleapis.com/Job` | BigQueryJob | - | 254 | 58 | 0 | 196 | - |
 | application | `bigquery.googleapis.com/Routine` | BigQueryRoutine | - | 60 | 9 | 0 | 51 | - |
 | application | `bigquery.googleapis.com/RowAccessPolicy` | BigQueryRowAccessPolicy (alpha) | - | 6 | 2 | 0 | 4 | - |
@@ -945,7 +948,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `managedkafka.googleapis.com/SchemaRegistrySubjectVersion` | - | - | 8 | 0 | 0 | 8 | - |
 | application | `memcache.googleapis.com/Instance` | MemcacheInstance | - | 21 | 16 | 0 | 5 | - |
 | application | `modelarmor.googleapis.com/Template` | ModelArmorTemplate (alpha) | - | 29 | 19 | 0 | 10 | - |
-| application | `monitoring.googleapis.com/AlertPolicy` | MonitoringAlertPolicy | - | 74 | 64 | 0 | 10 | 3 |
+| application | `monitoring.googleapis.com/AlertPolicy` | MonitoringAlertPolicy | MonitoringAlertPolicyFields | 74 | 64 | 4 | 6 | 3 |
 | application | `monitoring.googleapis.com/CollectdTimeSery` | - | - | 51 | 0 | 0 | 51 | - |
 | application | `monitoring.googleapis.com/Dashboard` | MonitoringDashboard | - | 1776 | 802 | 0 | 974 | - |
 | application | `monitoring.googleapis.com/Group` | MonitoringGroup | - | 4 | 4 | 0 | 0 | - |
@@ -956,7 +959,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `monitoring.googleapis.com/ServiceServiceLevelObjective` | MonitoringServiceLevelObjective | - | 37 | 36 | 0 | 1 | - |
 | application | `monitoring.googleapis.com/Snooze` | - | - | 6 | 0 | 0 | 6 | - |
 | application | `monitoring.googleapis.com/TimeSery` | - | - | 30 | 0 | 0 | 30 | - |
-| application | `monitoring.googleapis.com/UptimeCheckConfig` | MonitoringUptimeCheckConfig | - | 43 | 23 | 0 | 20 | 3 |
+| application | `monitoring.googleapis.com/UptimeCheckConfig` | MonitoringUptimeCheckConfig | MonitoringUptimeCheckConfigFields | 43 | 23 | 6 | 14 | 3 |
 | application | `networkservices.googleapis.com/AgentConnectivityTemplate` | - | NetworkServicesAgentConnectivityTemplate | 15 | 0 | 15 | 0 | - |
 | application | `networkservices.googleapis.com/AgentGateway` | - | NetworkServicesAgentGateway | 13 | 0 | 13 | 0 | - |
 | application | `networkservices.googleapis.com/AuthzExtension` | NetworkServicesAuthzExtension (alpha) | NetworkServicesAuthzExtension | 12 | 10 | 2 | 0 | - |
@@ -987,8 +990,8 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `privilegedaccessmanager.googleapis.com/Grant` | - | - | 4 | 0 | 0 | 4 | - |
 | application | `pubsub.googleapis.com/Schema` | PubSubSchema | - | 5 | 3 | 0 | 2 | - |
 | application | `pubsub.googleapis.com/Snapshot` | PubSubSnapshot | - | 3 | 1 | 0 | 2 | - |
-| application | `pubsub.googleapis.com/Subscription` | PubSubSubscription | - | 55 | 29 | 0 | 26 | 1 |
-| application | `pubsub.googleapis.com/Topic` | PubSubTopic | - | 48 | 8 | 0 | 40 | 1 |
+| application | `pubsub.googleapis.com/Subscription` | PubSubSubscription | PubSubSubscriptionFields | 55 | 29 | 17 | 9 | 1 |
+| application | `pubsub.googleapis.com/Topic` | PubSubTopic | PubSubTopicFields | 48 | 8 | 34 | 6 | 1 |
 | application | `redis.googleapis.com/AclPolicy` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `redis.googleapis.com/Cluster` | RedisCluster | - | 48 | 32 | 0 | 16 | - |
 | application | `redis.googleapis.com/Instance` | RedisInstance | - | 31 | 27 | 0 | 4 | - |
@@ -1026,7 +1029,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `sqladmin.googleapis.com/SslCert` | SQLSSLCert | - | 1 | 1 | 0 | 0 | - |
 | application | `sqladmin.googleapis.com/User` | SQLUser | SQLUser | 17 | 9 | 1 | 7 | - |
 | application | `storage.googleapis.com/AnywhereCach` | StorageAnywhereCache | - | 11 | 4 | 0 | 7 | - |
-| application | `storage.googleapis.com/Bucket` | StorageBucket | - | 89 | 42 | 0 | 47 | 2 |
+| application | `storage.googleapis.com/Bucket` | StorageBucket | StorageBucketFields | 89 | 42 | 4 | 43 | 2 |
 | application | `storage.googleapis.com/BucketAccessControl` | StorageBucketAccessControl | - | 8 | 3 | 0 | 5 | - |
 | application | `storage.googleapis.com/DefaultObjectAccessControl` | StorageDefaultObjectAccessControl | - | 9 | 4 | 0 | 5 | - |
 | application | `storage.googleapis.com/Folder` | StorageFolder (alpha) | - | 6 | 1 | 0 | 5 | - |

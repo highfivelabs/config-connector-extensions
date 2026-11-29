@@ -76,9 +76,16 @@ spec:
                       agent](https://cloud.google.com/iam/docs/service-agents), service-{project_number}@gcp-sa-pubsub.iam.gserviceaccount.com,
                       is used.
                     type: string
-                required:
-                - serviceAccountEmail
+                  useTableSchema:
+                    description: Optional. When true, use the BigQuery table's schema
+                      as the columns to write to in BigQuery. It cannot go with the
+                      export's useTopicSchema (Config Connector's spec.bigqueryConfig.useTopicSchema),
+                      which the API refuses together with it.
+                    type: boolean
                 type: object
+                x-kubernetes-validations:
+                - message: set at least one of serviceAccountEmail and useTableSchema
+                  rule: has(self.serviceAccountEmail) || has(self.useTableSchema)
               bigtableConfig:
                 description: 'A Bigtable export: Pub/Sub writes the subscription''s
                   messages to a Bigtable table. The subscription must not push or
@@ -158,6 +165,35 @@ spec:
                   in order.
                 items:
                   properties:
+                    aiInference:
+                      description: 'Optional. AI Inference: the Vertex AI endpoint
+                        that messages are sent to for inference, replacing each message''s
+                        data with the endpoint''s response.'
+                      properties:
+                        endpoint:
+                          description: Required. The Vertex AI endpoint to send messages
+                            to, as "projects/{{projectID}}/locations/{{location}}/endpoints/{{endpointID}}"
+                            or a publisher model, "projects/{{projectID}}/locations/{{location}}/publishers/{{publisher}}/models/{{model}}".
+                          type: string
+                        serviceAccountEmail:
+                          description: Optional. The service account that calls the
+                            endpoint. If unset, the Pub/Sub service agent is used.
+                            The caller that sets it needs iam.serviceAccounts.actAs
+                            on the service account.
+                          type: string
+                        unstructuredInference:
+                          description: Optional. Requests go to a model that takes
+                            and returns arbitrary JSON, with these parameters.
+                          properties:
+                            parameters:
+                              description: Optional. A parameters object added to
+                                each request sent to the endpoint, as a JSON object.
+                              type: object
+                              x-kubernetes-preserve-unknown-fields: true
+                          type: object
+                      required:
+                      - endpoint
+                      type: object
                     disabled:
                       description: Optional. If true, the transform is disabled and
                         will not be applied to messages. Defaults to `false`.
@@ -186,6 +222,10 @@ spec:
                       - functionName
                       type: object
                   type: object
+                  x-kubernetes-validations:
+                  - message: set one of javascriptUdf and aiInference
+                    rule: has(self.javascriptUdf) != has(self.aiInference)
+                maxItems: 20
                 type: array
                 x-kubernetes-list-type: atomic
               resourceRef:

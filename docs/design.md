@@ -2554,6 +2554,19 @@ change would clear a field kind's fields; two of them
 (`externalDatasetReference`, `linkedDatasetSource`) are taken only at
 create. Built when a workload needs them, as a whole-object
 `BigQueryDataset` of ours from master's opt-in direct controller.
+Decision 39 replaced "wait": built 2026-11-29 (HFL-910) as
+`BigQueryDataset` (`bigquery.gcp.hfl.dev/v1alpha1`, decision 27), with
+all five fields and an access entry's `condition`. Upstream read again
+first (read-only): master at the pin has the opt-in direct controller on
+`cloud.google.com/go/bigquery`, whose `DatasetMetadata` has no field for
+`externalCatalogDatasetOptions`, `linkedDatasetSource`,
+`defaultRoundingMode` or `resourceTags`, and no open pull request adds
+them. So ours keeps that controller's shape on the REST client
+(`google.golang.org/api/bigquery/v2`), with a mapper written here on the
+API's names, and patches only the fields that differ
+(`datasets.patch`; a `datasets.update` of the dataset as read when a
+label is removed). mockgcp patch 0073; live pending
+(`docs/kinds/BigQueryDataset.md`).
 
 Row 6 (Cloud Run jobs), measured by hand: the really missing fields are
 `labels` and `template.labels` (Config Connector's service mapping
@@ -2613,6 +2626,23 @@ Knative-shaped (not a `discokind` collection), mockgcp serves no Cloud
 Run v1, so it needs a fake of our own, and a live run needs a domain
 verified for the live-test account; no tracked module creates one and the
 feature is in preview. Built when a workload asks, the domain first.
+
+Row 2 again (2026-11-29, HFL-910), under decision 39 (never wait):
+`StorageBucketFields` (`storage.gcp.hfl.dev/v1alpha1`, a field kind) owns
+`rpo` and the three encryption enforcement configs, the fields of the
+still-open pull requests #13713 and #15145 (read 2026-11-29, heads
+`de307ee2` and `0db38f4d`), with their mockgcp changes in patch 0071.
+Terraform's bucket update never sends `rpo`; `encryption` is the partial
+case when Config Connector's `StorageBucket` has a `kmsKeyRef`, and a fight
+when it has none (Terraform's `encryption` is not computed, so it nulls an
+encryption object it did not write on every resync), so ours refuses
+encryption there. Delete turns turbo replication off and leaves the
+enforcement configs (lifting a restriction unasked is the worse failure).
+Decided with a review agent (HFL-910's rule for questions). Fake tested;
+live pending (`docs/kinds/StorageBucketFields.md`). Still not built:
+`hierarchicalNamespace` and `objectRetention` (insert only),
+`sizeAboveBytes` and `sizeBelowBytes`, and `softDeletePolicy.hardDeletePause`
+(the Go client has it at v0.310.0, mockgcp's protos do not).
 
 ### 6.8 Serving what `master` has and no release has (proposed 2026-11-24)
 
@@ -3780,6 +3810,18 @@ To raise confidence in `ArtifactRegistryRepository`:
     settings, `memoryManager`, `topologyManager` and
     `singleProcessOomKill` (no upstream field or pull request); fake
     tested, live pending. Patches 0052 and 0053 teach mockgcp the writes.
+    2026-11-28 (HFL-908, decision 39): `ContainerClusterFields` also owns
+    the Ray Operator, high scale checkpointing and Managed Lustre CSI
+    add-ons (Lustre has upstream PR #12906; ours retires when it is
+    released), the default kubelet config of new node pools, the
+    authorized networks' `privateEndpointEnforcementEnabled` and the DNS
+    config's `additiveVpcScopeDnsDomain` (the last two sent inside the
+    cluster's own message, the partial case); patch 0070; fake tested,
+    live pending. Recorded with a reviewer the same day: the node config
+    fields Config Connector lacks go in `ContainerNodePoolFields` (where
+    `nodePools.update` takes them), not in patches to Config Connector's
+    Terraform kinds, which change only our module copy and never the
+    Config Connector users run beside us (section 2.1).
     Live (2026-11-16): `ContainerClusterFields` and
     `ContainerNodePoolFields` passed (run `cce-11160848-7b8d`, every
     case, on a real zonal cluster) with their CRDs unchanged since, so

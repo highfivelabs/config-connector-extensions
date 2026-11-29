@@ -6,7 +6,7 @@ apiVersion: pubsub.gcp.hfl.dev/v1alpha1
 
 `pubsub.gcp.hfl.dev/v1alpha1`
 
-**Gap it fills.** a Pub/Sub subscription's `messageTransforms` (JavaScript UDFs), its `bigtableConfig` (an export to a Bigtable table), and fields of its BigQuery and Cloud Storage exports (`serviceAccountEmail`, `filenameDatetimeFormat`, `maxMessages`, `avroConfig.useTopicSchema`), which Config Connector's `PubSubSubscription` has no field for (application queue item 1, `docs/coverage/application.md`)
+**Gap it fills.** a Pub/Sub subscription's `messageTransforms` (JavaScript UDFs), its `bigtableConfig` (an export to a Bigtable table), and fields of its BigQuery and Cloud Storage exports (`serviceAccountEmail`, `filenameDatetimeFormat`, `maxMessages`, `avroConfig.useTopicSchema`, and the BigQuery export's `useTableSchema`), which Config Connector's `PubSubSubscription` has no field for (application queue item 1, `docs/coverage/application.md`)
 
 **Source.** a field kind written here (decision 37), `PubSubTopicFields`' twin; the export fields' comments copied from Config Connector's generated Pub/Sub types
 
@@ -93,11 +93,26 @@ Delete clears the owned fields (no transforms, no Bigtable export, the
 export fields unset) and keeps the subscription; abandon keeps them. The
 subscription is never made or deleted: a missing one is waited for.
 
-Not built: `bigtableConfig.columnFamilyMapping` (newer than the pinned
-client and mockgcp's protos), the `aiInference` and `compression`
-transforms (as for `PubSubTopicFields`), `pushConfig.pubsubWrapper` and
+Not built: `bigtableConfig.columnFamilyMapping` (mockgcp's protos,
+`cloud.google.com/go/pubsub/v2` v2.5.1, lack it), the `compression`
+transform (as for `PubSubTopicFields`), `pushConfig.pubsubWrapper` and
 `cloudStorageConfig.textConfig` (empty messages that are the defaults),
 `tags` (taken only at create) and `detached` (set by the detach call).
+
+2026-11-29 (HFL-910): `bigqueryConfig.useTableSchema` and the
+`aiInference` transform added. Decision 39 replaced "wait for the
+release": pull request #13712 (head `93c7e2ed`, open) adds
+`useTableSchema` to Config Connector's `PubSubSubscription` and its
+Terraform resource, so until it merges and a release carries it, this
+object owns it, the same partial case as `serviceAccountEmail` (sent
+with the export as read). It is refused where the export uses the topic's
+schema (`useTopicSchema` on Config Connector's object), which the API
+refuses together with it. Retire it here when #13712 is released
+(section 3.4). A transform's `aiInference` (a Vertex AI endpoint, its
+service account and unstructured inference parameters) is one of the
+two kinds of transform: the CRD takes one of `javascriptUdf` and
+`aiInference` per entry. mockgcp keeps both as sent (no patch needed); it
+calls no endpoint.
 
 mockgcp patch 0065 lets `subscriptions.patch` take the two new mask
 paths and keeps an Avro export's format (it set text on every update).

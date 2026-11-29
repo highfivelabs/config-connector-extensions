@@ -24,7 +24,7 @@ baremetalsolution.googleapis.com,4,0,0,76,0,0,76,0.0,0.0,100.0
 batch.googleapis.com,1,1,0,97,86,0,11,88.7,0.0,11.3
 beyondcorp.googleapis.com,2,0,0,31,0,0,31,0.0,0.0,100.0
 biglake.googleapis.com,3,3,0,10,10,0,0,100.0,0.0,0.0
-bigquery.googleapis.com,5,5,0,552,149,0,403,27.0,0.0,73.0
+bigquery.googleapis.com,5,5,0,552,149,12,391,27.0,2.2,70.8
 bigqueryconnection.googleapis.com,1,1,0,46,16,0,30,34.8,0.0,65.2
 bigquerydatapolicy.googleapis.com,1,1,0,9,4,0,5,44.4,0.0,55.6
 bigquerydatatransfer.googleapis.com,2,2,0,46,34,0,12,73.9,0.0,26.1
@@ -47,7 +47,7 @@ clouddeploy.googleapis.com,7,6,0,240,145,6,89,60.4,2.5,37.1
 cloudfunctions.googleapis.com,1,1,0,61,49,12,0,80.3,19.7,0.0
 cloudidentity.googleapis.com,8,2,0,47,10,0,37,21.3,0.0,78.7
 cloudiot.googleapis.com,2,2,0,44,26,0,18,59.1,0.0,40.9
-cloudkms.googleapis.com,8,6,0,42,18,0,24,42.9,0.0,57.1
+cloudkms.googleapis.com,8,6,0,42,18,1,23,42.9,2.4,54.8
 cloudnumberregistry.googleapis.com,5,2,0,26,7,0,19,26.9,0.0,73.1
 cloudprofiler.googleapis.com,1,0,0,4,0,0,4,0.0,0.0,100.0
 cloudquotas.googleapis.com,1,1,0,9,8,0,1,88.9,0.0,11.1
@@ -58,14 +58,14 @@ cloudsupport.googleapis.com,3,1,0,17,2,0,15,11.8,0.0,88.2
 cloudtasks.googleapis.com,2,1,0,50,12,0,38,24.0,0.0,76.0
 commerceproducer.googleapis.com,2,1,0,85,81,0,4,95.3,0.0,4.7
 composer.googleapis.com,3,3,0,86,82,0,4,95.3,0.0,4.7
-compute.googleapis.com,95,84,7,3437,1824,311,1302,53.1,9.0,37.9
+compute.googleapis.com,95,84,7,3437,1824,326,1287,53.1,9.5,37.4
 confidentialcomputing.googleapis.com,1,0,0,0,0,0,0,0.0,0.0,0.0
 config.googleapis.com,3,3,0,40,36,0,4,90.0,0.0,10.0
 configdelivery.googleapis.com,4,4,0,26,20,0,6,76.9,0.0,23.1
 connectors.googleapis.com,8,1,0,461,38,0,423,8.2,0.0,91.8
 contactcenteraiplatform.googleapis.com,1,0,0,35,0,0,35,0.0,0.0,100.0
 contactcenterinsights.googleapis.com,24,8,0,272,84,0,188,30.9,0.0,69.1
-container.googleapis.com,2,2,0,928,402,0,526,43.3,0.0,56.7
+container.googleapis.com,2,2,0,928,439,44,445,47.3,4.7,48.0
 containeranalysis.googleapis.com,4,2,0,1204,158,0,1046,13.1,0.0,86.9
 contentwarehouse.googleapis.com,5,4,0,559,47,0,512,8.4,0.0,91.6
 datacatalog.googleapis.com,2,2,0,8,8,0,0,100.0,0.0,0.0
@@ -88,7 +88,7 @@ devicestreaming.googleapis.com,1,1,0,9,7,0,2,77.8,0.0,22.2
 dialogflow.googleapis.com,44,21,0,2455,1099,0,1356,44.8,0.0,55.2
 discoveryengine.googleapis.com,27,20,0,573,339,0,234,59.2,0.0,40.8
 dlp.googleapis.com,22,17,0,3138,1872,0,1266,59.7,0.0,40.3
-dns.googleapis.com,7,5,1,258,79,9,170,30.6,3.5,65.9
+dns.googleapis.com,7,5,1,258,79,10,169,30.6,3.9,65.5
 documentai.googleapis.com,3,1,0,27,3,0,24,11.1,0.0,88.9
 edgecontainer.googleapis.com,3,3,0,45,35,0,10,77.8,0.0,22.2
 edgenetwork.googleapis.com,4,4,0,40,38,0,2,95.0,0.0,5.0
@@ -129,7 +129,7 @@ jobs.googleapis.com,4,2,0,63,13,0,50,20.6,0.0,79.4
 library-example.googleapis.com,2,0,0,6,0,0,6,0.0,0.0,100.0
 licensemanager.googleapis.com,1,1,0,7,7,0,0,100.0,0.0,0.0
 livestream.googleapis.com,6,4,0,141,93,0,48,66.0,0.0,34.0
-logging.googleapis.com,33,24,9,484,116,326,42,24.0,67.4,8.7
+logging.googleapis.com,33,24,9,484,116,346,22,24.0,71.5,4.5
 looker.googleapis.com,2,0,1,57,0,56,1,0.0,98.2,1.8
 lustre.googleapis.com,3,0,0,32,0,0,32,0.0,0.0,100.0
 managedidentities.googleapis.com,3,0,0,11,0,0,11,0.0,0.0,100.0
@@ -140,7 +140,7 @@ metastore.googleapis.com,4,3,0,46,26,0,20,56.5,0.0,43.5
 migrationcenter.googleapis.com,9,6,0,52,34,0,18,65.4,0.0,34.6
 ml.googleapis.com,5,1,0,175,5,0,170,2.9,0.0,97.1
 modelarmor.googleapis.com,1,1,0,29,19,0,10,65.5,0.0,34.5
-monitoring.googleapis.com,12,9,0,2082,952,0,1130,45.7,0.0,54.3
+monitoring.googleapis.com,12,9,0,2082,952,10,1120,45.7,0.5,53.8
 netapp.googleapis.com,11,7,0,179,54,0,125,30.2,0.0,69.8
 networkconnectivity.googleapis.com,14,11,3,153,92,23,38,60.1,15.0,24.8
 networkmanagement.googleapis.com,4,2,0,76,42,0,34,55.3,0.0,44.7
@@ -155,10 +155,10 @@ oslogin.googleapis.com,1,1,0,2,2,0,0,100.0,0.0,0.0
 parallelstore.googleapis.com,1,1,0,9,9,0,0,100.0,0.0,0.0
 parametermanager.googleapis.com,4,3,0,15,8,0,7,53.3,0.0,46.7
 policysimulator.googleapis.com,4,0,0,80,0,0,80,0.0,0.0,100.0
-privateca.googleapis.com,4,4,0,223,159,14,50,71.3,6.3,22.4
+privateca.googleapis.com,4,4,0,223,159,34,30,71.3,15.2,13.5
 privilegedaccessmanager.googleapis.com,2,1,0,18,11,0,7,61.1,0.0,38.9
 publicca.googleapis.com,1,0,0,0,0,0,0,0.0,0.0,0.0
-pubsub.googleapis.com,4,4,0,111,41,0,70,36.9,0.0,63.1
+pubsub.googleapis.com,4,4,0,111,41,51,19,36.9,45.9,17.1
 pubsublite.googleapis.com,3,3,0,16,12,0,4,75.0,0.0,25.0
 rapidmigrationassessment.googleapis.com,2,1,0,11,8,0,3,72.7,0.0,27.3
 recaptchaenterprise.googleapis.com,3,2,0,101,26,0,75,25.7,0.0,74.3
@@ -181,7 +181,7 @@ servicenetworking.googleapis.com,2,2,0,4,4,0,0,100.0,0.0,0.0
 spanner.googleapis.com,7,5,0,80,34,0,46,42.5,0.0,57.5
 speech.googleapis.com,2,2,0,9,4,0,5,44.4,0.0,55.6
 sqladmin.googleapis.com,6,5,0,245,102,1,142,41.6,0.4,58.0
-storage.googleapis.com,10,8,1,202,64,8,130,31.7,4.0,64.4
+storage.googleapis.com,10,8,1,202,64,12,126,31.7,5.9,62.4
 storagebatchoperations.googleapis.com,1,0,0,41,0,0,41,0.0,0.0,100.0
 storageinsights.googleapis.com,2,2,0,31,30,0,1,96.8,0.0,3.2
 storagetransfer.googleapis.com,2,2,0,120,48,0,72,40.0,0.0,60.0

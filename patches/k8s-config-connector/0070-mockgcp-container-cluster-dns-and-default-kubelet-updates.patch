@@ -1,0 +1,69 @@
+config-connector-extensions patch 0070: mockgcp's clusters.update takes
+desiredDnsConfig and desiredNodeKubeletConfig, and keeps the two copies of
+the authorized networks in step.
+
+ContainerClusterFields (container.gcp.hfl.dev, decision 37) sends
+desiredDnsConfig, with the cluster's own DNS config and only
+additiveVpcScopeDnsDomain changed, and desiredNodeKubeletConfig, the
+kubelet defaults of new node pools
+(nodePoolDefaults.nodeConfigDefaults.nodeKubeletConfig; the API takes only
+the read-only port there). mockgcp refused both ("update was not fully
+implemented"); like the API, it now replaces the DNS config and the
+default kubelet config with the request's. ContainerClusterFields writes
+the authorized networks' privateEndpointEnforcementEnabled through
+desiredControlPlaneEndpointsConfig, beside Config Connector's own
+authorized networks update, desiredMasterAuthorizedNetworksConfig. mockgcp
+stored that update, then overwrote its enabled and enforcement flags
+from the control plane's authorized networks
+(controlPlaneEndpointsConfig.ipEndpointsConfig.authorizedNetworksConfig),
+which the update had left as they were. The API keeps one setting in both
+places, so the mock now writes both. Upstream candidate: yes.
+
+diff --git a/mockgcp/mockcontainer/cluster.go b/mockgcp/mockcontainer/cluster.go
+index 605795d42..44894b02d 100644
+--- a/mockgcp/mockcontainer/cluster.go
++++ b/mockgcp/mockcontainer/cluster.go
+@@ -356,6 +356,15 @@ func (s *ClusterManagerV1) UpdateCluster(ctx context.Context, req *pb.UpdateClus
+ 
+ 	if update.DesiredMasterAuthorizedNetworksConfig != nil {
+ 		obj.MasterAuthorizedNetworksConfig = update.DesiredMasterAuthorizedNetworksConfig
++		// The same setting as the control plane's authorized networks,
++		// which the read mirrors back into this one: keep them in step.
++		if obj.ControlPlaneEndpointsConfig == nil {
++			obj.ControlPlaneEndpointsConfig = &pb.ControlPlaneEndpointsConfig{}
++		}
++		if obj.ControlPlaneEndpointsConfig.IpEndpointsConfig == nil {
++			obj.ControlPlaneEndpointsConfig.IpEndpointsConfig = &pb.ControlPlaneEndpointsConfig_IPEndpointsConfig{}
++		}
++		obj.ControlPlaneEndpointsConfig.IpEndpointsConfig.AuthorizedNetworksConfig = proto.CloneOf(update.DesiredMasterAuthorizedNetworksConfig)
+ 		update.DesiredMasterAuthorizedNetworksConfig = nil
+ 	}
+ 
+@@ -443,6 +452,27 @@ func (s *ClusterManagerV1) UpdateCluster(ctx context.Context, req *pb.UpdateClus
+ 		update.DesiredDatabaseEncryption = nil
+ 	}
+ 
++	if update.DesiredDnsConfig != nil {
++		if obj.NetworkConfig == nil {
++			obj.NetworkConfig = &pb.NetworkConfig{}
++		}
++		obj.NetworkConfig.DnsConfig = update.DesiredDnsConfig
++		update.DesiredDnsConfig = nil
++	}
++
++	if update.DesiredNodeKubeletConfig != nil {
++		// The kubelet defaults of new node pools
++		// (nodePoolDefaults.nodeConfigDefaults.nodeKubeletConfig).
++		if obj.NodePoolDefaults == nil {
++			obj.NodePoolDefaults = &pb.NodePoolDefaults{}
++		}
++		if obj.NodePoolDefaults.NodeConfigDefaults == nil {
++			obj.NodePoolDefaults.NodeConfigDefaults = &pb.NodeConfigDefaults{}
++		}
++		obj.NodePoolDefaults.NodeConfigDefaults.NodeKubeletConfig = update.DesiredNodeKubeletConfig
++		update.DesiredNodeKubeletConfig = nil
++	}
++
+ 	if update.DesiredPrivilegedAdmissionConfig != nil {
+ 		if obj.Autopilot == nil {
+ 			obj.Autopilot = &pb.Autopilot{}

@@ -372,6 +372,13 @@ holds only CRDs: by default the `sql`, `iam`, `resourcemanager` and
   anything, so a GPU `nodeSelector` is stored but never checked against
   the region's GPUs or quota, and `invokerIamDisabled` changes nothing it
   serves.
+- **GKE cluster DNS, default kubelet config and authorized networks**
+  (`ContainerClusterFields`, ours). Patch 0070: `clusters.update` takes
+  `desiredDnsConfig` and `desiredNodeKubeletConfig`, and writes
+  `desiredMasterAuthorizedNetworksConfig` to the control plane's copy too
+  (the read mirrored the stale copy back). It does not show: that the real
+  API needs Cloud DNS for an additive VPC scope domain, or which GKE
+  versions take the Ray, checkpointing and Lustre add-ons.
 - **Cloud Run jobs in mockgcp** (`RunJob`, ours). Patch 0069: `jobs.patch`
   (`UpdateJob`, which takes no mask) replaces the job's labels,
   annotations, client fields, launch stage and Binary Authorization
@@ -384,6 +391,15 @@ holds only CRDs: by default the `sql`, `iam`, `resourcemanager` and
   exist (any name is kept), a GPU's quota, or an execution (it runs
   none). Its protos lack `volumeMounts[].subPath`, which `RunJob` does not
   build for that reason.
+- **BigQuery datasets in mockgcp** (`BigQueryDataset`, ours). Patch 0073:
+  `datasets.patch` keeps the default encryption configuration, rounding
+  mode, external catalog options and resource tags when the request leaves
+  them unset (it dropped them), and patch and update keep
+  `externalDatasetReference` and `linkedDatasetSource`, taken only at
+  insert. It does not show: the access entries the real API adds, an IAM
+  condition's checks (any expression is kept), a tag key or value that
+  must exist, a source dataset or connection that must exist, or a linked
+  dataset's read-only behaviour.
 - **Cloud Run worker pools in mockgcp** (`RunWorkerPool`, ours, unpatched).
   `workerPools.patch` honours an update mask. Its worker pool template
   protos lack `gpuZonalRedundancyDisabled` and `volumeMounts[].subPath`
@@ -444,6 +460,16 @@ holds only CRDs: by default the `sql`, `iam`, `resourcemanager` and
   (the fake takes every path), the checks themselves (nothing is probed:
   no ping, no OIDC token, no status code), and `disabled` and
   `logCheckFailures` (its protos lack them).
+- **Cloud Storage buckets' rpo and encryption enforcement**
+  (`StorageBucketFields`). mockgcp's `buckets.patch` sets `rpo` and
+  replaces `encryption` (patch 0071; it left both alone), a dual-region
+  bucket keeps the `rpo` it is made with, and `ASYNC_TURBO` is refused on a
+  bucket that is not dual-region. It does not show: whether the API merges
+  or replaces `encryption` on a patch (the fake replaces it), what the API
+  answers for enforcement configs nobody set, the KMS key existing or the
+  service agent's access to it, `ifMetagenerationMatch` (the fake ignores
+  it), the enforcement itself (no object is written), and Config
+  Connector's Terraform update (the test sends a patch like it by hand).
 - **Pub/Sub subscriptions' transforms and exports**
   (`PubSubSubscriptionFields`). mockgcp's `subscriptions.patch` takes the
   update mask paths `messageTransforms` and `bigtableConfig` (patch 0065;
@@ -453,7 +479,8 @@ holds only CRDs: by default the `sql`, `iam`, `resourcemanager` and
   beside a push endpoint or another export; the controller refuses that
   before any call), the export's table, bucket or service account
   existing or being writable (an export's `state` stays `ACTIVE`), the
-  JavaScript of a transform (never parsed or run), and subscription
+  JavaScript of a transform (never parsed or run) or an AI inference
+  transform's endpoint (never called), and subscription
   creation's eventual consistency beyond its fixed two seconds.
 - **Pub/Sub topics' ingestion and transforms** (`PubSubTopicFields`).
   mockgcp's `topics.patch` takes the update mask paths

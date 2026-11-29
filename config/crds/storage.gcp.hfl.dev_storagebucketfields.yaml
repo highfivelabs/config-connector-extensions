@@ -1,0 +1,217 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: storagebucketfields.storage.gcp.hfl.dev
+spec:
+  group: storage.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: StorageBucketFields
+    listKind: StorageBucketFieldsList
+    plural: storagebucketfields
+    shortNames:
+    - hflstoragebucketfields
+    singular: storagebucketfields
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: 'StorageBucketFields sets fields of a Cloud Storage bucket that
+          Config Connector''s StorageBucket has no field for (rpo and the encryption
+          enforcement configs), and only those: it patches the bucket with them alone.
+          Deleting it turns turbo replication off and leaves the enforcement configs
+          (it does not lift a restriction).'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: 'StorageBucketFieldsSpec is the fields of a bucket this object
+              owns. A field left unset is not owned: this object never sends it.'
+            properties:
+              encryption:
+                description: Which kinds of encryption new objects in the bucket may
+                  use. The bucket's default KMS key (Config Connector's encryption.kmsKeyRef)
+                  is not owned here; a bucket named by a Config Connector StorageBucket
+                  must set one. Deleting this object does not lift these restrictions.
+                properties:
+                  customerManagedEncryptionEnforcementConfig:
+                    description: Whether new objects may be encrypted with customer-managed
+                      encryption keys (Cloud KMS).
+                    properties:
+                      restrictionMode:
+                        description: NotRestricted lets new objects use this kind
+                          of encryption; FullyRestricted refuses it.
+                        enum:
+                        - NotRestricted
+                        - FullyRestricted
+                        type: string
+                    required:
+                    - restrictionMode
+                    type: object
+                  customerSuppliedEncryptionEnforcementConfig:
+                    description: Whether new objects may be encrypted with customer-supplied
+                      encryption keys.
+                    properties:
+                      restrictionMode:
+                        description: NotRestricted lets new objects use this kind
+                          of encryption; FullyRestricted refuses it.
+                        enum:
+                        - NotRestricted
+                        - FullyRestricted
+                        type: string
+                    required:
+                    - restrictionMode
+                    type: object
+                  googleManagedEncryptionEnforcementConfig:
+                    description: Whether new objects may be encrypted with Google-managed
+                      encryption keys.
+                    properties:
+                      restrictionMode:
+                        description: NotRestricted lets new objects use this kind
+                          of encryption; FullyRestricted refuses it.
+                        enum:
+                        - NotRestricted
+                        - FullyRestricted
+                        type: string
+                    required:
+                    - restrictionMode
+                    type: object
+                type: object
+                x-kubernetes-validations:
+                - message: set at least one enforcement config
+                  rule: has(self.googleManagedEncryptionEnforcementConfig) || has(self.customerManagedEncryptionEnforcementConfig)
+                    || has(self.customerSuppliedEncryptionEnforcementConfig)
+              resourceRef:
+                description: 'Immutable. The bucket: Config Connector''s StorageBucket
+                  by name (storage.cnrm.cloud.google.com), or any bucket by external,
+                  as "projects/{{projectID}}/buckets/{{bucketName}}". The bucket must
+                  exist; this object never creates or deletes it.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed StorageBucket
+                      resource. Should be in the format "projects/{{projectID}}/buckets/{{bucketID}}".
+                    type: string
+                  name:
+                    description: The name of a StorageBucket resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a StorageBucket resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: resourceRef is immutable
+                  rule: self == oldSelf
+              rpo:
+                description: 'The bucket''s recovery point objective: ASYNC_TURBO
+                  turns on turbo replication, DEFAULT turns it off. Only a dual-region
+                  bucket takes ASYNC_TURBO.'
+                enum:
+                - DEFAULT
+                - ASYNC_TURBO
+                type: string
+            required:
+            - resourceRef
+            type: object
+            x-kubernetes-validations:
+            - message: set at least one of rpo and encryption
+              rule: has(self.rpo) || has(self.encryption)
+          status:
+            description: StorageBucketFieldsStatus defines the observed state.
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The bucket whose fields this object sets, as projects/{project}/buckets/{bucket}.
+                type: string
+              locationType:
+                description: The bucket's location type as the API answers it (region,
+                  dual-region or multi-region).
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the Config Connector controller.
+                  If this is equal to metadata.generation, then that means that the
+                  current reported status reflects the most recent desired state of
+                  the resource.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

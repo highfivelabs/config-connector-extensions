@@ -55,9 +55,11 @@ items:
       `PubSubSubscriptionFields` owns `messageTransforms` and `bigtableConfig` (neither Config Connector path
       sends them) and, the partial case, the BigQuery and Cloud Storage exports' `serviceAccountEmail`,
       `filenameDatetimeFormat`, `maxMessages` and `avroConfig.useTopicSchema` (sent with the export as read,
-      since the API takes an export whole); mockgcp patch 0065; live pending. Left: `bigqueryConfig.useTableSchema`
-      (open pull request #13712), `bigtableConfig.columnFamilyMapping` (newer than the pinned client), the
-      `aiInference` and `compression` transforms, and `tags` (create only).
+      since the API takes an export whole); mockgcp patch 0065; live pending. Built 2026-11-29 (HFL-910, decision 39:
+      never wait): `PubSubSubscriptionFields` owns `bigqueryConfig.useTableSchema` (open pull request #13712; the
+      same partial case), and both kinds own the `aiInference` transform; live pending. Left:
+      `bigtableConfig.columnFamilyMapping` and the `compression` transform (mockgcp's protos, `pubsub/v2` v2.5.1,
+      lack both), and `tags` (create only).
   - title: Cloud Storage bucket fields (soft delete, hierarchical namespace, encryption enforcement)
     importance: A
     gap: field
@@ -88,7 +90,14 @@ items:
       whole-object `StorageBucket`, size L), the lifecycle conditions `sizeAboveBytes` and `sizeBelowBytes` are
       inside the rule list Config Connector owns, and `softDeletePolicy.hardDeletePause` is newer than the pinned
       Go client (`google.golang.org/api` v0.287.1). Built when a workload needs one of them, as that whole-object
-      kind, copied from pull request #11533's direct controller if it has merged by then.
+      kind, copied from pull request #11533's direct controller if it has merged by then. Decision 39 (never
+      wait) replaces that: built 2026-11-29 (HFL-910), `StorageBucketFields` (`storage.gcp.hfl.dev/v1alpha1`) owns
+      `rpo` and the three encryption enforcement configs, the fields of the open pull requests #13713 and #15145,
+      patched with `buckets.patch` (Terraform's update never sends `rpo` and sends `encryption` only with its own
+      KMS key, the partial case); delete turns turbo replication off and leaves the enforcement configs; mockgcp
+      patch 0071; live pending. Still not built: `hierarchicalNamespace` and `objectRetention` (insert only: a
+      whole-object bucket kind, size L), `sizeAboveBytes` and `sizeBelowBytes` (in Config Connector's rule list), and
+      `softDeletePolicy.hardDeletePause` (the Go client has it now, at v0.310.0; mockgcp's storage protos do not).
   - title: Monitoring uptime checks and alert policies fields
     importance: A
     gap: field
@@ -163,7 +172,12 @@ items:
       dataset: every Config Connector change would clear a field kind's fields (decision 11's case, not the
       partial one). `externalDatasetReference` and `linkedDatasetSource` are taken only at create, so they need
       a whole-object kind anyway. Built when a workload needs them: a whole-object `BigQueryDataset` of ours from
-      master's opt-in direct controller (which updates with a field mask, `DatasetMetadataToUpdate`).
+      master's opt-in direct controller (which updates with a field mask, `DatasetMetadataToUpdate`). Decision 39
+      replaces "wait": built 2026-11-29 (HFL-910), `BigQueryDataset` (`bigquery.gcp.hfl.dev/v1alpha1`), copied from
+      master's opt-in direct controller onto the REST client (the Go veneer client has no field for four of them),
+      with all five fields and an access entry's `condition`; one `datasets.patch` of what differs; mockgcp patch
+      0073; live pending. Not built: the output-only `tags`, `catalogSource`, `restrictions` and
+      `linkedDatasetMetadata`.
   - title: Cloud Run job and worker pool template fields
     importance: A
     gap: field

@@ -20,6 +20,7 @@ resources:
 - biglake.gcp.hfl.dev_biglakecatalogs.yaml
 - biglake.gcp.hfl.dev_biglakedatabases.yaml
 - biglake.gcp.hfl.dev_biglaketables.yaml
+- bigquery.gcp.hfl.dev_bigquerydatasets.yaml
 - binaryauthorization.gcp.hfl.dev_binaryauthorizationplatformpolicies.yaml
 - certificatemanager.gcp.hfl.dev_certificatemanagercertificateissuanceconfigs.yaml
 - certificatemanager.gcp.hfl.dev_certificatemanagertrustconfigs.yaml
@@ -164,4 +165,5 @@ resources:
 - spanner.gcp.hfl.dev_spannerinstanceconfigs.yaml
 - sql.gcp.hfl.dev_sqlusers.yaml
 - sqladmin.gcp.hfl.dev_sqladminbackups.yaml
+- storage.gcp.hfl.dev_storagebucketfields.yaml
 - storage.gcp.hfl.dev_storagebucketobjects.yaml
