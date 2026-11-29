@@ -1,10 +1,27 @@
-// Copyright 2026 High Five Labs
+// Copyright 2026 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
 // SPDX-License-Identifier: Apache-2.0
 
-// Package v1alpha1 contains API Schema definitions for the storage
-// v1alpha1 API group: this repository's Cloud Storage kinds that have not
-// passed live yet.
+// Modified by High Five Labs for config-connector-extensions: copied from Config Connector
+// apis/storage/v1alpha1/groupversion_info.go (UPSTREAM.md); the group is
+// storage.gcp.hfl.dev instead of storage.cnrm.cloud.google.com, and the
+// group name marker, in upstream's doc.go, is here.
+
+// Package v1alpha1 contains API Schema definitions for the storage v1alpha1 API group.
 // +kubebuilder:object:generate=true
+// +versionName=v1alpha1
 // +groupName=storage.gcp.hfl.dev
 package v1alpha1
 
