@@ -473,8 +473,8 @@ items:
       which have upstream pull requests (#8135, #14193, #12906). Built 2026-11-28 on `ContainerClusterFields`
       (HFL-908; decision 39 replaces the wait: build now, retire when upstream releases), the cluster fields the
       Fabric modules set that the API changes in place: `addonsConfig`'s `rayOperatorConfig`,
-      `highScaleCheckpointingConfig` and `lustreCsiDriverConfig` (`enabled`, `enableLegacyLustrePort`; #12906
-      watched), `nodePoolDefaults.nodeConfigDefaults.nodeKubeletConfig.insecureKubeletReadonlyPortEnabled`,
+      `highScaleCheckpointingConfig` and `lustreCsiDriverConfig` (`enabled`; #12906 watched; `enableLegacyLustrePort` is deprecated in
+      the API), `nodePoolDefaults.nodeConfigDefaults.nodeKubeletConfig.insecureKubeletReadonlyPortEnabled`,
       `masterAuthorizedNetworksConfig.privateEndpointEnforcementEnabled` and
       `networkConfig.dnsConfig.additiveVpcScopeDnsDomain` (the last two sent inside the cluster's own config,
       the partial case); fake tested (patch 0070), live pending. Next (decided 2026-11-28 with a reviewer: extend

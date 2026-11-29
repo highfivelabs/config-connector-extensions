@@ -70,9 +70,9 @@ type ContainerClusterFieldsSpec struct {
 	NodePoolDefaults *NodePoolDefaults `json:"nodePoolDefaults,omitempty"`
 
 	// The part of the authorized networks Config Connector's
-	// masterAuthorizedNetworksConfig lacks
-	// (desiredMasterAuthorizedNetworksConfig, sent with the cluster's own
-	// authorized networks and only this field changed).
+	// masterAuthorizedNetworksConfig lacks (desiredControlPlaneEndpointsConfig,
+	// sent with the cluster's own control plane endpoints config and only
+	// this field changed).
 	// +optional
 	MasterAuthorizedNetworksConfig *MasterAuthorizedNetworksConfig `json:"masterAuthorizedNetworksConfig,omitempty"`
 
@@ -141,7 +141,7 @@ type AddonsConfig struct {
 
 	// The Managed Lustre CSI driver add-on.
 	// +optional
-	LustreCSIDriverConfig *LustreCSIDriverConfig `json:"lustreCsiDriverConfig,omitempty"`
+	LustreCSIDriverConfig *AddonEnabled `json:"lustreCsiDriverConfig,omitempty"`
 }
 
 // AddonEnabled is an add-on that is only on or off.
@@ -164,18 +164,6 @@ type RayOperatorConfig struct {
 	// Monitoring of the Ray clusters the operator runs.
 	// +optional
 	RayClusterMonitoringConfig *AddonEnabled `json:"rayClusterMonitoringConfig,omitempty"`
-}
-
-// LustreCSIDriverConfig is GKE's LustreCsiDriverConfig.
-type LustreCSIDriverConfig struct {
-	// Enable the add-on.
-	// +required
-	Enabled bool `json:"enabled"`
-
-	// Use port 6988 for Lustre, for instances made before the default
-	// port changed.
-	// +optional
-	EnableLegacyLustrePort *bool `json:"enableLegacyLustrePort,omitempty"`
 }
 
 // NodePoolDefaults is the part of GKE's NodePoolDefaults this kind owns.

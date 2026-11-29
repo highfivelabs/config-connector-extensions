@@ -232,14 +232,9 @@ func clusterUpdates(s *krm.ContainerClusterFieldsSpec) ([]clusterUpdate, error) 
 		}, &pb.AddonsConfig{HighScaleCheckpointingConfig: want}))
 	}
 	if c := s.AddonsConfig; c != nil && c.LustreCSIDriverConfig != nil {
-		l := c.LustreCSIDriverConfig
-		want := &pb.LustreCsiDriverConfig{Enabled: l.Enabled, EnableLegacyLustrePort: l.EnableLegacyLustrePort != nil && *l.EnableLegacyLustrePort}
+		want := &pb.LustreCsiDriverConfig{Enabled: c.LustreCSIDriverConfig.Enabled}
 		out = append(out, addonUpdate("lustreCsiDriverConfig", func(a *pb.AddonsConfig) bool {
-			got := a.GetLustreCsiDriverConfig()
-			if got.GetEnabled() != want.GetEnabled() {
-				return false
-			}
-			return l.EnableLegacyLustrePort == nil || got.GetEnableLegacyLustrePort() == want.GetEnableLegacyLustrePort()
+			return a.GetLustreCsiDriverConfig().GetEnabled() == want.GetEnabled()
 		}, &pb.AddonsConfig{LustreCsiDriverConfig: want}))
 	}
 	if c := s.NodePoolDefaults; c != nil && c.NodeConfigDefaults != nil && c.NodeConfigDefaults.NodeKubeletConfig != nil && c.NodeConfigDefaults.NodeKubeletConfig.InsecureKubeletReadonlyPortEnabled != nil {
@@ -258,18 +253,27 @@ func clusterUpdates(s *krm.ContainerClusterFieldsSpec) ([]clusterUpdate, error) 
 		out = append(out, clusterUpdate{
 			field: "masterAuthorizedNetworksConfig.privateEndpointEnforcementEnabled",
 			has: func(cl *pb.Cluster) bool {
-				got := cl.GetMasterAuthorizedNetworksConfig()
+				got := cl.GetControlPlaneEndpointsConfig().GetIpEndpointsConfig().GetAuthorizedNetworksConfig()
 				return got != nil && got.PrivateEndpointEnforcementEnabled != nil && got.GetPrivateEndpointEnforcementEnabled() == enforce
 			},
-			// The API takes the authorized networks whole: send the
-			// cluster's own, with only this field changed.
+			// The authorized networks' current place is the control
+			// plane's IP endpoints config (masterAuthorizedNetworksConfig
+			// is its deprecated mirror). The API takes the control plane
+			// endpoints config whole: send the cluster's own, with only
+			// this field changed.
 			build: func(cl *pb.Cluster) *pb.ClusterUpdate {
-				want := &pb.MasterAuthorizedNetworksConfig{}
-				if got := cl.GetMasterAuthorizedNetworksConfig(); got != nil {
+				want := &pb.ControlPlaneEndpointsConfig{}
+				if got := cl.GetControlPlaneEndpointsConfig(); got != nil {
 					want = proto.CloneOf(got)
 				}
-				want.PrivateEndpointEnforcementEnabled = &enforce
-				return &pb.ClusterUpdate{DesiredMasterAuthorizedNetworksConfig: want}
+				if want.IpEndpointsConfig == nil {
+					want.IpEndpointsConfig = &pb.ControlPlaneEndpointsConfig_IPEndpointsConfig{}
+				}
+				if want.IpEndpointsConfig.AuthorizedNetworksConfig == nil {
+					want.IpEndpointsConfig.AuthorizedNetworksConfig = &pb.MasterAuthorizedNetworksConfig{}
+				}
+				want.IpEndpointsConfig.AuthorizedNetworksConfig.PrivateEndpointEnforcementEnabled = &enforce
+				return &pb.ClusterUpdate{DesiredControlPlaneEndpointsConfig: want}
 			},
 		})
 	}

@@ -49,9 +49,10 @@ replaced the whole add-ons config).
 (`desiredNodeKubeletConfig`; the API takes only the read-only port
 there); and two fields the API takes only inside a message Config
 Connector also writes: `privateEndpointEnforcementEnabled` goes in
-`desiredMasterAuthorizedNetworksConfig` and `additiveVpcScopeDnsDomain`
-in `desiredDnsConfig`, each with the cluster's own config as read and only
-the owned field changed. Terraform sends those two messages whole when
+`desiredControlPlaneEndpointsConfig` (the authorized networks' current
+place; `masterAuthorizedNetworksConfig` is the API's deprecated mirror)
+and `additiveVpcScopeDnsDomain` in `desiredDnsConfig`, each with the cluster's own config as read and only
+the owned field changed. Terraform sends those messages whole when
 Config Connector's own authorized networks or DNS config change, without
 our field, which can reset it until our next reconcile (the partial case,
 as the node pool's kubelet config). Patch 0070 makes mockgcp take

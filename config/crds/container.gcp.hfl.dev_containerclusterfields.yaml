@@ -79,10 +79,6 @@ spec:
                   lustreCsiDriverConfig:
                     description: The Managed Lustre CSI driver add-on.
                     properties:
-                      enableLegacyLustrePort:
-                        description: Use port 6988 for Lustre, for instances made
-                          before the default port changed.
-                        type: boolean
                       enabled:
                         description: Enable the add-on.
                         type: boolean
@@ -141,9 +137,9 @@ spec:
                 type: object
               masterAuthorizedNetworksConfig:
                 description: The part of the authorized networks Config Connector's
-                  masterAuthorizedNetworksConfig lacks (desiredMasterAuthorizedNetworksConfig,
-                  sent with the cluster's own authorized networks and only this field
-                  changed).
+                  masterAuthorizedNetworksConfig lacks (desiredControlPlaneEndpointsConfig,
+                  sent with the cluster's own control plane endpoints config and only
+                  this field changed).
                 properties:
                   privateEndpointEnforcementEnabled:
                     description: Enforce the authorized networks on the control plane's

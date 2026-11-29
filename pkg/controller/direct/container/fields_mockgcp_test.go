@@ -328,9 +328,11 @@ func TestContainerFields(t *testing.T) {
 			}
 			// What Config Connector's ContainerCluster owns in the two
 			// messages this object writes into: it must survive.
+			endpoints := getCluster(t).GetControlPlaneEndpointsConfig()
+			endpoints.IpEndpointsConfig.AuthorizedNetworksConfig = &pb.MasterAuthorizedNetworksConfig{Enabled: true, CidrBlocks: []*pb.MasterAuthorizedNetworksConfig_CidrBlock{{CidrBlock: "10.0.0.0/8"}}}
 			for _, u := range []*pb.ClusterUpdate{
 				{DesiredDnsConfig: &pb.DNSConfig{ClusterDns: pb.DNSConfig_CLOUD_DNS, ClusterDnsScope: pb.DNSConfig_CLUSTER_SCOPE, ClusterDnsDomain: "cluster.local"}},
-				{DesiredMasterAuthorizedNetworksConfig: &pb.MasterAuthorizedNetworksConfig{Enabled: true, CidrBlocks: []*pb.MasterAuthorizedNetworksConfig_CidrBlock{{CidrBlock: "10.0.0.0/8"}}}},
+				{DesiredControlPlaneEndpointsConfig: endpoints},
 			} {
 				op, err := c.UpdateCluster(env.Ctx, &pb.UpdateClusterRequest{Name: clusterName, Update: u})
 				if err != nil {
@@ -345,7 +347,7 @@ func TestContainerFields(t *testing.T) {
 			}
 			o.Spec.AddonsConfig.RayOperatorConfig = &hflcontainer.RayOperatorConfig{Enabled: true, RayClusterLoggingConfig: &hflcontainer.AddonEnabled{Enabled: true}}
 			o.Spec.AddonsConfig.HighScaleCheckpointingConfig = &hflcontainer.AddonEnabled{Enabled: true}
-			o.Spec.AddonsConfig.LustreCSIDriverConfig = &hflcontainer.LustreCSIDriverConfig{Enabled: true, EnableLegacyLustrePort: mockenv.Ptr(true)}
+			o.Spec.AddonsConfig.LustreCSIDriverConfig = &hflcontainer.AddonEnabled{Enabled: true}
 			// On, the value the fake does not default to, so it is written.
 			o.Spec.NodePoolDefaults = &hflcontainer.NodePoolDefaults{NodeConfigDefaults: &hflcontainer.NodeConfigDefaults{NodeKubeletConfig: &hflcontainer.AutoConfigKubeletConfig{InsecureKubeletReadonlyPortEnabled: mockenv.Ptr(true)}}}
 			o.Spec.MasterAuthorizedNetworksConfig = &hflcontainer.MasterAuthorizedNetworksConfig{PrivateEndpointEnforcementEnabled: mockenv.Ptr(true)}
@@ -369,8 +371,8 @@ func TestContainerFields(t *testing.T) {
 			if !a.GetHighScaleCheckpointingConfig().GetEnabled() {
 				t.Errorf("addonsConfig.highScaleCheckpointingConfig = %v, want enabled", a.GetHighScaleCheckpointingConfig())
 			}
-			if l := a.GetLustreCsiDriverConfig(); !l.GetEnabled() || !l.GetEnableLegacyLustrePort() {
-				t.Errorf("addonsConfig.lustreCsiDriverConfig = %v, want enabled on the legacy port", l)
+			if l := a.GetLustreCsiDriverConfig(); !l.GetEnabled() {
+				t.Errorf("addonsConfig.lustreCsiDriverConfig = %v, want enabled", l)
 			}
 			if !a.GetStatefulHaConfig().GetEnabled() || !a.GetHttpLoadBalancing().GetDisabled() {
 				t.Errorf("addonsConfig = %v: an add-on update changed another add-on", a)
@@ -378,7 +380,7 @@ func TestContainerFields(t *testing.T) {
 			if k := cl.GetNodePoolDefaults().GetNodeConfigDefaults().GetNodeKubeletConfig(); !k.GetInsecureKubeletReadonlyPortEnabled() {
 				t.Errorf("nodePoolDefaults.nodeConfigDefaults.nodeKubeletConfig = %v, want the read-only port on", k)
 			}
-			if m := cl.GetMasterAuthorizedNetworksConfig(); !m.GetPrivateEndpointEnforcementEnabled() || !m.GetEnabled() || len(m.GetCidrBlocks()) != 1 || m.GetCidrBlocks()[0].GetCidrBlock() != "10.0.0.0/8" {
+			if m := cl.GetControlPlaneEndpointsConfig().GetIpEndpointsConfig().GetAuthorizedNetworksConfig(); !m.GetPrivateEndpointEnforcementEnabled() || !m.GetEnabled() || len(m.GetCidrBlocks()) != 1 || m.GetCidrBlocks()[0].GetCidrBlock() != "10.0.0.0/8" {
 				t.Errorf("masterAuthorizedNetworksConfig = %v, want enforcement on and Config Connector's networks kept", m)
 			}
 			if d := cl.GetNetworkConfig().GetDnsConfig(); d.GetClusterDns() != pb.DNSConfig_CLOUD_DNS || d.GetClusterDnsDomain() != "cluster.local" {

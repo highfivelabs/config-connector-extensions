@@ -9,9 +9,11 @@ kubelet defaults of new node pools
 (nodePoolDefaults.nodeConfigDefaults.nodeKubeletConfig; the API takes only
 the read-only port there). mockgcp refused both ("update was not fully
 implemented"); like the API, it now replaces the DNS config and the
-default kubelet config with the request's. It also sends
-desiredMasterAuthorizedNetworksConfig with privateEndpointEnforcementEnabled
-set: mockgcp stored it, then overwrote its enabled and enforcement flags
+default kubelet config with the request's. ContainerClusterFields writes
+the authorized networks' privateEndpointEnforcementEnabled through
+desiredControlPlaneEndpointsConfig, beside Config Connector's own
+authorized networks update, desiredMasterAuthorizedNetworksConfig. mockgcp
+stored that update, then overwrote its enabled and enforcement flags
 from the control plane's authorized networks
 (controlPlaneEndpointsConfig.ipEndpointsConfig.authorizedNetworksConfig),
 which the update had left as they were. The API keeps one setting in both
