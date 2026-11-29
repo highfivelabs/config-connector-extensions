@@ -318,6 +318,87 @@ func TestContainerFields(t *testing.T) {
 			}
 		})
 
+		t.Run("add-ons, node pool defaults, authorized networks and DNS (HFL-908)", func(t *testing.T) {
+			if mockenv.Live() {
+				// Live pending: the additive VPC scope needs Cloud DNS, the
+				// enforcement on the private endpoint authorized networks,
+				// and the Ray, checkpointing and Lustre add-ons a recent
+				// GKE version; the test cluster has none of them.
+				t.Skip("fake only until a live cluster with Cloud DNS and authorized networks is set up (docs/live-runs.md)")
+			}
+			// What Config Connector's ContainerCluster owns in the two
+			// messages this object writes into: it must survive.
+			endpoints := getCluster(t).GetControlPlaneEndpointsConfig()
+			endpoints.IpEndpointsConfig.AuthorizedNetworksConfig = &pb.MasterAuthorizedNetworksConfig{Enabled: true, CidrBlocks: []*pb.MasterAuthorizedNetworksConfig_CidrBlock{{CidrBlock: "10.0.0.0/8"}}}
+			for _, u := range []*pb.ClusterUpdate{
+				{DesiredDnsConfig: &pb.DNSConfig{ClusterDns: pb.DNSConfig_CLOUD_DNS, ClusterDnsScope: pb.DNSConfig_CLUSTER_SCOPE, ClusterDnsDomain: "cluster.local"}},
+				{DesiredControlPlaneEndpointsConfig: endpoints},
+			} {
+				op, err := c.UpdateCluster(env.Ctx, &pb.UpdateClusterRequest{Name: clusterName, Update: u})
+				if err != nil {
+					t.Fatal(err)
+				}
+				wait(t, op)
+			}
+			before := clusterUpdates()
+			o := &hflcontainer.ContainerClusterFields{}
+			if err := env.Kube.Get(env.Ctx, types.NamespacedName{Namespace: namespace, Name: "cluster"}, o); err != nil {
+				t.Fatal(err)
+			}
+			o.Spec.AddonsConfig.RayOperatorConfig = &hflcontainer.RayOperatorConfig{Enabled: true, RayClusterLoggingConfig: &hflcontainer.AddonEnabled{Enabled: true}}
+			o.Spec.AddonsConfig.HighScaleCheckpointingConfig = &hflcontainer.AddonEnabled{Enabled: true}
+			o.Spec.AddonsConfig.LustreCSIDriverConfig = &hflcontainer.AddonEnabled{Enabled: true}
+			// On, the value the fake does not default to, so it is written.
+			o.Spec.NodePoolDefaults = &hflcontainer.NodePoolDefaults{NodeConfigDefaults: &hflcontainer.NodeConfigDefaults{NodeKubeletConfig: &hflcontainer.AutoConfigKubeletConfig{InsecureKubeletReadonlyPortEnabled: mockenv.Ptr(true)}}}
+			o.Spec.MasterAuthorizedNetworksConfig = &hflcontainer.MasterAuthorizedNetworksConfig{PrivateEndpointEnforcementEnabled: mockenv.Ptr(true)}
+			o.Spec.NetworkConfig = &hflcontainer.ClusterNetworkConfig{DNSConfig: &hflcontainer.ClusterDNSConfig{AdditiveVPCScopeDNSDomain: mockenv.Ptr("example.internal")}}
+			if err := env.Kube.Update(env.Ctx, o); err != nil {
+				t.Fatal(err)
+			}
+			deadline := time.Now().Add(mockenv.Timeout())
+			for getCluster(t).GetNetworkConfig().GetDnsConfig().GetAdditiveVpcScopeDnsDomain() != "example.internal" {
+				if time.Now().After(deadline) {
+					t.Fatal("networkConfig.dnsConfig.additiveVpcScopeDnsDomain was not set")
+				}
+				time.Sleep(time.Second)
+			}
+			waitReady(t, gvk, "cluster")
+			cl := getCluster(t)
+			a := cl.GetAddonsConfig()
+			if r := a.GetRayOperatorConfig(); !r.GetEnabled() || !r.GetRayClusterLoggingConfig().GetEnabled() {
+				t.Errorf("addonsConfig.rayOperatorConfig = %v, want enabled with logging", r)
+			}
+			if !a.GetHighScaleCheckpointingConfig().GetEnabled() {
+				t.Errorf("addonsConfig.highScaleCheckpointingConfig = %v, want enabled", a.GetHighScaleCheckpointingConfig())
+			}
+			if l := a.GetLustreCsiDriverConfig(); !l.GetEnabled() {
+				t.Errorf("addonsConfig.lustreCsiDriverConfig = %v, want enabled", l)
+			}
+			if !a.GetStatefulHaConfig().GetEnabled() || !a.GetHttpLoadBalancing().GetDisabled() {
+				t.Errorf("addonsConfig = %v: an add-on update changed another add-on", a)
+			}
+			if k := cl.GetNodePoolDefaults().GetNodeConfigDefaults().GetNodeKubeletConfig(); !k.GetInsecureKubeletReadonlyPortEnabled() {
+				t.Errorf("nodePoolDefaults.nodeConfigDefaults.nodeKubeletConfig = %v, want the read-only port on", k)
+			}
+			if m := cl.GetControlPlaneEndpointsConfig().GetIpEndpointsConfig().GetAuthorizedNetworksConfig(); !m.GetPrivateEndpointEnforcementEnabled() || !m.GetEnabled() || len(m.GetCidrBlocks()) != 1 || m.GetCidrBlocks()[0].GetCidrBlock() != "10.0.0.0/8" {
+				t.Errorf("masterAuthorizedNetworksConfig = %v, want enforcement on and Config Connector's networks kept", m)
+			}
+			if d := cl.GetNetworkConfig().GetDnsConfig(); d.GetClusterDns() != pb.DNSConfig_CLOUD_DNS || d.GetClusterDnsDomain() != "cluster.local" {
+				t.Errorf("networkConfig.dnsConfig = %v, want Config Connector's DNS config kept", d)
+			}
+			if n := clusterUpdates() - before; n != 6 {
+				t.Errorf("clusters.update called %d times, want 6 (one per new field)", n)
+			}
+			before = clusterUpdates()
+			if err := env.Kube.Get(env.Ctx, types.NamespacedName{Namespace: namespace, Name: "cluster"}, o); err != nil {
+				t.Fatal(err)
+			}
+			resync(t, gvk, o)
+			if n := clusterUpdates() - before; n != 0 {
+				t.Errorf("a resync updated the cluster %d times", n)
+			}
+		})
+
 		t.Run("delete leaves the fields", func(t *testing.T) {
 			if err := env.Kube.Delete(env.Ctx, obj); err != nil {
 				t.Fatal(err)
