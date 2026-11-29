@@ -264,7 +264,7 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | SQLAdminBackup | sqladmin.googleapis.com/BackupRun | 0 | true |
 | SQLUser | sqladmin.googleapis.com/User | 1 | false |
 | SpannerInstanceConfig | spanner.googleapis.com/InstanceConfig | 0 | false |
-| StorageBucketFields | storage.googleapis.com/Bucket | 4 | false |
+| StorageBucketFields | storage.googleapis.com/Bucket | 4 | true |
 | StorageBucketObject | storage.googleapis.com/Object | 8 | false |
 | StorageObjectAccessControl | storage.googleapis.com/ObjectAccessControl | 4 | false |
 

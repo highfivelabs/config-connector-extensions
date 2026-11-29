@@ -1162,7 +1162,7 @@ sqladmin.googleapis.com,sqladmin.googleapis.com/Instance,199,SQLInstance,83,,0,1
 sqladmin.googleapis.com,sqladmin.googleapis.com/SslCert,1,SQLSSLCert,1,,0,0,false,api=v1:sslCerts; official-spec-fields-unmatched=2/3,1,1,0,0
 sqladmin.googleapis.com,sqladmin.googleapis.com/User,17,SQLUser,9,SQLUser,1,7,false,api=v1:users; official-spec-fields-unmatched=3/11; ours-spec-fields-unmatched=3/12,17,9,1,7
 storage.googleapis.com,storage.googleapis.com/AnywhereCach,11,StorageAnywhereCache,4,,0,7,false,api=v1:anywhereCaches; official-spec-fields-unmatched=2/6,11,4,0,7
-storage.googleapis.com,storage.googleapis.com/Bucket,89,StorageBucket,42,StorageBucketFields,4,43,false,api=v1:buckets; embedded-child=storage.googleapis.com/BucketAccessControl:8; embedded-child=storage.googleapis.com/DefaultObjectAccessControl:9; official-spec-fields-unmatched=3/43; ours-spec-fields-unmatched=1/5,72,42,4,26
+storage.googleapis.com,storage.googleapis.com/Bucket,89,StorageBucket,42,StorageBucketFields,4,43,true,api=v1:buckets; embedded-child=storage.googleapis.com/BucketAccessControl:8; embedded-child=storage.googleapis.com/DefaultObjectAccessControl:9; official-spec-fields-unmatched=3/43; ours-spec-fields-unmatched=1/5,72,42,4,26
 storage.googleapis.com,storage.googleapis.com/BucketAccessControl,8,StorageBucketAccessControl,3,,0,5,false,api=v1:bucketAccessControls; official-spec-fields-unmatched=0/3,8,3,0,5
 storage.googleapis.com,storage.googleapis.com/DefaultObjectAccessControl,9,StorageDefaultObjectAccessControl,4,,0,5,false,api=v1:defaultObjectAccessControls; official-spec-fields-unmatched=0/4,9,4,0,5
 storage.googleapis.com,storage.googleapis.com/Folder,6,StorageFolder,1,,0,5,false,api=v1:folders; official-spec-fields-unmatched=3/3,6,1,0,5
