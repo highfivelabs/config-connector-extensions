@@ -574,6 +574,17 @@ Google requires a service account ID of 6 to 30 characters, and mockgcp
 refuses a shorter one as real Google Cloud would; the sample uses
 `app-runtime`.
 
+`StorageObjectAccessControl` (2026-11-29, HFL-909, patch 0074): mockgcp
+serves an object's ACL entries (insert, get, patch, update, delete; not
+list) for objects patch 0013 stores, fills in the entity's email, domain
+or project team, takes only `OWNER` and `READER`, and refuses an entry on
+a bucket with uniform bucket-level access, as the API does. What it
+cannot show: that the user, group or domain exists (the API refuses an
+unknown one), the object's own default entries (its owner's, the
+bucket's default object ACL), that a new upload of the object resets its
+ACL, the entry's `entityId`, and IAM: whether the caller may change the
+ACL at all.
+
 ## The generated kinds' fake (`pkg/discokind/fake`)
 
 The kinds `hack/discokind` generates are not served by mockgcp but by

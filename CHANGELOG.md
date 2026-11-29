@@ -74,13 +74,6 @@ has been released yet; each release moves its entries out of
 
 ### Fixed
 
-- **A generated kind's location can no longer name the request's host**
-  (HFL-909). `DiscoveryEngineCmekConfig` built its host from
-  `spec.location`, so a value such as `attacker.example?` would have sent
-  the manager's Google credentials to another host. A location that is not
-  a location's name is now refused before any request, as is a name part,
-  ID or parent that holds `?`, `#`, `%`, a backslash or a space.
-
 - **An `IAMWorkforcePoolProviderScimToken` no longer loses its token
   when the manager's cache is behind.** The write after the create read
   the Secret it had just reserved through the manager's cache, found
@@ -134,20 +127,12 @@ has been released yet; each release moves its entries out of
 
 ### Added
 
-- **`BigQueryDataset`** (`bigquery.gcp.hfl.dev/v1alpha1`, ours): a BigQuery
-  dataset with the fields Config Connector's `BigQueryDataset` lacks:
-  `externalCatalogDatasetOptions`, `externalDatasetReference` (a federated
-  dataset), `linkedDatasetSource` (a linked dataset), `defaultRoundingMode`,
-  `resourceTags` and an access entry's `condition`
-  (`docs/kinds/BigQueryDataset.md`). The application queue's row 5.
-
-- **`PubSubSubscriptionFields` takes a BigQuery export's
-  `useTableSchema`**, which Config Connector's `PubSubSubscription` gains
-  only in open pull request #13712 (sent with the export as read, like
-  `serviceAccountEmail`), and **both Pub/Sub field kinds take the
-  `aiInference` transform** (a Vertex AI endpoint, with its service
-  account and unstructured inference parameters) beside `javascriptUdf`
-  (HFL-910, the application queue's first row).
+- **`StorageObjectAccessControl`** (`storage.gcp.hfl.dev/v1alpha1`;
+  HFL-909): one entity's entry in a Cloud Storage object's ACL
+  (`google_storage_object_access_control`), on an object named by
+  `object` or by `objectRef` to a `StorageBucketObject`. The role changes
+  in place; the entity cannot. Refused on a bucket with uniform
+  bucket-level access. Live pending.
 
 - **`RunWorkerPool`** (`run.gcp.hfl.dev/v1beta1`): a stable Cloud Run
   worker pool, where Config Connector's `RunWorkerPool` is alpha only, with
@@ -185,15 +170,6 @@ has been released yet; each release moves its entries out of
   `MonitoringUptimeCheckConfig` owns, and only those
   (`docs/kinds/MonitoringUptimeCheckConfigFields.md`). Application queue
   row 3, its uptime check half.
-
-- **`StorageBucketFields`** (`storage.gcp.hfl.dev/v1alpha1`, a field kind,
-  in a new version of our storage group): sets `rpo` (turbo replication)
-  and the encryption enforcement configs (Google-managed,
-  customer-managed, customer-supplied) on a bucket Config Connector's
-  `StorageBucket` owns, and only those; the fields of the open upstream
-  pull requests #13713 and #15145 (`docs/kinds/StorageBucketFields.md`).
-  Encryption is refused on a `StorageBucket` with no `kmsKeyRef`, whose
-  Terraform update would clear it. Application queue row 2.
 
 - **`PubSubSubscriptionFields`** (`pubsub.gcp.hfl.dev/v1alpha1`, a field
   kind): sets `messageTransforms` (JavaScript UDFs), `bigtableConfig` (an

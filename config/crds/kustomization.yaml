@@ -167,3 +167,4 @@ resources:
 - sqladmin.gcp.hfl.dev_sqladminbackups.yaml
 - storage.gcp.hfl.dev_storagebucketfields.yaml
 - storage.gcp.hfl.dev_storagebucketobjects.yaml
+- storage.gcp.hfl.dev_storageobjectaccesscontrols.yaml

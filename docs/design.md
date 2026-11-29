@@ -1514,6 +1514,26 @@ Notes on what was built from this table:
   changes. Patch 0013: mockgcp's objects were stubs; it now serves media
   and multipart uploads, content reads, get and delete. The managers' role
   now reads ConfigMaps.
+- `StorageObjectAccessControl` (`storage.gcp.hfl.dev/v1alpha1`, 2026-11-29,
+  HFL-909, from `docs/coverage/upjet-gaps.csv`:
+  `google_storage_object_access_control`). **Written here**: Config
+  Connector has `StorageBucketAccessControl` and
+  `StorageDefaultObjectAccessControl` (Terraform-based) and nothing per
+  object, on `master` or in an open pull request (read 2026-11-29). One
+  entity's entry in one object's ACL: `bucketRef`, `object` or `objectRef`
+  (a `StorageBucketObject`, ours, whose bucket must be `bucketRef`'s),
+  `entity` (the entry's ID: `user-`, `group-`, `domain-`, `project-TEAM-`
+  NUMBER, `allUsers`, `allAuthenticatedUsers`; immutable) and `role`
+  (`OWNER` or `READER`, patched in place). The controller uses the JSON
+  API's `objectAccessControls` (insert, get, patch, delete), as
+  `StorageBucketObject` does `objects`, and `status.externalRef` is
+  `projects/_/buckets/B/objects/O/acl/ENTITY`. The API refuses object ACLs
+  on a bucket with uniform bucket-level access; the object then stays not
+  Ready with that refusal. A new upload of the object (another
+  `StorageBucketObject` generation) starts with the bucket's default ACL,
+  so the entry is written again at the next reconcile. Patch 0074:
+  mockgcp registered no `objectAccessControls` server. Live pending
+  (`v1alpha1` until it passes).
 - `ComputeRegionNetworkFirewallPolicy` (`compute.gcp.hfl.dev/v1beta1` since decision 27, first `v1alpha1`;
   rank 6, the policy). **Copied** from Config Connector's opt-in direct
   `ComputeNetworkFirewallPolicy` (types, identity, controller, the status
