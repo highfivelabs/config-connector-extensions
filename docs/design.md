@@ -454,8 +454,12 @@ through `UpdateReleaseRequest` (`patchWrapper: release`: the resource
 under `release`, the mask beside it in the body). `rulesetNameRef` names
 a `FirebaseRulesRuleset`. A release whose ID holds a slash (Cloud
 Storage's `firebase.storage/BUCKET`) is not supported yet: the name rules
-take the ID as the last segment. The version skips live until its test
-makes a Dialogflow CX agent.
+take the ID as the last segment. All three skip live for now: the version until its test makes
+a Dialogflow CX agent, and the Firebase Rules kinds because the API names
+a ruleset itself, so a live ruleset carries neither the run's name
+prefix nor labels, and the sweeper (`docs/live-runs.md`) could not find
+one a failed run left; they run live once the sweeper can take rulesets
+by `createTime`.
 Then (2026-11-13) a collection with no create: `DiscoveryEngineCmekConfig`
 (`v1alpha1`, no Config Connector kind; Terraform's name, decision 18;
 the catalog's `ai-applications` module). Discovery Engine makes a CMEK
