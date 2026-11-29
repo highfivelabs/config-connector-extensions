@@ -29,6 +29,11 @@ pull_requests:
     read_on: "2026-11-07"
     role: watched
     for: upstream's direct SQLUser; not adequate while databaseRoles is commented out
+  - ref: GoogleCloudPlatform/k8s-config-connector#13712
+    head: 93c7e2edde9b98e268fd8e0d99630cad3090dd2d
+    read_on: "2026-11-29"
+    role: watched
+    for: PubSubSubscription bigqueryConfig.useTableSchema; PubSubSubscriptionFields owns it until a release carries it (retire then)
   - ref: GoogleCloudPlatform/k8s-config-connector#12553
     head: 9611a6de02e08aca9a624affaf59bc104d1cb88f
     read_on: "2026-11-07"
@@ -219,6 +224,7 @@ patches:
   - {file: patches/k8s-config-connector/0067-mockgcp-monitoring-alert-policy-alert-strategy.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0068-mockgcp-artifactregistry-vulnerability-scanning-config.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0069-mockgcp-run-job-update-replaces-the-job.patch, pin: k8s-config-connector, upstream_candidate: "yes, with the golden logs of Config Connector's RunJob fixtures updated"}
+  - {file: patches/k8s-config-connector/0070-mockgcp-container-cluster-dns-and-default-kubelet-updates.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0036-mockgcp-spanner-instance-config-labels.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0035-mockgcp-dns-response-policy-rules.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
 

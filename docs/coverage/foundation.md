@@ -10,32 +10,32 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Platform foundation | 150 | 105 | 3121 | 39.5% | 18.9% | 41.6% |
-| Security-adjacent | 82 | 69 | 1406 | 67.1% | 12.7% | 20.2% |
+| Platform foundation | 150 | 105 | 3121 | 40.7% | 21.1% | 38.2% |
+| Security-adjacent | 82 | 69 | 1406 | 67.1% | 14.9% | 17.9% |
 
 By service:
 
 | Category | Service | Resources | Attributes | Official | Ours beyond | Uncovered |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| foundation | `container.googleapis.com` | 2 | 928 | 43.3% | 0.0% | 56.7% |
-| foundation | `compute.googleapis.com` | 26 | 678 | 42.0% | 24.6% | 33.3% |
-| foundation | `logging.googleapis.com` | 33 | 484 | 24.0% | 67.4% | 8.7% |
-| foundation | `dns.googleapis.com` | 7 | 258 | 30.6% | 3.5% | 65.9% |
+| foundation | `container.googleapis.com` | 2 | 928 | 47.3% | 4.7% | 48.0% |
+| foundation | `compute.googleapis.com` | 26 | 678 | 42.0% | 25.1% | 32.9% |
+| foundation | `logging.googleapis.com` | 33 | 484 | 24.0% | 71.5% | 4.5% |
+| foundation | `dns.googleapis.com` | 7 | 258 | 30.6% | 3.9% | 65.5% |
 | foundation | `gkehub.googleapis.com` | 9 | 176 | 16.5% | 8.0% | 75.6% |
 | foundation | `networkconnectivity.googleapis.com` | 14 | 153 | 60.1% | 15.0% | 24.8% |
 | foundation | `orgpolicy.googleapis.com` | 4 | 121 | 67.8% | 0.0% | 32.2% |
 | foundation | `iam.googleapis.com` | 16 | 113 | 39.8% | 25.7% | 34.5% |
 | foundation | `cloudresourcemanager.googleapis.com` | 12 | 55 | 45.5% | 41.8% | 12.7% |
 | foundation | `cloudidentity.googleapis.com` | 8 | 47 | 21.3% | 0.0% | 78.7% |
-| foundation | `cloudkms.googleapis.com` | 8 | 42 | 42.9% | 0.0% | 57.1% |
+| foundation | `cloudkms.googleapis.com` | 8 | 42 | 42.9% | 2.4% | 54.8% |
 | foundation | `billingbudgets.googleapis.com` | 1 | 28 | 85.7% | 0.0% | 14.3% |
 | foundation | `cloudbilling.googleapis.com` | 4 | 15 | 13.3% | 0.0% | 86.7% |
 | foundation | `vpcaccess.googleapis.com` | 1 | 10 | 100.0% | 0.0% | 0.0% |
 | foundation | `essentialcontacts.googleapis.com` | 3 | 9 | 100.0% | 0.0% | 0.0% |
 | foundation | `servicenetworking.googleapis.com` | 2 | 4 | 100.0% | 0.0% | 0.0% |
 | security | `networksecurity.googleapis.com` | 31 | 432 | 73.4% | 8.1% | 18.5% |
-| security | `privateca.googleapis.com` | 4 | 223 | 71.3% | 6.3% | 22.4% |
-| security | `compute.googleapis.com` | 6 | 199 | 48.7% | 14.6% | 36.7% |
+| security | `privateca.googleapis.com` | 4 | 223 | 71.3% | 15.2% | 13.5% |
+| security | `compute.googleapis.com` | 6 | 199 | 48.7% | 20.6% | 30.7% |
 | security | `accesscontextmanager.googleapis.com` | 5 | 131 | 51.9% | 42.0% | 6.1% |
 | security | `securitycenter.googleapis.com` | 16 | 124 | 58.9% | 15.3% | 25.8% |
 | security | `securityposture.googleapis.com` | 2 | 63 | 92.1% | 0.0% | 7.9% |
@@ -78,22 +78,22 @@ What these numbers miss, for the foundation:
 | 9 | [Cloud Router fields (BGP peers, NAT, interfaces, MD5 keys)](#9-cloud-router-fields-bgp-peers-nat-interfaces-md5-keys) | A | field | 6 | S | 5 / 81 (70.4%) | no pull request for these fields |
 | 10 | [VPN tunnel and Interconnect attachment fields](#10-vpn-tunnel-and-interconnect-attachment-fields) | A | field | 5 | S | 14 / 85 (51.8%) | none for the fields |
 | 11 | [Service attachment fields (Private Service Connect producers)](#11-service-attachment-fields-private-service-connect-producers) | A | field | 5 | S | 1 / 17 (52.9%) | none found (master read 2026-11-23 at bc464f55, and releases v1.161.0 and v1.162.0: the kind is still DCL-based, with direct types and a map... |
-| 12 | [Logging fields (buckets, sinks) and saved queries](#12-logging-fields-buckets-sinks-and-saved-queries) | A | field | 4 | S | 6 / 98 (14.3%) | none for these fields |
+| 12 | [Logging fields (buckets, sinks) and saved queries](#12-logging-fields-buckets-sinks-and-saved-queries) | A | field | 4 | S | 2 / 98 (14.3%) | none for these fields |
 | 13 | [Organization policy fields (alternate policy)](#13-organization-policy-fields-alternate-policy) | A | field | 3 | S | 13 / 38 (65.8%) | none |
-| 14 | [GKE cluster and node pool fields](#14-gke-cluster-and-node-pool-fields) | A | field | 3 | M | 526 / 928 (43.3%) | active |
-| 15 | [Cloud DNS fields (routing policies, forwarding and peering zones)](#15-cloud-dns-fields-routing-policies-forwarding-and-peering-zones) | A | field | 2 | S | 17 / 87 (80.5%) | none found |
-| 16 | [Network and subnetwork fields (BGP best path, IP collection, subnet overlap)](#16-network-and-subnetwork-fields-bgp-best-path-ip-collection-subnet-overlap) | A | field | 1 | S | 6 / 44 (65.9%) | none for the fields |
+| 14 | [GKE cluster and node pool fields](#14-gke-cluster-and-node-pool-fields) | A | field | 3 | M | 445 / 928 (47.3%) | active |
+| 15 | [Cloud DNS fields (routing policies, forwarding and peering zones)](#15-cloud-dns-fields-routing-policies-forwarding-and-peering-zones) | A | field | 2 | S | 16 / 87 (80.5%) | none found |
+| 16 | [Network and subnetwork fields (BGP best path, IP collection, subnet overlap)](#16-network-and-subnetwork-fields-bgp-best-path-ip-collection-subnet-overlap) | A | field | 1 | S | 3 / 44 (65.9%) | none for the fields |
 | 17 | [Billing account log sink](#17-billing-account-log-sink) | A | field | 1 | S | 3 / 13 (0.0%) | none found. |
-| 18 | [KMS fields (key access justifications, key backend)](#18-kms-fields-key-access-justifications-key-backend) | A | field | 1 | S | 7 / 15 (53.3%) | open PR #7377 "Migrate KMSCryptoKey from TF-based to Direct (Beta)" (2026-07-10), where new fields would land |
+| 18 | [KMS fields (key access justifications, key backend)](#18-kms-fields-key-access-justifications-key-backend) | A | field | 1 | S | 6 / 15 (53.3%) | open PR #7377 "Migrate KMSCryptoKey from TF-based to Direct (Beta)" (2026-07-10), where new fields would land |
 | 19 | [Hierarchical firewall policy rule fields](#19-hierarchical-firewall-policy-rule-fields) | A | field | 1 | M | 53 / 114 (44.7%) | none found (`ComputeFirewall` has #12102 "validate direct promotion") |
 | 20 | [Security Command Center at folder and project level](#20-security-command-center-at-folder-and-project-level) | B | whole | 3 | M | 25 / 40 (0.0%) | in progress: open PR #7673 "direct SCC resources" (2026-05-05) and #14181 (direct controller for `SecuritycenterSecurityHealthAnalyticsCusto... |
 | 21 | [VPC Service Controls (authorized orgs descriptions, dry-run spec, user access bindings)](#21-vpc-service-controls-authorized-orgs-descriptions-dry-run-spec-user-access-bindings) | B | whole | 3 | M | 4 / 105 (43.8%) | partly in progress: open PR #14202 "Add support for AccessContextManagerAuthorizedOrgsDesc" (2026-11-08) |
 | 22 | [Privileged Access Manager grants](#22-privileged-access-manager-grants) | B | whole | 0 | S | 7 / 18 (61.1%) | none found. |
 | 23 | [Resource Manager capability configs, boundaries and tag holds](#23-resource-manager-capability-configs-boundaries-and-tag-holds) | B | whole | 0 | S | 0 / 12 (25.0%) | none. |
 | 24 | [Cloud Identity SSO profiles, assignments and policies](#24-cloud-identity-sso-profiles-assignments-and-policies) | B | whole | 0 | M | 26 / 26 (0.0%) | none for these |
-| 25 | [Binary Authorization, Private CA and Certificate Manager fields](#25-binary-authorization-private-ca-and-certificate-manager-fields) | B | field | 3 | M | 38 / 209 (71.3%) | none for the fields (open pull requests searched 2026-11-23): #5859 (`PrivateCACAPool` direct CRD and mapper, 2025-12-19) and #13232 (direct... |
+| 25 | [Binary Authorization, Private CA and Certificate Manager fields](#25-binary-authorization-private-ca-and-certificate-manager-fields) | B | field | 3 | M | 18 / 209 (71.3%) | none for the fields (open pull requests searched 2026-11-23): #5859 (`PrivateCACAPool` direct CRD and mapper, 2025-12-19) and #13232 (direct... |
 | 26 | [Secret Manager fields](#26-secret-manager-fields) | B | field | 1 | S | 4 / 30 (33.3%) | regional secrets: PR #6651 (copied, `UPSTREAM.md`) |
-| 27 | [Cloud Armor security policy fields](#27-cloud-armor-security-policy-fields) | B | field | 1 | M | 122 / 172 (27.9%) | none found (read again 2026-11-23 at the pin: Config Connector's opt-in direct `ComputeSecurityPolicy` has no threshold configs or inspectio... |
+| 27 | [Cloud Armor security policy fields](#27-cloud-armor-security-policy-fields) | B | field | 1 | M | 110 / 172 (27.9%) | none found (read again 2026-11-23 at the pin: Config Connector's opt-in direct `ComputeSecurityPolicy` has no threshold configs or inspectio... |
 
 ### 1. Hierarchy and project settings (service identity at folder and organization, default service accounts, default network tier)
 
@@ -242,7 +242,7 @@ What these numbers miss, for the foundation:
 
 - **Importance** A, **gap** field, **size** S, **modules** 5 (net-lb-int, net-lb-app-int, net-swp, net-lb-app-int-cross-region, net-lb-proxy-int).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `compute.googleapis.com/ServiceAttachment`: 9 / 7 / 1 of 17; ComputeServiceAttachment, ComputeServiceAttachment (ours)
+  - `compute.googleapis.com/ServiceAttachment`: 9 / 7 / 1 of 17; ComputeServiceAttachment, ComputeServiceAttachmentFields (ours), ComputeServiceAttachment (ours)
 - **Missing, whole resources:** `consumerAcceptLists[]` (project or network, with a connection limit), `domainNames`, `natIpsPerEndpoint`, `propagatedConnectionLimit`, `reconcileConnections`, `metadata{}` on `ComputeServiceAttachment`.
 - **Missing, attributes that matter:** The measured list; `consumerAcceptLists` and `reconcileConnections` matter.
   - uncovered in `compute.googleapis.com/ServiceAttachment` (measured): `producerForwardingRule`
@@ -253,12 +253,12 @@ What these numbers miss, for the foundation:
 
 - **Importance** A, **gap** field, **size** S, **modules** 4 (logging-bucket, organization, folder, project).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `logging.googleapis.com/Bucket`: 3 / 0 / 5 of 8; LoggingLogBucket
+  - `logging.googleapis.com/Bucket`: 3 / 4 / 1 of 8; LoggingLogBucket, LoggingLogBucketFields (ours)
   - `logging.googleapis.com/Sink`: 11 / 1 / 1 of 13; LoggingLogSink, LoggingLogSink (ours)
   - `logging.googleapis.com/SavedQuery`: 0 / 77 / 0 of 77; LoggingSavedQuery (ours)
 - **Missing, whole resources:** On `LoggingLogBucket`: `indexConfigs[]`, `restrictedFields[]`, `cmekSettings` (the kind has none; `analyticsEnabled` is its `enableAnalytics`, matched by name only, so it shows as uncovered); on `LoggingLogSink`: `outputVersionFormat` (deprecated; `interceptChildren` is on our own `LoggingLogSink`, built 2026-11-15); whole: `LoggingSavedQuery`. The billing account parent of the sink has its own item.
 - **Missing, attributes that matter:** The measured lists.
-  - uncovered in `logging.googleapis.com/Bucket` (measured): `analyticsEnabled`, `cmekSettings.kmsKeyName`, `indexConfigs[].fieldPath`, `indexConfigs[].type`, `restrictedFields[]`
+  - uncovered in `logging.googleapis.com/Bucket` (measured): `analyticsEnabled`
   - uncovered in `logging.googleapis.com/Sink` (measured): `outputVersionFormat`
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-09): none for these fields. Open PRs #14233 (relative resource names in `LoggingLogBucket`), #11575 (export for `LoggingLogSink`) and #14429 (project annotation in the sink) are fixes.
 - **Build:** Field kind (decision 19, section 6.6 pattern 2): `LoggingLogBucketFields` (`logging.gcp.hfl.dev/v1alpha1`, built 2026-11-23) owns `indexConfigs`, `restrictedFields` and `cmekSettings` with `buckets.patch` and a mask of only those (Config Connector's DCL and direct updates mask only their own fields); live pending. `LoggingSavedQuery` is built (generated). `outputVersionFormat` is deprecated: not built.
@@ -278,14 +278,14 @@ What these numbers miss, for the foundation:
 
 - **Importance** A, **gap** field, **size** M, **modules** 3 (gke-cluster-standard, gke-cluster-autopilot, gke-nodepool).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `container.googleapis.com/Cluster`: 294 / 0 / 421 of 715; ContainerCluster, ContainerNodePool
-  - `container.googleapis.com/ClusterNodePool`: 108 / 0 / 105 of 213; ContainerNodePool
+  - `container.googleapis.com/Cluster`: 325 / 16 / 374 of 715; ContainerCluster, ContainerNodePool, ContainerClusterFields (ours)
+  - `container.googleapis.com/ClusterNodePool`: 114 / 28 / 71 of 213; ContainerNodePool, ContainerNodePoolFields (ours)
 - **Missing, whole resources:** On `ContainerNodePool` (and a cluster's default node config): most of `kubeletConfig` (`containerLog*`, `evictionSoft*`, `evictionMinimumReclaim`, `maxParallelImagePulls`, `memoryManager`, `reservedResourcesConfig`, `allowedUnsafeSysctls`, `insecureKubeletReadonlyPort`), `bootDisk` (`diskType`, `sizeGb`, `provisionedIops`), `ephemeralStorageLocalSsdConfig`, `gpuDirectConfig`, `flexStart`, `bestEffortProvisioning`, `containerdConfig.registryHosts`, `advancedMachineFeatures.performanceMonitoringUnit`. On `ContainerCluster`: `controlPlaneDiskEncryptionKey`, the maintenance exclusion `endTimeBehavior`, the Managed Lustre CSI addon. Autopilot, Workload Identity (`workloadIdentityConfig`), private clusters, release channels, Binary Authorization, Dataplane V2 and Fleet registration are present.
-- **Missing, attributes that matter:** The measured lists. The generator maps Terraform's renames (`nodeConfig` for `config`, `clusterAutoscaling` for `autoscaling`, `enableShieldedNodes` for `shieldedNodes.enabled`, a node pool's fields counted against the cluster's `nodePools[]` too); what is left is real or in nested names it cannot match.
-  - uncovered in `container.googleapis.com/Cluster` (measured): `addonsConfig.agentSandboxConfig.enabled`, `addonsConfig.highScaleCheckpointingConfig.enabled`, `addonsConfig.kubernetesDashboard.disabled`, `addonsConfig.lustreCsiDriverConfig.disableMultiNic`, `addonsConfig.lustreCsiDriverConfig.enableLegacyLustrePort`, `addonsConfig.lustreCsiDriverConfig.enabled`, `addonsConfig.nodeReadinessConfig.enabled`, `addonsConfig.podSnapshotConfig.enabled`, `addonsConfig.rayOperatorConfig.enabled`, `addonsConfig.rayOperatorConfig.rayClusterLoggingConfig.enabled` and 411 more
-  - uncovered in `container.googleapis.com/ClusterNodePool` (measured): `autopilotConfig.enabled`, `autoscaling.autoprovisioned`, `autoscaling.enabled`, `bestEffortProvisioning.enabled`, `bestEffortProvisioning.minProvisionNodes`, `config.accelerators[].gpuDriverInstallationConfig.specificVersion`, `config.advancedMachineFeatures.performanceMonitoringUnit`, `config.bootDisk.diskType`, `config.bootDisk.provisionedIops`, `config.bootDisk.provisionedThroughput` and 95 more
+- **Missing, attributes that matter:** The measured lists. The generator maps Terraform's renames (`nodeConfig` for `config`, `clusterAutoscaling` for `autoscaling`, `enableShieldedNodes` for `shieldedNodes.enabled`, a node pool's fields counted against the cluster's `nodePools[]` too); what is left is real or in nested names it cannot match. Split 2026-11-28 (HFL-908): 37 of the 526 paths were Terraform's names, now aliases (the maintenance window, exclusions and recurring window; `componentConfig.enableComponents`; the authorized networks, global access and private endpoint subnet under `controlPlaneEndpointsConfig`; the deprecated `clusterIpv4Cidr` and `servicesIpv4Cidr`; a node config's boot disk key, logging variant, resource manager tags and registry host secrets; consumption metering). The 489 paths left are 313 distinct fields: a node config's fields count three times (the cluster's `nodeConfig`, its `nodePools[].config` and the node pool's `config`). Of those, `nodePoolAutoConfig.nodeKubeletConfig` and `nodePoolDefaults.nodeConfigDefaults.nodeKubeletConfig` (87) are the shared `NodeKubeletConfig` message, where the API takes only the read-only port; `conditions[]`, `maintenancePolicy.resourceVersion`, `parent`, `projectId` and `zone` are server-set or path fields; and `authenticatorGroupsConfig.enabled` and `masterAuthorizedNetworksConfig.enabled` are set by the presence of Config Connector's block. Our field kinds' fields are real but not counted (they sit outside the denominator; HFL-914 counts them): 73 more paths with them.
+  - uncovered in `container.googleapis.com/Cluster` (measured): `addonsConfig.agentSandboxConfig.enabled`, `addonsConfig.kubernetesDashboard.disabled`, `addonsConfig.lustreCsiDriverConfig.disableMultiNic`, `addonsConfig.lustreCsiDriverConfig.enableLegacyLustrePort`, `addonsConfig.nodeReadinessConfig.enabled`, `addonsConfig.podSnapshotConfig.enabled`, `addonsConfig.sliceControllerConfig.enabled`, `addonsConfig.slurmOperatorConfig.enabled`, `addonsConfig.wizSensorConfig.apiKeySecretUri`, `addonsConfig.wizSensorConfig.enabled` and 364 more
+  - uncovered in `container.googleapis.com/ClusterNodePool` (measured): `autopilotConfig.enabled`, `autoscaling.autoprovisioned`, `autoscaling.enabled`, `bestEffortProvisioning.enabled`, `bestEffortProvisioning.minProvisionNodes`, `config.accelerators[].gpuDriverInstallationConfig.specificVersion`, `config.advancedMachineFeatures.performanceMonitoringUnit`, `config.bootDisk.diskType`, `config.bootDisk.provisionedIops`, `config.bootDisk.provisionedThroughput` and 61 more
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-09): active. Open PRs: #14187 (`kubeletConfig.allowedUnsafeSysctls`, node pool and cluster, 2026-11-08), #14182 (`ContainerNodePool` `spec.autoscaling.enabled`), #14193 (maintenance exclusion `EndTimeBehavior`), #8135 (`controlPlaneDiskEncryptionKey`), #12906 (Managed Lustre CSI driver addon), #14239 (`nodePoolAutoConfig.networkTags` fix). They arrive with the releases.
-- **Build:** Wait for the releases (decision 5) where upstream has a pull request: this is the kind where upstream is fastest. Re-measure after each Config Connector release; do not build a parallel `ContainerCluster`. Where upstream has none, a field the API changes in place goes in our field kinds (decision 37). Built 2026-11-16: `ContainerClusterFields` and `ContainerNodePoolFields` (`v1beta1`). Built 2026-11-23 on `ContainerNodePoolFields` (pull requests searched for `eviction`, `memoryManager`, `kubeletConfig`: none but #14187): `kubeletConfig`'s `evictionSoft`, `evictionSoftGracePeriod`, `evictionMinimumReclaim`, `evictionMaxPodGracePeriodSeconds`, `memoryManager`, `topologyManager`, `singleProcessOomKill`, tested on the fake, live pending (`E2E_GKE=true`). Not built: `reservedResourcesConfig` (not in the pinned Go client's `NodeKubeletConfig`); `bootDisk` (it restates Config Connector's `diskType` and `diskSizeGb`, which Terraform's update would send against it); `ephemeralStorageLocalSsdConfig`, `gpuDirectConfig`, `bestEffortProvisioning`, `flexStart`, `containerdConfig.registryHosts` and `advancedMachineFeatures.performanceMonitoringUnit` (set when the node pool is made, which a field kind never does; they need our own node pool kind, which this item says not to build); and the cluster's `controlPlaneDiskEncryptionKey`, maintenance exclusion `endTimeBehavior` and Managed Lustre CSI add-on, which have upstream pull requests (#8135, #14193, #12906).
+- **Build:** Wait for the releases (decision 5) where upstream has a pull request: this is the kind where upstream is fastest. Re-measure after each Config Connector release; do not build a parallel `ContainerCluster`. Where upstream has none, a field the API changes in place goes in our field kinds (decision 37). Built 2026-11-16: `ContainerClusterFields` and `ContainerNodePoolFields` (`v1beta1`). Built 2026-11-23 on `ContainerNodePoolFields` (pull requests searched for `eviction`, `memoryManager`, `kubeletConfig`: none but #14187): `kubeletConfig`'s `evictionSoft`, `evictionSoftGracePeriod`, `evictionMinimumReclaim`, `evictionMaxPodGracePeriodSeconds`, `memoryManager`, `topologyManager`, `singleProcessOomKill`, tested on the fake, live pending (`E2E_GKE=true`). Not built: `reservedResourcesConfig` (not in the pinned Go client's `NodeKubeletConfig`); `bootDisk` (it restates Config Connector's `diskType` and `diskSizeGb`, which Terraform's update would send against it); `ephemeralStorageLocalSsdConfig`, `gpuDirectConfig`, `bestEffortProvisioning`, `flexStart`, `containerdConfig.registryHosts` and `advancedMachineFeatures.performanceMonitoringUnit` (set when the node pool is made, which a field kind never does; they need our own node pool kind, which this item says not to build); and the cluster's `controlPlaneDiskEncryptionKey`, maintenance exclusion `endTimeBehavior` and Managed Lustre CSI add-on, which have upstream pull requests (#8135, #14193, #12906). Built 2026-11-28 on `ContainerClusterFields` (HFL-908; decision 39 replaces the wait: build now, retire when upstream releases), the cluster fields the Fabric modules set that the API changes in place: `addonsConfig`'s `rayOperatorConfig`, `highScaleCheckpointingConfig` and `lustreCsiDriverConfig` (`enabled`; #12906 watched; `enableLegacyLustrePort` is deprecated in the API), `nodePoolDefaults.nodeConfigDefaults.nodeKubeletConfig.insecureKubeletReadonlyPortEnabled`, `masterAuthorizedNetworksConfig.privateEndpointEnforcementEnabled` and `networkConfig.dnsConfig.additiveVpcScopeDnsDomain` (the last two sent inside the cluster's own config, the partial case); fake tested (patch 0070), live pending. Next (decided 2026-11-28 with a reviewer: extend `ContainerNodePoolFields`, not patches to Config Connector's Terraform kinds, which never reach the controller users run): `linuxNodeConfig` hugepages and transparent hugepages, then the fields `nodePools.update` takes that mockgcp needs a patch for. Not buildable at the pin: fields the Go client v1.56.0 lacks (`containerLogMaxWorkers`, `containerLogMonitorInterval`, `reservedSystemCpus`, `linuxNodeConfig.timeZone`, `additionalEtcHosts`, `kernelOverrides`, `nodeImageConfig`) and the cluster fields mockgcp's protos lack (`agentSandboxConfig`, `secretSyncConfig`, `podSnapshotConfig`, `dnsEndpointConfig.enableK8sCertsViaDns`).
 
 ### 15. Cloud DNS fields (routing policies, forwarding and peering zones)
 
@@ -293,12 +293,12 @@ What these numbers miss, for the foundation:
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
   - `dns.googleapis.com/ResourceRecordSet`: 46 / 0 / 4 of 50; DNSRecordSet
   - `dns.googleapis.com/ManagedZone`: 17 / 0 / 9 of 26; DNSManagedZone
-  - `dns.googleapis.com/Policy`: 7 / 0 / 4 of 11; DNSPolicy
+  - `dns.googleapis.com/Policy`: 7 / 1 / 3 of 11; DNSPolicy, DNSPolicyFields (ours)
 - **Missing, whole resources:** `routingPolicy` (geo, weighted round robin, primary backup, with `enableFencing` and `trickleTraffic`) on `DNSRecordSet`; `forwardingConfig.targetNameServers[].ipv6Address`, `alternativeNameServerConfig` IPv6, `dns64Config` on `DNSPolicy`.
 - **Missing, attributes that matter:** The measured lists; `routingPolicy` is the one the dns module exposes.
   - uncovered in `dns.googleapis.com/ResourceRecordSet` (measured): `routingPolicy.geo.items[].signatureRrdatas[]`, `routingPolicy.primaryBackup.backupGeoTargets.items[].signatureRrdatas[]`, `routingPolicy.wrr.items[].signatureRrdatas[]`, `signatureRrdatas[]`
   - uncovered in `dns.googleapis.com/ManagedZone` (measured): `creationTime`, `forwardingConfig.outboundEndpoints[].name`, `forwardingConfig.targetNameServers[].domainName`, `forwardingConfig.targetNameServers[].ipv6Address`, `id`, `nameServerSet`, `nameServers[]`, `peeringConfig.targetNetwork.deactivateTime`, `serviceDirectoryConfig.namespace.deletionTime`
-  - uncovered in `dns.googleapis.com/Policy` (measured): `alternativeNameServerConfig.outboundEndpoints[].name`, `alternativeNameServerConfig.targetNameServers[].ipv6Address`, `dns64Config.scope.allQueries`, `id`
+  - uncovered in `dns.googleapis.com/Policy` (measured): `alternativeNameServerConfig.outboundEndpoints[].name`, `alternativeNameServerConfig.targetNameServers[].ipv6Address`, `id`
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-09): none found. Read again 2026-11-23 (master at bc464f55, releases v1.161.0 and v1.162.0): no forwarding target `ipv6Address` or `domainName` in any DNS CRD or direct type; open PR #9783 (a direct `DNSRecordSet` controller, 2026-06-12) and #15420 (rrdatas to a routing policy, 2026-11-11) touch only record sets.
 - **Build:** Field kind (decision 19, section 6.6 pattern 2): `DNSPolicyFields` (`dns.gcp.hfl.dev/v1alpha1`, built 2026-11-23) owns a policy's `dns64Config` (Terraform's patch never sends it; Config Connector's opt-in direct `DNSPolicy` replaces the whole policy and would clear it); live pending. `routingPolicy.geo.enableFencing`, `primaryBackup.backupGeoTargets.enableFencing` and `primaryBackup.trickleTraffic` are not gaps: `DNSRecordSet` has them under Terraform's names (`enableGeoFencing`, `enableGeoFencingForBackups`, `trickleRatio`), now aliases in `overrides.yaml` (2026-11-23). Deferred below the security-adjacent items (2026-11-23, section 6: a gap becomes a kind when a workload needs it, and no module here is known to set these): the DNSSEC `signatureRrdatas` (pre-signed records), and the forwarding targets' `ipv6Address` and `domainName` (zone and policy), which sit in objects Terraform sends whole (a zone's update is a PUT of the whole zone; a policy's patch sends `alternativeNameServerConfig` with any change), so they need whole-object `DNSManagedZone` and `DNSPolicy` kinds of ours, copied from upstream's opt-in direct controllers at the pin with the fields added.
 
@@ -306,11 +306,11 @@ What these numbers miss, for the foundation:
 
 - **Importance** A, **gap** field, **size** S, **modules** 1 (net-vpc).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `compute.googleapis.com/Network`: 9 / 0 / 5 of 14; ComputeNetwork
-  - `compute.googleapis.com/Subnetwork`: 20 / 9 / 1 of 30; ComputeSubnetwork, ComputeSubnetwork (ours)
+  - `compute.googleapis.com/Network`: 9 / 3 / 2 of 14; ComputeNetwork, ComputeNetworkFields (ours)
+  - `compute.googleapis.com/Subnetwork`: 20 / 9 / 1 of 30; ComputeSubnetwork, ComputeSubnetworkFields (ours), ComputeSubnetwork (ours)
 - **Missing, whole resources:** `routingConfig.bgpBestPathSelectionMode`, `bgpAlwaysCompareMed`, `bgpInterRegionCost` on `ComputeNetwork`; `ipCollection`, `allowSubnetCidrRoutesOverlap`, `internalIpv6Prefix`/`externalIpv6Prefix` on `ComputeSubnetwork` and status `networkId`. (`docs/design.md` 6.5 row 9.)
 - **Missing, attributes that matter:** The measured lists.
-  - uncovered in `compute.googleapis.com/Network` (measured): `IPv4Range`, `params.resourceManagerTags{}`, `routingConfig.bgpAlwaysCompareMed`, `routingConfig.bgpBestPathSelectionMode`, `routingConfig.bgpInterRegionCost`
+  - uncovered in `compute.googleapis.com/Network` (measured): `IPv4Range`, `params.resourceManagerTags{}`
   - uncovered in `compute.googleapis.com/Subnetwork` (measured): `enableFlowLogs`
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-09): none for the fields. Open PR #12521 "Implement direct controller and test fixtures for ComputeSubnetwork" (2026-10-28) and #13709 (`IPV6_ONLY` stack type) move the subnetwork to direct; `ComputeNetwork` has no pull request. Read again 2026-11-23 (master at bc464f55, releases v1.161.0 and v1.162.0, #12521's head 4e94076d of 2026-08-27): no release or pull request has `ipCollection`, `resolveSubnetMask` or `params` on a subnetwork.
 - **Build:** Field kinds (decision 19, section 6.6 pattern 2), built 2026-11-23, live pending: `ComputeNetworkFields` (`compute.gcp.hfl.dev/v1alpha1`; `routingConfig.bgpBestPathSelectionMode`, `bgpAlwaysCompareMed`, `bgpInterRegionCost`) and `ComputeSubnetworkFields` (`allowSubnetCidrRoutesOverlap`); Terraform's updates send only the fields that changed. The rest, built 2026-11-23, live pending: our whole-object `ComputeSubnetwork` (`compute.gcp.hfl.dev/v1alpha1`, generated by `hack/discokind`, the API's field set, tested on mockgcp's subnetworks) takes `ipCollection`, the IPv6 prefixes, `resolveSubnetMask` and `params.resourceManagerTags` at insert and the secondary ranges' `ipCollection` and `ipVersion`; `ipCidrRange` and `privateIpGoogleAccess` are immutable there (the API changes them only by `expandIpCidrRange` and `setPrivateIpGoogleAccess`, which the generated controller does not call), so a subnet that needs either change stays on Config Connector's kind. `enableFlowLogs` is deprecated (`logConfig.enable`) and left out.
@@ -331,11 +331,11 @@ What these numbers miss, for the foundation:
 
 - **Importance** A, **gap** field, **size** S, **modules** 1 (kms).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `cloudkms.googleapis.com/KeyRingCryptoKey`: 7 / 0 / 3 of 10; KMSCryptoKey
+  - `cloudkms.googleapis.com/KeyRingCryptoKey`: 7 / 1 / 2 of 10; KMSCryptoKey, KMSCryptoKeyFields (ours)
   - `cloudkms.googleapis.com/KeyRingCryptoKeyCryptoKeyVersion`: 1 / 0 / 4 of 5; KMSCryptoKeyVersion (alpha)
 - **Missing, whole resources:** `keyAccessJustificationsPolicy` and `cryptoKeyBackend` (single-tenant HSM) on `KMSCryptoKey`, `externalProtectionLevelOptions` on `KMSCryptoKeyVersion`; whole: `KMSSingleTenantHsmInstance`.
 - **Missing, attributes that matter:** The measured lists.
-  - uncovered in `cloudkms.googleapis.com/KeyRingCryptoKey` (measured): `cryptoKeyBackend`, `keyAccessJustificationsPolicy.allowedAccessReasons[]`, `nextRotationTime`
+  - uncovered in `cloudkms.googleapis.com/KeyRingCryptoKey` (measured): `cryptoKeyBackend`, `nextRotationTime`
   - uncovered in `cloudkms.googleapis.com/KeyRingCryptoKeyCryptoKeyVersion` (measured): `externalProtectionLevelOptions.ekmConnectionBackendOverride`, `externalProtectionLevelOptions.ekmConnectionKeyPath`, `externalProtectionLevelOptions.externalKeyUri`, `trustedWrappingEnabled`
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-09): open PR #7377 "Migrate KMSCryptoKey from TF-based to Direct (Beta)" (2026-07-10), where new fields would land. None for single-tenant HSM.
 - **Build:** Wait for
@@ -434,16 +434,16 @@ What these numbers miss, for the foundation:
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
   - `binaryauthorization.googleapis.com/Attestor`: 5 / 0 / 4 of 9; BinaryAuthorizationAttestor
   - `binaryauthorization.googleapis.com/PlatformPolicy`: 23 / 5 / 0 of 28; BinaryAuthorizationPlatformPolicy (alpha), BinaryAuthorizationPolicy, BinaryAuthorizationPlatformPolicy (ours)
-  - `privateca.googleapis.com/CaPool`: 41 / 0 / 14 of 55; PrivateCACAPool
+  - `privateca.googleapis.com/CaPool`: 41 / 10 / 4 of 55; PrivateCACAPool, PrivateCACAPoolFields (ours)
   - `privateca.googleapis.com/CaPoolCertificateAuthority`: 43 / 14 / 7 of 64; PrivateCACertificateAuthority, PrivateCACertificateAuthority (ours)
-  - `privateca.googleapis.com/CertificateTemplate`: 33 / 0 / 11 of 44; PrivateCACertificateTemplate
+  - `privateca.googleapis.com/CertificateTemplate`: 33 / 10 / 1 of 44; PrivateCACertificateTemplate, PrivateCACertificateTemplateFields (ours)
   - `certificatemanager.googleapis.com/TrustConfig`: 4 / 3 / 2 of 9; CertificateManagerTrustConfig (alpha), CertificateManagerTrustConfig (ours)
 - **Missing, whole resources:** Attestor `userOwnedGrafeasNote`; platform policy `gkePolicy`; CA pool `issuancePolicy`; authority `config`, `subordinateConfig`, `userDefinedAccessUrls`; template `predefinedValues`; trust config `spiffeTrustStores`, `allowlistedCertificates`. (Some are Terraform's renames the generator cannot match; verify each against the CRD before building.) IAM on attestors and CA pools is `IAMMember`'s job and is built.
 - **Missing, attributes that matter:** The measured lists.
   - uncovered in `binaryauthorization.googleapis.com/Attestor` (measured): `userOwnedGrafeasNote.noteReference`, `userOwnedGrafeasNote.publicKeys[].comment`, `userOwnedGrafeasNote.publicKeys[].id`, `userOwnedGrafeasNote.publicKeys[].pkixPublicKey.keyId`
-  - uncovered in `privateca.googleapis.com/CaPool` (measured): `encryptionSpec.cloudKmsKey`, `issuancePolicy.allowRequesterSpecifiedNotBeforeTime`, `issuancePolicy.backdateDuration`, `issuancePolicy.baselineValues.nameConstraints.critical`, `issuancePolicy.baselineValues.nameConstraints.excludedDnsNames[]`, `issuancePolicy.baselineValues.nameConstraints.excludedEmailAddresses[]`, `issuancePolicy.baselineValues.nameConstraints.excludedIpRanges[]`, `issuancePolicy.baselineValues.nameConstraints.excludedUris[]`, `issuancePolicy.baselineValues.nameConstraints.permittedDnsNames[]`, `issuancePolicy.baselineValues.nameConstraints.permittedEmailAddresses[]` and 4 more
+  - uncovered in `privateca.googleapis.com/CaPool` (measured): `encryptionSpec.cloudKmsKey`, `issuancePolicy.allowRequesterSpecifiedNotBeforeTime`, `labels{}`, `publishingOptions.encodingFormat`
   - uncovered in `privateca.googleapis.com/CaPoolCertificateAuthority` (measured): `config.publicKey.format`, `config.publicKey.key`, `config.subjectConfig.subject.rdnSequence[].attributes[].objectId.objectIdPath[]`, `config.subjectConfig.subject.rdnSequence[].attributes[].type`, `config.subjectConfig.subject.rdnSequence[].attributes[].value`, `subordinateConfig.certificateAuthority`, `subordinateConfig.pemIssuerChain.pemCertificates[]`
-  - uncovered in `privateca.googleapis.com/CertificateTemplate` (measured): `labels{}`, `maximumLifetime`, `predefinedValues.nameConstraints.critical`, `predefinedValues.nameConstraints.excludedDnsNames[]`, `predefinedValues.nameConstraints.excludedEmailAddresses[]`, `predefinedValues.nameConstraints.excludedIpRanges[]`, `predefinedValues.nameConstraints.excludedUris[]`, `predefinedValues.nameConstraints.permittedDnsNames[]`, `predefinedValues.nameConstraints.permittedEmailAddresses[]`, `predefinedValues.nameConstraints.permittedIpRanges[]` and 1 more
+  - uncovered in `privateca.googleapis.com/CertificateTemplate` (measured): `labels{}`
   - uncovered in `certificatemanager.googleapis.com/TrustConfig` (measured): `spiffeTrustStores{}.intermediateCas[].pemCertificate`, `spiffeTrustStores{}.trustAnchors[].pemCertificate`
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-09): none for the fields (open pull requests searched 2026-11-23): #5859 (`PrivateCACAPool` direct CRD and mapper, 2025-12-19) and #13232 (direct `PrivateCACertificateTemplate` types, 2026-09-18) move the kinds to direct, where new fields would land; #12260 (mockgcp for `BinaryAuthorizationPlatformPolicy`) and #13053 (direct `CertificateManagerTrustConfig`) are for the alpha kinds.
 - **Build:** Decision 19 replaces "wait" (decision 5). Verified against the CRDs at the pin (2026-11-23): the attestor's `userOwnedGrafeasNote` is Config Connector's `userOwnedDrydockNote` (Terraform's name), not a gap; the platform policy and the trust config are alpha-only kinds (item 8's kind of gap). Real gaps: on `PrivateCACAPool`, `encryptionSpec.cloudKmsKey` (CMEK, set when the pool is made) and `issuancePolicy`'s `backdateDuration`, `allowRequesterSpecifiedNotBeforeTime` and `baselineValues.nameConstraints` (patchable); on `PrivateCACertificateAuthority`, `config.x509Config.nameConstraints` and `aiaOcspServers`, `config.subjectKeyId` (set when the authority is made) and `userDefinedAccessUrls`; on `PrivateCACertificateTemplate`, `maximumLifetime` and `predefinedValues.nameConstraints` (patchable). Built 2026-11-23 as field kinds (decision 37, `privateca.gcp.hfl.dev/v1alpha1`, live pending): `PrivateCACAPoolFields` (`issuancePolicy.backdateDuration`, `issuancePolicy.baselineValues.nameConstraints`) and `PrivateCACertificateTemplateFields` (`maximumLifetime`, `predefinedValues.nameConstraints`). Config Connector's DCL update was read: its mask is the top-level names of its own diffs (`TopLevelUpdateMask`), and the direct controller's is top-level too, so neither sees ours; but when it changes its own issuance policy or predefined values it sends them whole without ours, and the API clears them until our next reconcile (the partial case, as `ContainerNodePoolFields`' kubelet config); the template's `maximumLifetime` is top-level and never in its mask. Not built: `allowRequesterSpecifiedNotBeforeTime` (in neither the Go client at the pin nor mockgcp's protos). Built 2026-11-23 (fake only, live pending): our own `PrivateCACertificateAuthority` (`privateca.gcp.hfl.dev/v1alpha1`, `docs/design.md` section 6.6 pattern 1, a create-only whole-object kind; section 2.3 says which kind to pick), Config Connector's direct types and controller copied, with `config.x509Config.nameConstraints` and `aiaOcspServers`, `config.subjectKeyId` and `userDefinedAccessUrls`; everything but the labels and the URLs immutable; a self-signed authority enabled after create and disabled before delete (mockgcp patch 0062). Not built: the pool's `encryptionSpec` (CMEK), which neither the pinned Go client (`cloud.google.com/go/security` v1.24.0) nor mockgcp's protos have: a kind for it needs the REST client and a fake that keeps a field its protos lack, or the pin's next Go client (recorded in `docs/design.md` section 7, item 45); the authority's `subordinateConfig` and the subject's `rdnSequence`. The alpha-only trust config (decision 26): our stable `CertificateManagerTrustConfig` (`certificatemanager.gcp.hfl.dev/v1beta1`, generated by `hack/discokind` 2026-11-23, with `spiffeTrustStores`, `allowlistedCertificates`, labels and tags; #13053, still alpha, was not copied: the API has the standard shape); live pending. The alpha-only platform policy: our stable `BinaryAuthorizationPlatformPolicy` (`binaryauthorization.gcp.hfl.dev/v1beta1`, generated 2026-11-23, the API's `gkePolicy` with SLSA, attestation, vulnerability, freshness and trusted directory checks and a check set's Kubernetes service account scope; its update is a PUT named `replacePlatformPolicy`, now `hack/discokind`'s `updateMethod`); live pending.
@@ -465,11 +465,11 @@ What these numbers miss, for the foundation:
 
 - **Importance** B, **gap** field, **size** M, **modules** 1 (net-cloud-armor).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `compute.googleapis.com/SecurityPolicy`: 36 / 0 / 50 of 86; ComputeSecurityPolicy
+  - `compute.googleapis.com/SecurityPolicy`: 36 / 12 / 38 of 86; ComputeSecurityPolicy, ComputeSecurityPolicyFields (ours)
   - `compute.googleapis.com/OrganizationSecurityPolicy`: 12 / 2 / 72 of 86; ComputeOrganizationSecurityPolicy (alpha), ComputeOrganizationSecurityPolicyAssociation (alpha), ComputeOrganizationSecurityPolicyRule (alpha), ComputeOrganizationSecurityPolicy (ours), ComputeOrganizationSecurityPolicyAssociation (ours), ComputeOrganizationSecurityPolicyRule (ours)
 - **Missing, whole resources:** On `ComputeSecurityPolicy`: `adaptiveProtectionConfig.layer7DdosDefenseConfig` thresholds, `userDefinedFields`, `ddosProtectionConfig`, `advancedOptionsConfig` details; rules beyond the common match and action. The hierarchical (organization) policy is alpha (the stability item).
 - **Missing, attributes that matter:** The measured lists (rules are `ComputeSecurityPolicy.spec.rule`).
-  - uncovered in `compute.googleapis.com/SecurityPolicy` (measured): `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs[].autoDeployConfidenceThreshold`, `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs[].autoDeployExpirationSec`, `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs[].autoDeployImpactedBaselineThreshold`, `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs[].autoDeployLoadThreshold`, `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs[].detectionAbsoluteQps`, `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs[].detectionLoadThreshold`, `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs[].detectionRelativeToBaselineQps`, `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs[].name`, `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs[].trafficGranularityConfigs[].enableEachUniqueValue`, `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs[].trafficGranularityConfigs[].type` and 40 more
+  - uncovered in `compute.googleapis.com/SecurityPolicy` (measured): `associations[].attachmentId`, `associations[].excludedFolders[]`, `associations[].excludedProjects[]`, `associations[].name`, `ddosProtectionConfig.ddosAdaptiveProtection`, `ddosProtectionConfig.ddosImpactedBaselineThreshold`, `ddosProtectionConfig.ddosProtection`, `labels{}`, `rules[].match.expr.description`, `rules[].match.expr.location` and 28 more
   - uncovered in `compute.googleapis.com/OrganizationSecurityPolicy` (measured): `adaptiveProtectionConfig.layer7DdosDefenseConfig.enable`, `adaptiveProtectionConfig.layer7DdosDefenseConfig.ruleVisibility`, `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs[].autoDeployConfidenceThreshold`, `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs[].autoDeployExpirationSec`, `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs[].autoDeployImpactedBaselineThreshold`, `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs[].autoDeployLoadThreshold`, `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs[].detectionAbsoluteQps`, `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs[].detectionLoadThreshold`, `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs[].detectionRelativeToBaselineQps`, `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs[].name` and 62 more
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-09): none found (read again 2026-11-23 at the pin: Config Connector's opt-in direct `ComputeSecurityPolicy` has no threshold configs or inspection size, and its mapper reads a threshold config with auto-deploy fields as its own `autoDeployConfig`). For the regional rules, read again 2026-11-23 (master `bc464f55`, releases to `v1.162.0`, the file lists of every pull request head from #13500 to #16331 fetched read-only): no regional security policy rule anywhere.
 - **Build:** Decision 19 replaces "wait". Built 2026-11-23, highest-value first, as a field kind (decision 37, `compute.gcp.hfl.dev/v1alpha1`, live pending): `ComputeSecurityPolicyFields` owns `adaptiveProtectionConfig.layer7DdosDefenseConfig.thresholdConfigs` (Adaptive Protection's tuning) and `advancedOptionsConfig.requestBodyInspectionSize` (the WAF's body limit) of a global policy, written with `securityPolicies.patch` as a merge patch of the sub-objects as read with ours changed, and an update mask only to clear. Terraform's update sends only the sub-objects it changed, no mask; if the API replaces one, ours come back at the next reconcile (to be seen live). `userDefinedFields` and `ddosProtectionConfig` (regional network edge policies, which Config Connector has no kind for): our `ComputeRegionSecurityPolicy` (`compute.gcp.hfl.dev/v1alpha1`, generated by `hack/discokind` 2026-11-23; a regional policy of either type, without its rules, which the API changes only by its rule methods); live pending, the network edge case skips live (Cloud Armor Enterprise). A regional policy's rules: our hand-written `ComputeRegionSecurityPolicyRule` (`compute.gcp.hfl.dev/v1alpha1`, 2026-11-23, Terraform's `google_compute_region_security_policy_rule`; getRule, addRule, patchRule with a mask, removeRule; mockgcp patch 0063; live pending). Not built: rule fields beyond Config Connector's on a global policy (its Terraform-based update adds, patches whole and removes rules to match `spec.rule`, so neither a field kind nor a rule kind beside it is safe; `docs/design.md` section 7 item 53), and `headerAction` and `redirectOptions` on a regional rule (the API takes them only on a global policy).
@@ -497,7 +497,7 @@ Our kinds in the two categories, from the coverage data (the gaps above are what
 | ComputeInterconnectGroup | compute.googleapis.com/InterconnectGroup | 0 | false |
 | ComputeNetworkAttachment | compute.googleapis.com/NetworkAttachment | 0 | false |
 | ComputeNetworkEndpoint | (not a create) no API resource named like networkendpoint/computenetworkendpoint in compute.googleapis.com | n/a | false |
-| ComputeNetworkFields | (not a create) a field kind, the BGP best path selection of a network Config Connector's ComputeNetwork owns, written with networks.patch (decision 37) | n/a | false |
+| ComputeNetworkFields | compute.googleapis.com/Network | 3 | false |
 | ComputeNetworkFirewallPolicyPacketMirroringRule, ComputeNetworkFirewallPolicyRule | compute.googleapis.com/NetworkFirewallPolicy | 15 | false |
 | ComputeOrganizationSecurityPolicy, ComputeOrganizationSecurityPolicyAssociation, ComputeOrganizationSecurityPolicyRule | compute.googleapis.com/OrganizationSecurityPolicy | 2 | false |
 | ComputePerInstanceConfig | (not a create) no API resource named like perinstanceconfig/computeperinstanceconfig in compute.googleapis.com | n/a | false |
@@ -512,17 +512,15 @@ Our kinds in the two categories, from the coverage data (the gaps above are what
 | ComputeRegionSecurityPolicy, ComputeRegionSecurityPolicyRule | compute.googleapis.com/RegionSecurityPolicy | 29 | false |
 | ComputeRouter | compute.googleapis.com/Router | 19 | true |
 | ComputeRouterRoutePolicy | (not a create) a route policy of a Cloud Router, written with routers.patchRoutePolicy | n/a | false |
-| ComputeSecurityPolicyFields | (not a create) a field kind, Adaptive Protection threshold configs and the request body inspection size of a security policy Config Connector's ComputeSecurityPolicy owns, written with securityPolicies.patch (decision 37) | n/a | false |
-| ComputeServiceAttachment | compute.googleapis.com/ServiceAttachment | 7 | false |
-| ComputeServiceAttachmentFields | (not a create) a field kind, reconcileConnections and propagatedConnectionLimit of a service attachment Config Connector's ComputeServiceAttachment owns, written with serviceAttachments.patch (decision 37) | n/a | false |
-| ComputeSubnetwork | compute.googleapis.com/Subnetwork | 9 | false |
-| ComputeSubnetworkFields | (not a create) a field kind, allowSubnetCidrRoutesOverlap of a subnet Config Connector's ComputeSubnetwork owns, written with subnetworks.patch (decision 37) | n/a | false |
+| ComputeSecurityPolicyFields | compute.googleapis.com/SecurityPolicy | 12 | false |
+| ComputeServiceAttachmentFields, ComputeServiceAttachment | compute.googleapis.com/ServiceAttachment | 7 | false |
+| ComputeSubnetworkFields, ComputeSubnetwork | compute.googleapis.com/Subnetwork | 9 | false |
 | ComputeVPNTunnel | compute.googleapis.com/VpnTunnel | 8 | false |
 | ComputeWireGroup | compute.googleapis.com/WireGroup | 7 | false |
-| ContainerClusterFields | (not a create) a field kind, fields of a cluster Config Connector's ContainerCluster owns, written with clusters.update (decision 37) | n/a | false |
-| ContainerNodePoolFields | (not a create) a field kind, kubelet fields of a node pool Config Connector's ContainerNodePool owns, written with nodePools.update (decision 37) | n/a | false |
+| ContainerClusterFields | container.googleapis.com/Cluster | 16 | false |
+| ContainerNodePoolFields | container.googleapis.com/ClusterNodePool | 28 | false |
 | DNSOutboundEndpoint | dns.googleapis.com/OutboundEndpoint | 8 | false |
-| DNSPolicyFields | (not a create) a field kind, dns64Config of a DNS server policy Config Connector's DNSPolicy owns, written with policies.patch (decision 37) | n/a | false |
+| DNSPolicyFields | dns.googleapis.com/Policy | 1 | false |
 | DNSResponsePolicy | dns.googleapis.com/ResponsePolicy | 1 | false |
 | DNSResponsePolicyRule | dns.googleapis.com/ResponsePolicyRule | 0 | false |
 | DataCatalogTag | (not a create) no API resource named like tag/datacatalogtag in datacatalog.googleapis.com | n/a | false |
@@ -543,63 +541,63 @@ Our kinds in the two categories, from the coverage data (the gaps above are what
 | IAMWorkloadIdentityPoolManagedIdentity | iam.googleapis.com/WorkloadIdentityPoolNamespaceManagedIdentity | 3 | true |
 | IAMWorkloadIdentityPoolNamespace | iam.googleapis.com/WorkloadIdentityPoolNamespace | 3 | true |
 | IAMWorkloadIdentityPoolProviderKey | iam.googleapis.com/WorkloadIdentityPoolProviderKey | 3 | false |
-| KMSCryptoKeyFields | (not a create) a field kind, the keyAccessJustificationsPolicy of a key Config Connector's KMSCryptoKey owns, written with cryptoKeys.patch (decision 37) | n/a | false |
+| KMSCryptoKeyFields | cloudkms.googleapis.com/KeyRingCryptoKey | 1 | false |
 | LoggingBillingAccountSink | logging.googleapis.com/BillingAccountSink | 10 | false |
 | LoggingBillingAccountSink, LoggingLogSink | logging.googleapis.com/sinks | 1 | false |
 | LoggingLink | logging.googleapis.com/BucketLink | 0 | false |
+| LoggingLink | logging.googleapis.com/OrganizationLocationBucketLink | 1 | false |
 | LoggingLink | logging.googleapis.com/LocationBucketLink | 1 | false |
 | LoggingLink | logging.googleapis.com/FolderLocationBucketLink | 1 | false |
-| LoggingLink | logging.googleapis.com/OrganizationLocationBucketLink | 1 | false |
 | LoggingLink | logging.googleapis.com/BillingAccountLocationBucketLink | 1 | false |
-| LoggingLogBucketFields | (not a create) a field kind, indexConfigs, restrictedFields and cmekSettings of a log bucket Config Connector's LoggingLogBucket owns, written with buckets.patch (decision 37) | n/a | false |
-| LoggingLogSink | logging.googleapis.com/Sink | 1 | false |
+| LoggingLogBucketFields | logging.googleapis.com/LocationBucket | 4 | false |
+| LoggingLogBucketFields | logging.googleapis.com/BillingAccountLocationBucket | 4 | false |
+| LoggingLogBucketFields | logging.googleapis.com/OrganizationLocationBucket | 4 | false |
+| LoggingLogBucketFields | logging.googleapis.com/FolderLocationBucket | 4 | false |
+| LoggingLogBucketFields | logging.googleapis.com/Bucket | 4 | false |
 | LoggingLogSink | logging.googleapis.com/OrganizationSink | 1 | false |
 | LoggingLogSink | logging.googleapis.com/FolderSink | 1 | false |
-| LoggingSavedQuery | logging.googleapis.com/SavedQuery | 77 | false |
-| LoggingSavedQuery | logging.googleapis.com/folders.locations.savedQueries | 77 | false |
+| LoggingLogSink | logging.googleapis.com/Sink | 1 | false |
 | LoggingSavedQuery | logging.googleapis.com/organizations.locations.savedQueries | 77 | false |
+| LoggingSavedQuery | logging.googleapis.com/folders.locations.savedQueries | 77 | false |
+| LoggingSavedQuery | logging.googleapis.com/SavedQuery | 77 | false |
 | LoggingSavedQuery | logging.googleapis.com/projects.locations.savedQueries | 77 | false |
 | LoggingSettings | (not a create) the Log Router settings of an organization or folder, written with updateSettings (they always exist) | n/a | false |
-| MonitoringAlertPolicyFields | (not a create) a field kind, the documentation's subject and links and the notification prompts of an alert policy Config Connector's MonitoringAlertPolicy owns, written with alertPolicies.patch (decision 37) | n/a | false |
-| MonitoringUptimeCheckConfigFields | (not a create) a field kind, userLabels and HTTP check fields of an uptime check Config Connector's MonitoringUptimeCheckConfig owns, written with uptimeCheckConfigs.patch (decision 37) | n/a | false |
 | NetworkConnectivityAutomatedDnsRecord | networkconnectivity.googleapis.com/AutomatedDnsRecord | 11 | false |
 | NetworkConnectivityPscAuthorizationPolicy | networkconnectivity.googleapis.com/PscAuthorizationPolicy | 6 | false |
 | NetworkConnectivitySpokeGatewayAdvertisedRoute | networkconnectivity.googleapis.com/SpokeGatewayAdvertisedRoute | 6 | false |
-| NetworkSecurityAddressGroup | networksecurity.googleapis.com/AddressGroup | 7 | false |
 | NetworkSecurityAddressGroup | networksecurity.googleapis.com/projects.locations.addressGroups | 0 | false |
+| NetworkSecurityAddressGroup | networksecurity.googleapis.com/AddressGroup | 7 | false |
 | NetworkSecurityAuthzPolicy | networksecurity.googleapis.com/AuthzPolicy | 5 | false |
 | NetworkSecurityDNSThreatDetector | networksecurity.googleapis.com/DnsThreatDetector | 0 | false |
 | NetworkSecurityGatewaySecurityPolicy | networksecurity.googleapis.com/GatewaySecurityPolicy | 0 | false |
 | NetworkSecurityGatewaySecurityPolicyRule | networksecurity.googleapis.com/GatewaySecurityPolicyRule | 0 | false |
-| NetworkSecuritySecurityProfile | networksecurity.googleapis.com/SecurityProfile | 15 | false |
 | NetworkSecuritySecurityProfile | networksecurity.googleapis.com/projects.locations.securityProfiles | 0 | false |
-| NetworkSecuritySecurityProfileGroup | networksecurity.googleapis.com/projects.locations.securityProfileGroups | 0 | false |
+| NetworkSecuritySecurityProfile | networksecurity.googleapis.com/SecurityProfile | 15 | false |
 | NetworkSecuritySecurityProfileGroup | networksecurity.googleapis.com/SecurityProfileGroup | 7 | false |
+| NetworkSecuritySecurityProfileGroup | networksecurity.googleapis.com/projects.locations.securityProfileGroups | 0 | false |
 | NetworkSecurityTLSInspectionPolicy | networksecurity.googleapis.com/TlsInspectionPolicy | 1 | false |
 | NetworkSecurityURLList | networksecurity.googleapis.com/UrlList | 0 | false |
-| PrivateCACAPoolFields | (not a create) a field kind, backdateDuration and baseline name constraints of a CA pool Config Connector's PrivateCACAPool owns, written with caPools.patch (decision 37) | n/a | false |
+| PrivateCACAPoolFields | privateca.googleapis.com/CaPool | 10 | false |
 | PrivateCACertificateAuthority | privateca.googleapis.com/CaPoolCertificateAuthority | 14 | false |
-| PrivateCACertificateTemplateFields | (not a create) a field kind, maximumLifetime and name constraints of a certificate template Config Connector's PrivateCACertificateTemplate owns, written with certificateTemplates.patch (decision 37) | n/a | false |
+| PrivateCACertificateTemplateFields | privateca.googleapis.com/CertificateTemplate | 10 | false |
 | ProjectDefaultServiceAccounts | (not a create) what a project does to its default service accounts, written with serviceAccounts.delete, disable and the project's setIamPolicy (no create method) | n/a | false |
-| PubSubSubscriptionFields | (not a create) a field kind, messageTransforms, bigtableConfig and export fields of a subscription Config Connector's PubSubSubscription owns, written with subscriptions.patch (decision 37) | n/a | false |
-| PubSubTopicFields | (not a create) a field kind, ingestionDataSourceSettings and messageTransforms of a topic Config Connector's PubSubTopic owns, written with topics.patch (decision 37) | n/a | false |
 | ResourceManagerBoundary | cloudresourcemanager.googleapis.com/Boundary | 4 | false |
 | ResourceManagerBoundary | cloudresourcemanager.googleapis.com/organizations.boundaries | 4 | false |
-| ResourceManagerCapabilityConfig | cloudresourcemanager.googleapis.com/organizations.capabilityConfigs | 5 | false |
 | ResourceManagerCapabilityConfig | cloudresourcemanager.googleapis.com/projects.capabilityConfigs | 5 | false |
 | ResourceManagerCapabilityConfig | cloudresourcemanager.googleapis.com/CapabilityConfig | 5 | false |
-| SecretManagerSecret | secretmanager.googleapis.com/LocationSecret | 13 | false |
+| ResourceManagerCapabilityConfig | cloudresourcemanager.googleapis.com/organizations.capabilityConfigs | 5 | false |
 | SecretManagerSecret | secretmanager.googleapis.com/Secret | 3 | false |
+| SecretManagerSecret | secretmanager.googleapis.com/LocationSecret | 13 | false |
 | SecretManagerSecretVersion | (not a create) a secret version, written with secrets.addVersion | n/a | false |
 | SecurityCenterBigQueryExport | securitycenter.googleapis.com/BigQueryExport | 1 | false |
-| SecurityCenterBigQueryExport | securitycenter.googleapis.com/projects.bigQueryExports | 5 | false |
 | SecurityCenterBigQueryExport | securitycenter.googleapis.com/organizations.bigQueryExports | 1 | false |
-| SecurityCenterMuteConfig | securitycenter.googleapis.com/organizations.muteConfigs | 0 | false |
+| SecurityCenterBigQueryExport | securitycenter.googleapis.com/projects.bigQueryExports | 5 | false |
 | SecurityCenterMuteConfig | securitycenter.googleapis.com/MuteConfig | 0 | false |
 | SecurityCenterMuteConfig | securitycenter.googleapis.com/projects.muteConfigs | 5 | false |
-| SecurityCenterNotificationConfig | securitycenter.googleapis.com/NotificationConfig | 1 | false |
-| SecurityCenterNotificationConfig | securitycenter.googleapis.com/organizations.notificationConfigs | 1 | false |
+| SecurityCenterMuteConfig | securitycenter.googleapis.com/organizations.muteConfigs | 0 | false |
 | SecurityCenterNotificationConfig | securitycenter.googleapis.com/projects.notificationConfigs | 5 | false |
+| SecurityCenterNotificationConfig | securitycenter.googleapis.com/organizations.notificationConfigs | 1 | false |
+| SecurityCenterNotificationConfig | securitycenter.googleapis.com/NotificationConfig | 1 | false |
 | ServiceIdentity | (not a create) a folder's or organization's service agent, made with services.generateServiceIdentity (nothing reads or deletes it) | n/a | false |
 
 ## Official but alpha-only
@@ -733,7 +731,7 @@ Kinds Config Connector has only as `v1alpha1`, in the two categories. The charts
 | foundation | `cloudkms.googleapis.com/EkmConnection` | KMSEkmConnection (alpha) | - | 6 | 6 | 0 | 0 | - |
 | foundation | `cloudkms.googleapis.com/KeyHandle` | KMSKeyHandle | - | 2 | 2 | 0 | 0 | - |
 | foundation | `cloudkms.googleapis.com/KeyRing` | KMSKeyRing | - | 0 | 0 | 0 | 0 | - |
-| foundation | `cloudkms.googleapis.com/KeyRingCryptoKey` | KMSCryptoKey | - | 10 | 7 | 0 | 3 | 18 |
+| foundation | `cloudkms.googleapis.com/KeyRingCryptoKey` | KMSCryptoKey | KMSCryptoKeyFields | 10 | 7 | 1 | 2 | 18 |
 | foundation | `cloudkms.googleapis.com/KeyRingCryptoKeyCryptoKeyVersion` | KMSCryptoKeyVersion (alpha) | - | 5 | 1 | 0 | 4 | 18 |
 | foundation | `cloudkms.googleapis.com/KeyRingImportJob` | KMSImportJob, KMSKeyRingImportJob (alpha) | - | 3 | 2 | 0 | 1 | - |
 | foundation | `cloudkms.googleapis.com/SingleTenantHsmInstance` | - | - | 3 | 0 | 0 | 3 | - |
@@ -761,7 +759,7 @@ Kinds Config Connector has only as `v1alpha1`, in the two categories. The charts
 | foundation | `compute.googleapis.com/InterconnectAttachment` | ComputeInterconnectAttachment | ComputeInterconnectAttachment | 36 | 13 | 19 | 4 | 10 |
 | foundation | `compute.googleapis.com/InterconnectAttachmentGroup` | ComputeInterconnectAttachmentGroup (alpha) | ComputeInterconnectAttachmentGroup | 5 | 5 | 0 | 0 | 7 |
 | foundation | `compute.googleapis.com/InterconnectGroup` | ComputeInterconnectGroup (alpha) | ComputeInterconnectGroup | 4 | 4 | 0 | 0 | 7 |
-| foundation | `compute.googleapis.com/Network` | ComputeNetwork | - | 14 | 9 | 0 | 5 | 16 |
+| foundation | `compute.googleapis.com/Network` | ComputeNetwork | ComputeNetworkFields | 14 | 9 | 3 | 2 | 16 |
 | foundation | `compute.googleapis.com/NetworkAttachment` | ComputeNetworkAttachment (alpha) | ComputeNetworkAttachment | 6 | 6 | 0 | 0 | - |
 | security | `compute.googleapis.com/NetworkEdgeSecurityService` | ComputeNetworkEdgeSecurityService (alpha) | - | 3 | 3 | 0 | 0 | - |
 | foundation | `compute.googleapis.com/NetworkFirewallPolicy` | ComputeNetworkFirewallPolicy, ComputeNetworkFirewallPolicyAssociation, ComputeNetworkFirewallPolicyRule (alpha) | ComputeNetworkFirewallPolicyPacketMirroringRule, ComputeNetworkFirewallPolicyRule | 73 | 26 | 15 | 32 | 2 |
@@ -774,20 +772,20 @@ Kinds Config Connector has only as `v1alpha1`, in the two categories. The charts
 | security | `compute.googleapis.com/RegionSslPolicy` | ComputeRegionSSLPolicy (alpha) | - | 6 | 5 | 0 | 1 | - |
 | foundation | `compute.googleapis.com/Route` | ComputeRoute | - | 13 | 11 | 0 | 2 | - |
 | foundation | `compute.googleapis.com/Router` | ComputeRouterInterface, ComputeRouterNAT, ComputeRouterPeer, ComputeRouter | ComputeRouter | 81 | 57 | 19 | 5 | 9 |
-| security | `compute.googleapis.com/SecurityPolicy` | ComputeSecurityPolicy | - | 86 | 36 | 0 | 50 | 27 |
-| foundation | `compute.googleapis.com/ServiceAttachment` | ComputeServiceAttachment | ComputeServiceAttachment | 17 | 9 | 7 | 1 | 11 |
+| security | `compute.googleapis.com/SecurityPolicy` | ComputeSecurityPolicy | ComputeSecurityPolicyFields | 86 | 36 | 12 | 38 | 27 |
+| foundation | `compute.googleapis.com/ServiceAttachment` | ComputeServiceAttachment | ComputeServiceAttachmentFields, ComputeServiceAttachment | 17 | 9 | 7 | 1 | 11 |
 | security | `compute.googleapis.com/SslPolicy` | ComputeSSLPolicy | - | 6 | 5 | 0 | 1 | - |
-| foundation | `compute.googleapis.com/Subnetwork` | ComputeSubnetwork | ComputeSubnetwork | 30 | 20 | 9 | 1 | 16 |
+| foundation | `compute.googleapis.com/Subnetwork` | ComputeSubnetwork | ComputeSubnetworkFields, ComputeSubnetwork | 30 | 20 | 9 | 1 | 16 |
 | foundation | `compute.googleapis.com/TargetVpnGateway` | ComputeTargetVPNGateway | - | 5 | 3 | 0 | 2 | - |
 | foundation | `compute.googleapis.com/VpnGateway` | ComputeVPNGateway | - | 8 | 5 | 0 | 3 | - |
 | foundation | `compute.googleapis.com/VpnTunnel` | ComputeVPNTunnel | ComputeVPNTunnel | 24 | 15 | 8 | 1 | 10 |
 | foundation | `compute.googleapis.com/WireGroup` | - | ComputeWireGroup | 9 | 0 | 7 | 2 | 7 |
-| foundation | `container.googleapis.com/Cluster` | ContainerCluster, ContainerNodePool | - | 715 | 294 | 0 | 421 | 14 |
-| foundation | `container.googleapis.com/ClusterNodePool` | ContainerNodePool | - | 213 | 108 | 0 | 105 | 14 |
+| foundation | `container.googleapis.com/Cluster` | ContainerCluster, ContainerNodePool | ContainerClusterFields | 715 | 325 | 16 | 374 | 14 |
+| foundation | `container.googleapis.com/ClusterNodePool` | ContainerNodePool | ContainerNodePoolFields | 213 | 114 | 28 | 71 | 14 |
 | foundation | `dns.googleapis.com/Change` | - | - | 104 | 0 | 0 | 104 | - |
 | foundation | `dns.googleapis.com/ManagedZone` | DNSManagedZone | - | 26 | 17 | 0 | 9 | 15 |
 | foundation | `dns.googleapis.com/OutboundEndpoint` | - | DNSOutboundEndpoint | 8 | 0 | 8 | 0 | - |
-| foundation | `dns.googleapis.com/Policy` | DNSPolicy | - | 11 | 7 | 0 | 4 | 15 |
+| foundation | `dns.googleapis.com/Policy` | DNSPolicy | DNSPolicyFields | 11 | 7 | 1 | 3 | 15 |
 | foundation | `dns.googleapis.com/ResourceRecordSet` | DNSRecordSet | - | 50 | 46 | 0 | 4 | 15 |
 | foundation | `dns.googleapis.com/ResponsePolicy` | DNSResponsePolicy (alpha) | DNSResponsePolicy | 6 | 3 | 1 | 2 | 8 |
 | foundation | `dns.googleapis.com/ResponsePolicyRule` | DNSResponsePolicyRule (alpha) | DNSResponsePolicyRule | 53 | 6 | 0 | 47 | 8 |
@@ -820,26 +818,26 @@ Kinds Config Connector has only as `v1alpha1`, in the two categories. The charts
 | foundation | `iam.googleapis.com/WorkloadIdentityPoolProviderKey` | - | IAMWorkloadIdentityPoolProviderKey | 3 | 0 | 3 | 0 | - |
 | foundation | `iam.googleapis.com/projects.roles` | IAMCustomRole | - | 7 | 4 | 0 | 3 | 3 |
 | foundation | `logging.googleapis.com/BillingAccountExclusion` | LoggingLogExclusion | - | 4 | 4 | 0 | 0 | - |
-| foundation | `logging.googleapis.com/BillingAccountLocationBucket` | LoggingLogBucket | - | 8 | 3 | 0 | 5 | - |
+| foundation | `logging.googleapis.com/BillingAccountLocationBucket` | LoggingLogBucket | LoggingLogBucketFields | 8 | 3 | 4 | 1 | - |
 | foundation | `logging.googleapis.com/BillingAccountLocationBucketLink` | - | LoggingLink | 1 | 0 | 1 | 0 | - |
 | foundation | `logging.googleapis.com/BillingAccountLocationBucketView` | LoggingLogView | - | 2 | 2 | 0 | 0 | - |
 | foundation | `logging.googleapis.com/BillingAccountSink` | - | LoggingBillingAccountSink | 13 | 0 | 10 | 3 | 17 |
-| foundation | `logging.googleapis.com/Bucket` | LoggingLogBucket | - | 8 | 3 | 0 | 5 | 12 |
+| foundation | `logging.googleapis.com/Bucket` | LoggingLogBucket | LoggingLogBucketFields | 8 | 3 | 4 | 1 | 12 |
 | foundation | `logging.googleapis.com/BucketLink` | LoggingLink | LoggingLink | 1 | 1 | 0 | 0 | - |
 | foundation | `logging.googleapis.com/BucketView` | LoggingLogView | - | 2 | 2 | 0 | 0 | - |
 | foundation | `logging.googleapis.com/Exclusion` | LoggingLogExclusion | - | 4 | 4 | 0 | 0 | - |
 | foundation | `logging.googleapis.com/FolderExclusion` | LoggingLogExclusion | - | 4 | 4 | 0 | 0 | - |
-| foundation | `logging.googleapis.com/FolderLocationBucket` | LoggingLogBucket | - | 8 | 3 | 0 | 5 | - |
+| foundation | `logging.googleapis.com/FolderLocationBucket` | LoggingLogBucket | LoggingLogBucketFields | 8 | 3 | 4 | 1 | - |
 | foundation | `logging.googleapis.com/FolderLocationBucketLink` | - | LoggingLink | 1 | 0 | 1 | 0 | - |
 | foundation | `logging.googleapis.com/FolderLocationBucketView` | LoggingLogView | - | 2 | 2 | 0 | 0 | - |
 | foundation | `logging.googleapis.com/FolderSink` | LoggingLogSink | LoggingLogSink | 13 | 11 | 1 | 1 | - |
-| foundation | `logging.googleapis.com/LocationBucket` | LoggingLogBucket | - | 8 | 3 | 0 | 5 | - |
+| foundation | `logging.googleapis.com/LocationBucket` | LoggingLogBucket | LoggingLogBucketFields | 8 | 3 | 4 | 1 | - |
 | foundation | `logging.googleapis.com/LocationBucketLink` | - | LoggingLink | 1 | 0 | 1 | 0 | - |
 | foundation | `logging.googleapis.com/LocationBucketView` | LoggingLogView | - | 2 | 2 | 0 | 0 | - |
 | foundation | `logging.googleapis.com/LogScope` | LoggingLogScope (alpha) | - | 2 | 1 | 0 | 1 | - |
 | foundation | `logging.googleapis.com/Metric` | LoggingLogMetric | - | 30 | 23 | 0 | 7 | - |
 | foundation | `logging.googleapis.com/OrganizationExclusion` | LoggingLogExclusion | - | 4 | 4 | 0 | 0 | - |
-| foundation | `logging.googleapis.com/OrganizationLocationBucket` | LoggingLogBucket | - | 8 | 3 | 0 | 5 | - |
+| foundation | `logging.googleapis.com/OrganizationLocationBucket` | LoggingLogBucket | LoggingLogBucketFields | 8 | 3 | 4 | 1 | - |
 | foundation | `logging.googleapis.com/OrganizationLocationBucketLink` | - | LoggingLink | 1 | 0 | 1 | 0 | - |
 | foundation | `logging.googleapis.com/OrganizationLocationBucketView` | LoggingLogView | - | 2 | 2 | 0 | 0 | - |
 | foundation | `logging.googleapis.com/OrganizationSink` | LoggingLogSink | LoggingLogSink | 13 | 11 | 1 | 1 | - |
@@ -901,10 +899,10 @@ Kinds Config Connector has only as `v1alpha1`, in the two categories. The charts
 | foundation | `orgpolicy.googleapis.com/Policy` | OrgPolicyPolicy | - | 38 | 25 | 0 | 13 | 13 |
 | foundation | `orgpolicy.googleapis.com/organizations.policies` | OrgPolicyPolicy | - | 38 | 25 | 0 | 13 | - |
 | foundation | `orgpolicy.googleapis.com/projects.policies` | OrgPolicyPolicy | - | 38 | 25 | 0 | 13 | - |
-| security | `privateca.googleapis.com/CaPool` | PrivateCACAPool | - | 55 | 41 | 0 | 14 | 25 |
+| security | `privateca.googleapis.com/CaPool` | PrivateCACAPool | PrivateCACAPoolFields | 55 | 41 | 10 | 4 | 25 |
 | security | `privateca.googleapis.com/CaPoolCertificate` | PrivateCACertificate | - | 60 | 42 | 0 | 18 | - |
 | security | `privateca.googleapis.com/CaPoolCertificateAuthority` | PrivateCACertificateAuthority | PrivateCACertificateAuthority | 64 | 43 | 14 | 7 | 25 |
-| security | `privateca.googleapis.com/CertificateTemplate` | PrivateCACertificateTemplate | - | 44 | 33 | 0 | 11 | 25 |
+| security | `privateca.googleapis.com/CertificateTemplate` | PrivateCACertificateTemplate | PrivateCACertificateTemplateFields | 44 | 33 | 10 | 1 | 25 |
 | security | `recaptchaenterprise.googleapis.com/Firewallpolicy` | ReCAPTCHAEnterpriseFirewallPolicy (alpha) | - | 11 | 11 | 0 | 0 | - |
 | security | `recaptchaenterprise.googleapis.com/Key` | RecaptchaEnterpriseKey | - | 24 | 15 | 0 | 9 | - |
 | security | `secretmanager.googleapis.com/LocationSecret` | - | SecretManagerSecret | 15 | 0 | 13 | 2 | 26 |

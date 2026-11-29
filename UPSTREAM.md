@@ -336,6 +336,7 @@ flattening all three, 2026-11-08).
 | `0067-mockgcp-monitoring-alert-policy-alert-strategy.patch` | written here: an alert policy's update takes the `alert_strategy` mask path (it refused it, though Terraform sends it), for `MonitoringAlertPolicyFields` | yes |
 | `0068-mockgcp-artifactregistry-vulnerability-scanning-config.patch` | written here: a repository's update takes the `vulnerability_scanning_config` mask path, and a scanning config sent gets its output-only state, for `ArtifactRegistryRepository` | yes |
 | `0069-mockgcp-run-job-update-replaces-the-job.patch` | written here: Cloud Run `jobs.patch` (`UpdateJob`, no update mask) takes the job's labels, annotations, client, client version, launch stage and Binary Authorization settings from the request (it took only the template), moves the generation on and recomputes the etag, for `RunJob` | yes, with the golden logs of Config Connector's RunJob fixtures updated |
+| `0070-mockgcp-container-cluster-dns-and-default-kubelet-updates.patch` | written here: `clusters.update` takes `desiredDnsConfig` (replaces the cluster's DNS config) and `desiredNodeKubeletConfig` (the kubelet defaults of new node pools), and writes `desiredMasterAuthorizedNetworksConfig` to the control plane's authorized networks too (the read mirrored the stale copy back), for `ContainerClusterFields` | yes |
 | `0036-mockgcp-spanner-instance-config-labels.patch` | written here: Spanner keeps a user-managed instance configuration's labels and leader options at create, as the API does (`SpannerInstanceConfig`); numbered after 0035 (open in the DNSResponsePolicyRule PR) | yes |
 | `0035-mockgcp-dns-response-policy-rules.patch` | written here: Cloud DNS response policy rules (create, get, update, patch, delete, list), which mockgcp's DNS service did not serve; a rule of a missing policy is 404, one without a DNS name 400 | yes |
 
@@ -413,6 +414,19 @@ close ours and follow it). Patch 0025 keeps carrying the feature here; when
 | PR head | `efd3714a62b5264a530d98073ea6255a820ac971` |
 | Read on | 2026-11-10 (open draft, review required, last updated 2025-06-22) |
 | Verdict | follow; patch 0025 stays until it merges |
+
+Upstream's `PubSubSubscription` gains `bigqueryConfig.useTableSchema` in an
+open pull request, #13712. Nothing is copied from it (the field is the API's);
+`PubSubSubscriptionFields` owns the field meanwhile (decision 39). When a
+release carries #13712, take the field out of `PubSubSubscriptionFields`
+(section 3.4 of `docs/design.md`).
+
+| | |
+| --- | --- |
+| Watched PR | #13712 "feat(pubsub): enable useTableSchema in PubSubSubscription" |
+| PR head | `93c7e2edde9b98e268fd8e0d99630cad3090dd2d` |
+| Read on | 2026-11-29 (open) |
+| Verdict | follow; retire our field when it is released |
 
 ## Updating the pin
 

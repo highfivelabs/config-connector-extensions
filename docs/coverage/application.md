@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 373 | 24523 | 42.4% | 1.3% | 56.2% |
+| Application | 549 | 373 | 24523 | 42.4% | 1.6% | 56.0% |
 
 By service:
 
@@ -20,7 +20,7 @@ By service:
 | application | `dlp.googleapis.com` | 22 | 3138 | 59.7% | 0.0% | 40.3% |
 | application | `compute.googleapis.com` | 63 | 2560 | 56.3% | 4.5% | 39.2% |
 | application | `dialogflow.googleapis.com` | 44 | 2455 | 44.8% | 0.0% | 55.2% |
-| application | `monitoring.googleapis.com` | 12 | 2082 | 45.7% | 0.0% | 54.3% |
+| application | `monitoring.googleapis.com` | 12 | 2082 | 45.7% | 0.5% | 53.8% |
 | application | `dataproc.googleapis.com` | 9 | 1093 | 47.5% | 0.0% | 52.5% |
 | application | `cloudbuild.googleapis.com` | 10 | 667 | 38.7% | 0.4% | 60.9% |
 | application | `run.googleapis.com` | 6 | 599 | 38.1% | 5.8% | 56.1% |
@@ -39,7 +39,7 @@ By service:
 | application | `bigtableadmin.googleapis.com` | 9 | 135 | 30.4% | 0.0% | 69.6% |
 | application | `notebooks.googleapis.com` | 5 | 133 | 91.7% | 0.0% | 8.3% |
 | application | `alloydb.googleapis.com` | 4 | 112 | 56.2% | 0.0% | 43.8% |
-| application | `pubsub.googleapis.com` | 4 | 111 | 36.9% | 0.0% | 63.1% |
+| application | `pubsub.googleapis.com` | 4 | 111 | 36.9% | 45.9% | 17.1% |
 | application | `gkebackup.googleapis.com` | 6 | 98 | 90.8% | 3.1% | 6.1% |
 | application | `dataform.googleapis.com` | 8 | 93 | 53.8% | 0.0% | 46.2% |
 | application | `workstations.googleapis.com` | 3 | 88 | 52.3% | 0.0% | 47.7% |
@@ -92,9 +92,9 @@ What these numbers miss, for the application services:
 
 | # | Item | Imp. | Gap | Modules | Size | Measured: attributes uncovered / total (official) | Upstream |
 | ---: | --- | :-: | --- | ---: | :-: | --- | --- |
-| 1 | [Pub/Sub topic ingestion and message transforms, subscription exports](#1-pubsub-topic-ingestion-and-message-transforms-subscription-exports) | A | field | 4 | M | 66 / 103 (35.9%) | none |
+| 1 | [Pub/Sub topic ingestion and message transforms, subscription exports](#1-pubsub-topic-ingestion-and-message-transforms-subscription-exports) | A | field | 4 | M | 15 / 103 (35.9%) | none |
 | 2 | [Cloud Storage bucket fields (soft delete, hierarchical namespace, encryption enforcement)](#2-cloud-storage-bucket-fields-soft-delete-hierarchical-namespace-encryption-enforcement) | A | field | 4 | M | 47 / 89 (47.2%) | in progress: PRs #13713 (`rpo`) and #15145 (encryption enforcement) on the Terraform-based kind, and #11533 (a direct controller), none merg... |
-| 3 | [Monitoring uptime checks and alert policies fields](#3-monitoring-uptime-checks-and-alert-policies-fields) | A | field | 2 | M | 30 / 117 (74.4%) | none found for these fields; `MonitoringAlertPolicy` has an opt-in direct controller on master |
+| 3 | [Monitoring uptime checks and alert policies fields](#3-monitoring-uptime-checks-and-alert-policies-fields) | A | field | 2 | M | 20 / 117 (74.4%) | none found for these fields; `MonitoringAlertPolicy` has an opt-in direct controller on master |
 | 4 | [Artifact Registry repository fields (vulnerability scanning, platform logs)](#4-artifact-registry-repository-fields-vulnerability-scanning-platform-logs) | A | field | 1 | S | 3 / 47 (61.7%) | none: upstream's direct types generate `vulnerabilityScanningConfig` as unreachable and leave the others out; our `ArtifactRegistryRepositor... |
 | 5 | [BigQuery dataset fields (external catalog options, linked datasets, resource tags)](#5-bigquery-dataset-fields-external-catalog-options-linked-datasets-resource-tags) | A | field | 1 | S | 14 / 40 (65.0%) | master's direct `BigQueryDataset` (opt-in) has none of them; no pull request adds them. |
 | 6 | [Cloud Run job and worker pool template fields](#6-cloud-run-job-and-worker-pool-template-fields) | A | field | 1 | L | 90 / 254 (59.1%) | both kinds have opt-in direct controllers on master; not read further. |
@@ -105,14 +105,14 @@ What these numbers miss, for the application services:
 
 - **Importance** A, **gap** field, **size** M, **modules** 4 (gcs, gke-cluster-standard, gke-cluster-autopilot, pubsub).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `pubsub.googleapis.com/Topic`: 8 / 0 / 40 of 48; PubSubTopic
-  - `pubsub.googleapis.com/Subscription`: 29 / 0 / 26 of 55; PubSubSubscription
+  - `pubsub.googleapis.com/Topic`: 8 / 34 / 6 of 48; PubSubTopic, PubSubTopicFields (ours)
+  - `pubsub.googleapis.com/Subscription`: 29 / 17 / 9 of 55; PubSubSubscription, PubSubSubscriptionFields (ours)
 - **Missing, whole resources:** On `PubSubTopic`: `ingestionDataSourceSettings` (import from Kinesis, Cloud Storage, Event Hubs, MSK, Confluent Cloud, with its platform logs settings) and `messageTransforms` (single message transforms, UDFs). On `PubSubSubscription`: `messageTransforms`, a Cloud Storage export's Avro and service account settings, a Bigtable export.
 - **Missing, attributes that matter:** The measured lists; ingestion is how a topic is fed from outside Google Cloud.
-  - uncovered in `pubsub.googleapis.com/Topic` (measured): `ingestionDataSourceSettings.awsKinesis.awsRoleArn`, `ingestionDataSourceSettings.awsKinesis.consumerArn`, `ingestionDataSourceSettings.awsKinesis.gcpServiceAccount`, `ingestionDataSourceSettings.awsKinesis.streamArn`, `ingestionDataSourceSettings.awsMsk.awsRoleArn`, `ingestionDataSourceSettings.awsMsk.clusterArn`, `ingestionDataSourceSettings.awsMsk.gcpServiceAccount`, `ingestionDataSourceSettings.awsMsk.topic`, `ingestionDataSourceSettings.azureEventHubs.clientId`, `ingestionDataSourceSettings.azureEventHubs.eventHub` and 30 more
-  - uncovered in `pubsub.googleapis.com/Subscription` (measured): `bigqueryConfig.serviceAccountEmail`, `bigqueryConfig.useTableSchema`, `bigtableConfig.appProfileId`, `bigtableConfig.columnFamilyMapping.delimitedKey.delimiter`, `bigtableConfig.columnFamilyMapping.delimitedKey.keyFields[]`, `bigtableConfig.columnFamilyMapping.rowKeySchema`, `bigtableConfig.serviceAccountEmail`, `bigtableConfig.table`, `bigtableConfig.writeMetadata`, `cloudStorageConfig.avroConfig.useTopicSchema` and 16 more
+  - uncovered in `pubsub.googleapis.com/Topic` (measured): `messageTransforms[].compression.compressionAlgorithm`, `messageTransforms[].compression.compressionMode`, `satisfiesPzs`, `schemaSettings.firstRevisionId`, `schemaSettings.lastRevisionId`, `tags{}`
+  - uncovered in `pubsub.googleapis.com/Subscription` (measured): `bigtableConfig.columnFamilyMapping.delimitedKey.delimiter`, `bigtableConfig.columnFamilyMapping.delimitedKey.keyFields[]`, `bigtableConfig.columnFamilyMapping.rowKeySchema`, `cloudStorageConfig.textConfig`, `detached`, `messageTransforms[].compression.compressionAlgorithm`, `messageTransforms[].compression.compressionMode`, `pushConfig.pubsubWrapper`, `tags{}`
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-23): none. Master's direct `PubSubTopic` (opt-in; Terraform is the default) generates `IngestionDataSourceSettings` as unreachable, and its CRD has neither field; no pull request adds them.
-- **Build:** A field kind (decision 37, `PubSubTopicFields`, `PubSubSubscriptionFields`): Terraform's `google_pubsub_topic` update patches with an update mask of the fields it changed (read at the pin's fork), so a field kind that patches only its own fields is safe beside Config Connector's (section 6.6, pattern 2); to be confirmed live, as for the other field kinds. Built 2026-11-23 for the topic: `PubSubTopicFields` (`pubsub.gcp.hfl.dev/v1alpha1`) owns `ingestionDataSourceSettings` and `messageTransforms`, patched with a mask naming only them (the opt-in direct controller's mask leaves them out too: it diffs only its spec's fields); mockgcp patch 0064; live pending. Built 2026-11-23 for the subscription: `PubSubSubscriptionFields` owns `messageTransforms` and `bigtableConfig` (neither Config Connector path sends them) and, the partial case, the BigQuery and Cloud Storage exports' `serviceAccountEmail`, `filenameDatetimeFormat`, `maxMessages` and `avroConfig.useTopicSchema` (sent with the export as read, since the API takes an export whole); mockgcp patch 0065; live pending. Left: `bigqueryConfig.useTableSchema` (open pull request #13712), `bigtableConfig.columnFamilyMapping` (newer than the pinned client), the `aiInference` and `compression` transforms, and `tags` (create only).
+- **Build:** A field kind (decision 37, `PubSubTopicFields`, `PubSubSubscriptionFields`): Terraform's `google_pubsub_topic` update patches with an update mask of the fields it changed (read at the pin's fork), so a field kind that patches only its own fields is safe beside Config Connector's (section 6.6, pattern 2); to be confirmed live, as for the other field kinds. Built 2026-11-23 for the topic: `PubSubTopicFields` (`pubsub.gcp.hfl.dev/v1alpha1`) owns `ingestionDataSourceSettings` and `messageTransforms`, patched with a mask naming only them (the opt-in direct controller's mask leaves them out too: it diffs only its spec's fields); mockgcp patch 0064; live pending. Built 2026-11-23 for the subscription: `PubSubSubscriptionFields` owns `messageTransforms` and `bigtableConfig` (neither Config Connector path sends them) and, the partial case, the BigQuery and Cloud Storage exports' `serviceAccountEmail`, `filenameDatetimeFormat`, `maxMessages` and `avroConfig.useTopicSchema` (sent with the export as read, since the API takes an export whole); mockgcp patch 0065; live pending. Built 2026-11-29 (HFL-910, decision 39: never wait): `PubSubSubscriptionFields` owns `bigqueryConfig.useTableSchema` (open pull request #13712; the same partial case), and both kinds own the `aiInference` transform; live pending. Left: `bigtableConfig.columnFamilyMapping` and the `compression` transform (mockgcp's protos, `pubsub/v2` v2.5.1, lack both), and `tags` (create only).
 
 ### 2. Cloud Storage bucket fields (soft delete, hierarchical namespace, encryption enforcement)
 
@@ -129,12 +129,12 @@ What these numbers miss, for the application services:
 
 - **Importance** A, **gap** field, **size** M, **modules** 2 (project, billing-account).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `monitoring.googleapis.com/UptimeCheckConfig`: 23 / 0 / 20 of 43; MonitoringUptimeCheckConfig
-  - `monitoring.googleapis.com/AlertPolicy`: 64 / 0 / 10 of 74; MonitoringAlertPolicy
+  - `monitoring.googleapis.com/UptimeCheckConfig`: 23 / 6 / 14 of 43; MonitoringUptimeCheckConfig, MonitoringUptimeCheckConfigFields (ours)
+  - `monitoring.googleapis.com/AlertPolicy`: 64 / 4 / 6 of 74; MonitoringAlertPolicy, MonitoringAlertPolicyFields (ours)
 - **Missing, whole resources:** On `MonitoringUptimeCheckConfig` (DCL-based): `syntheticMonitor`, `logCheckFailures`, `disabled`, the HTTP check's service agent authentication and ping config, `userLabels`. On `MonitoringAlertPolicy`: the documentation's `subject` and `links`, `severity`-adjacent strategy fields.
 - **Missing, attributes that matter:** The measured lists (output-only records excluded).
-  - uncovered in `monitoring.googleapis.com/UptimeCheckConfig` (measured): `checkerType`, `contentMatchers[].jsonPathMatcher.jsonMatcher`, `contentMatchers[].jsonPathMatcher.jsonPath`, `disabled`, `httpCheck.acceptedResponseStatusCodes[].statusClass`, `httpCheck.acceptedResponseStatusCodes[].statusValue`, `httpCheck.customContentType`, `httpCheck.pingConfig.pingsCount`, `httpCheck.serviceAgentAuthentication.type`, `internalCheckers[].displayName` and 10 more
-  - uncovered in `monitoring.googleapis.com/AlertPolicy` (measured): `alertStrategy.notificationPrompts[]`, `conditions[].conditionPrometheusQueryLanguage.disableMetricValidation`, `creationRecord.mutateTime`, `creationRecord.mutatedBy`, `documentation.links[].displayName`, `documentation.links[].url`, `documentation.subject`, `mutationRecord.mutateTime`, `mutationRecord.mutatedBy`, `userLabels{}`
+  - uncovered in `monitoring.googleapis.com/UptimeCheckConfig` (measured): `checkerType`, `contentMatchers[].jsonPathMatcher.jsonMatcher`, `contentMatchers[].jsonPathMatcher.jsonPath`, `disabled`, `internalCheckers[].displayName`, `internalCheckers[].gcpZone`, `internalCheckers[].name`, `internalCheckers[].network`, `internalCheckers[].peerProjectId`, `internalCheckers[].state` and 4 more
+  - uncovered in `monitoring.googleapis.com/AlertPolicy` (measured): `conditions[].conditionPrometheusQueryLanguage.disableMetricValidation`, `creationRecord.mutateTime`, `creationRecord.mutatedBy`, `mutationRecord.mutateTime`, `mutationRecord.mutatedBy`, `userLabels{}`
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-23): none found for these fields; `MonitoringAlertPolicy` has an opt-in direct controller on master. `MonitoringUptimeCheckConfig` is DCL-based on master too; read again 2026-11-23 (master `a5456d80`, open pull request heads to #16337): no pull request touches either kind's fields.
 - **Build:** Field kinds (decision 37). DCL's uptime check update sends a mask of the nested paths it changed (`dcl.UpdateMask`), so fields DCL lacks are safe beside it. Built 2026-11-23: `MonitoringUptimeCheckConfigFields` (`monitoring.gcp.hfl.dev/v1alpha1`) owns `userLabels` and the HTTP check's `customContentType`, `acceptedResponseStatusCodes`, `pingConfig` and `serviceAgentAuthentication`, patched by their own (nested) mask paths; mockgcp patch 0066; live pending. Not built: `checkerType` and `syntheticMonitor` (create only), `contentMatchers[].jsonPathMatcher` (in a list Config Connector owns), `disabled` and `logCheckFailures` (newer than mockgcp's protos). Alert policies: Terraform's update (the default) sends `documentation` and `alertStrategy` whole, so their `subject`, `links` and `notificationPrompts` are the partial case (as a node pool's `kubeletConfig` is). Built 2026-11-23: `MonitoringAlertPolicyFields` owns them, sending `documentation` and `alertStrategy` as read with its fields set; mockgcp patch 0067; live pending. Not built: a PromQL condition's `disableMetricValidation` (in a list Config Connector owns); `userLabels` is the object's `metadata.labels` (naming).
 
@@ -246,10 +246,14 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | GKEBackupRestoreChannel | gkebackup.googleapis.com/RestoreChannel | 0 | false |
 | GKEBackupRestorePlan | gkebackup.googleapis.com/RestorePlan | 0 | false |
 | LookerInstance | looker.googleapis.com/Instance | 56 | false |
+| MonitoringAlertPolicyFields | monitoring.googleapis.com/AlertPolicy | 4 | false |
+| MonitoringUptimeCheckConfigFields | monitoring.googleapis.com/UptimeCheckConfig | 6 | false |
 | NetworkServicesAgentConnectivityTemplate | networkservices.googleapis.com/AgentConnectivityTemplate | 15 | false |
 | NetworkServicesAgentGateway | networkservices.googleapis.com/AgentGateway | 13 | false |
 | NetworkServicesAuthzExtension | networkservices.googleapis.com/AuthzExtension | 2 | false |
 | NetworkServicesGateway | networkservices.googleapis.com/Gateway | 10 | false |
+| PubSubSubscriptionFields | pubsub.googleapis.com/Subscription | 17 | false |
+| PubSubTopicFields | pubsub.googleapis.com/Topic | 34 | false |
 | RunJob | run.googleapis.com/Job | 12 | false |
 | RunService | run.googleapis.com/Service | 21 | false |
 | RunWorkerPool | run.googleapis.com/WorkerPool | 2 | false |
@@ -942,7 +946,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `managedkafka.googleapis.com/SchemaRegistrySubjectVersion` | - | - | 8 | 0 | 0 | 8 | - |
 | application | `memcache.googleapis.com/Instance` | MemcacheInstance | - | 21 | 16 | 0 | 5 | - |
 | application | `modelarmor.googleapis.com/Template` | ModelArmorTemplate (alpha) | - | 29 | 19 | 0 | 10 | - |
-| application | `monitoring.googleapis.com/AlertPolicy` | MonitoringAlertPolicy | - | 74 | 64 | 0 | 10 | 3 |
+| application | `monitoring.googleapis.com/AlertPolicy` | MonitoringAlertPolicy | MonitoringAlertPolicyFields | 74 | 64 | 4 | 6 | 3 |
 | application | `monitoring.googleapis.com/CollectdTimeSery` | - | - | 51 | 0 | 0 | 51 | - |
 | application | `monitoring.googleapis.com/Dashboard` | MonitoringDashboard | - | 1776 | 802 | 0 | 974 | - |
 | application | `monitoring.googleapis.com/Group` | MonitoringGroup | - | 4 | 4 | 0 | 0 | - |
@@ -953,7 +957,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `monitoring.googleapis.com/ServiceServiceLevelObjective` | MonitoringServiceLevelObjective | - | 37 | 36 | 0 | 1 | - |
 | application | `monitoring.googleapis.com/Snooze` | - | - | 6 | 0 | 0 | 6 | - |
 | application | `monitoring.googleapis.com/TimeSery` | - | - | 30 | 0 | 0 | 30 | - |
-| application | `monitoring.googleapis.com/UptimeCheckConfig` | MonitoringUptimeCheckConfig | - | 43 | 23 | 0 | 20 | 3 |
+| application | `monitoring.googleapis.com/UptimeCheckConfig` | MonitoringUptimeCheckConfig | MonitoringUptimeCheckConfigFields | 43 | 23 | 6 | 14 | 3 |
 | application | `networkservices.googleapis.com/AgentConnectivityTemplate` | - | NetworkServicesAgentConnectivityTemplate | 15 | 0 | 15 | 0 | - |
 | application | `networkservices.googleapis.com/AgentGateway` | - | NetworkServicesAgentGateway | 13 | 0 | 13 | 0 | - |
 | application | `networkservices.googleapis.com/AuthzExtension` | NetworkServicesAuthzExtension (alpha) | NetworkServicesAuthzExtension | 12 | 10 | 2 | 0 | - |
@@ -984,8 +988,8 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `privilegedaccessmanager.googleapis.com/Grant` | - | - | 4 | 0 | 0 | 4 | - |
 | application | `pubsub.googleapis.com/Schema` | PubSubSchema | - | 5 | 3 | 0 | 2 | - |
 | application | `pubsub.googleapis.com/Snapshot` | PubSubSnapshot | - | 3 | 1 | 0 | 2 | - |
-| application | `pubsub.googleapis.com/Subscription` | PubSubSubscription | - | 55 | 29 | 0 | 26 | 1 |
-| application | `pubsub.googleapis.com/Topic` | PubSubTopic | - | 48 | 8 | 0 | 40 | 1 |
+| application | `pubsub.googleapis.com/Subscription` | PubSubSubscription | PubSubSubscriptionFields | 55 | 29 | 17 | 9 | 1 |
+| application | `pubsub.googleapis.com/Topic` | PubSubTopic | PubSubTopicFields | 48 | 8 | 34 | 6 | 1 |
 | application | `redis.googleapis.com/AclPolicy` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `redis.googleapis.com/Cluster` | RedisCluster | - | 48 | 32 | 0 | 16 | - |
 | application | `redis.googleapis.com/Instance` | RedisInstance | - | 31 | 27 | 0 | 4 | - |

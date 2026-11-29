@@ -55,9 +55,11 @@ items:
       `PubSubSubscriptionFields` owns `messageTransforms` and `bigtableConfig` (neither Config Connector path
       sends them) and, the partial case, the BigQuery and Cloud Storage exports' `serviceAccountEmail`,
       `filenameDatetimeFormat`, `maxMessages` and `avroConfig.useTopicSchema` (sent with the export as read,
-      since the API takes an export whole); mockgcp patch 0065; live pending. Left: `bigqueryConfig.useTableSchema`
-      (open pull request #13712), `bigtableConfig.columnFamilyMapping` (newer than the pinned client), the
-      `aiInference` and `compression` transforms, and `tags` (create only).
+      since the API takes an export whole); mockgcp patch 0065; live pending. Built 2026-11-29 (HFL-910, decision 39:
+      never wait): `PubSubSubscriptionFields` owns `bigqueryConfig.useTableSchema` (open pull request #13712; the
+      same partial case), and both kinds own the `aiInference` transform; live pending. Left:
+      `bigtableConfig.columnFamilyMapping` and the `compression` transform (mockgcp's protos, `pubsub/v2` v2.5.1,
+      lack both), and `tags` (create only).
   - title: Cloud Storage bucket fields (soft delete, hierarchical namespace, encryption enforcement)
     importance: A
     gap: field
