@@ -50,7 +50,7 @@ fetch_discovery() {
   echo "fetching discovery documents at ${DISC_COMMIT}" >&2
   local tmp
   tmp="$(mktemp -d)"
-  curl -fsSL "${DISC_REPO}/archive/${DISC_COMMIT}.tar.gz" -o "${tmp}/d.tgz"
+  curl -fsSL --retry 3 --retry-all-errors "${DISC_REPO}/archive/${DISC_COMMIT}.tar.gz" -o "${tmp}/d.tgz"
   mkdir -p "${tmp}/x"
   tar xzf "${tmp}/d.tgz" -C "${tmp}/x" --strip-components=1
   rm -rf "${dir}"
@@ -68,7 +68,7 @@ fetch_protos() {
   echo "fetching googleapis protos at ${PROTO_COMMIT}" >&2
   local tmp
   tmp="$(mktemp -d)"
-  curl -fsSL "${PROTO_REPO}/archive/${PROTO_COMMIT}.tar.gz" -o "${tmp}/p.tgz"
+  curl -fsSL --retry 3 --retry-all-errors "${PROTO_REPO}/archive/${PROTO_COMMIT}.tar.gz" -o "${tmp}/p.tgz"
   mkdir -p "${tmp}/x"
   tar xzf "${tmp}/p.tgz" -C "${tmp}/x" --strip-components=1
   rm -rf "${dir}"

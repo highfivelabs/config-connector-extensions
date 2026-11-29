@@ -200,3 +200,29 @@ Fields Upjet's hand-written examples set (for the kind's own resource) that no f
 | `SQLUser` | `google_sql_user` | name | true | PASS | 1 (1 / 0 / 0) | secret | 2 |
 | `SecretManagerSecret` | `google_secret_manager_secret` | name | true | PASS | 0 (0 / 0 / 0) | none | 1 |
 | `StorageBucketObject` | `google_storage_bucket_object` | name | true | PASS | 1 (1 / 0 / 0) | none | 1 |
+
+## Gaps Upjet has a resource for (ranked)
+
+API resources with an Upjet resource and no kind here, Config Connector's or ours: 19, of which 11 are Upjet gaps: the other 8's Terraform resources are served here through another API resource (`terraform_served_by`; Upjet's join put the resource on a second path too, such as `projects.locations.jobs` beside `projects.jobs`), and they are ranked last. Ranked by tier, then Upjet's tested flag, a hand-written example, and references to kinds served here; a Terraform name that shares no word with the API resource is flagged (`check_mapping`) and ranked after its tier. All are in [`upjet-gaps.csv`](upjet-gaps.csv). A resource leaves the list when a kind here maps to it.
+
+| Rank | Resource | Tier | Category | Terraform | Tested | References (to served) | Hand examples |
+| ---: | --- | ---: | --- | --- | --- | ---: | ---: |
+| 1 | `run.googleapis.com/Domainmapping` | 2 | application | `google_cloud_run_domain_mapping` | yes | 2 (2) | 1 |
+| 2 | `run.googleapis.com/NamespaceDomainmapping` | 2 | application | `google_cloud_run_domain_mapping` | yes | 2 (2) | 1 |
+| 3 | `storage.googleapis.com/ObjectAccessControl` | 2 | application | `google_storage_object_access_control` | yes | 2 (2) | 1 |
+| 4 | `apigee.googleapis.com/EnvironmentKeystore` | 2 | application | `google_apigee_env_keystore` | yes | 1 (1) | 1 |
+| 5 | `apigee.googleapis.com/EnvironmentReference` | 2 | application | `google_apigee_env_references` | yes | 1 (1) | 1 |
+| 6 | `apigee.googleapis.com/EnvironmentTargetserver` | 2 | application | `google_apigee_target_server` | yes | 1 (1) | 1 |
+| 7 | `appengine.googleapis.com/App` | 2 | application | `google_app_engine_application_url_dispatch_rules` | yes | 1 (1) | 1 |
+| 8 | `dialogflow.googleapis.com/AgentFlowVersion` | 2 | application | `google_dialogflow_cx_version` | yes | 1 (1) | 1 |
+| 9 | `firebaserules.googleapis.com/Release` | 3 | other | `google_firebaserules_release` | yes | 1 (0) | 1 |
+| 10 | `firebaserules.googleapis.com/Ruleset` | 3 | other | `google_firebaserules_ruleset` | yes | 0 (0) | 1 |
+| 11 | `managedidentities.googleapis.com/Domain` | 3 | other | `google_active_directory_domain` | yes | 0 (0) | 1 |
+| 12 | `dlp.googleapis.com/OrganizationLocationJobTrigger` | 2 | application | `google_data_loss_prevention_job_trigger`; served by `DLPJobTrigger` | yes | 2 (2) | 1 |
+| 13 | `aiplatform.googleapis.com/LocationDataset` | 2 | application | `google_vertex_ai_dataset`; served by `VertexAIDataset` | yes | 0 (0) | 1 |
+| 14 | `dataflow.googleapis.com/LocationJob` | 2 | application | `google_dataflow_job`; served by `DataflowJob` | yes | 0 (0) | 1 |
+| 15 | `appengine.googleapis.com/ApplicationDomainMapping` | 2 | application | `google_app_engine_domain_mapping`; served by `AppEngineDomainMapping` | no | 0 (0) | 0 |
+| 16 | `dialogflow.googleapis.com/AgentEnvironmentSessionEntityType` | 2 | application | `google_dialogflow_entity_type`; served by `DialogflowCXEntityType`, `DialogflowEntityType` | no | 0 (0) | 0 |
+| 17 | `dialogflow.googleapis.com/AgentSessionEntityType` | 2 | application | `google_dialogflow_entity_type`; served by `DialogflowCXEntityType`, `DialogflowEntityType` | no | 0 (0) | 0 |
+| 18 | `containeranalysis.googleapis.com/LocationNote` | 3 | other | `google_container_analysis_note`; served by `ContainerAnalysisNote`, `GrafeasNote` | yes | 0 (0) | 1 |
+| 19 | `aiplatform.googleapis.com/FeatureGroupFeature` | 2 | application | `google_vertex_ai_featurestore_entitytype_feature` (**check the mapping**); served by `VertexAIFeaturestoreEntityTypeFeature` | no | 0 (0) | 0 |

@@ -1,5 +1,5 @@
 category,services,resources_total,resources_official,resources_ours_beyond,attributes_total,attributes_official,attributes_ours_beyond,attributes_uncovered,pct_official,pct_ours_beyond,pct_uncovered
 platform-foundation,16,150,105,33,3121,1269,660,1192,40.7,21.1,38.2
 security-adjacent,14,82,69,8,1406,944,210,252,67.1,14.9,17.9
-application,56,549,372,10,24523,10399,407,13717,42.4,1.7,55.9
+application,56,549,373,10,24523,10402,407,13714,42.4,1.7,55.9
 other,125,463,240,0,14539,3956,0,10583,27.2,0.0,72.8

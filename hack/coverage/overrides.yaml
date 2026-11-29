@@ -157,6 +157,9 @@ kinds:
   StorageAnywhereCache: [storage.googleapis.com/AnywhereCach]
   StorageRapidCache: [storage.googleapis.com/RapidCach]
   APIQuotaPreference: [cloudquotas.googleapis.com/QuotaPreference]
+  # google_app_engine_firewall_rule; the API calls a rule an ingress rule
+  # (HFL-909, from upjet-gaps.csv).
+  AppEngineFirewallRule: [appengine.googleapis.com/AppFirewallIngressRule]
   # Field kinds (decision 37): each owns fields of the resource Config
   # Connector's kind owns, so its spec counts against that resource; its
   # resourceRef matches no attribute.

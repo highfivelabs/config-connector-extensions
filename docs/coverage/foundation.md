@@ -683,11 +683,11 @@ Kinds Config Connector has only as `v1alpha1`, in the two categories. The charts
 | SecurityCenterNotificationConfig | securitycenter.googleapis.com/organizations.notificationConfigs | 4 |
 | SecurityCenterSource | securitycenter.googleapis.com/Source | 3 |
 | SecuritycenterEventThreatDetectionCustomModule | securitycenter.googleapis.com/EventThreatDetectionSettingCustomModule | 6 |
-| SecuritycenterEventThreatDetectionCustomModule | securitycenter.googleapis.com/organizations.securityHealthAnalyticsSettings.customModules | 3 |
 | SecuritycenterEventThreatDetectionCustomModule | securitycenter.googleapis.com/organizations.eventThreatDetectionSettings.customModules | 6 |
+| SecuritycenterEventThreatDetectionCustomModule | securitycenter.googleapis.com/organizations.securityHealthAnalyticsSettings.customModules | 3 |
+| SecuritycenterSecurityHealthAnalyticsCustomModule | securitycenter.googleapis.com/SecurityHealthAnalyticsSettingCustomModule | 16 |
 | SecuritycenterSecurityHealthAnalyticsCustomModule | securitycenter.googleapis.com/organizations.eventThreatDetectionSettings.customModules | 3 |
 | SecuritycenterSecurityHealthAnalyticsCustomModule | securitycenter.googleapis.com/organizations.securityHealthAnalyticsSettings.customModules | 16 |
-| SecuritycenterSecurityHealthAnalyticsCustomModule | securitycenter.googleapis.com/SecurityHealthAnalyticsSettingCustomModule | 16 |
 | SecurityposturePosture | securityposture.googleapis.com/Posture | 52 |
 | SecurityposturePostureDeployment | securityposture.googleapis.com/PostureDeployment | 6 |
 | ServiceNetworkingPeeredDNSDomain | servicenetworking.googleapis.com/ServiceNetworkPeeredDnsDomain | 2 |

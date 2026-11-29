@@ -173,3 +173,38 @@ func TestUpjetHelpers(t *testing.T) {
 		t.Errorf("loadLedger = %v, want %v", got, want)
 	}
 }
+
+func TestUpjetGaps(t *testing.T) {
+	s := &upjetSlice{}
+	add := func(res, tf string, official, ours []string, tested bool) {
+		var e upjetEntry
+		e.Ours.Service = "x.googleapis.com"
+		e.Ours.Resource = "x.googleapis.com/" + res
+		e.Ours.OfficialKinds, e.Ours.OursKinds = official, ours
+		e.Facts.Terraform, e.Facts.Tested = tf, tested
+		s.Entries = append(s.Entries, e)
+	}
+	add("Served", "google_x_served", []string{"XServed"}, nil, true)
+	add("Ours", "google_x_ours", nil, []string{"XOurs"}, true)
+	add("BuiltSince", "google_x_built_since", nil, nil, true)
+	add("Thing", "google_x_thing", nil, nil, false)
+	add("Thing", "google_x_thing_two", nil, nil, true)
+	add("Odd", "google_unrelated_name", nil, nil, true)
+	add("LocationServed", "google_x_served", nil, nil, true)
+	add("Thing", "google_x_served", nil, nil, true)
+	built := &resRow{r: &APIResource{Service: "x.googleapis.com", Name: "BuiltSince"}, ours: []*Match{{CRD: &CRD{Kind: "XBuiltSince"}}}}
+	m := &model{byHost: map[string][]*resRow{"x.googleapis.com": {built}}, offCRDs: []*CRD{{Kind: "XServed", Service: "x"}}}
+	gaps := upjetGaps(s, m, &Priority{Tier: map[string]int{"x.googleapis.com": 2}})
+	if len(gaps) != 3 {
+		t.Fatalf("got %d gaps, want 3 (Thing, Odd, LocationServed): %+v", len(gaps), gaps)
+	}
+	if g := gaps[2]; g.resource != "x.googleapis.com/LocationServed" || g.elsewhere != "XServed" {
+		t.Errorf("last gap = %+v, want served by XServed and ranked last", g)
+	}
+	if g := gaps[0]; g.resource != "x.googleapis.com/Thing" || g.terraform != "google_x_thing google_x_thing_two" || g.tested != "no" || g.doubt || g.elsewhere != "" {
+		t.Errorf("first gap = %+v", g)
+	}
+	if g := gaps[1]; g.resource != "x.googleapis.com/Odd" || !g.doubt {
+		t.Errorf("second gap = %+v, want the mapping flagged", g)
+	}
+}

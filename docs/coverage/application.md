@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 372 | 24523 | 42.4% | 1.7% | 55.9% |
+| Application | 549 | 373 | 24523 | 42.4% | 1.7% | 55.9% |
 
 By service:
 
@@ -35,7 +35,7 @@ By service:
 | application | `sqladmin.googleapis.com` | 6 | 245 | 41.6% | 0.4% | 58.0% |
 | application | `clouddeploy.googleapis.com` | 7 | 240 | 60.4% | 2.5% | 37.1% |
 | application | `storage.googleapis.com` | 10 | 202 | 31.7% | 5.9% | 62.4% |
-| application | `appengine.googleapis.com` | 7 | 169 | 62.1% | 0.0% | 37.9% |
+| application | `appengine.googleapis.com` | 7 | 169 | 63.9% | 0.0% | 36.1% |
 | application | `bigtableadmin.googleapis.com` | 9 | 135 | 30.4% | 0.0% | 69.6% |
 | application | `notebooks.googleapis.com` | 5 | 133 | 91.7% | 0.0% | 8.3% |
 | application | `alloydb.googleapis.com` | 4 | 112 | 56.2% | 0.0% | 43.8% |
@@ -271,8 +271,8 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | Kind | Resource | Attributes official |
 | --- | --- | ---: |
 | AIPlatformArtifact | aiplatform.googleapis.com/MetadataStoreArtifact | 7 |
-| AIPlatformBatchPredictionJob | aiplatform.googleapis.com/LocationBatchPredictionJob | 140 |
 | AIPlatformBatchPredictionJob | aiplatform.googleapis.com/BatchPredictionJob | 140 |
+| AIPlatformBatchPredictionJob | aiplatform.googleapis.com/LocationBatchPredictionJob | 140 |
 | AIPlatformCachedContent | aiplatform.googleapis.com/CachedContent | 149 |
 | AIPlatformContext | aiplatform.googleapis.com/MetadataStoreContext | 6 |
 | AIPlatformCustomJob | aiplatform.googleapis.com/CustomJob | 51 |
@@ -295,6 +295,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | ApigeeNATAddress | apigee.googleapis.com/InstanceNatAddress | 1 |
 | AppEngineAuthorizedCertificate | appengine.googleapis.com/AppAuthorizedCertificate | 3 |
 | AppEngineDomainMapping | appengine.googleapis.com/AppDomainMapping | 2 |
+| AppEngineFirewallRule | appengine.googleapis.com/AppFirewallIngressRule | 3 |
 | AppEngineFlexibleAppVersion | appengine.googleapis.com/AppServiceVersion | 88 |
 | AppEngineStandardAppVersion | appengine.googleapis.com/AppServiceVersion | 42 |
 | ArtifactRegistryAttachment | artifactregistry.googleapis.com/RepositoryAttachment | 6 |
@@ -395,17 +396,17 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | DialogflowCXWebhook | dialogflow.googleapis.com/AgentWebhook | 11 |
 | DialogflowCompanionAgent | dialogflow.googleapis.com/CompanionAgent | 19 |
 | DialogflowConversationDataset | dialogflow.googleapis.com/ConversationDataset | 2 |
-| DialogflowConversationModel | dialogflow.googleapis.com/LocationConversationModel | 6 |
 | DialogflowConversationModel | dialogflow.googleapis.com/ConversationModel | 6 |
+| DialogflowConversationModel | dialogflow.googleapis.com/LocationConversationModel | 6 |
 | DialogflowConversationProfile | dialogflow.googleapis.com/ConversationProfile | 87 |
 | DialogflowEntityType | dialogflow.googleapis.com/AgentEntityType | 5 |
 | DialogflowEnvironment | dialogflow.googleapis.com/AgentEnvironment | 48 |
 | DialogflowFlow | dialogflow.googleapis.com/AgentFlow | 211 |
 | DialogflowGenerator | dialogflow.googleapis.com/AgentGenerator | 2 |
 | DialogflowIntent | dialogflow.googleapis.com/AgentIntent | 4 |
+| DialogflowKnowledgeBase | dialogflow.googleapis.com/AgentKnowledgeBase | 3 |
 | DialogflowKnowledgeBase | dialogflow.googleapis.com/KnowledgeBase | 3 |
 | DialogflowKnowledgeBase | dialogflow.googleapis.com/LocationKnowledgeBase | 3 |
-| DialogflowKnowledgeBase | dialogflow.googleapis.com/AgentKnowledgeBase | 3 |
 | DialogflowPage | dialogflow.googleapis.com/AgentFlowPage | 373 |
 | DialogflowPlaybook | dialogflow.googleapis.com/AgentPlaybook | 135 |
 | DialogflowSecuritySettings | dialogflow.googleapis.com/SecuritySetting | 15 |
@@ -414,24 +415,24 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | DialogflowTransitionRouteGroup | dialogflow.googleapis.com/AgentTransitionRouteGroup | 60 |
 | DialogflowWebhook | dialogflow.googleapis.com/AgentWebhook | 33 |
 | DiscoveryEngineControl | discoveryengine.googleapis.com/CollectionDataStoreControl | 29 |
-| DiscoveryEngineControl | discoveryengine.googleapis.com/DataStoreControl | 29 |
 | DiscoveryEngineControl | discoveryengine.googleapis.com/CollectionEngineControl | 29 |
-| DiscoveryEngineConversation | discoveryengine.googleapis.com/DataStoreConversation | 19 |
+| DiscoveryEngineControl | discoveryengine.googleapis.com/DataStoreControl | 29 |
 | DiscoveryEngineConversation | discoveryengine.googleapis.com/CollectionDataStoreConversation | 19 |
 | DiscoveryEngineConversation | discoveryengine.googleapis.com/CollectionEngineConversation | 19 |
-| DiscoveryEngineDataStore | discoveryengine.googleapis.com/DataStore | 8 |
+| DiscoveryEngineConversation | discoveryengine.googleapis.com/DataStoreConversation | 19 |
 | DiscoveryEngineDataStore | discoveryengine.googleapis.com/CollectionDataStore | 8 |
+| DiscoveryEngineDataStore | discoveryengine.googleapis.com/DataStore | 8 |
 | DiscoveryEngineDataStoreTargetSite | discoveryengine.googleapis.com/DataStoreSiteSearchEngineTargetSite | 3 |
 | DiscoveryEngineEngine | discoveryengine.googleapis.com/CollectionEngine | 15 |
 | DiscoveryEngineIdentityMappingStore | discoveryengine.googleapis.com/IdentityMappingStore | 2 |
 | DiscoveryEngineLicenseConfig | discoveryengine.googleapis.com/LicenseConfig | 12 |
 | DiscoveryEngineSchema | discoveryengine.googleapis.com/DataStoreSchema | 2 |
 | DiscoveryEngineServingConfig | discoveryengine.googleapis.com/CollectionDataStoreServingConfig | 40 |
-| DiscoveryEngineServingConfig | discoveryengine.googleapis.com/DataStoreServingConfig | 40 |
 | DiscoveryEngineServingConfig | discoveryengine.googleapis.com/CollectionEngineServingConfig | 40 |
+| DiscoveryEngineServingConfig | discoveryengine.googleapis.com/DataStoreServingConfig | 40 |
 | DiscoveryEngineSession | discoveryengine.googleapis.com/CollectionDataStoreSession | 8 |
-| DiscoveryEngineSession | discoveryengine.googleapis.com/DataStoreSession | 8 |
 | DiscoveryEngineSession | discoveryengine.googleapis.com/CollectionEngineSession | 8 |
+| DiscoveryEngineSession | discoveryengine.googleapis.com/DataStoreSession | 8 |
 | DiscoveryEngineSitemap | discoveryengine.googleapis.com/DataStoreSiteSearchEngineSitemap | 1 |
 | EventarcChannel | eventarc.googleapis.com/Channel | 2 |
 | EventarcChannelConnection | eventarc.googleapis.com/ChannelConnection | 3 |
@@ -636,7 +637,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `appengine.googleapis.com/App` | - | - | 17 | 0 | 0 | 17 | - |
 | application | `appengine.googleapis.com/AppAuthorizedCertificate` | AppEngineAuthorizedCertificate (alpha) | - | 7 | 3 | 0 | 4 | - |
 | application | `appengine.googleapis.com/AppDomainMapping` | AppEngineDomainMapping (alpha) | - | 3 | 2 | 0 | 1 | - |
-| application | `appengine.googleapis.com/AppFirewallIngressRule` | - | - | 4 | 0 | 0 | 4 | - |
+| application | `appengine.googleapis.com/AppFirewallIngressRule` | AppEngineFirewallRule (alpha) | - | 4 | 3 | 0 | 1 | - |
 | application | `appengine.googleapis.com/AppServiceVersion` | AppEngineFlexibleAppVersion (alpha), AppEngineStandardAppVersion (alpha) | - | 128 | 100 | 0 | 28 | - |
 | application | `appengine.googleapis.com/ApplicationAuthorizedCertificate` | - | - | 7 | 0 | 0 | 7 | - |
 | application | `appengine.googleapis.com/ApplicationDomainMapping` | - | - | 3 | 0 | 0 | 3 | - |

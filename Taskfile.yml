@@ -204,9 +204,10 @@ tasks:
   # our patches, generated files are current, code is formatted and vetted,
   # it builds, and the tests pass.
   check:
-    desc: Pin, generated files current, gofmt, vet, SPDX lines, shell syntax (bash -n), build, tests against the fake cloud.
+    desc: Pin, generated files current, gofmt, vet, SPDX lines, shell syntax (bash -n), coverage outputs current, build, tests against the fake cloud.
     cmds:
       - task: check:static
+      - task: coverage:check
       - task: build
       - task: test-mock
 
