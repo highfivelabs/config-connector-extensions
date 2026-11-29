@@ -2,19 +2,16 @@ rank,service,resource,tier,category,terraform,upjet_kind,upjet_tested,external_n
 1,run.googleapis.com,run.googleapis.com/Domainmapping,2,application,google_cloud_run_domain_mapping,cloudrun.gcp.upbound.io/DomainMapping,yes,provider,2,2,1,,,false
 2,run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,2,application,google_cloud_run_domain_mapping,cloudrun.gcp.upbound.io/DomainMapping,yes,provider,2,2,1,,,false
 3,storage.googleapis.com,storage.googleapis.com/ObjectAccessControl,2,application,google_storage_object_access_control,storage.gcp.upbound.io/ObjectAccessControl,yes,provider,2,2,1,Needs permissions for provide access to ACL,,false
-4,apigee.googleapis.com,apigee.googleapis.com/EnvironmentKeystore,2,application,google_apigee_env_keystore,apigee.gcp.upbound.io/EnvKeystore,yes,template,1,1,1,,,false
-5,apigee.googleapis.com,apigee.googleapis.com/EnvironmentReference,2,application,google_apigee_env_references,apigee.gcp.upbound.io/EnvReferences,yes,template,1,1,1,,,false
-6,apigee.googleapis.com,apigee.googleapis.com/EnvironmentTargetserver,2,application,google_apigee_target_server,apigee.gcp.upbound.io/TargetServer,yes,template,1,1,1,,,false
-7,appengine.googleapis.com,appengine.googleapis.com/App,2,application,google_app_engine_application_url_dispatch_rules,appengine.gcp.upbound.io/ApplicationURLDispatchRules,yes,template,1,1,1,The default service (StandardAppVersion) cannot be deleted.,,false
-8,dialogflow.googleapis.com,dialogflow.googleapis.com/AgentFlowVersion,2,application,google_dialogflow_cx_version,dialogflowcx.gcp.upbound.io/Version,yes,provider,1,1,1,,,false
-9,firebaserules.googleapis.com,firebaserules.googleapis.com/Release,3,other,google_firebaserules_release,firebaserules.gcp.upbound.io/Release,yes,template,1,0,1,,,false
-10,firebaserules.googleapis.com,firebaserules.googleapis.com/Ruleset,3,other,google_firebaserules_ruleset,firebaserules.gcp.upbound.io/Ruleset,yes,provider,0,0,1,,,false
-11,managedidentities.googleapis.com,managedidentities.googleapis.com/Domain,3,other,google_active_directory_domain,activedirectory.gcp.upbound.io/Domain,yes,provider,0,0,1,,,false
-12,dlp.googleapis.com,dlp.googleapis.com/OrganizationLocationJobTrigger,2,application,google_data_loss_prevention_job_trigger,datalossprevention.gcp.upbound.io/JobTrigger,yes,provider,2,2,1,The resource requires a real Project ID,DLPJobTrigger,false
-13,aiplatform.googleapis.com,aiplatform.googleapis.com/LocationDataset,2,application,google_vertex_ai_dataset,vertexai.gcp.upbound.io/Dataset,yes,provider,0,0,1,,VertexAIDataset,false
-14,dataflow.googleapis.com,dataflow.googleapis.com/LocationJob,2,application,google_dataflow_job,dataflow.gcp.upbound.io/Job,yes,provider,0,0,1,This example resource needs an input file stored in a bucket,DataflowJob,false
-15,appengine.googleapis.com,appengine.googleapis.com/ApplicationDomainMapping,2,application,google_app_engine_domain_mapping,,no,template,0,0,0,,AppEngineDomainMapping,false
-16,dialogflow.googleapis.com,dialogflow.googleapis.com/AgentEnvironmentSessionEntityType,2,application,google_dialogflow_entity_type,,no,provider,0,0,0,,DialogflowCXEntityType DialogflowEntityType,false
-17,dialogflow.googleapis.com,dialogflow.googleapis.com/AgentSessionEntityType,2,application,google_dialogflow_entity_type,,no,provider,0,0,0,,DialogflowCXEntityType DialogflowEntityType,false
-18,containeranalysis.googleapis.com,containeranalysis.googleapis.com/LocationNote,3,other,google_container_analysis_note,containeranalysis.gcp.upbound.io/Note,yes,template,0,0,1,,ContainerAnalysisNote GrafeasNote,false
-19,aiplatform.googleapis.com,aiplatform.googleapis.com/FeatureGroupFeature,2,application,google_vertex_ai_featurestore_entitytype_feature,,no,provider,0,0,0,,VertexAIFeaturestoreEntityTypeFeature,true
+4,appengine.googleapis.com,appengine.googleapis.com/App,2,application,google_app_engine_application_url_dispatch_rules,appengine.gcp.upbound.io/ApplicationURLDispatchRules,yes,template,1,1,1,The default service (StandardAppVersion) cannot be deleted.,,false
+5,dialogflow.googleapis.com,dialogflow.googleapis.com/AgentFlowVersion,2,application,google_dialogflow_cx_version,dialogflowcx.gcp.upbound.io/Version,yes,provider,1,1,1,,,false
+6,firebaserules.googleapis.com,firebaserules.googleapis.com/Release,3,other,google_firebaserules_release,firebaserules.gcp.upbound.io/Release,yes,template,1,0,1,,,false
+7,firebaserules.googleapis.com,firebaserules.googleapis.com/Ruleset,3,other,google_firebaserules_ruleset,firebaserules.gcp.upbound.io/Ruleset,yes,provider,0,0,1,,,false
+8,managedidentities.googleapis.com,managedidentities.googleapis.com/Domain,3,other,google_active_directory_domain,activedirectory.gcp.upbound.io/Domain,yes,provider,0,0,1,,,false
+9,dlp.googleapis.com,dlp.googleapis.com/OrganizationLocationJobTrigger,2,application,google_data_loss_prevention_job_trigger,datalossprevention.gcp.upbound.io/JobTrigger,yes,provider,2,2,1,The resource requires a real Project ID,DLPJobTrigger,false
+10,aiplatform.googleapis.com,aiplatform.googleapis.com/LocationDataset,2,application,google_vertex_ai_dataset,vertexai.gcp.upbound.io/Dataset,yes,provider,0,0,1,,VertexAIDataset,false
+11,dataflow.googleapis.com,dataflow.googleapis.com/LocationJob,2,application,google_dataflow_job,dataflow.gcp.upbound.io/Job,yes,provider,0,0,1,This example resource needs an input file stored in a bucket,DataflowJob,false
+12,appengine.googleapis.com,appengine.googleapis.com/ApplicationDomainMapping,2,application,google_app_engine_domain_mapping,,no,template,0,0,0,,AppEngineDomainMapping,false
+13,dialogflow.googleapis.com,dialogflow.googleapis.com/AgentEnvironmentSessionEntityType,2,application,google_dialogflow_entity_type,,no,provider,0,0,0,,DialogflowCXEntityType DialogflowEntityType,false
+14,dialogflow.googleapis.com,dialogflow.googleapis.com/AgentSessionEntityType,2,application,google_dialogflow_entity_type,,no,provider,0,0,0,,DialogflowCXEntityType DialogflowEntityType,false
+15,containeranalysis.googleapis.com,containeranalysis.googleapis.com/LocationNote,3,other,google_container_analysis_note,containeranalysis.gcp.upbound.io/Note,yes,template,0,0,1,,ContainerAnalysisNote GrafeasNote,false
+16,aiplatform.googleapis.com,aiplatform.googleapis.com/FeatureGroupFeature,2,application,google_vertex_ai_featurestore_entitytype_feature,,no,provider,0,0,0,,VertexAIFeaturestoreEntityTypeFeature,true
