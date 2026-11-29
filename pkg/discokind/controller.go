@@ -635,7 +635,7 @@ func (a *adapter) createAssigned(ctx context.Context, op *directbase.CreateOpera
 		// Record the name now, so the next reconcile reads this resource
 		// rather than making another.
 		if serr := op.UpdateStatus(ctx, a.status(created), nil); serr != nil {
-			return fmt.Errorf("reading %s %s after create: %w; and %v", a.kind.GVK.Kind, a.name, err, serr)
+			return fmt.Errorf("reading %s %s after create: %w; and %w", a.kind.GVK.Kind, a.name, err, serr)
 		}
 		return fmt.Errorf("reading %s %s after create: %w", a.kind.GVK.Kind, a.name, err)
 	}
