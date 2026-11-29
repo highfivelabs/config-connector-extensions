@@ -52,12 +52,79 @@ restructures, which count as uncovered.
   resource in the denominator to count it against (see below). Reported
   separately, never in the percentages.
 
-Percentages are shares of `attributes_total`, to one decimal.
-`attributes_official` counts every attribute official covers, including the
+Percentages are shares of `attributes_distinct_total` (below), to one decimal.
+The per-path figures (`attributes_total` and the columns after it) are kept
+beside them. `attributes_official` counts every attribute official covers, including the
 ones ours also covers; `attributes_ours_beyond` counts only the ones official
 does not; `attributes_uncovered` is the rest, so the three add up to
-`attributes_total`. A resource is counted official when an official kind maps
+`attributes_total`; the `attributes_distinct_*` columns add up the same way.
+A resource is counted official when an official kind maps
 to it, and "ours beyond" in `services.csv` when only our kinds do.
+
+## Distinct attributes
+
+Since 2026-11-29 (HFL-918) the README tables, the bars and the rollup tables of
+the reports count each field **once**, not once per path (an item's "Measured" in `foundation.md` and `application.md` is still per path). `attributes.csv` still
+has one row per path; two columns say how the row is counted:
+
+- **`identity`**: the schema that declares the field and its path inside it,
+  `v1:NodeConfig.machineType` (the Discovery document version and `$ref`), or
+  `google.cloud.edgecontainer.v1.Cluster.name` (the proto message). GKE's
+  `NodeConfig` is `Cluster.nodeConfig`, `Cluster.nodePools[].config` and
+  `NodePool.config`: three paths, one identity, so one attribute. A small
+  schema, one with at most three leaves wherever it is used (a `Duration`, a
+  `Date`, a reference), is a value, not a record: its fields count at each
+  place it is used, under the schema around it, so two timeouts stay two
+  attributes.
+- **`counted`**: `true` on the one row per identity and service that is
+  counted. It is the row in the resource where the field sits at the fewest
+  path segments (then the first resource by ID). A path inside an **embedded
+  child collection** never counts: an array or map whose items are the body of
+  another resource of the service (`Cluster.nodePools[]` is a `NodePool`, the
+  body of `ClusterNodePool`), so the field counts under the child, not also
+  under the parent. `resources.csv` notes these as
+  `embedded-child=<resource>:<paths>`.
+
+An identity is **official** when an official kind covers it at any of its
+paths, else **ours beyond official** when one of ours does, else
+**uncovered**. `services.csv`, `tiers.csv` and `categories.csv` have the
+distinct figures in `attributes_distinct_*` and `pct_distinct_*` columns,
+`resources.csv` in `attributes_distinct_*`; the per-path columns before them
+are unchanged. Resource counts do not change.
+
+Before and after, at the pins above (2026-11-29):
+
+| | Resources (official / ours beyond) | Attributes | Official | Ours beyond | Uncovered |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Per path (before) | 1244 (786 / 51) | 43589 | 37.9% | 2.5% | 59.6% |
+| Distinct (after) | 1244 (786 / 51) | 20721 | 46.2% | 2.7% | 51.1% |
+
+The services that move most, by attributes (per path → distinct; uncovered):
+
+| Service | Attributes | Official | Uncovered |
+| --- | --- | --- | --- |
+| `aiplatform.googleapis.com` | 5625 → 1358 | 22.5% → 51.5% | 77.5% → 48.5% |
+| `dlp.googleapis.com` | 3138 → 372 | 59.7% → 68.0% | 40.3% → 32.0% |
+| `compute.googleapis.com` | 3437 → 1499 | 53.1% → 64.0% | 37.9% → 22.9% |
+| `integrations.googleapis.com` | 2353 → 419 | 0.0% → 0.0% | 100.0% → 100.0% |
+| `dialogflow.googleapis.com` | 2455 → 583 | 44.8% → 46.3% | 55.2% → 53.7% |
+| `monitoring.googleapis.com` | 2082 → 395 | 45.7% → 54.4% | 54.3% → 45.6% |
+| `dataproc.googleapis.com` | 1093 → 291 | 47.5% → 75.9% | 52.5% → 24.1% |
+| `container.googleapis.com` | 928 → 440 | 43.3% → 49.3% | 56.7% → 50.7% (526 → 223 attributes) |
+| `dns.googleapis.com` | 258 → 80 | 30.6% → 60.0% | 65.9% → 28.8% |
+
+Limits of the rule:
+
+- **One type, two meanings.** A record type used for two different settings
+  counts once: GKE's `EvictionSignals` is both `evictionSoft` and
+  `evictionHard`. A kind that maps one nearly always maps the other, so the
+  error is small, but the distinct count is a floor.
+- **Covered anywhere is covered.** A field a kind covers at one of its paths
+  counts covered even where another path of it is not (a cluster's default
+  node config versus a node pool's).
+- **The three-leaf line is a judgement.** It keeps values (`Duration`,
+  `Date`, `Money`, references) per use and dedupes records; a small record is
+  counted per use.
 
 ## Pinned sources
 
@@ -338,8 +405,9 @@ coverage is real but not measured here.
   honours it.** Nothing here runs a reconcile.
 - **The denominator is a count of leaves.** A service with a few huge messages
   (`dlp`, `aiplatform`, `dialogflow`) is weighted by them, and the same message
-  reached from two places counts twice. Percentages by resource or by kind
-  would read differently.
+  reached from two places counts once (see "Distinct attributes"; the per-path
+  columns count it twice). Percentages by resource or by kind would read
+  differently.
 - **Official kinds that map to no resource** are listed under "Statistics".
   About half are not creates (associations, rules, policies, IAM members, which
   the API changes with `add...`, `set...` or `patch`); the rest are gRPC-only
