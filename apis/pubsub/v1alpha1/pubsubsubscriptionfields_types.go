@@ -113,6 +113,7 @@ type BigtableConfig struct {
 // BigQueryConfigFields are fields of a BigQuery export that Config
 // Connector's PubSubSubscription has no field for.
 // +kcc:proto=google.pubsub.v1.BigQueryConfig
+// +kubebuilder:validation:XValidation:rule="has(self.serviceAccountEmail) || has(self.useTableSchema)",message="set at least one of serviceAccountEmail and useTableSchema"
 type BigQueryConfigFields struct {
 	// Optional. The service account to use to write to BigQuery. The
 	// subscription creator or updater that specifies this field must have
@@ -120,9 +121,17 @@ type BigQueryConfigFields struct {
 	// specified, the Pub/Sub [service
 	// agent](https://cloud.google.com/iam/docs/service-agents),
 	// service-{project_number}@gcp-sa-pubsub.iam.gserviceaccount.com, is used.
-	// +required
+	// +optional
 	// +kcc:proto:field=google.pubsub.v1.BigQueryConfig.service_account_email
-	ServiceAccountEmail *string `json:"serviceAccountEmail"`
+	ServiceAccountEmail *string `json:"serviceAccountEmail,omitempty"`
+
+	// Optional. When true, use the BigQuery table's schema as the columns to
+	// write to in BigQuery. It cannot go with the export's useTopicSchema
+	// (Config Connector's spec.bigqueryConfig.useTopicSchema), which the API
+	// refuses together with it.
+	// +optional
+	// +kcc:proto:field=google.pubsub.v1.BigQueryConfig.use_table_schema
+	UseTableSchema *bool `json:"useTableSchema,omitempty"`
 }
 
 // CloudStorageConfigFields are fields of a Cloud Storage export that

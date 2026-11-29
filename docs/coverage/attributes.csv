@@ -38822,7 +38822,7 @@ pubsub.googleapis.com,pubsub.googleapis.com/Subscription,ackDeadlineSeconds,inte
 pubsub.googleapis.com,pubsub.googleapis.com/Subscription,bigqueryConfig.dropUnknownFields,boolean,false,official,spec.bigqueryConfig.dropUnknownFields,
 pubsub.googleapis.com,pubsub.googleapis.com/Subscription,bigqueryConfig.serviceAccountEmail,string,false,ours,,spec.bigqueryConfig.serviceAccountEmail
 pubsub.googleapis.com,pubsub.googleapis.com/Subscription,bigqueryConfig.table,string,false,official,spec.bigqueryConfig.tableRef,
-pubsub.googleapis.com,pubsub.googleapis.com/Subscription,bigqueryConfig.useTableSchema,boolean,false,none,,
+pubsub.googleapis.com,pubsub.googleapis.com/Subscription,bigqueryConfig.useTableSchema,boolean,false,ours,,spec.bigqueryConfig.useTableSchema
 pubsub.googleapis.com,pubsub.googleapis.com/Subscription,bigqueryConfig.useTopicSchema,boolean,false,official,spec.bigqueryConfig.useTopicSchema,
 pubsub.googleapis.com,pubsub.googleapis.com/Subscription,bigqueryConfig.writeMetadata,boolean,false,official,spec.bigqueryConfig.writeMetadata,
 pubsub.googleapis.com,pubsub.googleapis.com/Subscription,bigtableConfig.appProfileId,string,false,ours,,spec.bigtableConfig.appProfileId
@@ -38852,9 +38852,9 @@ pubsub.googleapis.com,pubsub.googleapis.com/Subscription,expirationPolicy.ttl,st
 pubsub.googleapis.com,pubsub.googleapis.com/Subscription,filter,string,false,official,spec.filter,
 pubsub.googleapis.com,pubsub.googleapis.com/Subscription,labels{},string,false,official,metadata.labels,
 pubsub.googleapis.com,pubsub.googleapis.com/Subscription,messageRetentionDuration,string,false,official,spec.messageRetentionDuration,
-pubsub.googleapis.com,pubsub.googleapis.com/Subscription,messageTransforms[].aiInference.endpoint,string,true,none,,
-pubsub.googleapis.com,pubsub.googleapis.com/Subscription,messageTransforms[].aiInference.serviceAccountEmail,string,false,none,,
-pubsub.googleapis.com,pubsub.googleapis.com/Subscription,messageTransforms[].aiInference.unstructuredInference.parameters{},any,false,none,,
+pubsub.googleapis.com,pubsub.googleapis.com/Subscription,messageTransforms[].aiInference.endpoint,string,true,ours,,spec.messageTransforms[].aiInference.endpoint
+pubsub.googleapis.com,pubsub.googleapis.com/Subscription,messageTransforms[].aiInference.serviceAccountEmail,string,false,ours,,spec.messageTransforms[].aiInference.serviceAccountEmail
+pubsub.googleapis.com,pubsub.googleapis.com/Subscription,messageTransforms[].aiInference.unstructuredInference.parameters{},any,false,ours,,spec.messageTransforms[].aiInference.unstructuredInference.parameters
 pubsub.googleapis.com,pubsub.googleapis.com/Subscription,messageTransforms[].compression.compressionAlgorithm,string,true,none,,
 pubsub.googleapis.com,pubsub.googleapis.com/Subscription,messageTransforms[].compression.compressionMode,string,true,none,,
 pubsub.googleapis.com,pubsub.googleapis.com/Subscription,messageTransforms[].disabled,boolean,false,ours,,spec.messageTransforms[].disabled
@@ -38905,9 +38905,9 @@ pubsub.googleapis.com,pubsub.googleapis.com/Topic,labels{},string,false,official
 pubsub.googleapis.com,pubsub.googleapis.com/Topic,messageRetentionDuration,string,false,official,spec.messageRetentionDuration,
 pubsub.googleapis.com,pubsub.googleapis.com/Topic,messageStoragePolicy.allowedPersistenceRegions[],string,false,official,spec.messageStoragePolicy.allowedPersistenceRegions[],
 pubsub.googleapis.com,pubsub.googleapis.com/Topic,messageStoragePolicy.enforceInTransit,boolean,false,official,spec.messageStoragePolicy.enforceInTransit,
-pubsub.googleapis.com,pubsub.googleapis.com/Topic,messageTransforms[].aiInference.endpoint,string,true,none,,
-pubsub.googleapis.com,pubsub.googleapis.com/Topic,messageTransforms[].aiInference.serviceAccountEmail,string,false,none,,
-pubsub.googleapis.com,pubsub.googleapis.com/Topic,messageTransforms[].aiInference.unstructuredInference.parameters{},any,false,none,,
+pubsub.googleapis.com,pubsub.googleapis.com/Topic,messageTransforms[].aiInference.endpoint,string,true,ours,,spec.messageTransforms[].aiInference.endpoint
+pubsub.googleapis.com,pubsub.googleapis.com/Topic,messageTransforms[].aiInference.serviceAccountEmail,string,false,ours,,spec.messageTransforms[].aiInference.serviceAccountEmail
+pubsub.googleapis.com,pubsub.googleapis.com/Topic,messageTransforms[].aiInference.unstructuredInference.parameters{},any,false,ours,,spec.messageTransforms[].aiInference.unstructuredInference.parameters
 pubsub.googleapis.com,pubsub.googleapis.com/Topic,messageTransforms[].compression.compressionAlgorithm,string,true,none,,
 pubsub.googleapis.com,pubsub.googleapis.com/Topic,messageTransforms[].compression.compressionMode,string,true,none,,
 pubsub.googleapis.com,pubsub.googleapis.com/Topic,messageTransforms[].disabled,boolean,false,ours,,spec.messageTransforms[].disabled

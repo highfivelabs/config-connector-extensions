@@ -29,6 +29,11 @@ pull_requests:
     read_on: "2026-11-07"
     role: watched
     for: upstream's direct SQLUser; not adequate while databaseRoles is commented out
+  - ref: GoogleCloudPlatform/k8s-config-connector#13712
+    head: 93c7e2edde9b98e268fd8e0d99630cad3090dd2d
+    read_on: "2026-11-29"
+    role: watched
+    for: PubSubSubscription bigqueryConfig.useTableSchema; PubSubSubscriptionFields owns it until a release carries it (retire then)
   - ref: GoogleCloudPlatform/k8s-config-connector#12553
     head: 9611a6de02e08aca9a624affaf59bc104d1cb88f
     read_on: "2026-11-07"

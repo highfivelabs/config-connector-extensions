@@ -6,7 +6,7 @@ apiVersion: pubsub.gcp.hfl.dev/v1alpha1
 
 `pubsub.gcp.hfl.dev/v1alpha1`
 
-**Gap it fills.** a Pub/Sub topic's `ingestionDataSourceSettings` (an import topic: Amazon Kinesis, Cloud Storage, Azure Event Hubs, Amazon MSK or Confluent Cloud, with platform logs) and `messageTransforms` (JavaScript UDFs), which Config Connector's `PubSubTopic` has no field for (application queue item 1, `docs/coverage/application.md`)
+**Gap it fills.** a Pub/Sub topic's `ingestionDataSourceSettings` (an import topic: Amazon Kinesis, Cloud Storage, Azure Event Hubs, Amazon MSK or Confluent Cloud, with platform logs) and `messageTransforms` (JavaScript UDFs and AI inference), which Config Connector's `PubSubTopic` has no field for (application queue item 1, `docs/coverage/application.md`)
 
 **Source.** a field kind written here (decision 37); its field types copied from Config Connector's generated, unreachable Pub/Sub types
 
@@ -85,3 +85,13 @@ One row per run.
 
 | Date | Commit | Mock | Live | Differences seen | Cost-relevant resources made and deleted |
 | --- | --- | --- | --- | --- | --- |
+
+2026-11-29 (HFL-910): a transform's `aiInference` added (a Vertex AI
+endpoint, its service account and unstructured inference parameters,
+from the API; no Config Connector type has it). Each entry takes one of
+`javascriptUdf` and `aiInference` (CRD rule). mockgcp keeps it as sent
+and calls no endpoint; live, the case skips (no endpoint the topic's
+service agent can call in the live-test project). Not built: the
+`compression` transform (mockgcp's protos,
+`cloud.google.com/go/pubsub/v2` v2.5.1, lack it) and `tags` (taken only
+at create).
