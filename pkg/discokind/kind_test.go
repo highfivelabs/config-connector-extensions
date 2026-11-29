@@ -94,6 +94,8 @@ func TestLocationBaseURL(t *testing.T) {
 		"projects/p/locations/eu/cmekConfigs/c":     "https://eu-discoveryengine.googleapis.com/v1/",
 		"projects/p/locations/global/cmekConfigs/c": base,
 		"operations/x": base,
+		// Not a location's name: never part of a host (HFL-909 review).
+		"projects/p/locations/attacker.example?/cmekConfigs/c": base,
 	} {
 		if got := LocationBaseURL(base, name); got != want {
 			t.Errorf("LocationBaseURL(%q) = %q, want %q", name, got, want)
@@ -102,6 +104,31 @@ func TestLocationBaseURL(t *testing.T) {
 	// The fake cloud's own URLs are left alone.
 	if got := LocationBaseURL("http://127.0.0.1:1/v1/", "projects/p/locations/us/x/y"); got != "http://127.0.0.1:1/v1/" {
 		t.Errorf("LocationBaseURL of a non-https base = %q", got)
+	}
+}
+
+// TestRenderRefusesURLParts: a part of the name or the ID cannot end the
+// request's path or move it to another host (HFL-909 review).
+func TestRenderRefusesURLParts(t *testing.T) {
+	k := &Kind{Name: "{parent}/locations/{location}/agents/{agent}/versions/{id}", Parents: []string{"project"}}
+	for _, c := range []struct {
+		loc, agent, id string
+	}{
+		{"attacker.example?", "a", "v"},
+		{"US", "a", "v"},
+		{"us-central1", "a#x", "v"},
+		{"us-central1", "a", "v?x=1"},
+		{"us-central1", "a b", "v"},
+	} {
+		if _, err := k.Render("projects/p", c.id, map[string]string{"location": c.loc, "agent": c.agent}); err == nil {
+			t.Errorf("Render(%+v): no error", c)
+		}
+	}
+	if _, err := k.Render("projects/p?x=1", "v", map[string]string{"location": "us-central1", "agent": "a"}); err == nil {
+		t.Errorf("Render with the parent projects/p?x=1: no error")
+	}
+	if _, err := k.Render("projects/p", "v", map[string]string{"location": "us-central1", "agent": "a.b-c_d"}); err != nil {
+		t.Errorf("Render of plain parts: %v", err)
 	}
 }
 
