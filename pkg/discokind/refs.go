@@ -355,7 +355,11 @@ func resolveRef(ctx context.Context, reader client.Reader, namespace string, r *
 func validateExternal(sources []refSource, ext string) error {
 	for _, s := range sources {
 		if s.upstream != nil {
-			return s.upstream().ValidateExternal(ext)
+			// Set first: some reference types validate their own External,
+			// not the argument (ApigeeEnvironmentRef at the pin).
+			r := s.upstream()
+			r.SetExternal(ext)
+			return r.ValidateExternal(ext)
 		}
 		if k := ByKind(s.gvk.Kind); k != nil && k.GVK == s.gvk {
 			if !k.NameRegexp().MatchString(ext) {
