@@ -1,0 +1,11 @@
+apiVersion: apigee.gcp.hfl.dev/v1alpha1
+kind: ApigeeEnvReference
+metadata:
+  name: ${NAME}
+spec:
+  organization: ${PROJECT}
+  environmentRef:
+    external: organizations/${PROJECT}/environments/${NAME}-env
+  description: made by a config-connector-extensions test
+  resourceType: KeyStore
+  refers: ${NAME}-keystore

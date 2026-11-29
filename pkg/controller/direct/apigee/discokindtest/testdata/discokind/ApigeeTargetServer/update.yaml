@@ -1,0 +1,14 @@
+apiVersion: apigee.gcp.hfl.dev/v1alpha1
+kind: ApigeeTargetServer
+metadata:
+  name: ${NAME}
+spec:
+  organization: ${PROJECT}
+  environment: ${NAME}-env
+  description: changed by a config-connector-extensions test
+  host: backend-2.example.com
+  port: 8443
+  protocol: HTTP
+  isEnabled: false
+  sSLInfo:
+    enabled: true

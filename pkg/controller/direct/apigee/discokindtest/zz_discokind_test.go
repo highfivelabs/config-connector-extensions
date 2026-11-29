@@ -25,3 +25,12 @@ import (
 
 // TestApigeeDnsZone runs testdata/discokind/ApigeeDnsZone/ on the fake cloud, or live.
 func TestApigeeDnsZone(t *testing.T) { kindtest.Run(t, "ApigeeDnsZone") }
+
+// TestApigeeEnvKeystore runs testdata/discokind/ApigeeEnvKeystore/ on the fake cloud, or live.
+func TestApigeeEnvKeystore(t *testing.T) { kindtest.Run(t, "ApigeeEnvKeystore") }
+
+// TestApigeeEnvReference runs testdata/discokind/ApigeeEnvReference/ on the fake cloud, or live.
+func TestApigeeEnvReference(t *testing.T) { kindtest.Run(t, "ApigeeEnvReference") }
+
+// TestApigeeTargetServer runs testdata/discokind/ApigeeTargetServer/ on the fake cloud, or live.
+func TestApigeeTargetServer(t *testing.T) { kindtest.Run(t, "ApigeeTargetServer") }

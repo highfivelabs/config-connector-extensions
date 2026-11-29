@@ -1,0 +1,269 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: apigeetargetservers.apigee.gcp.hfl.dev
+spec:
+  group: apigee.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: ApigeeTargetServer
+    listKind: ApigeeTargetServerList
+    plural: apigeetargetservers
+    shortNames:
+    - hflapigeetargetserver
+    - hflapigeetargetservers
+    singular: apigeetargetserver
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: 'ApigeeTargetServer is a apigee.v1 resource (https://apigee.googleapis.com/v1/organizations/{organization}/environments/{environment}/targetservers/{id}),
+          from its Discovery document apigee.v1 (hack/discokind). Terraform''s google_apigee_target_server.
+          A target server of an Apigee environment: a backend host and port that proxies
+          name in their target endpoints instead of a URL; organization is the Apigee
+          organization''s name and environment the environment''s ID.'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              description:
+                description: Optional. A human-readable description of this TargetServer.
+                type: string
+              environment:
+                description: Immutable. The environment, part of the resource's name
+                  (organizations/{organization}/environments/{environment}/targetservers/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: environment is immutable
+                  rule: self == oldSelf
+              environmentRef:
+                description: 'Immutable. A reference to the ApigeeEnvironment whose
+                  ID is environment, in its place: external (its full name), or the
+                  name (and namespace) of an ApigeeEnvironment object, this repository''s
+                  kind of that name first, then Config Connector''s. Its name must
+                  be the start of this resource''s: the same project and location.
+                  Set environment or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: environmentRef is immutable
+                  rule: self == oldSelf
+              host:
+                description: Required. The host name this target connects to. Value
+                  must be a valid hostname as described by RFC-1123.
+                type: string
+              isEnabled:
+                description: Optional. Enabling/disabling a TargetServer is useful
+                  when TargetServers are used in load balancing configurations, and
+                  one or more TargetServers need to taken out of rotation periodically.
+                  Defaults to true.
+                type: boolean
+              organization:
+                description: Immutable. The organization, part of the resource's name
+                  (organizations/{organization}/environments/{environment}/targetservers/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: organization is immutable
+                  rule: self == oldSelf
+              port:
+                description: Required. The port number this target connects to on
+                  the given host. Value must be between 1 and 65535, inclusive.
+                format: int32
+                type: integer
+              protocol:
+                description: |-
+                  Immutable. The protocol used by this TargetServer.
+
+                  One of PROTOCOL_UNSPECIFIED, HTTP, HTTP2, GRPC_TARGET, GRPC, EXTERNAL_CALLOUT.
+                type: string
+                x-kubernetes-validations:
+                - message: protocol is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              sSLInfo:
+                description: Optional. Specifies TLS configuration info for this TargetServer.
+                  The JSON name is `sSLInfo` for legacy/backwards compatibility reasons
+                  -- Edge originally supported SSL, and the name is still used for
+                  TLS configuration.
+                properties:
+                  ciphers:
+                    description: 'The SSL/TLS cipher suites to be used. For programmable
+                      proxies, it must be one of the cipher suite names listed in:
+                      http://docs.oracle.com/javase/8/docs/technotes/guides/security/StandardNames.html#ciphersuites.
+                      For configurable proxies, it must follow the configuration specified
+                      in: https://commondatastorage.googleapis.com/chromium-boringssl-docs/ssl.h.html#Cipher-suite-configuration.
+                      This setting has no effect for configurable proxies when negotiating
+                      TLS 1.3.'
+                    items:
+                      type: string
+                    type: array
+                  clientAuthEnabled:
+                    description: Optional. Enables two-way TLS.
+                    type: boolean
+                  commonName:
+                    description: The TLS Common Name of the certificate.
+                    properties:
+                      value:
+                        description: The TLS Common Name string of the certificate.
+                        type: string
+                      wildcardMatch:
+                        description: Indicates whether the cert should be matched
+                          against as a wildcard cert.
+                        type: boolean
+                    type: object
+                  enabled:
+                    description: Required. Enables TLS. If false, neither one-way
+                      nor two-way TLS will be enabled.
+                    type: boolean
+                  enforce:
+                    description: TLS is strictly enforced.
+                    type: boolean
+                  ignoreValidationErrors:
+                    description: If true, Edge ignores TLS certificate errors. Valid
+                      when configuring TLS for target servers and target endpoints,
+                      and when configuring virtual hosts that use 2-way TLS. When
+                      used with a target endpoint/target server, if the backend system
+                      uses SNI and returns a cert with a subject Distinguished Name
+                      (DN) that does not match the hostname, there is no way to ignore
+                      the error and the connection fails.
+                    type: boolean
+                  keyAlias:
+                    description: Required if `client_auth_enabled` is true. The resource
+                      ID for the alias containing the private key and cert.
+                    type: string
+                  keyStore:
+                    description: Required if `client_auth_enabled` is true. The resource
+                      ID of the keystore.
+                    type: string
+                  protocols:
+                    description: The TLS versioins to be used.
+                    items:
+                      type: string
+                    type: array
+                  trustStore:
+                    description: The resource ID of the truststore.
+                    type: string
+                required:
+                - enabled
+                type: object
+            required:
+            - host
+            - organization
+            - port
+            type: object
+            x-kubernetes-validations:
+            - message: exactly one of environment and environmentRef is required
+              rule: has(self.environment) != has(self.environmentRef)
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, organizations/{organization}/environments/{environment}/targetservers/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

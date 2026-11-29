@@ -421,6 +421,22 @@ inspection policy skips live (it needs a CA pool). And `ApigeeDnsZone`
 the catalog's `apigee` module: the API cannot patch a zone, so every field
 is immutable; its `organization` is the Apigee organization (a project's
 ID), and it skips live until the live-test project has an Apigee
+organization. Then (2026-11-29, HFL-909, from
+`docs/coverage/upjet-gaps.csv`) an Apigee environment's
+`ApigeeEnvKeystore`, `ApigeeEnvReference` and `ApigeeTargetServer`
+(`v1alpha1`; Terraform's names, decision 18, but for the singular
+`ApigeeEnvReference`, since `google_apigee_env_references` is plural and
+a kind is not). Config Connector has `ApigeeEnvironment` and nothing for
+these on `master` or in an open pull request (read 2026-11-29). Their
+creates do not fit the ID rule: keystores and target servers take the
+ID in a query parameter called `name` (`kinds.yaml` `idParam`), and a
+reference takes the ID itself, not the full name, as the body's `name`,
+with no parameter (`idInBody`; the API and the fake return the ID as
+`name`). References and target servers change by `update` (a PUT); a
+keystore cannot change, and its aliases (the keys and certificates in
+it) are left to the API. `environment` takes a reference to Config
+Connector's `ApigeeEnvironment` (`environmentRef`, Upjet's `env_id`).
+All three skip live until the live-test project has an Apigee
 organization.
 Then (2026-11-13) a collection with no create: `DiscoveryEngineCmekConfig`
 (`v1alpha1`, no Config Connector kind; Terraform's name, decision 18;

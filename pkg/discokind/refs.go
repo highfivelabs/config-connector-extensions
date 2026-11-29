@@ -29,6 +29,7 @@ import (
 	"strings"
 
 	accesscontextmanagerv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/accesscontextmanager/v1beta1"
+	apigeev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/apigee/v1beta1"
 	artifactregistryv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/artifactregistry/v1beta1"
 	certificatemanagerv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/certificatemanager/v1alpha1"
 	certificatemanagerv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/certificatemanager/v1beta1"
@@ -145,6 +146,7 @@ func upstreamRef[T any, P interface {
 // needs no entry.
 var refTargets = map[string]refTarget{
 	"AccessContextManagerAccessLevel": {upstream: upstreamRef[accesscontextmanagerv1beta1.AccessLevelRef]()},
+	"ApigeeEnvironment":               {upstream: upstreamRef[apigeev1beta1.ApigeeEnvironmentRef]()},
 	"ArtifactRegistryRepository":      {upstream: upstreamRef[artifactregistryv1beta1.ArtifactRegistryRepositoryRef]()},
 	"CertificateManagerCertificate":   {upstream: upstreamRef[certificatemanagerv1beta1.CertificateManagerCertificateRef]()},
 	"CertificateManagerTrustConfig":   {upstream: upstreamRef[certificatemanagerv1alpha1.CertificateManagerTrustConfigRef]()},
