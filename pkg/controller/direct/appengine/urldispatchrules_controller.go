@@ -25,6 +25,7 @@ package appengine
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	gcp "cloud.google.com/go/appengine/apiv1"
@@ -66,6 +67,15 @@ func (m *dispatchRulesModel) AdapterForObject(ctx context.Context, op *directbas
 		// Deleting: the application is in status; the Project object may
 		// be gone already.
 		if err := id.FromExternal(prev); err != nil {
+			return nil, err
+		}
+		// An object refused as a second owner may still hold an
+		// externalRef (two made before the application existed): its
+		// delete leaves the owner's rules alone.
+		var notOwner *fieldkind.NotSoleOwnerError
+		if err := fieldkind.CheckSoleOwner(ctx, op.Reader, krm.AppEngineApplicationURLDispatchRulesGVK, obj, prev); errors.As(err, &notOwner) {
+			return fieldkind.Gone{}, nil
+		} else if err != nil {
 			return nil, err
 		}
 	} else {
