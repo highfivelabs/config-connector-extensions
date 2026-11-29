@@ -30,6 +30,12 @@ type resRow struct {
 	offPath map[int]string
 	ourPath map[int]string
 	fromPR  bool
+	// counted holds the attributes this resource counts distinctly (it owns
+	// their identity, distinct.go), with the identity's coverage: official,
+	// ours or none. embedded holds the attributes inside an embedded child
+	// collection, with the child resource.
+	counted  map[int]string
+	embedded map[int]string
 }
 
 type unmappedKind struct {
@@ -254,6 +260,7 @@ func buildModel(repo, kccDir, discDir, protoDir string) (*model, *Overrides, err
 			rr.ourPath = pathsOf(rr.ours)
 		}
 	}
+	countDistinct(m)
 	return m, &ov, nil
 }
 
@@ -315,7 +322,23 @@ type svcSum struct {
 
 type counts struct {
 	resources, resOff, resBeyond  int
-	attrs, off, beyond, uncovered int
+	attrs, off, beyond, uncovered int // per path
+	// per field, distinct (distinct.go): the headline figures
+	dAttrs, dOff, dBeyond, dUncovered int
+}
+
+// distinct is c with the attribute figures replaced by the distinct ones,
+// for the bars and tables that show the headline.
+func (c counts) distinct() counts {
+	c.attrs, c.off, c.beyond, c.uncovered = c.dAttrs, c.dOff, c.dBeyond, c.dUncovered
+	return c
+}
+
+// distinctCols are the distinct columns appended to every rollup CSV.
+var distinctCols = []string{"attributes_distinct_total", "attributes_distinct_official", "attributes_distinct_ours_beyond", "attributes_distinct_uncovered", "pct_distinct_official", "pct_distinct_ours_beyond", "pct_distinct_uncovered"}
+
+func (c counts) distinctRow() []string {
+	return []string{strconv.Itoa(c.dAttrs), strconv.Itoa(c.dOff), strconv.Itoa(c.dBeyond), strconv.Itoa(c.dUncovered), pct(c.dOff, c.dAttrs), pct(c.dBeyond, c.dAttrs), pct(c.dUncovered, c.dAttrs)}
 }
 
 func (c *counts) add(o counts) {
@@ -326,6 +349,10 @@ func (c *counts) add(o counts) {
 	c.off += o.off
 	c.beyond += o.beyond
 	c.uncovered += o.uncovered
+	c.dAttrs += o.dAttrs
+	c.dOff += o.dOff
+	c.dBeyond += o.dBeyond
+	c.dUncovered += o.dUncovered
 }
 
 func (rr *resRow) counts() counts {
@@ -347,6 +374,17 @@ func (rr *resRow) counts() counts {
 			c.beyond++
 		default:
 			c.uncovered++
+		}
+	}
+	for _, by := range rr.counted {
+		c.dAttrs++
+		switch by {
+		case "official":
+			c.dOff++
+		case "ours":
+			c.dBeyond++
+		default:
+			c.dUncovered++
 		}
 	}
 	return c
@@ -397,9 +435,10 @@ func generate(repo, kccDir, discDir, protoDir string, src *Sources) (map[string]
 	files := map[string][]byte{}
 
 	svcHead := []string{"service", "resources_total", "resources_official", "resources_ours_beyond", "attributes_total", "attributes_official", "attributes_ours_beyond", "attributes_uncovered", "pct_official", "pct_ours_beyond", "pct_uncovered"}
+	svcHead = append(svcHead, distinctCols...)
 	svcRows := [][]string{svcHead}
-	resRows := [][]string{{"service", "resource", "attributes_total", "official_kinds", "attributes_official", "ours_kinds", "attributes_ours_beyond", "attributes_uncovered", "ours_from_upstream_pr", "notes"}}
-	attrHead := []string{"service", "resource", "attribute", "type", "required", "covered_by", "official_path", "ours_path"}
+	resRows := [][]string{{"service", "resource", "attributes_total", "official_kinds", "attributes_official", "ours_kinds", "attributes_ours_beyond", "attributes_uncovered", "ours_from_upstream_pr", "notes", "attributes_distinct_total", "attributes_distinct_official", "attributes_distinct_ours_beyond", "attributes_distinct_uncovered"}}
+	attrHead := []string{"service", "resource", "attribute", "type", "required", "covered_by", "official_path", "ours_path", "identity", "counted"}
 	attrBySvc := map[string][][]string{}
 
 	prio, err := loadPriority(repo)
@@ -441,6 +480,15 @@ func generate(repo, kccDir, discDir, protoDir string, src *Sources) (map[string]
 			if rr.r.Truncated > 0 {
 				notes = append(notes, fmt.Sprintf("recursive-cut=%d", rr.r.Truncated))
 			}
+			if len(rr.embedded) > 0 {
+				byChild := map[string]int{}
+				for _, ch := range rr.embedded {
+					byChild[ch]++
+				}
+				for _, ch := range sortedKeys(byChild) {
+					notes = append(notes, fmt.Sprintf("embedded-child=%s:%d", ch, byChild[ch]))
+				}
+			}
 			for _, side := range []struct {
 				name string
 				ms   []*Match
@@ -460,7 +508,7 @@ func generate(repo, kccDir, discDir, protoDir string, src *Sources) (map[string]
 					notes = append(notes, fmt.Sprintf("%s-spec-fields-unmatched=%d/%d", side.name, n, len(mm.CRD.Paths)))
 				}
 			}
-			resRows = append(resRows, []string{h, rr.r.ID(), strconv.Itoa(c.attrs), kindList(rr.off), strconv.Itoa(c.off), kindList(rr.ours), strconv.Itoa(c.beyond), strconv.Itoa(c.uncovered), b2s(rr.fromPR), strings.Join(notes, "; ")})
+			resRows = append(resRows, []string{h, rr.r.ID(), strconv.Itoa(c.attrs), kindList(rr.off), strconv.Itoa(c.off), kindList(rr.ours), strconv.Itoa(c.beyond), strconv.Itoa(c.uncovered), b2s(rr.fromPR), strings.Join(notes, "; "), strconv.Itoa(c.dAttrs), strconv.Itoa(c.dOff), strconv.Itoa(c.dBeyond), strconv.Itoa(c.dUncovered)})
 			for i, a := range rr.r.Attrs {
 				_, o := rr.offPath[i]
 				_, u := rr.ourPath[i]
@@ -473,12 +521,13 @@ func generate(repo, kccDir, discDir, protoDir string, src *Sources) (map[string]
 				case u:
 					by = "ours"
 				}
-				attrBySvc[h] = append(attrBySvc[h], []string{h, rr.r.ID(), a.Path, a.Type, b2s(a.Required), by, rr.offPath[i], rr.ourPath[i]})
+				_, counted := rr.counted[i]
+				attrBySvc[h] = append(attrBySvc[h], []string{h, rr.r.ID(), a.Path, a.Type, b2s(a.Required), by, rr.offPath[i], rr.ourPath[i], a.Ident, b2s(counted)})
 			}
 		}
 		total.add(sc)
 		sums = append(sums, svcSum{h, sc, tierOf(h)})
-		svcRows = append(svcRows, []string{h, strconv.Itoa(sc.resources), strconv.Itoa(sc.resOff), strconv.Itoa(sc.resBeyond), strconv.Itoa(sc.attrs), strconv.Itoa(sc.off), strconv.Itoa(sc.beyond), strconv.Itoa(sc.uncovered), pct(sc.off, sc.attrs), pct(sc.beyond, sc.attrs), pct(sc.uncovered, sc.attrs)})
+		svcRows = append(svcRows, append([]string{h, strconv.Itoa(sc.resources), strconv.Itoa(sc.resOff), strconv.Itoa(sc.resBeyond), strconv.Itoa(sc.attrs), strconv.Itoa(sc.off), strconv.Itoa(sc.beyond), strconv.Itoa(sc.uncovered), pct(sc.off, sc.attrs), pct(sc.beyond, sc.attrs), pct(sc.uncovered, sc.attrs)}, sc.distinctRow()...))
 	}
 	// Our kinds with no API resource to count them against.
 	for _, u := range m.oursUnmap {
@@ -489,7 +538,7 @@ func generate(repo, kccDir, discDir, protoDir string, src *Sources) (map[string]
 		if host == "" {
 			host = u.crd.Service + ".googleapis.com"
 		}
-		resRows = append(resRows, []string{host, host + "/" + u.crd.Kind, "0", "", "0", u.crd.Kind, "0", "0", b2s(prKinds(repo)[u.crd.Kind]), "outside-denominator; " + u.reason})
+		resRows = append(resRows, []string{host, host + "/" + u.crd.Kind, "0", "", "0", u.crd.Kind, "0", "0", b2s(prKinds(repo)[u.crd.Kind]), "outside-denominator; " + u.reason, "0", "0", "0", "0"})
 	}
 	// Order resources.csv and keep services.csv in service order.
 	sortRows(resRows[1:])
@@ -539,12 +588,12 @@ func generate(repo, kccDir, discDir, protoDir string, src *Sources) (map[string]
 
 	// Bars.
 	for _, s := range sums {
-		files["docs/coverage/bars/"+s.host+".svg"] = []byte(barSVG(s.host, s.c, false, svcFig(s.host)))
+		files["docs/coverage/bars/"+s.host+".svg"] = []byte(barSVG(s.host, s.c.distinct(), false, svcFig(s.host)))
 	}
 	_, okAll := tf.all[tfBarProvider]
 	_, okAllO := tf.all[tfOtherProvider]
 	totalFig := fig(tf.all[tfBarProvider], okAll, tf.all[tfOtherProvider], okAllO)
-	files["docs/coverage/bars/_total.svg"] = []byte(barSVG("Google Cloud, all services", total, true, totalFig))
+	files["docs/coverage/bars/_total.svg"] = []byte(barSVG("Google Cloud, all services", total.distinct(), true, totalFig))
 
 	// Tiers: the rollup by how much a service matters (priority.csv).
 	var tierSums [3]counts
@@ -564,27 +613,37 @@ func generate(repo, kccDir, discDir, protoDir string, src *Sources) (map[string]
 	for i := range tierFigs {
 		tierFigs[i] = fig(tierTF[i], true, tierTFO[i], true)
 	}
-	tierRows := [][]string{{"tier", "services", "resources_total", "resources_official", "resources_ours_beyond", "attributes_total", "attributes_official", "attributes_ours_beyond", "attributes_uncovered", "pct_official", "pct_ours_beyond", "pct_uncovered"}}
+	tierRows := [][]string{append([]string{"tier", "services", "resources_total", "resources_official", "resources_ours_beyond", "attributes_total", "attributes_official", "attributes_ours_beyond", "attributes_uncovered", "pct_official", "pct_ours_beyond", "pct_uncovered"}, distinctCols...)}
 	for i, c := range tierSums {
-		tierRows = append(tierRows, []string{strconv.Itoa(i + 1), strconv.Itoa(tierSvcs[i]), strconv.Itoa(c.resources), strconv.Itoa(c.resOff), strconv.Itoa(c.resBeyond), strconv.Itoa(c.attrs), strconv.Itoa(c.off), strconv.Itoa(c.beyond), strconv.Itoa(c.uncovered), pct(c.off, c.attrs), pct(c.beyond, c.attrs), pct(c.uncovered, c.attrs)})
+		tierRows = append(tierRows, append([]string{strconv.Itoa(i + 1), strconv.Itoa(tierSvcs[i]), strconv.Itoa(c.resources), strconv.Itoa(c.resOff), strconv.Itoa(c.resBeyond), strconv.Itoa(c.attrs), strconv.Itoa(c.off), strconv.Itoa(c.beyond), strconv.Itoa(c.uncovered), pct(c.off, c.attrs), pct(c.beyond, c.attrs), pct(c.uncovered, c.attrs)}, c.distinctRow()...))
 	}
 	files["docs/coverage/tiers.csv"] = csvBytes(tierRows)
-	files["docs/coverage/bars/_tiers.svg"] = []byte(rollupSVG("Coverage by tier", tierNames[:], tierSums[:], tierSvcs[:], tierFigs))
+	files["docs/coverage/bars/_tiers.svg"] = []byte(rollupSVG("Coverage by tier", tierNames[:], distinctAll(tierSums[:]), tierSvcs[:], tierFigs))
 
 	// Categories: the same rollup by what a service is for, per resource.
-	catRows := [][]string{{"category", "services", "resources_total", "resources_official", "resources_ours_beyond", "attributes_total", "attributes_official", "attributes_ours_beyond", "attributes_uncovered", "pct_official", "pct_ours_beyond", "pct_uncovered"}}
+	catRows := [][]string{append([]string{"category", "services", "resources_total", "resources_official", "resources_ours_beyond", "attributes_total", "attributes_official", "attributes_ours_beyond", "attributes_uncovered", "pct_official", "pct_ours_beyond", "pct_uncovered"}, distinctCols...)}
 	var catN [4]int
 	for i, c := range catSums {
 		catN[i] = len(catSvcs[i])
-		catRows = append(catRows, []string{categories[i], strconv.Itoa(catN[i]), strconv.Itoa(c.resources), strconv.Itoa(c.resOff), strconv.Itoa(c.resBeyond), strconv.Itoa(c.attrs), strconv.Itoa(c.off), strconv.Itoa(c.beyond), strconv.Itoa(c.uncovered), pct(c.off, c.attrs), pct(c.beyond, c.attrs), pct(c.uncovered, c.attrs)})
+		catRows = append(catRows, append([]string{categories[i], strconv.Itoa(catN[i]), strconv.Itoa(c.resources), strconv.Itoa(c.resOff), strconv.Itoa(c.resBeyond), strconv.Itoa(c.attrs), strconv.Itoa(c.off), strconv.Itoa(c.beyond), strconv.Itoa(c.uncovered), pct(c.off, c.attrs), pct(c.beyond, c.attrs), pct(c.uncovered, c.attrs)}, c.distinctRow()...))
 	}
 	files["docs/coverage/categories.csv"] = csvBytes(catRows)
-	fr, err := foundationReport(m, prio, catSums, svcCat)
+	// The reports' rollup tables show the headline (distinct) figures.
+	var catD [4]counts
+	copy(catD[:], distinctAll(catSums[:]))
+	svcCatD := map[string]map[string]counts{}
+	for k, hs := range svcCat {
+		svcCatD[k] = map[string]counts{}
+		for h, c := range hs {
+			svcCatD[k][h] = c.distinct()
+		}
+	}
+	fr, err := foundationReport(m, prio, catD, svcCatD)
 	if err != nil {
 		return nil, err
 	}
 	files["docs/coverage/foundation.md"] = []byte(fr)
-	ar, err := applicationReport(m, prio, catSums, svcCat)
+	ar, err := applicationReport(m, prio, catD, svcCatD)
 	if err != nil {
 		return nil, err
 	}
@@ -595,7 +654,7 @@ func generate(repo, kccDir, discDir, protoDir string, src *Sources) (map[string]
 		o, okO := tf.cat[tfOtherProvider][k]
 		catFigs[i] = fig(c, ok, o, okO)
 	}
-	files["docs/coverage/bars/_categories.svg"] = []byte(rollupSVG("Coverage by category", categoryNames[:], catSums[:], catN[:], catFigs))
+	files["docs/coverage/bars/_categories.svg"] = []byte(rollupSVG("Coverage by category", categoryNames[:], distinctAll(catSums[:]), catN[:], catFigs))
 
 	// Root README section and the docs README statistics.
 	root, err := os.ReadFile(filepath.Join(repo, "README.md"))
@@ -621,6 +680,14 @@ func generate(repo, kccDir, discDir, protoDir string, src *Sources) (map[string]
 	}
 	files["docs/coverage/README.md"] = nd
 	return files, nil
+}
+
+func distinctAll(cs []counts) []counts {
+	out := make([]counts, len(cs))
+	for i, c := range cs {
+		out[i] = c.distinct()
+	}
+	return out
 }
 
 func hostNamesOf(m *model) map[string]string {

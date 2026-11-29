@@ -185,6 +185,16 @@ func rollupSVG(title string, names []string, cs []counts, svcs []int, tfs []*tfF
 }
 
 func rootSection(sums []svcSum, prio *Priority, tierSums [3]counts, tierSvcs [3]int, catSums [4]counts, catN [4]int, total counts, nServices, nExcluded int, src *Sources, tf *tfData) string {
+	// The headline is the distinct count (distinct.go); the per-path count
+	// is a column beside it.
+	paths := map[string]int{}
+	sums = append([]svcSum(nil), sums...)
+	for i, x := range sums {
+		paths[x.host] = x.c.attrs
+		sums[i].c = x.c.distinct()
+	}
+	pathTotal := total.attrs
+	total = total.distinct()
 	// Tiers 1 and 2 list every service, covered or not (an uncovered
 	// priority service is the point); tier 3 only where something is
 	// covered. Tier first, then covered attributes.
@@ -207,6 +217,7 @@ func rootSection(sums []svcSum, prio *Priority, tierSums [3]counts, tierSvcs [3]
 	var b strings.Builder
 	b.WriteString("## Coverage\n\n")
 	fmt.Fprintf(&b, "How much of Google Cloud's API can be managed as Kubernetes resources, counted in attributes (writable fields of a resource's create request) across %d services and %d resources. ", nServices, total.resources)
+	fmt.Fprintf(&b, "Each field counts once: a message type used in several places (GKE's node config is in the cluster, in its node pools and in the node pool) is counted by the type and field, %d attributes in all, where counting every path gives %d ([how](docs/coverage/README.md#distinct-attributes)). ", total.attrs, pathTotal)
 	b.WriteString("**Official** is what Config Connector's latest release at or before our pin (`UPSTREAM.md`, Nearest release) covers; **ours beyond official** is what only this repository's kinds cover; **uncovered** is in the API and in neither. ")
 	b.WriteString("The counts come from matching CRD fields to API fields by name, so they are estimates: see [docs/coverage](docs/coverage/README.md) for the method, its error and how to regenerate.\n\n")
 	b.WriteString("![All services](docs/coverage/bars/_total.svg)\n\n")
@@ -222,9 +233,9 @@ func rootSection(sums []svcSum, prio *Priority, tierSums [3]counts, tierSvcs [3]
 	row := func(s svcSum) string {
 		tb, okB := tf.service(tfBarProvider, s.host)
 		tg, okG := tf.service(tfOtherProvider, s.host)
-		return fmt.Sprintf("| %d | %s | `%s` | ![%s](docs/coverage/bars/%s.svg) | %s%% | %s%% | %s%% | %s | %s |\n", s.tier, catShort(prio.Cat[s.host]), s.host, s.host, s.host, pct(s.c.off, s.c.attrs), pct(s.c.beyond, s.c.attrs), pct(s.c.uncovered, s.c.attrs), pctCell(tfPct(tb, okB)), pctCell(tfPct(tg, okG)))
+		return fmt.Sprintf("| %d | %s | `%s` | ![%s](docs/coverage/bars/%s.svg) | %s%% | %s%% | %s%% | %d | %d | %s | %s |\n", s.tier, catShort(prio.Cat[s.host]), s.host, s.host, s.host, pct(s.c.off, s.c.attrs), pct(s.c.beyond, s.c.attrs), pct(s.c.uncovered, s.c.attrs), s.c.attrs, paths[s.host], pctCell(tfPct(tb, okB)), pctCell(tfPct(tg, okG)))
 	}
-	head := "| Tier | Category | Service | Coverage | Official | Ours beyond | Uncovered | Terraform `google-beta` | Terraform `google` |\n| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |\n"
+	head := "| Tier | Category | Service | Coverage | Official | Ours beyond | Uncovered | Attributes | Paths | Terraform `google-beta` | Terraform `google` |\n| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n"
 	for t := 1; t <= 3; t++ {
 		var rows []svcSum
 		for _, s := range list {
@@ -260,10 +271,12 @@ func statsSection(m *model, ov *Overrides, total counts, split bool) string {
 	fmt.Fprintf(&b, "| | |\n| --- | --- |\n")
 	fmt.Fprintf(&b, "| Services in the denominator (with at least one resource) | %d |\n", len(m.hosts))
 	fmt.Fprintf(&b, "| Resources (REST resources with an insert or create method) | %d |\n", total.resources)
-	fmt.Fprintf(&b, "| Attributes (writable fields) | %d |\n", total.attrs)
+	fmt.Fprintf(&b, "| Attributes (writable fields), distinct: each field once | %d |\n", total.dAttrs)
+	fmt.Fprintf(&b, "| Attributes, per path (attributes.csv rows) | %d |\n", total.attrs)
 	fmt.Fprintf(&b, "| Resources with an official kind | %d |\n", total.resOff)
 	fmt.Fprintf(&b, "| Resources covered only by our kinds | %d |\n", total.resBeyond)
-	fmt.Fprintf(&b, "| Attributes: official / ours beyond official / uncovered | %d / %d / %d |\n", total.off, total.beyond, total.uncovered)
+	fmt.Fprintf(&b, "| Attributes, distinct: official / ours beyond official / uncovered | %d / %d / %d |\n", total.dOff, total.dBeyond, total.dUncovered)
+	fmt.Fprintf(&b, "| Attributes, per path: official / ours beyond official / uncovered | %d / %d / %d |\n", total.off, total.beyond, total.uncovered)
 	fmt.Fprintf(&b, "| Official kinds (Config Connector CRDs in `*.cnrm.cloud.google.com`) | %d |\n", len(m.offCRDs))
 	fmt.Fprintf(&b, "| Official kinds mapped to at least one resource | %d |\n", m.offMapped)
 	fmt.Fprintf(&b, "| Official kinds **unmapped** | %d |\n", len(m.offUnmap))

@@ -266,8 +266,15 @@ func kindName(k protoreflect.Kind) string {
 }
 
 type protoFlattener struct {
-	res   *APIResource
-	stack []string
+	res     *APIResource
+	stack   []string
+	anchors []identAnchor
+	items   []string
+}
+
+func (f *protoFlattener) attr(p, typ string, req bool) {
+	f.res.Attrs = append(f.res.Attrs, Attr{Path: p, Type: typ, Required: req,
+		Anchors: append([]identAnchor(nil), f.anchors...), Items: append([]string(nil), f.items...)})
 }
 
 func fieldBehaviors(fd protoreflect.FieldDescriptor) (required, outputOnly bool) {
@@ -284,7 +291,11 @@ func fieldBehaviors(fd protoreflect.FieldDescriptor) (required, outputOnly bool)
 
 func (f *protoFlattener) message(md protoreflect.MessageDescriptor, path string, depth int) {
 	f.stack = append(f.stack, string(md.FullName()))
-	defer func() { f.stack = f.stack[:len(f.stack)-1] }()
+	f.anchors = append(f.anchors, identAnchor{string(md.FullName()), path})
+	defer func() {
+		f.stack = f.stack[:len(f.stack)-1]
+		f.anchors = f.anchors[:len(f.anchors)-1]
+	}()
 	fs := md.Fields()
 	type pf struct {
 		name string
@@ -306,9 +317,7 @@ func (f *protoFlattener) message(md protoreflect.MessageDescriptor, path string,
 }
 
 func (f *protoFlattener) field(fd protoreflect.FieldDescriptor, path string, req bool, depth int) {
-	emit := func(p, typ string) {
-		f.res.Attrs = append(f.res.Attrs, Attr{Path: p, Type: typ, Required: req})
-	}
+	emit := func(p, typ string) { f.attr(p, typ, req) }
 	switch {
 	case fd.IsMap():
 		v := fd.MapValue()
@@ -317,7 +326,9 @@ func (f *protoFlattener) field(fd protoreflect.FieldDescriptor, path string, req
 				emit(path+"{}", t)
 				return
 			}
+			f.items = append(f.items, string(v.Message().FullName()))
 			f.nested(v.Message(), path+"{}", req, depth)
+			f.items = f.items[:len(f.items)-1]
 			return
 		}
 		emit(path+"{}", kindName(v.Kind()))
@@ -329,6 +340,10 @@ func (f *protoFlattener) field(fd protoreflect.FieldDescriptor, path string, req
 		if t, ok := wellKnownLeaf[string(fd.Message().FullName())]; ok {
 			emit(p, t)
 			return
+		}
+		if fd.IsList() {
+			f.items = append(f.items, string(fd.Message().FullName()))
+			defer func() { f.items = f.items[:len(f.items)-1] }()
 		}
 		f.nested(fd.Message(), p, req, depth)
 	default:
@@ -344,13 +359,13 @@ func (f *protoFlattener) nested(md protoreflect.MessageDescriptor, path string, 
 	for _, s := range f.stack {
 		if s == string(md.FullName()) {
 			f.res.Truncated++
-			f.res.Attrs = append(f.res.Attrs, Attr{Path: path, Type: "object", Required: req})
+			f.attr(path, "object", req)
 			return
 		}
 	}
 	if depth > 24 {
 		f.res.Truncated++
-		f.res.Attrs = append(f.res.Attrs, Attr{Path: path, Type: "object", Required: req})
+		f.attr(path, "object", req)
 		return
 	}
 	f.message(md, path, depth)
@@ -435,6 +450,7 @@ func buildProtoResources(host string, docs []*protoDoc) []*APIResource {
 			r.Names = append(r.Names, norm(strings.Join(words[i:], "")))
 		}
 		// (the full name first, then its trailing words)
+		r.Body = string(body.Message().FullName())
 		pf := &protoFlattener{res: r}
 		pf.message(body.Message(), "", 0)
 		out = append(out, r)
