@@ -56,6 +56,17 @@ type Attr struct {
 	Type     string
 	Required bool
 	key      string // normalized path, for matching
+	// Ident is the field's identity (distinct.go): the schema (Discovery
+	// $ref, or proto message) that declares it, and its path inside that
+	// schema, "v1:NodeConfig.machineType". A message type used in several
+	// places gives every place the same identity, so the field counts once.
+	Ident string
+	// Anchors are the schemas entered along the path, outermost first, with
+	// the path at which each was entered; Ident is resolved from them.
+	Anchors []identAnchor
+	// Items are the schemas of the array and map items along the path,
+	// outermost first: Cluster.nodePools[] gives "v1:NodePool".
+	Items []string
 }
 
 // APIResource is one creatable resource of a service.
@@ -68,6 +79,7 @@ type APIResource struct {
 	Attrs     []Attr
 	Wrapper   string // request wrapper schema stripped, if any
 	Truncated int    // leaves cut by the depth guard
+	Body      string // the schema of the resource body, as in Attr.Ident
 }
 
 func (r *APIResource) ID() string { return r.Service + "/" + r.Name }
@@ -359,6 +371,32 @@ type flattener struct {
 	doc   *dDoc
 	res   *APIResource
 	stack []string
+	// anchors are the schemas entered along the current path, with the path
+	// at which each was entered; the innermost one declares a leaf.
+	anchors []identAnchor
+	items   []string
+}
+
+type identAnchor struct{ ref, base string }
+
+// identOf is the identity of the leaf at path: the innermost schema entered
+// strictly above it, and the rest of the path.
+func identOf(anchors []identAnchor, path string) string {
+	for i := len(anchors) - 1; i >= 0; i-- {
+		a := anchors[i]
+		if len(path) <= len(a.base) || !strings.HasPrefix(path, a.base) {
+			continue
+		}
+		rel := path[len(a.base):]
+		if strings.HasPrefix(rel, ".") {
+			return a.ref + rel
+		}
+		if a.base == "" {
+			return a.ref + "." + rel
+		}
+		return a.ref + rel // the schema is itself an array or a map
+	}
+	return "" // no schema: countDistinct falls back to the resource and path
 }
 
 var outputOnly = regexp.MustCompile(`(?i)^\s*(?:[A-Za-z ,]{0,30}\.\s*)?(?:\[?output[ -]only\]?|read[- ]only)\b`)
@@ -384,6 +422,9 @@ func (f *flattener) run(ref, last string) {
 		return
 	}
 	f.stack = []string{ref}
+	q := f.doc.Version + ":"
+	f.anchors = []identAnchor{{q + ref, ""}}
+	f.res.Body = q + ref
 	// A request wrapper (CreateInstanceRequest{instanceId, instance}):
 	// the resource body is its one message-typed property; paths are
 	// relative to it.
@@ -405,6 +446,7 @@ func (f *flattener) run(ref, last string) {
 		}
 		if main != "" {
 			f.res.Wrapper = ref
+			f.res.Body = q + sc.Properties[main].Ref
 			for _, n := range names {
 				p := sc.Properties[n]
 				if isOutputOnly(p) {
@@ -466,7 +508,8 @@ func (f *flattener) emit(path, typ string, desc string) {
 	if path == "" {
 		return
 	}
-	f.res.Attrs = append(f.res.Attrs, Attr{Path: path, Type: typ, Required: requiredDesc.MatchString(desc)})
+	f.res.Attrs = append(f.res.Attrs, Attr{Path: path, Type: typ, Required: requiredDesc.MatchString(desc),
+		Anchors: append([]identAnchor(nil), f.anchors...), Items: append([]string(nil), f.items...)})
 }
 
 // schema walks a property schema at path, resolving references.
@@ -487,7 +530,11 @@ func (f *flattener) schema(p *dSchema, path string, depth int) {
 			return
 		}
 		f.stack = append(f.stack, p.Ref)
-		defer func() { f.stack = f.stack[:len(f.stack)-1] }()
+		f.anchors = append(f.anchors, identAnchor{f.doc.Version + ":" + p.Ref, path})
+		defer func() {
+			f.stack = f.stack[:len(f.stack)-1]
+			f.anchors = f.anchors[:len(f.anchors)-1]
+		}()
 		cur = def
 	}
 	if depth > 24 {
@@ -498,7 +545,7 @@ func (f *flattener) schema(p *dSchema, path string, depth int) {
 	switch {
 	case cur.Type == "array" && cur.Items != nil:
 		if cur.Items.Ref != "" || len(cur.Items.Properties) > 0 || cur.Items.Type == "array" || cur.Items.AdditionalProperties != nil {
-			f.schema(cur.Items, path+"[]", depth+1)
+			f.item(cur.Items, path+"[]", depth+1)
 		} else {
 			f.emit(path+"[]", orStr(cur.Items.Type), desc)
 		}
@@ -513,13 +560,22 @@ func (f *flattener) schema(p *dSchema, path string, depth int) {
 	case cur.AdditionalProperties != nil:
 		ap := cur.AdditionalProperties
 		if ap.Ref != "" || len(ap.Properties) > 0 || ap.Type == "array" || ap.AdditionalProperties != nil {
-			f.schema(ap, path+"{}", depth+1)
+			f.item(ap, path+"{}", depth+1)
 		} else {
 			f.emit(path+"{}", orStr(ap.Type), desc)
 		}
 	default:
 		f.emit(path, orStr(cur.Type), desc)
 	}
+}
+
+// item walks the item schema of an array or a map, noting its schema.
+func (f *flattener) item(p *dSchema, path string, depth int) {
+	if p.Ref != "" {
+		f.items = append(f.items, f.doc.Version+":"+p.Ref)
+		defer func() { f.items = f.items[:len(f.items)-1] }()
+	}
+	f.schema(p, path, depth)
 }
 
 func orStr(t string) string {
