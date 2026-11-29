@@ -164,6 +164,15 @@ has been released yet; each release moves its entries out of
   (`docs/kinds/MonitoringUptimeCheckConfigFields.md`). Application queue
   row 3, its uptime check half.
 
+- **`StorageBucketFields`** (`storage.gcp.hfl.dev/v1alpha1`, a field kind,
+  in a new version of our storage group): sets `rpo` (turbo replication)
+  and the encryption enforcement configs (Google-managed,
+  customer-managed, customer-supplied) on a bucket Config Connector's
+  `StorageBucket` owns, and only those; the fields of the open upstream
+  pull requests #13713 and #15145 (`docs/kinds/StorageBucketFields.md`).
+  Encryption is refused on a `StorageBucket` with no `kmsKeyRef`, whose
+  Terraform update would clear it. Application queue row 2.
+
 - **`PubSubSubscriptionFields`** (`pubsub.gcp.hfl.dev/v1alpha1`, a field
   kind): sets `messageTransforms` (JavaScript UDFs), `bigtableConfig` (an
   export to a Bigtable table) and fields of the BigQuery and Cloud Storage
