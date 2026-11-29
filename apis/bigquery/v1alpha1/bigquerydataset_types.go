@@ -42,6 +42,8 @@ var BigQueryDatasetGVK = GroupVersion.WithKind("BigQueryDataset")
 // API's default at create).
 // +kcc:spec:proto=google.cloud.bigquery.v2.Dataset
 // +kubebuilder:validation:XValidation:rule="!(has(self.linkedDatasetSource) && has(self.externalDatasetReference))",message="a dataset is linked (linkedDatasetSource) or external (externalDatasetReference), not both"
+// +kubebuilder:validation:XValidation:rule="has(self.externalDatasetReference) == has(oldSelf.externalDatasetReference)",message="externalDatasetReference cannot be added or removed after create"
+// +kubebuilder:validation:XValidation:rule="has(self.linkedDatasetSource) == has(oldSelf.linkedDatasetSource)",message="linkedDatasetSource cannot be added or removed after create"
 type BigQueryDatasetSpec struct {
 	// Immutable. The BigQueryDataset name. If not given, the metadata.name
 	// will be used.
@@ -61,9 +63,11 @@ type BigQueryDatasetSpec struct {
 
 	// An array of objects that define dataset access for one or more
 	// entities. The list is the whole set: an entry taken off it is
-	// removed from the dataset.
+	// removed from the dataset. Leave it out to keep the dataset's own
+	// entries; an empty list is refused.
 	// +optional
 	// +listType=atomic
+	// +kubebuilder:validation:MinItems=1
 	Access []Access `json:"access,omitempty"`
 
 	// Optional. Defines the default collation specification of future

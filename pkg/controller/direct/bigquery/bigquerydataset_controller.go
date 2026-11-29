@@ -174,6 +174,15 @@ func (a *DatasetAdapter) Update(ctx context.Context, updateOp *directbase.Update
 	actual := a.actual
 
 	// Check for immutable fields
+	// A federated or linked dataset is made so; one the spec names as such
+	// but the dataset is not (an existing dataset acquired) is refused, as
+	// a location change is (review C1).
+	if spec.ExternalDatasetReference != nil && actual.ExternalDatasetReference == nil {
+		return fmt.Errorf("BigQueryDataset %s/%s sets externalDatasetReference, but dataset %s is not external; it can only be made so", u.GetNamespace(), u.GetName(), actual.Id)
+	}
+	if spec.LinkedDatasetSource != nil && actual.LinkedDatasetSource == nil {
+		return fmt.Errorf("BigQueryDataset %s/%s sets linkedDatasetSource, but dataset %s is not linked; it can only be made so", u.GetNamespace(), u.GetName(), actual.Id)
+	}
 	if spec.Location != nil && !sameLocation(desired.Location, actual.Location) {
 		return fmt.Errorf("BigQueryDataset %s/%s location cannot be changed, actual: %s, desired: %s", u.GetNamespace(), u.GetName(), actual.Location, desired.Location)
 	}
@@ -223,7 +232,9 @@ func (a *DatasetAdapter) Update(ctx context.Context, updateOp *directbase.Update
 			patch.DefaultRoundingMode = desired.DefaultRoundingMode
 		})
 	}
-	if spec.DefaultEncryptionConfiguration != nil {
+	// An encryption configuration with no key owns nothing: clearing the
+	// dataset's key is not something the spec can ask for (review C2).
+	if spec.DefaultEncryptionConfiguration != nil && kmsKeyName(desired) != "" {
 		diff("defaultEncryptionConfiguration", kmsKeyName(desired), kmsKeyName(actual), func() {
 			patch.DefaultEncryptionConfiguration = desired.DefaultEncryptionConfiguration
 		})

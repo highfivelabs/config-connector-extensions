@@ -43,6 +43,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/types"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	krm "github.com/highfivelabs/config-connector-extensions/apis/bigquery/v1alpha1"
 	"github.com/highfivelabs/config-connector-extensions/pkg/test/mockenv"
@@ -262,6 +263,19 @@ func TestBigQueryDataset(t *testing.T) {
 		err := env.Kube.Update(env.Ctx, o)
 		if err == nil || !strings.Contains(err.Error(), "location is immutable") {
 			t.Errorf("changing the location: err = %v, want location is immutable", err)
+		}
+	})
+
+	t.Run("an external source cannot be added after create, nor access emptied", func(t *testing.T) {
+		o := getObj(t, name)
+		o.Spec.ExternalDatasetReference = &bigqueryv1beta1.ExternalDatasetReference{ExternalSource: mockenv.Ptr("aws-glue://arn:aws:glue:us-east-1:123456789012:database/db"), Connection: mockenv.Ptr("projects/p/locations/aws-us-east-1/connections/c")}
+		if err := env.Kube.Update(env.Ctx, o); err == nil || !strings.Contains(err.Error(), "cannot be added or removed after create") {
+			t.Errorf("adding an external source: err = %v, want refused", err)
+		}
+		// access: [] as kubectl sends it (Go's omitempty would drop it).
+		o = getObj(t, name)
+		if err := env.Kube.Patch(env.Ctx, o, client.RawPatch(types.MergePatchType, []byte(`{"spec":{"access":[]}}`))); err == nil || !strings.Contains(err.Error(), "spec.access") {
+			t.Errorf("emptying access: err = %v, want refused", err)
 		}
 	})
 
