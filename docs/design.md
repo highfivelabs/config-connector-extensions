@@ -432,7 +432,12 @@ mask when the method takes none). Three `kinds.yaml` fields came with it:
 `locationHost` (Discovery Engine serves `us` and `eu` only at
 `https://<location>-discoveryengine.googleapis.com/`, which the Discovery
 document does not say; the fake refuses a location at another host, as the
-API does), `query` (patch's `setDefault` is a spec field sent as a query
+API does; since 2026-11-29, HFL-909, a location that is not a
+location's name, `^[a-z][a-z0-9-]*$`, is refused before any request and
+never becomes part of a host, so a crafted `spec.location` such as
+`attacker.example?` cannot send the manager's credentials elsewhere, and
+every kind's name parts and ID are refused when they hold `?`, `#`, `%`, a
+backslash or a space), `query` (patch's `setDefault` is a spec field sent as a query
 parameter with every write; the API never returns it, so it is never a
 difference) and, in the sweeper's list, the location's host. It skips
 live: it needs the API on and a KMS key the project's Discovery Engine

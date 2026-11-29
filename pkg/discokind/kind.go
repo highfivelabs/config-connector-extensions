@@ -259,7 +259,9 @@ func LocationOf(name string) string {
 // or base itself for global and for a name without a location.
 func LocationBaseURL(base, name string) string {
 	loc := LocationOf(name)
-	if loc == "" || loc == "global" || !strings.HasPrefix(base, "https://") {
+	if loc == "" || loc == "global" || !strings.HasPrefix(base, "https://") || !locationRE.MatchString(loc) {
+		// A location that is not a location's name never becomes part of
+		// a host (Render refuses one first; HFL-909 review).
 		return base
 	}
 	return "https://" + loc + "-" + strings.TrimPrefix(base, "https://")
@@ -330,8 +332,24 @@ func (k *Kind) Render(parent, id string, params map[string]string) (string, erro
 	if len(missing) > 0 {
 		return "", fmt.Errorf("%s: no value for %s in the name %s", k.GVK.Kind, strings.Join(missing, ", "), k.Name)
 	}
+	// A part of the name goes into the request's path (and a location into
+	// its host, LocationBaseURL): it may not end the path or name a host.
+	for p, v := range params {
+		if p == "location" && v != "" && !locationRE.MatchString(v) {
+			return "", fmt.Errorf("%s: location %q is not a location's name (%s)", k.GVK.Kind, v, locationRE)
+		}
+		if strings.ContainsAny(v, "?#%\\ \t\r\n") {
+			return "", fmt.Errorf("%s: %s %q may not hold ?, #, %%, a backslash or a space", k.GVK.Kind, p, v)
+		}
+	}
+	if strings.ContainsAny(id, "?#%\\ \t\r\n") {
+		return "", fmt.Errorf("%s: the ID %q may not hold ?, #, %%, a backslash or a space", k.GVK.Kind, id)
+	}
 	return out, nil
 }
+
+// locationRE is a location's name: us, us-central1, europe-west4-a.
+var locationRE = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
 
 var registered []*Kind
 
