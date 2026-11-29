@@ -1,0 +1,16 @@
+apiVersion: managedidentities.gcp.hfl.dev/v1alpha1
+kind: ActiveDirectoryDomain
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  resourceID: ${NAME}.ad.example.com
+  reservedIpRange: 10.200.0.0/24
+  auditLogsEnabled: false
+  locations:
+  - us-central1
+  authorizedNetworks:
+  - projects/${PROJECT}/global/networks/default
+  labels:
+    made-by: config-connector-extensions-test

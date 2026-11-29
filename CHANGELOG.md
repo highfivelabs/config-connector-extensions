@@ -604,6 +604,11 @@ has been released yet; each release moves its entries out of
   alpha only, so ours are stable equivalents (decision 26). Other resources
   are named by their paths (a TLS inspection policy, a CA pool), not by
   references.
+- **`managedidentities.gcp.hfl.dev/v1alpha1` `ActiveDirectoryDomain`**,
+  generated from Discovery: a Managed Microsoft AD domain
+  (`google_active_directory_domain`; HFL-909). Its ID is the domain's
+  fully qualified name; `admin` and `reservedIpRange` cannot change.
+  Live pending a run that budgets for a domain (about an hour, billed).
 - **`apigee.gcp.hfl.dev/v1alpha1` `ApigeeEnvKeystore`,
   `ApigeeEnvReference` and `ApigeeTargetServer`**, generated from
   Discovery: an Apigee environment's keystores, references and target

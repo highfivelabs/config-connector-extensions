@@ -126,6 +126,7 @@ resources:
 - logging.gcp.hfl.dev_loggingsavedqueries.yaml
 - logging.gcp.hfl.dev_loggingsettings.yaml
 - looker.gcp.hfl.dev_lookerinstances.yaml
+- managedidentities.gcp.hfl.dev_activedirectorydomains.yaml
 - monitoring.gcp.hfl.dev_monitoringalertpolicyfields.yaml
 - monitoring.gcp.hfl.dev_monitoringuptimecheckconfigfields.yaml
 - networkconnectivity.gcp.hfl.dev_networkconnectivityautomateddnsrecords.yaml

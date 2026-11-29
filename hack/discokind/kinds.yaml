@@ -1001,3 +1001,22 @@
     status.accessLevels: {target: AccessContextManagerAccessLevel}
     status.egressPolicies[].egressFrom.sources[].accessLevel: {target: AccessContextManagerAccessLevel}
     status.ingressPolicies[].ingressFrom.sources[].accessLevel: {target: AccessContextManagerAccessLevel}
+
+# Managed Service for Microsoft Active Directory (HFL-909,
+# docs/coverage/upjet-gaps.csv): Config Connector has no kind for it on
+# master or in an open pull request (read 2026-11-29). Terraform's name
+# (decision 18) in the API's group. The create's ID parameter is
+# domainName (idParam).
+
+- kind: ActiveDirectoryDomain
+  group: managedidentities.gcp.hfl.dev
+  version: v1alpha1
+  discovery: managedidentities.v1
+  resource: projects.locations.global.domains
+  parents: [project]
+  terraform: google_active_directory_domain
+  idParam: domainName
+  immutable: [admin, reservedIpRange]
+  refs:
+    authorizedNetworks: {target: ComputeNetwork}
+  note: "A Managed Microsoft AD domain: domain controllers Google runs in the given regions, reachable from the authorized VPC networks; its ID is the domain's fully qualified name (ad.example.com). Making one takes about an hour, and the domain is billed while it exists."

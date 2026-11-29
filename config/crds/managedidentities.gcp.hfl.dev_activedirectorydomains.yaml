@@ -1,0 +1,320 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: activedirectorydomains.managedidentities.gcp.hfl.dev
+spec:
+  group: managedidentities.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: ActiveDirectoryDomain
+    listKind: ActiveDirectoryDomainList
+    plural: activedirectorydomains
+    shortNames:
+    - hflactivedirectorydomain
+    - hflactivedirectorydomains
+    singular: activedirectorydomain
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: 'ActiveDirectoryDomain is a managedidentities.v1 resource (https://managedidentities.googleapis.com/v1/{parent}/locations/global/domains/{id}),
+          from its Discovery document managedidentities.v1 (hack/discokind). Terraform''s
+          google_active_directory_domain. A Managed Microsoft AD domain: domain controllers
+          Google runs in the given regions, reachable from the authorized VPC networks;
+          its ID is the domain''s fully qualified name (ad.example.com). Making one
+          takes about an hour, and the domain is billed while it exists.'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              admin:
+                description: Optional. The name of delegated administrator account
+                  used to perform Active Directory operations. If not specified, `setupadmin`
+                  will be used.
+                type: string
+                x-kubernetes-validations:
+                - message: admin is immutable
+                  rule: self == oldSelf
+              auditLogsEnabled:
+                description: Optional. Configuration for audit logs. True if audit
+                  logs are enabled, else false. Default is audit logs disabled.
+                type: boolean
+              authorizedNetworkRefs:
+                description: 'References to the ComputeNetworks that fill authorizedNetworks,
+                  in its place: external (the value authorizedNetworks takes), or
+                  the name (and namespace) of a ComputeNetwork object, this repository''s
+                  kind of that name first, then Config Connector''s. Set authorizedNetworks
+                  or this, not both.'
+                items:
+                  description: 'ResourceRef is a reference a generated kind''s spec
+                    takes beside a string field the API fills from another resource
+                    (hack/discokind kinds.yaml refs, docs/design.md section 2.4):
+                    Config Connector''s shape, either external, or the name (and namespace)
+                    of an object in the cluster. The controller resolves it to the
+                    string before every write.'
+                  oneOf:
+                  - not:
+                      required:
+                      - external
+                    required:
+                    - name
+                  - not:
+                      anyOf:
+                      - required:
+                        - name
+                      - required:
+                        - namespace
+                    required:
+                    - external
+                  properties:
+                    external:
+                      description: 'The value itself, as the string field beside the
+                        reference takes it: the resource''s name, or for a service
+                        account its email.'
+                      type: string
+                    name:
+                      description: 'The name of an object of the referenced kind:
+                        this repository''s kind of that name first, then Config Connector''s.
+                        The controller takes the value from the object''s status.'
+                      type: string
+                    namespace:
+                      description: The object's namespace; the referencing object's
+                        when unset.
+                      type: string
+                  type: object
+                type: array
+              authorizedNetworks:
+                description: Optional. The full names of the Google Compute Engine
+                  [networks](/compute/docs/networks-and-firewalls#networks) the domain
+                  instance is connected to. Networks can be added using UpdateDomain.
+                  The domain is only available on networks listed in `authorized_networks`.
+                  If CIDR subnets overlap between networks, domain creation will fail.
+                items:
+                  type: string
+                type: array
+              labels:
+                additionalProperties:
+                  type: string
+                description: Optional. Resource labels that can contain user-provided
+                  metadata.
+                type: object
+              locations:
+                description: Required. Locations where domain needs to be provisioned.
+                  The locations can be specified according to https://cloud.google.com/compute/docs/regions-zones,
+                  such as `us-west1` or `us-east4`. Each domain supports up to 4 locations,
+                  separated by commas. Each location will use a /26 block.
+                items:
+                  type: string
+                type: array
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              reservedIpRange:
+                description: Required. The CIDR range of internal addresses that are
+                  reserved for this domain. Reserved networks must be /24 or larger.
+                  Ranges must be unique and non-overlapping with existing subnets
+                  in [Domain].[authorized_networks].
+                type: string
+                x-kubernetes-validations:
+                - message: reservedIpRange is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+            required:
+            - locations
+            - projectRef
+            - reservedIpRange
+            type: object
+            x-kubernetes-validations:
+            - message: set authorizedNetworks or authorizedNetworkRefs, not both
+              rule: '!(has(self.authorizedNetworks) && has(self.authorizedNetworkRefs))'
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/global/domains/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. The time the instance was created.
+                    type: string
+                  fqdn:
+                    description: Output only. The fully-qualified domain name of the
+                      exposed domain used by clients to connect to the service. Similar
+                      to what would be chosen for an Active Directory set up on an
+                      internal network.
+                    type: string
+                  state:
+                    description: Output only. The current state of this domain.
+                    type: string
+                  statusMessage:
+                    description: Output only. Additional information about the current
+                      status of this domain, if available.
+                    type: string
+                  trusts:
+                    description: Output only. The current trusts associated with the
+                      domain.
+                    items:
+                      properties:
+                        createTime:
+                          description: Output only. The time the instance was created.
+                          type: string
+                        lastTrustHeartbeatTime:
+                          description: Output only. The last heartbeat time when the
+                            trust was known to be connected.
+                          type: string
+                        selectiveAuthentication:
+                          description: Optional. The trust authentication type, which
+                            decides whether the trusted side has forest/domain wide
+                            access or selective access to an approved set of resources.
+                          type: boolean
+                        state:
+                          description: Output only. The current state of the trust.
+                          type: string
+                        stateDescription:
+                          description: Output only. Additional information about the
+                            current state of the trust, if available.
+                          type: string
+                        targetDnsIpAddresses:
+                          description: Required. The target DNS server IP addresses
+                            which can resolve the remote domain involved in the trust.
+                          items:
+                            type: string
+                          type: array
+                        targetDomainName:
+                          description: Required. The fully qualified target domain
+                            name which will be in trust with the current domain.
+                          type: string
+                        trustDirection:
+                          description: Required. The trust direction, which decides
+                            if the current domain is trusted, trusting, or both.
+                          type: string
+                        trustHandshakeSecret:
+                          description: Required. The trust secret used for the handshake
+                            with the target domain. This will not be stored.
+                          type: string
+                        trustType:
+                          description: Required. The type of trust represented by
+                            the trust resource.
+                          type: string
+                        updateTime:
+                          description: Output only. The last update time.
+                          type: string
+                      type: object
+                    type: array
+                  updateTime:
+                    description: Output only. The last update time.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
