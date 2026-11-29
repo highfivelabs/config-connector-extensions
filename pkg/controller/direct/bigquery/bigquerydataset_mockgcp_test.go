@@ -28,6 +28,7 @@ package bigquery_test
 // as for the IAMMember test's dataset.
 
 import (
+	"errors"
 	"net/url"
 	"os"
 	"strings"
@@ -53,6 +54,12 @@ var datasetGVK = krm.BigQueryDatasetGVK
 
 func datasetID(name string) string {
 	return strings.ReplaceAll(mockenv.Name(name), "-", "_")
+}
+
+// isNotFound is a 404 from the API.
+func isNotFound(err error) bool {
+	var e *googleapi.Error
+	return errors.As(err, &e) && e.Code == 404
 }
 
 func newDataset(name string) *krm.BigQueryDataset {
@@ -103,7 +110,7 @@ func TestBigQueryDataset(t *testing.T) {
 	t.Cleanup(func() {
 		for _, name := range []string{"reporting", "kept", "federated"} {
 			err := cloud.Datasets.Delete(mockenv.Project, datasetID(name)).DeleteContents(true).Context(env.Ctx).Do()
-			if e, ok := err.(*googleapi.Error); err != nil && !(ok && e.Code == 404) {
+			if err != nil && !isNotFound(err) {
 				t.Errorf("deleting dataset %s: %v", datasetID(name), err)
 			}
 		}
@@ -305,7 +312,7 @@ func TestBigQueryDataset(t *testing.T) {
 		}
 		env.WaitGone(&krm.BigQueryDataset{ObjectMeta: metav1.ObjectMeta{Namespace: namespace, Name: name}})
 		_, err := cloud.Datasets.Get(mockenv.Project, datasetID(name)).Context(env.Ctx).Do()
-		if e, ok := err.(*googleapi.Error); !ok || e.Code != 404 {
+		if !isNotFound(err) {
 			t.Errorf("reading the deleted dataset: got %v, want 404", err)
 		}
 	})

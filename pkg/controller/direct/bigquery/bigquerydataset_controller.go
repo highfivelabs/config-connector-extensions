@@ -107,7 +107,7 @@ func (m *datasetModel) AdapterForObject(ctx context.Context, op *directbase.Adap
 		id:      id,
 		client:  c,
 		desired: obj,
-		labels:  label.NewGCPLabelsFromK8sLabels(u.GetLabels()),
+		labels:  label.GCPLabels(u),
 	}, nil
 }
 
@@ -257,7 +257,7 @@ func (a *DatasetAdapter) Update(ctx context.Context, updateOp *directbase.Update
 			patch.ExternalCatalogDatasetOptions = desired.ExternalCatalogDatasetOptions
 		})
 	}
-	if spec.ResourceTags != nil && !(len(desired.ResourceTags) == 0 && len(actual.ResourceTags) == 0) {
+	if spec.ResourceTags != nil && (len(desired.ResourceTags) != 0 || len(actual.ResourceTags) != 0) {
 		diff("resourceTags", desired.ResourceTags, actual.ResourceTags, func() {
 			// The API replaces the map; an emptied one is sent as {}.
 			patch.ResourceTags = desired.ResourceTags
@@ -278,7 +278,7 @@ func (a *DatasetAdapter) Update(ctx context.Context, updateOp *directbase.Update
 		})
 	}
 	labelRemoved := false
-	if !(len(a.labels) == 0 && len(actual.Labels) == 0) && !maps.Equal(a.labels, actual.Labels) {
+	if (len(a.labels) != 0 || len(actual.Labels) != 0) && !maps.Equal(a.labels, actual.Labels) {
 		report.AddField("labels", actual.Labels, a.labels)
 		changed = true
 		patch.Labels = maps.Clone(a.labels)
