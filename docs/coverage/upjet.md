@@ -20,7 +20,7 @@ Each of our kinds is set against each Terraform resource Upjet serves for the sa
 | --- | ---: |
 | Our kinds with an Upjet resource | 51 |
 | Pairs counted (kind × Terraform resource) / related, not counted | 72 / 12 |
-| `hack/discokind` kinds joined by their `terraform:` / with a `terraform:` | 18 / 66 |
+| `hack/discokind` kinds joined by their `terraform:` / with a `terraform:` | 18 / 69 |
 | Upjet references on counted pairs | 88 |
 | … a reference here too (`*Ref`) | 61 |
 | … a plain string here | 5 |
@@ -203,7 +203,7 @@ Fields Upjet's hand-written examples set (for the kind's own resource) that no f
 
 ## Gaps Upjet has a resource for (ranked)
 
-API resources with an Upjet resource and no kind here, Config Connector's or ours: 16, of which 8 are Upjet gaps: the other 8's Terraform resources are served here through another API resource (`terraform_served_by`; Upjet's join put the resource on a second path too, such as `projects.locations.jobs` beside `projects.jobs`), and they are ranked last. Ranked by tier, then Upjet's tested flag, a hand-written example, and references to kinds served here; a Terraform name that shares no word with the API resource is flagged (`check_mapping`) and ranked after its tier. All are in [`upjet-gaps.csv`](upjet-gaps.csv). A resource leaves the list when a kind here maps to it.
+API resources with an Upjet resource and no kind here, Config Connector's or ours: 13, of which 5 are Upjet gaps: the other 8's Terraform resources are served here through another API resource (`terraform_served_by`; Upjet's join put the resource on a second path too, such as `projects.locations.jobs` beside `projects.jobs`), and they are ranked last. Ranked by tier, then Upjet's tested flag, a hand-written example, and references to kinds served here; a Terraform name that shares no word with the API resource is flagged (`check_mapping`) and ranked after its tier. All are in [`upjet-gaps.csv`](upjet-gaps.csv). A resource leaves the list when a kind here maps to it.
 
 | Rank | Resource | Tier | Category | Terraform | Tested | References (to served) | Hand examples |
 | ---: | --- | ---: | --- | --- | --- | ---: | ---: |
@@ -211,15 +211,12 @@ API resources with an Upjet resource and no kind here, Config Connector's or our
 | 2 | `run.googleapis.com/NamespaceDomainmapping` | 2 | application | `google_cloud_run_domain_mapping` | yes | 2 (2) | 1 |
 | 3 | `storage.googleapis.com/ObjectAccessControl` | 2 | application | `google_storage_object_access_control` | yes | 2 (2) | 1 |
 | 4 | `appengine.googleapis.com/App` | 2 | application | `google_app_engine_application_url_dispatch_rules` | yes | 1 (1) | 1 |
-| 5 | `dialogflow.googleapis.com/AgentFlowVersion` | 2 | application | `google_dialogflow_cx_version` | yes | 1 (1) | 1 |
-| 6 | `firebaserules.googleapis.com/Release` | 3 | other | `google_firebaserules_release` | yes | 1 (0) | 1 |
-| 7 | `firebaserules.googleapis.com/Ruleset` | 3 | other | `google_firebaserules_ruleset` | yes | 0 (0) | 1 |
-| 8 | `managedidentities.googleapis.com/Domain` | 3 | other | `google_active_directory_domain` | yes | 0 (0) | 1 |
-| 9 | `dlp.googleapis.com/OrganizationLocationJobTrigger` | 2 | application | `google_data_loss_prevention_job_trigger`; served by `DLPJobTrigger` | yes | 2 (2) | 1 |
-| 10 | `aiplatform.googleapis.com/LocationDataset` | 2 | application | `google_vertex_ai_dataset`; served by `VertexAIDataset` | yes | 0 (0) | 1 |
-| 11 | `dataflow.googleapis.com/LocationJob` | 2 | application | `google_dataflow_job`; served by `DataflowJob` | yes | 0 (0) | 1 |
-| 12 | `appengine.googleapis.com/ApplicationDomainMapping` | 2 | application | `google_app_engine_domain_mapping`; served by `AppEngineDomainMapping` | no | 0 (0) | 0 |
-| 13 | `dialogflow.googleapis.com/AgentEnvironmentSessionEntityType` | 2 | application | `google_dialogflow_entity_type`; served by `DialogflowCXEntityType`, `DialogflowEntityType` | no | 0 (0) | 0 |
-| 14 | `dialogflow.googleapis.com/AgentSessionEntityType` | 2 | application | `google_dialogflow_entity_type`; served by `DialogflowCXEntityType`, `DialogflowEntityType` | no | 0 (0) | 0 |
-| 15 | `containeranalysis.googleapis.com/LocationNote` | 3 | other | `google_container_analysis_note`; served by `ContainerAnalysisNote`, `GrafeasNote` | yes | 0 (0) | 1 |
-| 16 | `aiplatform.googleapis.com/FeatureGroupFeature` | 2 | application | `google_vertex_ai_featurestore_entitytype_feature` (**check the mapping**); served by `VertexAIFeaturestoreEntityTypeFeature` | no | 0 (0) | 0 |
+| 5 | `managedidentities.googleapis.com/Domain` | 3 | other | `google_active_directory_domain` | yes | 0 (0) | 1 |
+| 6 | `dlp.googleapis.com/OrganizationLocationJobTrigger` | 2 | application | `google_data_loss_prevention_job_trigger`; served by `DLPJobTrigger` | yes | 2 (2) | 1 |
+| 7 | `aiplatform.googleapis.com/LocationDataset` | 2 | application | `google_vertex_ai_dataset`; served by `VertexAIDataset` | yes | 0 (0) | 1 |
+| 8 | `dataflow.googleapis.com/LocationJob` | 2 | application | `google_dataflow_job`; served by `DataflowJob` | yes | 0 (0) | 1 |
+| 9 | `appengine.googleapis.com/ApplicationDomainMapping` | 2 | application | `google_app_engine_domain_mapping`; served by `AppEngineDomainMapping` | no | 0 (0) | 0 |
+| 10 | `dialogflow.googleapis.com/AgentEnvironmentSessionEntityType` | 2 | application | `google_dialogflow_entity_type`; served by `DialogflowCXEntityType`, `DialogflowEntityType` | no | 0 (0) | 0 |
+| 11 | `dialogflow.googleapis.com/AgentSessionEntityType` | 2 | application | `google_dialogflow_entity_type`; served by `DialogflowCXEntityType`, `DialogflowEntityType` | no | 0 (0) | 0 |
+| 12 | `containeranalysis.googleapis.com/LocationNote` | 3 | other | `google_container_analysis_note`; served by `ContainerAnalysisNote`, `GrafeasNote` | yes | 0 (0) | 1 |
+| 13 | `aiplatform.googleapis.com/FeatureGroupFeature` | 2 | application | `google_vertex_ai_featurestore_entitytype_feature` (**check the mapping**); served by `VertexAIFeaturestoreEntityTypeFeature` | no | 0 (0) | 0 |
