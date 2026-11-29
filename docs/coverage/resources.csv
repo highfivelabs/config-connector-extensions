@@ -1162,14 +1162,14 @@ sqladmin.googleapis.com,sqladmin.googleapis.com/Instance,199,SQLInstance,83,,0,1
 sqladmin.googleapis.com,sqladmin.googleapis.com/SslCert,1,SQLSSLCert,1,,0,0,false,api=v1:sslCerts; official-spec-fields-unmatched=2/3,1,1,0,0
 sqladmin.googleapis.com,sqladmin.googleapis.com/User,17,SQLUser,9,SQLUser,1,7,false,api=v1:users; official-spec-fields-unmatched=3/11; ours-spec-fields-unmatched=3/12,17,9,1,7
 storage.googleapis.com,storage.googleapis.com/AnywhereCach,11,StorageAnywhereCache,4,,0,7,false,api=v1:anywhereCaches; official-spec-fields-unmatched=2/6,11,4,0,7
-storage.googleapis.com,storage.googleapis.com/Bucket,89,StorageBucket,42,StorageBucketFields,4,43,true,api=v1:buckets; embedded-child=storage.googleapis.com/BucketAccessControl:8; embedded-child=storage.googleapis.com/DefaultObjectAccessControl:9; official-spec-fields-unmatched=3/43; ours-spec-fields-unmatched=1/5,72,42,4,26
+storage.googleapis.com,storage.googleapis.com/Bucket,89,StorageBucket,42,StorageBucketFields,4,43,false,api=v1:buckets; embedded-child=storage.googleapis.com/BucketAccessControl:8; embedded-child=storage.googleapis.com/DefaultObjectAccessControl:9; official-spec-fields-unmatched=3/43; ours-spec-fields-unmatched=1/5,72,42,4,26
 storage.googleapis.com,storage.googleapis.com/BucketAccessControl,8,StorageBucketAccessControl,3,,0,5,false,api=v1:bucketAccessControls; official-spec-fields-unmatched=0/3,8,3,0,5
 storage.googleapis.com,storage.googleapis.com/DefaultObjectAccessControl,9,StorageDefaultObjectAccessControl,4,,0,5,false,api=v1:defaultObjectAccessControls; official-spec-fields-unmatched=0/4,9,4,0,5
 storage.googleapis.com,storage.googleapis.com/Folder,6,StorageFolder,1,,0,5,false,api=v1:folders; official-spec-fields-unmatched=3/3,6,1,0,5
 storage.googleapis.com,storage.googleapis.com/ManagedFolder,7,StorageManagedFolder,1,,0,6,false,api=v1:managedFolders; official-spec-fields-unmatched=3/3,7,1,0,6
 storage.googleapis.com,storage.googleapis.com/Notification,6,StorageNotification,5,,0,1,false,api=v1:notifications; official-spec-fields-unmatched=2/7,6,5,0,1
 storage.googleapis.com,storage.googleapis.com/Object,45,,0,StorageBucketObject,8,37,false,api=v1:objects; embedded-child=storage.googleapis.com/DefaultObjectAccessControl:9; ours-spec-fields-unmatched=6/13,36,0,8,28
-storage.googleapis.com,storage.googleapis.com/ObjectAccessControl,9,,0,,0,9,false,api=v1:objectAccessControls,0,0,0,0
+storage.googleapis.com,storage.googleapis.com/ObjectAccessControl,9,,0,StorageObjectAccessControl,4,5,false,api=v1:objectAccessControls; ours-spec-fields-unmatched=1/5,0,0,0,0
 storage.googleapis.com,storage.googleapis.com/RapidCach,12,StorageRapidCache,4,,0,8,false,api=v1:rapidCaches; official-spec-fields-unmatched=2/6,12,4,0,8
 storagebatchoperations.googleapis.com,storagebatchoperations.googleapis.com/Job,41,,0,,0,41,false,api=v1:projects.locations.jobs,41,0,0,41
 storageinsights.googleapis.com,storageinsights.googleapis.com/DatasetConfig,18,StorageInsightsDatasetConfig,17,,0,1,false,api=v1:google.cloud.storageinsights.v1.StorageInsights.CreateDatasetConfig; official-spec-fields-unmatched=5/21,18,17,0,1

@@ -264,8 +264,9 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | SQLAdminBackup | sqladmin.googleapis.com/BackupRun | 0 | true |
 | SQLUser | sqladmin.googleapis.com/User | 1 | false |
 | SpannerInstanceConfig | spanner.googleapis.com/InstanceConfig | 0 | false |
-| StorageBucketFields | storage.googleapis.com/Bucket | 4 | true |
+| StorageBucketFields | storage.googleapis.com/Bucket | 4 | false |
 | StorageBucketObject | storage.googleapis.com/Object | 8 | false |
+| StorageObjectAccessControl | storage.googleapis.com/ObjectAccessControl | 4 | false |
 
 ## Official but alpha-only
 
@@ -1039,7 +1040,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `storage.googleapis.com/ManagedFolder` | StorageManagedFolder (alpha) | - | 7 | 1 | 0 | 6 | - |
 | application | `storage.googleapis.com/Notification` | StorageNotification | - | 6 | 5 | 0 | 1 | - |
 | application | `storage.googleapis.com/Object` | - | StorageBucketObject | 45 | 0 | 8 | 37 | - |
-| application | `storage.googleapis.com/ObjectAccessControl` | - | - | 9 | 0 | 0 | 9 | - |
+| application | `storage.googleapis.com/ObjectAccessControl` | - | StorageObjectAccessControl | 9 | 0 | 4 | 5 | - |
 | application | `storage.googleapis.com/RapidCach` | StorageRapidCache (alpha) | - | 12 | 4 | 0 | 8 | - |
 | application | `tpu.googleapis.com/Node` | TPUNode (alpha), TPUVirtualMachine (alpha) | - | 29 | 25 | 0 | 4 | - |
 | application | `tpu.googleapis.com/QueuedResource` | TPUQueuedResource (alpha) | - | 42 | 40 | 0 | 2 | - |
