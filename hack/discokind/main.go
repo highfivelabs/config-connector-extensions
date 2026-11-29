@@ -110,6 +110,14 @@ type Config struct {
 	// create has no ID parameter, instead of it (Access Context Manager's
 	// authorized orgs descriptions).
 	NameInBody bool `json:"nameInBody,omitempty"`
+	// IDParam names the create's query parameter that carries the ID where
+	// its name does not end in Id (Apigee's name, Managed Microsoft AD's
+	// domainName); the generator checks that the create has it.
+	IDParam string `json:"idParam,omitempty"`
+	// IDInBody: the create takes the new resource's ID, not its full name,
+	// as the body's name, and has no ID parameter (Apigee's environment
+	// references); the API returns the ID as name too.
+	IDInBody bool `json:"idInBody,omitempty"`
 	// MissingIs403: the API answers a get of a resource that does not
 	// exist 403 PERMISSION_DENIED rather than 404 (BigLake catalogs), which
 	// the Discovery document does not say (Kind.MissingIs403).
@@ -521,6 +529,12 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 		}
 		sort.Strings(names)
 		for _, n := range names {
+			if c.IDParam != "" {
+				if p := create.Parameters[n]; p.Location == "query" && n == c.IDParam {
+					k.idParam = n
+				}
+				continue
+			}
 			if p := create.Parameters[n]; p.Location == "query" && isIDParam(n) {
 				if k.idParam != "" {
 					return nil, fmt.Errorf("%s.create has two ID query parameters, %s and %s", c.Resource, k.idParam, n)
@@ -528,7 +542,13 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 				k.idParam = n
 			}
 		}
-		if k.idParam == "" && !c.NameInBody {
+		if c.IDParam != "" && k.idParam == "" {
+			return nil, fmt.Errorf("idParam %s: %s.create has no such query parameter", c.IDParam, c.Resource)
+		}
+		if c.IDInBody && (k.idParam != "" || c.NameInBody) {
+			return nil, fmt.Errorf("idInBody: %s.create has an ID parameter or nameInBody is set", c.Resource)
+		}
+		if k.idParam == "" && !c.NameInBody && !c.IDInBody {
 			return nil, fmt.Errorf("%s.create has no ID query parameter (nameInBody, if it takes the name in the body)", c.Resource)
 		}
 	}

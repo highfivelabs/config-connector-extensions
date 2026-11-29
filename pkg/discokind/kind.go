@@ -97,6 +97,10 @@ type Kind struct {
 	// (Access Context Manager's authorized orgs descriptions, whose create
 	// takes no ID parameter).
 	NameInBody bool
+	// IDInBody: create takes the resource's ID (not its full name) as the
+	// body's name and has no ID parameter (Apigee's environment
+	// references).
+	IDInBody bool
 	// Output are the API's read-only top-level fields that go to
 	// status.observedState (name goes to status.externalRef instead).
 	Output []string

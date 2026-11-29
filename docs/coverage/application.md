@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 373 | 24523 | 42.4% | 1.7% | 55.9% |
+| Application | 549 | 373 | 24523 | 42.4% | 1.7% | 55.8% |
 
 By service:
 
@@ -26,7 +26,7 @@ By service:
 | application | `run.googleapis.com` | 6 | 599 | 38.1% | 5.8% | 56.1% |
 | application | `discoveryengine.googleapis.com` | 27 | 573 | 59.2% | 0.0% | 40.8% |
 | application | `bigquery.googleapis.com` | 5 | 552 | 27.0% | 2.2% | 70.8% |
-| application | `apigee.googleapis.com` | 55 | 478 | 16.9% | 1.0% | 82.0% |
+| application | `apigee.googleapis.com` | 55 | 478 | 16.9% | 5.6% | 77.4% |
 | application | `chronicle.googleapis.com` | 10 | 474 | 15.6% | 0.0% | 84.4% |
 | application | `dataflow.googleapis.com` | 7 | 409 | 1.5% | 0.0% | 98.5% |
 | application | `networkservices.googleapis.com` | 21 | 356 | 54.2% | 11.2% | 34.6% |
@@ -206,7 +206,10 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | APIGatewayAPIConfig | apigateway.googleapis.com/ApiConfig | 2 | false |
 | APIGatewayGateway | apigateway.googleapis.com/Gateway | 2 | false |
 | ApigeeDnsZone | apigee.googleapis.com/DnsZone | 5 | false |
+| ApigeeEnvKeystore | apigee.googleapis.com/EnvironmentKeystore | 1 | false |
+| ApigeeEnvReference | apigee.googleapis.com/EnvironmentReference | 4 | false |
 | ApigeeNATAddress | apigee.googleapis.com/InstanceNatAddress | 0 | false |
+| ApigeeTargetServer | apigee.googleapis.com/EnvironmentTargetserver | 17 | false |
 | ArtifactRegistryRepository | artifactregistry.googleapis.com/Repository | 15 | true |
 | ArtifactRegistryTag | artifactregistry.googleapis.com/RepositoryPackageTag | 2 | false |
 | BackupDRManagementServer | backupdr.googleapis.com/ManagementServer | 0 | false |
@@ -604,16 +607,16 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `apigee.googleapis.com/EnvironmentAnalyticExport` | - | - | 7 | 0 | 0 | 7 | - |
 | application | `apigee.googleapis.com/EnvironmentApiRevisionDebugsession` | - | - | 6 | 0 | 0 | 6 | - |
 | application | `apigee.googleapis.com/EnvironmentArchiveDeployment` | - | - | 3 | 0 | 0 | 3 | - |
-| application | `apigee.googleapis.com/EnvironmentKeystore` | - | - | 1 | 0 | 0 | 1 | - |
+| application | `apigee.googleapis.com/EnvironmentKeystore` | - | ApigeeEnvKeystore | 1 | 0 | 1 | 0 | - |
 | application | `apigee.googleapis.com/EnvironmentKeystoreAliase` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `apigee.googleapis.com/EnvironmentKeyvaluemap` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `apigee.googleapis.com/EnvironmentKeyvaluemapEntry` | - | - | 2 | 0 | 0 | 2 | - |
 | application | `apigee.googleapis.com/EnvironmentQuery` | - | - | 15 | 0 | 0 | 15 | - |
-| application | `apigee.googleapis.com/EnvironmentReference` | - | - | 4 | 0 | 0 | 4 | - |
+| application | `apigee.googleapis.com/EnvironmentReference` | - | ApigeeEnvReference | 4 | 0 | 4 | 0 | - |
 | application | `apigee.googleapis.com/EnvironmentResourcefile` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `apigee.googleapis.com/EnvironmentSecurityAction` | - | - | 21 | 0 | 0 | 21 | - |
 | application | `apigee.googleapis.com/EnvironmentSecurityReport` | - | - | 15 | 0 | 0 | 15 | - |
-| application | `apigee.googleapis.com/EnvironmentTargetserver` | - | - | 17 | 0 | 0 | 17 | - |
+| application | `apigee.googleapis.com/EnvironmentTargetserver` | - | ApigeeTargetServer | 17 | 0 | 17 | 0 | - |
 | application | `apigee.googleapis.com/EnvironmentTraceConfigOverride` | - | - | 4 | 0 | 0 | 4 | - |
 | application | `apigee.googleapis.com/HostQuery` | - | - | 15 | 0 | 0 | 15 | - |
 | application | `apigee.googleapis.com/HostSecurityReport` | - | - | 15 | 0 | 0 | 15 | - |

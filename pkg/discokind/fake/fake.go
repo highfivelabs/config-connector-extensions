@@ -301,6 +301,8 @@ func (c *Cloud) create(req *http.Request, k *discokind.Kind, coll string) (*http
 		id, _ = body["name"].(string)
 	case k.IDParam != "":
 		id = req.URL.Query().Get(k.IDParam)
+	case k.IDInBody:
+		id, _ = body["name"].(string)
 	case k.NameInBody:
 		// No ID parameter: the ID is the last segment of the body's name.
 		if got, _ := body["name"].(string); strings.HasPrefix(got, coll+"/") {
@@ -365,8 +367,9 @@ func newObject(k *discokind.Kind, name, id string, body map[string]any) map[stri
 		body[f] = v
 	}
 	body["name"] = name
-	if k.InsertStyle {
-		// Compute Engine: name is the ID; the URL is selfLink.
+	if k.InsertStyle || k.IDInBody {
+		// Compute Engine: name is the ID; the URL is selfLink. Apigee's
+		// environment references: name is the ID the create took.
 		body["name"] = id
 	}
 	for _, f := range k.Output {
@@ -496,6 +499,13 @@ func (c *Cloud) serveObject(req *http.Request, k *discokind.Kind, name string) (
 		body, err := readBody(req)
 		if err != nil {
 			return errorResponse(req, http.StatusBadRequest, "INVALID_ARGUMENT", err.Error())
+		}
+		if req.Method == http.MethodPut && (k.IDInBody || k.IDParam == "name") {
+			// Apigee's update: the whole resource, its name the ID.
+			if got, _ := body["name"].(string); got != name[strings.LastIndex(name, "/")+1:] {
+				return errorResponse(req, http.StatusBadRequest, "INVALID_ARGUMENT", fmt.Sprintf("the body's name is %q, not the resource's ID", got))
+			}
+			delete(body, "name")
 		}
 		if k.InsertStyle {
 			// name and fingerprint come back as read; a stale

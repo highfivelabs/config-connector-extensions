@@ -25,7 +25,10 @@
 # fake leaves the collection to mockgcp, which serves it for other tests;
 # not swept by the discokind loop); updateMethod (a PUT method that
 # replaces the resource, for an API with no patch: the whole spec, no
-# mask).
+# mask); idParam (the create's query parameter that carries the ID, where
+# its name does not end in Id: Apigee's name); idInBody (the create takes
+# the ID itself, not the full name, as the body's name, and has no ID
+# parameter: Apigee's environment references).
 
 - kind: LoggingSavedQuery
   group: logging.gcp.hfl.dev
@@ -845,6 +848,50 @@
   resource: organizations.dnsZones
   terraform: google_apigee_dns_zone
   note: "A private DNS zone an Apigee organization peers with a VPC network; organization is the Apigee organization's name (its project's ID), not a Google Cloud organization."
+
+# An Apigee environment's keystores, references and target servers
+# (HFL-909, docs/coverage/upjet-gaps.csv). Config Connector has
+# ApigeeEnvironment and no kind for these (master and open pull requests
+# read 2026-11-29), so they take Terraform's names (decision 18), but for the singular
+# ApigeeEnvReference: Terraform's google_apigee_env_references is plural,
+# and a kind is singular (its CRD would be apigeeenvreferenceses). The
+# environment is the ApigeeEnvironment's ID, or environmentRef names the
+# ApigeeEnvironment (Upjet's env_id reference).
+
+- kind: ApigeeEnvKeystore
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.environments.keystores
+  terraform: google_apigee_env_keystore
+  idParam: name
+  note: "A keystore of an Apigee environment (its TLS keys and certificates go in as aliases, which this kind does not manage); organization is the Apigee organization's name (its project's ID) and environment the environment's ID. A keystore cannot be changed, only replaced."
+  refs:
+    environment: {target: ApigeeEnvironment}
+
+- kind: ApigeeEnvReference
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.environments.references
+  terraform: google_apigee_env_references
+  idInBody: true
+  updateMethod: update
+  note: "A reference of an Apigee environment: a name that points at a keystore (refers, resourceType KeyStore), so a proxy's TLS settings name the reference and a keystore can be swapped without changing them; organization is the Apigee organization's name and environment the environment's ID."
+  refs:
+    environment: {target: ApigeeEnvironment}
+
+- kind: ApigeeTargetServer
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.environments.targetservers
+  terraform: google_apigee_target_server
+  idParam: name
+  updateMethod: update
+  note: "A target server of an Apigee environment: a backend host and port that proxies name in their target endpoints instead of a URL; organization is the Apigee organization's name and environment the environment's ID."
+  refs:
+    environment: {target: ApigeeEnvironment}
 
 - kind: DiscoveryEngineCmekConfig
   group: discoveryengine.gcp.hfl.dev

@@ -1,0 +1,7 @@
+apiVersion: apigee.gcp.hfl.dev/v1alpha1
+kind: ApigeeEnvKeystore
+metadata:
+  name: ${NAME}
+spec:
+  organization: ${PROJECT}
+  environment: ${NAME}-env

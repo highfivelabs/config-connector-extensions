@@ -327,6 +327,38 @@ func TestNameInBodyOnly(t *testing.T) {
 	}
 }
 
+// TestIDInBody: a create with no ID parameter takes the ID itself as the
+// body's name, and the resource's name is that ID (Apigee's environment
+// references).
+func TestIDInBody(t *testing.T) {
+	ctx := context.Background()
+	k := &discokind.Kind{
+		BaseURL: "https://example.googleapis.com/v1/", Name: "organizations/{organization}/environments/{environment}/references/{id}",
+		IDInBody: true, Updatable: true, UpdatePUT: true,
+	}
+	api := &discokind.API{HTTP: &http.Client{Transport: New(unreachable{}, []*discokind.Kind{k})}, BaseURL: k.BaseURL, PollInterval: time.Millisecond}
+	coll := "organizations/o/environments/e/references"
+	if _, err := api.Do(ctx, http.MethodPost, coll, nil, map[string]any{"refers": "x"}); !direct.HasHTTPCode(err, 400) {
+		t.Errorf("a create without the ID in the body: err = %v, want 400", err)
+	}
+	if _, err := api.Do(ctx, http.MethodPost, coll, nil, map[string]any{"name": "r1", "refers": "x"}); err != nil {
+		t.Fatalf("a create with the ID in the body: %v", err)
+	}
+	got, err := api.Get(ctx, coll+"/r1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["name"] != "r1" {
+		t.Errorf("name = %v, want r1", got["name"])
+	}
+	if _, err := api.Do(ctx, http.MethodPut, coll+"/r1", nil, map[string]any{"refers": "y"}); !direct.HasHTTPCode(err, 400) {
+		t.Errorf("an update without the ID in the body: err = %v, want 400", err)
+	}
+	if _, err := api.Do(ctx, http.MethodPut, coll+"/r1", nil, map[string]any{"name": "r1", "refers": "y"}); err != nil {
+		t.Errorf("an update with the ID in the body: %v", err)
+	}
+}
+
 // TestBigLakeCascade: deleting a BigLake catalog deletes its databases and
 // tables (krm-packages repository run cat-11141549-4cb0); they, and a list
 // under the gone catalog, then answer 403. SetDeny answers 403 for a name

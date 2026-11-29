@@ -9,7 +9,10 @@ resources:
 - apigateway.gcp.hfl.dev_apigatewayapiconfigs.yaml
 - apigateway.gcp.hfl.dev_apigatewaygateways.yaml
 - apigee.gcp.hfl.dev_apigeednszones.yaml
+- apigee.gcp.hfl.dev_apigeeenvkeystores.yaml
+- apigee.gcp.hfl.dev_apigeeenvreferences.yaml
 - apigee.gcp.hfl.dev_apigeenataddresses.yaml
+- apigee.gcp.hfl.dev_apigeetargetservers.yaml
 - artifactregistry.gcp.hfl.dev_artifactregistryrepositories.yaml
 - artifactregistry.gcp.hfl.dev_artifactregistrytags.yaml
 - asset.gcp.hfl.dev_assetfeeds.yaml

@@ -664,6 +664,16 @@ forwarding rules, that the authorization extension exists and shares the
 target's scheme, and which rules go with which action. A live run shows
 these.
 
+Apigee environment children (2026-11-29, HFL-909): the fake keeps a
+keystore, reference or target server under any organization and
+environment, where the API needs both to exist (and a paid Apigee
+organization); it answers a reference's ID as its `name`, as the API
+does, but a keystore's or target server's full name, where the API
+answers the ID (the controller takes the name from status, so neither
+reads it). It checks none of a reference's `refers` or a target server's
+TLS settings. An update (PUT) must carry the ID as the body's `name`,
+as the API's does.
+
 ## Service Management's fake (`pkg/controller/direct/servicemanagement/fake`)
 
 mockgcp does not serve Service Management (`servicemanagement.googleapis.com`),

@@ -604,6 +604,14 @@ has been released yet; each release moves its entries out of
   alpha only, so ours are stable equivalents (decision 26). Other resources
   are named by their paths (a TLS inspection policy, a CA pool), not by
   references.
+- **`apigee.gcp.hfl.dev/v1alpha1` `ApigeeEnvKeystore`,
+  `ApigeeEnvReference` and `ApigeeTargetServer`**, generated from
+  Discovery: an Apigee environment's keystores, references and target
+  servers (`google_apigee_env_keystore`, `google_apigee_env_references`,
+  `google_apigee_target_server`; HFL-909). Config Connector has no kind
+  for them, so they start at `v1alpha1`. `environmentRef` names an
+  `ApigeeEnvironment`. A keystore cannot be changed. Live pending an
+  Apigee organization.
 - **`apigee.gcp.hfl.dev/v1alpha1` `ApigeeDnsZone`**, generated from
   Discovery: a private DNS zone an Apigee organization peers with
   (`google_apigee_dns_zone`). Config Connector has no kind for it, so it

@@ -441,6 +441,9 @@ func (a *adapter) Create(ctx context.Context, op *directbase.CreateOperation) er
 	if a.kind.InsertStyle {
 		body = runtime.DeepCopyJSON(a.desired)
 		body["name"] = id
+	} else if a.kind.IDInBody {
+		body = runtime.DeepCopyJSON(a.desired)
+		body["name"] = id
 	} else if a.kind.IDParam != "" || a.kind.NameInBody {
 		if a.kind.IDParam != "" {
 			query[a.kind.IDParam] = id
@@ -519,6 +522,11 @@ func (a *adapter) Update(ctx context.Context, op *directbase.UpdateOperation) er
 			// A replace (Kind.UpdatePUT, a named PUT method such as
 			// replacePlatformPolicy): the whole spec, no mask.
 			body, query = runtime.DeepCopyJSON(a.desired), nil
+			if a.kind.IDInBody || a.kind.IDParam == "name" {
+				// Apigee's replace takes the whole resource, its required
+				// name the ID, as its create did (HFL-909 review).
+				body["name"] = a.name[len(CollectionOf(a.name))+1:]
+			}
 		}
 		if a.kind.InsertStyle {
 			query = nil
