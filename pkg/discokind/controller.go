@@ -64,6 +64,7 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 	u := op.GetUnstructured()
 	ext, _, _ := unstructured.NestedString(u.Object, "status", "externalRef")
 	var name, inputVersion, pending string
+	acquired := false
 	var body map[string]any
 	switch deleting := !u.GetDeletionTimestamp().IsZero(); {
 	case deleting && k8s.HasAbandonAnnotation(u):
@@ -96,6 +97,7 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 			// or spec.resourceID's; until then there is none, and Find
 			// reports nothing, so the reconciler creates it.
 			rid, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+			acquired = rid != ""
 			switch coll := CollectionOf(name); {
 			case ext != "" && (CollectionOf(ext) != coll || (rid != "" && ext != name)):
 				return nil, fmt.Errorf("cannot change %s identity (old=%q, new=%q)", m.kind.GVK.Kind, ext, name)
@@ -122,7 +124,7 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 		// compare them.
 		resend = m.kind.WriteOnlySet(body)
 	}
-	a := &adapter{kind: m.kind, api: api, name: name, pending: pending, desired: body, inputVersion: inputVersion, query: m.kind.QueryOf(spec), recorded: ext != "", deleting: deleting, resend: resend}
+	a := &adapter{kind: m.kind, api: api, name: name, pending: pending, acquired: acquired, desired: body, inputVersion: inputVersion, query: m.kind.QueryOf(spec), recorded: ext != "", deleting: deleting, resend: resend}
 	if len(m.kind.SecretOutputs) > 0 && !deleting {
 		if a.secrets, err = newSecretOutput(m.kind, op.Reader, u); err != nil {
 			return nil, err
@@ -358,7 +360,10 @@ type adapter struct {
 	// pending is the collection a resource with a server-assigned ID
 	// (Kind.ServerAssignedID) is to be made in, while name is "".
 	pending string
-	desired map[string]any
+	// acquired: a ServerAssignedID object names its resource by
+	// spec.resourceID.
+	acquired bool
+	desired  map[string]any
 	// query is the spec's query parameters (Kind.Query), sent with every
 	// write.
 	query  map[string]string
@@ -450,7 +455,18 @@ func (a *adapter) Create(ctx context.Context, op *directbase.CreateOperation) er
 			return err
 		}
 	}
-	if a.name == "" && a.pending != "" {
+	if a.kind.ServerAssignedID {
+		if a.pending == "" {
+			// The resource this object names is gone. One it acquired is
+			// not made again; one it made is made again, once, in its
+			// place: the new name replaces status.externalRef (HFL-909
+			// review: never a create to the collection with no ID that
+			// records nothing).
+			if a.acquired {
+				return fmt.Errorf("%s %s does not exist: spec.resourceID acquires an existing resource; unset it to have the API make one", a.kind.GVK.Kind, a.name)
+			}
+			a.pending, a.name = CollectionOf(a.name), ""
+		}
 		return a.createAssigned(ctx, op)
 	}
 	coll := CollectionOf(a.name)

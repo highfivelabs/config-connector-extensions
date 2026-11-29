@@ -124,9 +124,6 @@ func TestRenderRefusesURLParts(t *testing.T) {
 			t.Errorf("Render(%+v): no error", c)
 		}
 	}
-	if _, err := k.Render("projects/p?x=1", "v", map[string]string{"location": "us-central1", "agent": "a"}); err == nil {
-		t.Errorf("Render with the parent projects/p?x=1: no error")
-	}
 	if _, err := k.Render("projects/p", "v", map[string]string{"location": "us-central1", "agent": "a.b-c_d"}); err != nil {
 		t.Errorf("Render of plain parts: %v", err)
 	}

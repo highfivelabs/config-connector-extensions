@@ -449,7 +449,16 @@ and is the object's from then on, and `spec.resourceID` acquires an
 existing resource instead. A create whose answer is lost before status
 records it leaves a resource the next create does not know about, as
 Terraform's would; the controller records the name before it reads the
-resource back, to keep that window small. A release changes its ruleset
+resource back, to keep that window small. A recorded resource deleted behind the
+object's back is made again once, and its new name replaces
+`status.externalRef`; an acquired one (`spec.resourceID`) is not made
+again. Still open: a long-running create (a CX version's) whose
+operation poll fails is not resumed, so the next reconcile makes another
+version; recording the operation needs a status field the generator does
+not have yet. A name part or ID holding `?`, `#`, `%`, a backslash or a
+space, and a location that is not a location's name
+(`^[a-z][a-z0-9-]*$`), are refused before any request, so neither can
+end the path or move a `locationHost` kind's request to another host. A release changes its ruleset
 through `UpdateReleaseRequest` (`patchWrapper: release`: the resource
 under `release`, the mask beside it in the body). `rulesetNameRef` names
 a `FirebaseRulesRuleset`. A release whose ID holds a slash (Cloud
