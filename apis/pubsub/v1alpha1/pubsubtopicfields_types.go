@@ -58,6 +58,7 @@ type PubSubTopicFieldsSpec struct {
 	// Transforms applied to messages published to the topic, in order.
 	// +optional
 	// +listType=atomic
+	// +kubebuilder:validation:MaxItems=20
 	// +kcc:proto:field=google.pubsub.v1.Topic.message_transforms
 	MessageTransforms []MessageTransform `json:"messageTransforms,omitempty"`
 }
@@ -268,7 +269,7 @@ type PlatformLogsSettings struct {
 }
 
 // +kcc:proto=google.pubsub.v1.MessageTransform
-// +kubebuilder:validation:XValidation:rule="[has(self.javascriptUdf), has(self.aiInference)].filter(x, x).size() == 1",message="set one of javascriptUdf and aiInference"
+// +kubebuilder:validation:XValidation:rule="has(self.javascriptUdf) != has(self.aiInference)",message="set one of javascriptUdf and aiInference"
 type MessageTransform struct {
 	// Optional. JavaScript User Defined Function. If multiple JavaScriptUDF's
 	//  are specified on a resource, each must have a unique `function_name`.

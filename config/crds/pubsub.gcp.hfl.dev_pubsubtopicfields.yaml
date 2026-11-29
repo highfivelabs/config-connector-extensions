@@ -294,8 +294,8 @@ spec:
                   type: object
                   x-kubernetes-validations:
                   - message: set one of javascriptUdf and aiInference
-                    rule: '[has(self.javascriptUdf), has(self.aiInference)].filter(x,
-                      x).size() == 1'
+                    rule: has(self.javascriptUdf) != has(self.aiInference)
+                maxItems: 20
                 type: array
                 x-kubernetes-list-type: atomic
               resourceRef:

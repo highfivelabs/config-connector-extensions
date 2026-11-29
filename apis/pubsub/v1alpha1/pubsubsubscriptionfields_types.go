@@ -52,6 +52,7 @@ type PubSubSubscriptionFieldsSpec struct {
 	// order.
 	// +optional
 	// +listType=atomic
+	// +kubebuilder:validation:MaxItems=20
 	// +kcc:proto:field=google.pubsub.v1.Subscription.message_transforms
 	MessageTransforms []MessageTransform `json:"messageTransforms,omitempty"`
 
