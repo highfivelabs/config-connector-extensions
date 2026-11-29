@@ -21,7 +21,8 @@
 #             with a commit (the pin) changed
 #   group G   apis/G/, pkg/controller/direct/G/ (kind group G: its unit
 #             and envtest tests are in those packages); hack/coverage/
-#             (group coverage)
+#             and docs/coverage/ (group coverage: its tests and
+#             task coverage:check)
 #   adjacent  what a kind's pull request also touches and check:static or
 #             the operator e2e covers: config/crds/, pkg/controller/
 #             controllers.go, pkg/test/mockenv/, tests/operator/; and
@@ -46,6 +47,9 @@ classify() {
     # UPSTREAM.md holds the pin (a table row with a commit) and prose that
     # a kind's pull request updates; only a changed pin row is full.
     UPSTREAM.md) if [[ "${PIN_CHANGED:-1}" == 1 ]]; then echo full; else echo docs; fi ;;
+    # docs/coverage/ is hack/coverage's output and hand-kept inputs
+    # (priority.csv, sources.yaml): coverage:check holds them (HFL-909).
+    docs/coverage/*) echo "group coverage" ;;
     *.md|docs/*|LICENSE|NOTICE) echo docs ;;
     apis/*/*)
       g="${p#apis/}"; echo "group ${g%%/*}" ;;
@@ -106,6 +110,7 @@ run_groups() {
   all="$(echo "$all" | xargs)"
   task check:static
   task build
+  for g in "$@"; do [[ "$g" == coverage ]] && { task coverage:check; break; }; done
   if [[ -n "$all" ]]; then
     echo "select.sh: the tests of $*: $all"
     task test:pkgs PKGS="$all"
