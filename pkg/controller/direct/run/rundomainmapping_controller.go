@@ -27,6 +27,7 @@ package run
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
@@ -71,12 +72,21 @@ func parseDomainMappingID(s string) (domainMappingID, error) {
 	return domainMappingID{p[1], p[3], p[5]}, nil
 }
 
+// regionRE is a Cloud Run region's name, such as us-central1.
+var regionRE = regexp.MustCompile(`^[a-z][a-z0-9-]*[0-9]$`)
+
 func (m *domainMappingModel) client(ctx context.Context, location string) (*gcp.APIService, error) {
 	opts, err := m.config.RESTClientOptions()
 	if err != nil {
 		return nil, err
 	}
-	// Domain mappings are served only at the region's own host.
+	// Domain mappings are served only at the region's own host, so the
+	// location becomes part of a host: only a region's name may (HFL-909
+	// review; spec.location's CRD pattern, and status.externalRef's on
+	// delete).
+	if !regionRE.MatchString(location) {
+		return nil, fmt.Errorf("location %q is not a region's name (%s)", location, regionRE)
+	}
 	opts = append(opts, option.WithEndpoint("https://"+location+"-run.googleapis.com/"))
 	c, err := gcp.NewService(ctx, opts...)
 	if err != nil {
@@ -154,6 +164,15 @@ type domainMappingAdapter struct {
 }
 
 var _ directbase.Adapter = &domainMappingAdapter{}
+
+// CloudLabels are the found mapping's labels, for the slot guard
+// (pkg/slotguard), as RunService's are.
+func (a *domainMappingAdapter) CloudLabels() map[string]string {
+	if a.actual == nil || a.actual.Metadata == nil {
+		return nil
+	}
+	return a.actual.Metadata.Labels
+}
 
 func (a *domainMappingAdapter) parent() string { return "namespaces/" + a.id.project }
 

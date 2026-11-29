@@ -155,6 +155,26 @@ func TestRunDomainMapping(t *testing.T) {
 		}
 	})
 
+	t.Run("a field cannot be added after creation", func(t *testing.T) {
+		u := get(obj.GetName())
+		if err := unstructured.SetNestedField(u.Object, true, "spec", "forceOverride"); err != nil {
+			t.Fatal(err)
+		}
+		if err := env.Kube.Update(env.Ctx, u); err == nil || !strings.Contains(err.Error(), "immutable") {
+			t.Errorf("adding forceOverride: err = %v, want immutable", err)
+		}
+	})
+
+	t.Run("a location that is not a region's name is refused", func(t *testing.T) {
+		bad := object("bad-location", host("bad"), "frontend")
+		if err := unstructured.SetNestedField(bad.Object, "attacker.example#", "spec", "location"); err != nil {
+			t.Fatal(err)
+		}
+		if err := env.Kube.Create(env.Ctx, bad); err == nil || !strings.Contains(err.Error(), "spec.location") {
+			t.Errorf("creating with location attacker.example#: err = %v, want the CRD's pattern to refuse it", err)
+		}
+	})
+
 	t.Run("acquiring a mapping with another route is refused", func(t *testing.T) {
 		other := host("dm-other")
 		cleanup(other)

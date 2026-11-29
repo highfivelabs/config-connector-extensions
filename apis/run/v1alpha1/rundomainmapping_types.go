@@ -40,6 +40,7 @@ type RunDomainMappingSpec struct {
 	// Immutable.
 	// +required
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="location is immutable"
+	// +kubebuilder:validation:Pattern=`^[a-z][a-z0-9-]*[0-9]$`
 	Location string `json:"location"`
 
 	// The domain to map, such as www.example.com: a domain (or a subdomain
@@ -156,7 +157,11 @@ type RunDomainMapping struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
+	// The API cannot change a mapping: the whole spec is immutable, so a
+	// field cannot be added or removed after creation either (the
+	// per-field rules see only a field set before and after).
 	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="a domain mapping cannot change: the spec is immutable"
 	Spec   RunDomainMappingSpec   `json:"spec,omitempty"`
 	Status RunDomainMappingStatus `json:"status,omitempty"`
 }
