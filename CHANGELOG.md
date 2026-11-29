@@ -78,8 +78,8 @@ has been released yet; each release moves its entries out of
   (HFL-909). `DiscoveryEngineCmekConfig` built its host from
   `spec.location`, so a value such as `attacker.example?` would have sent
   the manager's Google credentials to another host. A location that is not
-  a location's name is now refused before any request, as is a name part
-  or ID that holds `?`, `#`, `%`, a backslash or a space.
+  a location's name is now refused before any request, as is a name part,
+  ID or parent that holds `?`, `#`, `%`, a backslash or a space.
 
 - **An `IAMWorkforcePoolProviderScimToken` no longer loses its token
   when the manager's cache is behind.** The write after the create read
