@@ -219,6 +219,7 @@ patches:
   - {file: patches/k8s-config-connector/0067-mockgcp-monitoring-alert-policy-alert-strategy.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0068-mockgcp-artifactregistry-vulnerability-scanning-config.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0069-mockgcp-run-job-update-replaces-the-job.patch, pin: k8s-config-connector, upstream_candidate: "yes, with the golden logs of Config Connector's RunJob fixtures updated"}
+  - {file: patches/k8s-config-connector/0070-mockgcp-container-cluster-dns-and-default-kubelet-updates.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0073-mockgcp-bigquery-dataset-fields.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0036-mockgcp-spanner-instance-config-labels.patch, pin: k8s-config-connector, upstream_candidate: "yes"}
   - {file: patches/k8s-config-connector/0035-mockgcp-dns-response-policy-rules.patch, pin: k8s-config-connector, upstream_candidate: "yes"}

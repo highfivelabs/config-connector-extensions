@@ -3777,6 +3777,18 @@ To raise confidence in `ArtifactRegistryRepository`:
     settings, `memoryManager`, `topologyManager` and
     `singleProcessOomKill` (no upstream field or pull request); fake
     tested, live pending. Patches 0052 and 0053 teach mockgcp the writes.
+    2026-11-28 (HFL-908, decision 39): `ContainerClusterFields` also owns
+    the Ray Operator, high scale checkpointing and Managed Lustre CSI
+    add-ons (Lustre has upstream PR #12906; ours retires when it is
+    released), the default kubelet config of new node pools, the
+    authorized networks' `privateEndpointEnforcementEnabled` and the DNS
+    config's `additiveVpcScopeDnsDomain` (the last two sent inside the
+    cluster's own message, the partial case); patch 0070; fake tested,
+    live pending. Recorded with a reviewer the same day: the node config
+    fields Config Connector lacks go in `ContainerNodePoolFields` (where
+    `nodePools.update` takes them), not in patches to Config Connector's
+    Terraform kinds, which change only our module copy and never the
+    Config Connector users run beside us (section 2.1).
     Live (2026-11-16): `ContainerClusterFields` and
     `ContainerNodePoolFields` passed (run `cce-11160848-7b8d`, every
     case, on a real zonal cluster) with their CRDs unchanged since, so
