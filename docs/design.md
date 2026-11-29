@@ -1435,6 +1435,24 @@ What was built is described in "What is copied" in `UPSTREAM.md`, and:
   `project`), granting with `IAMMember`; the kind retires when
   upstream ships `interceptChildren` and a project destination (section
   3.4).
+- **`AppEngineApplicationURLDispatchRules`** (2026-11-29, HFL-909, from
+  `docs/coverage/upjet-gaps.csv`; `appengine.gcp.hfl.dev/v1alpha1`,
+  Terraform's `google_app_engine_application_url_dispatch_rules`,
+  decision 18). The URL dispatch rules of a project's App Engine
+  application. Config Connector has App Engine versions, services,
+  domain mappings and firewall rules but no application kind on
+  `master`, and no open pull request adds one (read 2026-11-29), so there
+  is nothing to copy: written here, after the API (`apps.get`,
+  `apps.patch` with the mask `dispatch_rules`) and `pkg/fieldkind`'s
+  rules, as Config Connector's `AppEngineServiceSplitTraffic` owns a
+  service's split. It owns the rules only and never makes the
+  application (it waits while there is none, `fieldkind.NotFoundError`);
+  one object per application (`fieldkind.CheckSoleOwner`); order matters,
+  since the first matching rule wins; delete sets no rules and leaves
+  the application, as Terraform does. Patch 0080 gives mockgcp App
+  Engine applications. Live: not run, and not runnable as the live tests
+  stand: an App Engine application cannot be deleted once made, so a
+  test may not make one, and the live-test project has none.
 
 ### 6.5 From the seed catalog (read 2026-11-09)
 
@@ -1531,7 +1549,7 @@ Notes on what was built from this table:
   on a bucket with uniform bucket-level access; the object then stays not
   Ready with that refusal. A new upload of the object (another
   `StorageBucketObject` generation) starts with the bucket's default ACL,
-  so the entry is written again at the next reconcile. Patch 0074:
+  so the entry is written again at the next reconcile. Patch 0081:
   mockgcp registered no `objectAccessControls` server. Live pending
   (`v1alpha1` until it passes).
 - `ComputeRegionNetworkFirewallPolicy` (`compute.gcp.hfl.dev/v1beta1` since decision 27, first `v1alpha1`;

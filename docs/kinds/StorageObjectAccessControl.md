@@ -14,7 +14,7 @@ apiVersion: storage.gcp.hfl.dev/v1alpha1
 
 2026-11-29 (HFL-909, from `docs/coverage/upjet-gaps.csv`): built and
 tested on the fake (`storageobjectaccesscontrol_mockgcp_test.go`, patch
-0074). The object is `object` or `objectRef` to a `StorageBucketObject`;
+0081). The object is `object` or `objectRef` to a `StorageBucketObject`;
 `entity` is the entry's ID and cannot change, `role` (`OWNER` or
 `READER`) is patched in place. A bucket with uniform bucket-level access
 refuses object ACLs, and the object stays not Ready with the API's

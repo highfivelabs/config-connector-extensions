@@ -6838,9 +6838,9 @@ apim.googleapis.com,apim.googleapis.com/ObservationSource,name,string,false,none
 appengine.googleapis.com,appengine.googleapis.com/App,authDomain,string,false,none,,,v1:Application.authDomain,true
 appengine.googleapis.com,appengine.googleapis.com/App,databaseType,string,false,none,,,v1:Application.databaseType,true
 appengine.googleapis.com,appengine.googleapis.com/App,defaultCookieExpiration,string,false,none,,,v1:Application.defaultCookieExpiration,true
-appengine.googleapis.com,appengine.googleapis.com/App,dispatchRules[].domain,string,false,none,,,v1:Application.dispatchRules[].domain,true
-appengine.googleapis.com,appengine.googleapis.com/App,dispatchRules[].path,string,false,none,,,v1:Application.dispatchRules[].path,true
-appengine.googleapis.com,appengine.googleapis.com/App,dispatchRules[].service,string,false,none,,,v1:Application.dispatchRules[].service,true
+appengine.googleapis.com,appengine.googleapis.com/App,dispatchRules[].domain,string,false,ours,,spec.dispatchRules[].domain,v1:Application.dispatchRules[].domain,true
+appengine.googleapis.com,appengine.googleapis.com/App,dispatchRules[].path,string,false,ours,,spec.dispatchRules[].path,v1:Application.dispatchRules[].path,true
+appengine.googleapis.com,appengine.googleapis.com/App,dispatchRules[].service,string,false,ours,,spec.dispatchRules[].service,v1:Application.dispatchRules[].service,true
 appengine.googleapis.com,appengine.googleapis.com/App,featureSettings.splitHealthChecks,boolean,false,none,,,v1:Application.featureSettings.splitHealthChecks,true
 appengine.googleapis.com,appengine.googleapis.com/App,featureSettings.useContainerOptimizedOs,boolean,false,none,,,v1:Application.featureSettings.useContainerOptimizedOs,true
 appengine.googleapis.com,appengine.googleapis.com/App,generatedCustomerMetadata{},any,false,none,,,v1:Application.generatedCustomerMetadata{},true
