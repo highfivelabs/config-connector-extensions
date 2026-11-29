@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 373 | 9888 | 52.9% | 3.7% | 43.4% |
+| Application | 549 | 373 | 9888 | 52.9% | 3.8% | 43.3% |
 
 By service:
 
@@ -18,7 +18,7 @@ By service:
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | application | `aiplatform.googleapis.com` | 62 | 1433 | 53.5% | 0.0% | 46.5% |
 | application | `compute.googleapis.com` | 63 | 1093 | 62.4% | 7.9% | 29.7% |
-| application | `dialogflow.googleapis.com` | 44 | 599 | 47.1% | 0.0% | 52.9% |
+| application | `dialogflow.googleapis.com` | 44 | 599 | 47.1% | 1.3% | 51.6% |
 | application | `apigee.googleapis.com` | 55 | 419 | 19.3% | 6.4% | 74.2% |
 | application | `dlp.googleapis.com` | 22 | 417 | 71.5% | 0.0% | 28.5% |
 | application | `monitoring.googleapis.com` | 12 | 412 | 56.3% | 2.4% | 41.3% |
@@ -243,6 +243,9 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | DataplexDataScan | dataplex.googleapis.com/DataScan | 19 | false |
 | DataplexLake | dataplex.googleapis.com/Lake | 1 | false |
 | DataplexZone | dataplex.googleapis.com/LakeZone | 1 | false |
+| DialogflowCXVersion | dialogflow.googleapis.com/AgentFlowVersion | 3 | false |
+| DialogflowCXVersion | dialogflow.googleapis.com/AgentPlaybookVersion | 2 | false |
+| DialogflowCXVersion | dialogflow.googleapis.com/AgentToolVersion | 3 | false |
 | EndpointsService | servicemanagement.googleapis.com/Service | 0 | false |
 | FirestoreBackupSchedule | firestore.googleapis.com/DatabaseBackupSchedule | 0 | false |
 | GKEBackupBackupChannel | gkebackup.googleapis.com/BackupChannel | 0 | false |
@@ -837,19 +840,19 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `dialogflow.googleapis.com/AgentFlow` | DialogflowCXFlow (alpha), DialogflowFlow (alpha) | - | 211 | 211 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentFlowPage` | DialogflowCXPage (alpha), DialogflowPage (alpha) | - | 373 | 373 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentFlowTransitionRouteGroup` | DialogflowTransitionRouteGroup (alpha) | - | 60 | 60 | 0 | 0 | - |
-| application | `dialogflow.googleapis.com/AgentFlowVersion` | - | - | 3 | 0 | 0 | 3 | - |
+| application | `dialogflow.googleapis.com/AgentFlowVersion` | - | DialogflowCXVersion | 3 | 0 | 3 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentGenerator` | DialogflowGenerator (alpha) | - | 11 | 2 | 0 | 9 | - |
 | application | `dialogflow.googleapis.com/AgentIntent` | DialogflowCXIntent (alpha), DialogflowIntent (alpha) | - | 14 | 12 | 0 | 2 | - |
 | application | `dialogflow.googleapis.com/AgentKnowledgeBase` | DialogflowKnowledgeBase (alpha) | - | 3 | 3 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentKnowledgeBaseDocument` | - | - | 8 | 0 | 0 | 8 | - |
 | application | `dialogflow.googleapis.com/AgentPlaybook` | DialogflowPlaybook (alpha) | - | 135 | 135 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentPlaybookExample` | - | - | 21 | 0 | 0 | 21 | - |
-| application | `dialogflow.googleapis.com/AgentPlaybookVersion` | - | - | 2 | 0 | 0 | 2 | - |
+| application | `dialogflow.googleapis.com/AgentPlaybookVersion` | - | DialogflowCXVersion | 2 | 0 | 2 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentSessionContext` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `dialogflow.googleapis.com/AgentSessionEntityType` | - | - | 4 | 0 | 0 | 4 | - |
 | application | `dialogflow.googleapis.com/AgentTestCase` | - | - | 845 | 0 | 0 | 845 | - |
 | application | `dialogflow.googleapis.com/AgentTool` | - | - | 27 | 0 | 0 | 27 | - |
-| application | `dialogflow.googleapis.com/AgentToolVersion` | - | - | 29 | 0 | 0 | 29 | - |
+| application | `dialogflow.googleapis.com/AgentToolVersion` | - | DialogflowCXVersion | 29 | 0 | 3 | 26 | - |
 | application | `dialogflow.googleapis.com/AgentTransitionRouteGroup` | DialogflowTransitionRouteGroup (alpha) | - | 60 | 60 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentWebhook` | DialogflowCXWebhook (alpha), DialogflowWebhook (alpha) | - | 41 | 33 | 0 | 8 | - |
 | application | `dialogflow.googleapis.com/CompanionAgent` | DialogflowCompanionAgent (alpha) | - | 29 | 19 | 0 | 10 | - |
