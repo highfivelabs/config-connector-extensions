@@ -437,7 +437,40 @@ keystore cannot change, and its aliases (the keys and certificates in
 it) are left to the API. `environment` takes a reference to Config
 Connector's `ApigeeEnvironment` (`environmentRef`, Upjet's `env_id`).
 All three skip live until the live-test project has an Apigee
-organization. And (2026-11-29, HFL-909, the same list)
+organization. Then (2026-11-29, HFL-909, the same list) two collections
+whose API makes the ID: Firebase Security Rules' `FirebaseRulesRuleset`
+and `FirebaseRulesRelease`, and a Dialogflow CX flow's
+`DialogflowCXVersion` (`v1alpha1`; Terraform's names in Config
+Connector's `FirebaseHosting*` and `DialogflowCX*` families, decision 18;
+neither on `master` nor in an open pull request, read 2026-11-29).
+`kinds.yaml` `serverAssignedID` marks such a kind: the create goes to the
+collection with no ID, the name it answers goes to `status.externalRef`
+and is the object's from then on, and `spec.resourceID` acquires an
+existing resource instead. A create whose answer is lost before status
+records it leaves a resource the next create does not know about, as
+Terraform's would; the controller records the name before it reads the
+resource back, to keep that window small. A recorded resource deleted behind the
+object's back is made again once, and its new name replaces
+`status.externalRef`; an acquired one (`spec.resourceID`) is not made
+again. Still open: a long-running create (a CX version's) whose
+operation poll fails is not resumed, so the next reconcile makes another
+version; recording the operation needs a status field the generator does
+not have yet. A name part or ID holding `?`, `#`, `%`, a backslash or a
+space, and a location that is not a location's name
+(`^[a-z][a-z0-9-]*$`), are refused before any request, so neither can
+end the path or move a `locationHost` kind's request to another host. A release changes its ruleset
+through `UpdateReleaseRequest` (`patchWrapper: release`: the resource
+under `release`, the mask beside it in the body). `rulesetNameRef` names
+a `FirebaseRulesRuleset`. A release whose ID holds a slash (Cloud
+Storage's `firebase.storage/BUCKET`) is not supported yet: the name rules
+take the ID as the last segment. All three skip live for now: the version until its test makes
+a Dialogflow CX agent, and the Firebase Rules kinds because the API names
+a ruleset itself, so a live ruleset carries neither the run's name
+prefix nor labels, and the sweeper (`docs/live-runs.md`) could not find
+one a failed run left; they run live once the sweeper can take rulesets
+by `createTime`.
+
+And (2026-11-29, HFL-909, the same list)
 `ActiveDirectoryDomain` (`v1alpha1`, `managedidentities.gcp.hfl.dev`;
 Terraform's name, decision 18, in the API's group; Config Connector has
 nothing for Managed Microsoft AD on `master` or in an open pull request):

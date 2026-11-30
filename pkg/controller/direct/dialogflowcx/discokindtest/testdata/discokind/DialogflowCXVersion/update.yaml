@@ -1,0 +1,12 @@
+apiVersion: dialogflowcx.gcp.hfl.dev/v1alpha1
+kind: DialogflowCXVersion
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: global
+  agent: ${NAME}-agent
+  flow: 00000000-0000-0000-0000-000000000000
+  displayName: ${NAME}
+  description: changed by a config-connector-extensions test

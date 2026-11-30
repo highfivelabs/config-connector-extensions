@@ -34,8 +34,10 @@ import (
 	computev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1alpha1"
 	computev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1beta1"
 	dataplexv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/dataplex/v1beta1"
+	dialogflowcxv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dialogflowcx/v1alpha1"
 	discoveryenginev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/discoveryengine/v1alpha1"
 	dnsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dns/v1alpha1"
+	firebaserulesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebaserules/v1alpha1"
 	gkebackupv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/gkebackup/v1beta1"
 	gkehubv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/gkehub/v1alpha1"
 	gkehubv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/gkehub/v1beta1"
@@ -1047,6 +1049,44 @@ var discoKinds = []*discokind.Kind{
 		},
 	},
 	{
+		GVK:              firebaserulesv1alpha1.FirebaseRulesRulesetGVK,
+		CRDName:          "firebaserulesrulesets.firebaserules.gcp.hfl.dev",
+		BaseURL:          "https://firebaserules.googleapis.com/v1/",
+		Name:             "{parent}/rulesets/{id}",
+		Parents:          []string{"project"},
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: false,
+		Output:    []string{"createTime", "metadata", "name"},
+	},
+	{
+		GVK:          firebaserulesv1alpha1.FirebaseRulesReleaseGVK,
+		CRDName:      "firebaserulesreleases.firebaserules.gcp.hfl.dev",
+		BaseURL:      "https://firebaserules.googleapis.com/v1/",
+		Name:         "{parent}/releases/{id}",
+		Parents:      []string{"project"},
+		NameInBody:   true,
+		PatchWrapper: "release",
+		CreateLRO:    false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "rulesetName", Target: "FirebaseRulesRuleset"},
+		},
+	},
+	{
+		GVK:              dialogflowcxv1alpha1.DialogflowCXVersionGVK,
+		CRDName:          "dialogflowcxversions.dialogflowcx.gcp.hfl.dev",
+		BaseURL:          "https://dialogflow.googleapis.com/v3/",
+		Name:             "{parent}/locations/{location}/agents/{agent}/flows/{flow}/versions/{id}",
+		Parents:          []string{"project"},
+		LocationHost:     true,
+		ServerAssignedID: true,
+		CreateLRO:        true, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "nluSettings", "state"},
+	},
+	{
 		GVK:       managedidentitiesv1alpha1.ActiveDirectoryDomainGVK,
 		CRDName:   "activedirectorydomains.managedidentities.gcp.hfl.dev",
 		BaseURL:   "https://managedidentities.googleapis.com/v1/",
@@ -1092,6 +1132,8 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	securitycenterv1beta1.AddToScheme,
 	dnsv1alpha1.AddToScheme,
 	accesscontextmanagerv1alpha1.AddToScheme,
+	firebaserulesv1alpha1.AddToScheme,
+	dialogflowcxv1alpha1.AddToScheme,
 	managedidentitiesv1alpha1.AddToScheme,
 }
 

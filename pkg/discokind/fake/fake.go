@@ -303,6 +303,9 @@ func (c *Cloud) create(req *http.Request, k *discokind.Kind, coll string) (*http
 		id = req.URL.Query().Get(k.IDParam)
 	case k.IDInBody:
 		id, _ = body["name"].(string)
+	case k.ServerAssignedID:
+		// The API makes the ID.
+		id = uuid.NewString()
 	case k.NameInBody:
 		// No ID parameter: the ID is the last segment of the body's name.
 		if got, _ := body["name"].(string); strings.HasPrefix(got, coll+"/") {
@@ -520,11 +523,28 @@ func (c *Cloud) serveObject(req *http.Request, k *discokind.Kind, name string) (
 			}
 		}
 		var mask []string
-		if m := req.URL.Query().Get("updateMask"); m != "" {
-			mask = strings.Split(m, ",")
-		} else {
-			for f := range body {
-				mask = append(mask, f)
+		if k.PatchWrapper != "" {
+			// {<wrapper>: resource, updateMask: "a,b"} (Kind.PatchWrapper).
+			inner, ok := body[k.PatchWrapper].(map[string]any)
+			if !ok {
+				return errorResponse(req, http.StatusBadRequest, "INVALID_ARGUMENT", fmt.Sprintf("the body has no %s", k.PatchWrapper))
+			}
+			if got, _ := inner["name"].(string); got != name {
+				return errorResponse(req, http.StatusBadRequest, "INVALID_ARGUMENT", fmt.Sprintf("%s.name is %q, not %s", k.PatchWrapper, got, name))
+			}
+			if m, _ := body["updateMask"].(string); m != "" {
+				mask = strings.Split(m, ",")
+			}
+			body = inner
+			delete(body, "name")
+		}
+		if mask == nil {
+			if m := req.URL.Query().Get("updateMask"); m != "" {
+				mask = strings.Split(m, ",")
+			} else {
+				for f := range body {
+					mask = append(mask, f)
+				}
 			}
 		}
 		updated := map[string]any{}

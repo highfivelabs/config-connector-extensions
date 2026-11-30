@@ -511,7 +511,12 @@ func (k *built) typesFile() []byte {
 		fmt.Fprintf(&head, "// +kubebuilder:validation:XValidation:rule=\"self == oldSelf\",message=\"%s is immutable\"\n", rn)
 		fmt.Fprintf(&head, "%sRef *commonv1alpha1.ResourceRef `json:\"%s,omitempty\"`\n\n", goName(p), rn)
 	}
-	head.WriteString("// Immutable. The resource's ID, the last part of its name. When unset,\n// metadata.name is used.\n// +optional\n")
+	if c.ServerAssignedID {
+		head.WriteString(comment("Immutable. The ID of an existing resource to acquire, the last part of its name. When unset, the API makes the resource and its ID, and status.externalRef records its name."))
+		head.WriteString("// +optional\n")
+	} else {
+		head.WriteString("// Immutable. The resource's ID, the last part of its name. When unset,\n// metadata.name is used.\n// +optional\n")
+	}
 	head.WriteString("// +kubebuilder:validation:XValidation:rule=\"self == oldSelf\",message=\"resourceID is immutable\"\n")
 	head.WriteString("ResourceID *string `json:\"resourceID,omitempty\"`\n\n")
 	if len(c.SecretOutputs) > 0 {
@@ -688,6 +693,12 @@ func registryFile(kinds []*built) []byte {
 		}
 		if c.IDInBody {
 			b.WriteString("IDInBody: true,\n")
+		}
+		if c.ServerAssignedID {
+			b.WriteString("ServerAssignedID: true,\n")
+		}
+		if c.PatchWrapper != "" {
+			fmt.Fprintf(&b, "PatchWrapper: %q,\n", c.PatchWrapper)
 		}
 		if c.MissingIs403 {
 			b.WriteString("MissingIs403: true,\n")
