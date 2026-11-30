@@ -142,10 +142,10 @@ tasks:
     cmds:
       - hack/coverage/run.sh --check
 
-  "coverage:guard":
-    desc: Audit extension gaps against pinned upstream main (fails on unresolved findings).
+  "coverage:inventory":
+    desc: Export normalized inventories against pinned upstream main for krm-ci.
     cmds:
-      - hack/coverage/run.sh --guard
+      - hack/coverage/run.sh --inventory
 
   build:
     desc: Build bin/manager, bin/operator, bin/fakegcp and bin/fakecloud.

@@ -7,3 +7,8 @@ offload-artifacts/
 
 # Local git worktrees: highfivelabs/workspace rule (HFL-862).
 /.worktrees/
+
+# Shared duplication guard adapter outputs
+/upstream.json
+/extension.json
+/gaps.yaml

@@ -22,9 +22,9 @@ MODE="generate"
 case "${1:-}" in
   "") ;;
   --check) MODE="check" ;;
-  --guard) MODE="guard" ;;
+  --inventory) MODE="inventory" ;;
   --update-sources) MODE="update-sources" ;;
-  *) echo "usage: $0 [--check|--update-sources|--guard]" >&2; exit 2 ;;
+  *) echo "usage: $0 [--check|--update-sources|--inventory]" >&2; exit 2 ;;
 esac
 
 SOURCES=docs/coverage/sources.yaml
@@ -79,18 +79,18 @@ fetch_protos() {
   rm -rf "${tmp}"
 }
 
-if [[ "${MODE}" == "guard" ]]; then
+if [[ "${MODE}" == "inventory" ]]; then
   KCC_COMMIT="$(awk -F '`' '/^\| Commit \|/ {print $2; exit}' UPSTREAM.md)"
   [[ "${KCC_COMMIT}" =~ ^[0-9a-f]{40}$ ]] || exit 1
 fi
 KCC_DIR=""
 fetch_kcc() {
-  if [[ "${MODE}" != "guard" && "$(git -C third_party/k8s-config-connector rev-parse HEAD 2>/dev/null || true)" == "${KCC_COMMIT}" ]]; then
+  if [[ "${MODE}" != "inventory" && "$(git -C third_party/k8s-config-connector rev-parse HEAD 2>/dev/null || true)" == "${KCC_COMMIT}" ]]; then
     KCC_DIR="${ROOT}/third_party/k8s-config-connector"
     return
   fi
   KCC_DIR="${CACHE}/kcc"
-  if [[ "${MODE}" == "guard" ]]; then KCC_DIR="${CACHE}/kcc-main"; fi
+  if [[ "${MODE}" == "inventory" ]]; then KCC_DIR="${CACHE}/kcc-main"; fi
   if [[ "$(git -C "${KCC_DIR}" rev-parse HEAD 2>/dev/null || true)" == "${KCC_COMMIT}" ]]; then
     return
   fi
@@ -130,7 +130,7 @@ mkdir -p "${CACHE}/bin"
 (cd hack/coverage && go build -o "${CACHE}/bin/coverage" .)
 ARGS=(-repo "${ROOT}" -kcc "${KCC_DIR}" -discovery "${CACHE}/discovery" -googleapis "${CACHE}/googleapis")
 case "${MODE}" in
-  guard) exec "${CACHE}/bin/coverage" "${ARGS[@]}" -guard "${ROOT}/hack/coverage/gaps.yaml" ;;
+  inventory) exec "${CACHE}/bin/coverage" "${ARGS[@]}" -inventory ;;
   check) exec "${CACHE}/bin/coverage" "${ARGS[@]}" -check ;;
   update-sources) exec "${CACHE}/bin/coverage" "${ARGS[@]}" -update-sources ;;
   *) exec "${CACHE}/bin/coverage" "${ARGS[@]}" ;;

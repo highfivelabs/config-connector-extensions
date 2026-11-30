@@ -1,7 +1,9 @@
-# Reviewed declarations only; unresolved mappings remain audit failures.
-- kind: ComputeServiceAttachmentFields
-  resource: compute.googleapis.com/ServiceAttachment
-  classification: field-gap
-  fields:
-    - reconcileConnections
-    - propagatedConnectionLimit
+version: v1
+gaps:
+  # Reviewed declarations only; unresolved mappings remain audit failures.
+  - kind: ComputeServiceAttachmentFields
+    resource: compute.googleapis.com/ServiceAttachment
+    classification: field-gap
+    fields:
+      - reconcileConnections
+      - propagatedConnectionLimit
