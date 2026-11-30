@@ -1,0 +1,179 @@
+config-connector-extensions patch 0080: mockgcp serves App Engine applications.
+
+For appengine.gcp.hfl.dev AppEngineApplicationURLDispatchRules (HFL-909).
+Written here: mockappengine/applications.go serves apps.get, apps.create
+and apps.patch (google.appengine.v1.Applications), which mockgcp did not
+have. An application exists only once created; a patch changes the
+fields its mask names (dispatch_rules and the other writable ones) and
+refuses more than 20 dispatch rules, as the API does. Upstream
+candidate: yes.
+
+diff --git a/mockgcp/mockappengine/applications.go b/mockgcp/mockappengine/applications.go
+new file mode 100644
+index 000000000..319e1a66e
+--- /dev/null
++++ b/mockgcp/mockappengine/applications.go
+@@ -0,0 +1,143 @@
++// Copyright 2026 High Five Labs
++// SPDX-License-Identifier: Apache-2.0
++//
++// Licensed under the Apache License, Version 2.0 (the "License");
++// you may not use this file except in compliance with the License.
++// You may obtain a copy of the License at
++//
++//      http://www.apache.org/licenses/LICENSE-2.0
++//
++// Unless required by applicable law or agreed to in writing, software
++// distributed under the License is distributed on an "AS IS" BASIS,
++// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++// See the License for the specific language governing permissions and
++// limitations under the License.
++
++// +tool:mockgcp-support
++// proto.service: google.appengine.v1.Applications
++// proto.message: google.appengine.v1.Application
++
++package mockappengine
++
++import (
++	"context"
++	"fmt"
++	"strings"
++
++	pb "cloud.google.com/go/appengine/apiv1/appenginepb"
++	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
++	"google.golang.org/grpc/codes"
++	"google.golang.org/grpc/status"
++	"google.golang.org/protobuf/proto"
++	"google.golang.org/protobuf/types/known/timestamppb"
++)
++
++type applicationsServer struct {
++	*MockService
++	pb.UnimplementedApplicationsServer
++}
++
++// parseApplicationName takes apps/{app}.
++func parseApplicationName(name string) (string, error) {
++	tokens := strings.Split(name, "/")
++	if len(tokens) == 2 && tokens[0] == "apps" && tokens[1] != "" {
++		return tokens[1], nil
++	}
++	return "", status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
++}
++
++func (s *applicationsServer) GetApplication(ctx context.Context, req *pb.GetApplicationRequest) (*pb.Application, error) {
++	appID, err := parseApplicationName(req.GetName())
++	if err != nil {
++		return nil, err
++	}
++	obj := &pb.Application{}
++	if err := s.storage.Get(ctx, "apps/"+appID, obj); err != nil {
++		if status.Code(err) == codes.NotFound {
++			return nil, status.Errorf(codes.NotFound, "Application not found: apps/%s", appID)
++		}
++		return nil, err
++	}
++	return obj, nil
++}
++
++func (s *applicationsServer) CreateApplication(ctx context.Context, req *pb.CreateApplicationRequest) (*longrunningpb.Operation, error) {
++	reqObj := req.GetApplication()
++	if reqObj == nil || reqObj.GetId() == "" {
++		return nil, status.Errorf(codes.InvalidArgument, "application.id is required")
++	}
++	appID := reqObj.GetId()
++	fqn := "apps/" + appID
++	obj := proto.Clone(reqObj).(*pb.Application)
++	obj.Name = fqn
++	if obj.LocationId == "" {
++		obj.LocationId = "us-central"
++	}
++	obj.ServingStatus = pb.Application_SERVING
++	obj.DefaultHostname = appID + ".appspot.com"
++	if err := s.storage.Create(ctx, fqn, obj); err != nil {
++		if status.Code(err) == codes.AlreadyExists {
++			return nil, status.Errorf(codes.AlreadyExists, "This application already exists and cannot be re-created.")
++		}
++		return nil, err
++	}
++	return s.applicationOp(ctx, appID, "CreateApplication", obj)
++}
++
++// UpdateApplication changes the fields its mask names; of those, only
++// dispatch_rules, auth_domain, default_cookie_expiration, serving_status,
++// iap and feature_settings are writable, as the API documents.
++func (s *applicationsServer) UpdateApplication(ctx context.Context, req *pb.UpdateApplicationRequest) (*longrunningpb.Operation, error) {
++	appID, err := parseApplicationName(req.GetName())
++	if err != nil {
++		return nil, err
++	}
++	fqn := "apps/" + appID
++	obj := &pb.Application{}
++	if err := s.storage.Get(ctx, fqn, obj); err != nil {
++		return nil, err
++	}
++	paths := req.GetUpdateMask().GetPaths()
++	if len(paths) == 0 {
++		return nil, status.Errorf(codes.InvalidArgument, "update_mask is required")
++	}
++	in := req.GetApplication()
++	for _, p := range paths {
++		switch p {
++		case "dispatch_rules", "dispatchRules":
++			if len(in.GetDispatchRules()) > 20 {
++				return nil, status.Errorf(codes.InvalidArgument, "an application has at most 20 dispatch rules, got %d", len(in.GetDispatchRules()))
++			}
++			obj.DispatchRules = in.GetDispatchRules()
++		case "auth_domain", "authDomain":
++			obj.AuthDomain = in.GetAuthDomain()
++		case "default_cookie_expiration", "defaultCookieExpiration":
++			obj.DefaultCookieExpiration = in.GetDefaultCookieExpiration()
++		case "serving_status", "servingStatus":
++			obj.ServingStatus = in.GetServingStatus()
++		case "iap":
++			obj.Iap = in.GetIap()
++		case "feature_settings", "featureSettings":
++			obj.FeatureSettings = in.GetFeatureSettings()
++		default:
++			return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q is not supported", p)
++		}
++	}
++	if err := s.storage.Update(ctx, fqn, obj); err != nil {
++		return nil, err
++	}
++	return s.applicationOp(ctx, appID, "UpdateApplication", obj)
++}
++
++func (s *applicationsServer) applicationOp(ctx context.Context, appID, method string, obj *pb.Application) (*longrunningpb.Operation, error) {
++	metadata := &pb.OperationMetadataV1{
++		Method:     "google.appengine.v1.Applications." + method,
++		InsertTime: timestamppb.Now(),
++		Target:     "apps/" + appID,
++		User:       fmt.Sprintf("user@%s.iam.gserviceaccount.com", appID),
++	}
++	return s.operations.StartLRO(ctx, "apps/"+appID, metadata, func() (proto.Message, error) {
++		metadata.EndTime = timestamppb.Now()
++		return obj, nil
++	})
++}
+diff --git a/mockgcp/mockappengine/service.go b/mockgcp/mockappengine/service.go
+index 498236d51..615e74f73 100644
+--- a/mockgcp/mockappengine/service.go
++++ b/mockgcp/mockappengine/service.go
+@@ -57,6 +57,7 @@ func (s *MockService) ExpectedHosts() []string {
+ }
+ 
+ func (s *MockService) Register(grpcServer *grpc.Server) {
++	pb.RegisterApplicationsServer(grpcServer, &applicationsServer{MockService: s})
+ 	pb.RegisterDomainMappingsServer(grpcServer, &domainMappingsServer{MockService: s})
+ 	pb.RegisterFirewallServer(grpcServer, &firewallServer{MockService: s})
+ 	pb.RegisterServicesServer(grpcServer, &servicesServer{MockService: s})
+@@ -69,6 +70,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
+ 		return nil, fmt.Errorf("error building appengine httptogrpc mux: %w", err)
+ 	}
+ 
++	grpcMux.AddService(pb.NewApplicationsClient(conn))
+ 	grpcMux.AddService(pb.NewDomainMappingsClient(conn))
+ 	grpcMux.AddService(pb.NewFirewallClient(conn))
+ 	grpcMux.AddService(pb.NewServicesClient(conn))

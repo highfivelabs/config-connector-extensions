@@ -80,8 +80,15 @@ func CheckSoleOwnerBy(ctx context.Context, reader client.Reader, gvk schema.Grou
 		names = append(names, u.GetName())
 	}
 	slices.Sort(names)
-	return fmt.Errorf("%s %s already sets the fields of %s; one %s object per resource", gvk.Kind, strings.Join(names, ", "), external, gvk.Kind)
+	return &NotSoleOwnerError{msg: fmt.Sprintf("%s %s already sets the fields of %s; one %s object per resource", gvk.Kind, strings.Join(names, ", "), external, gvk.Kind)}
 }
+
+// NotSoleOwnerError is CheckSoleOwner's refusal: an older object owns the
+// resource. A refused object being deleted must not undo the owner's
+// fields.
+type NotSoleOwnerError struct{ msg string }
+
+func (e *NotSoleOwnerError) Error() string { return e.msg }
 
 func sameResource(a, b string) bool {
 	trim := func(s string) string {
