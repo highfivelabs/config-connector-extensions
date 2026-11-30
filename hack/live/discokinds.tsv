@@ -4,6 +4,7 @@
 # region us-central1, zone us-central1-a), the list answer's field,
 # soft-delete field=value.
 APIGatewayGateway	https://apigateway.googleapis.com/v1/	projects/{project}/locations/us-central1/gateways	gateways	-
+ActiveDirectoryDomain	https://managedidentities.googleapis.com/v1/	projects/{project}/locations/global/domains	domains	-
 BackupDRManagementServer	https://backupdr.googleapis.com/v1/	projects/{project}/locations/global/managementServers	managementServers	-
 BigLakeCatalog	https://biglake.googleapis.com/v1/	projects/{project}/locations/us/catalogs	catalogs	-
 CertificateManagerCertificateIssuanceConfig	https://certificatemanager.googleapis.com/v1/	projects/{project}/locations/global/certificateIssuanceConfigs	certificateIssuanceConfigs	-

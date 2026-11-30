@@ -889,7 +889,7 @@ looker.googleapis.com,looker.googleapis.com/InstanceBackup,1,,0,,0,1,false,api=v
 lustre.googleapis.com,lustre.googleapis.com/DirectoryPolicy,2,,0,,0,2,false,api=v1:google.cloud.lustre.v1.Lustre.CreateDirectoryPolicy,2,0,0,2
 lustre.googleapis.com,lustre.googleapis.com/Instance,23,,0,,0,23,false,api=v1:google.cloud.lustre.v1.Lustre.CreateInstance,23,0,0,23
 lustre.googleapis.com,lustre.googleapis.com/Mirror,7,,0,,0,7,false,api=v1:google.cloud.lustre.v1.Lustre.CreateMirror,7,0,0,7
-managedidentities.googleapis.com,managedidentities.googleapis.com/Domain,7,,0,,0,7,false,api=v1:projects.locations.global.domains,7,0,0,7
+managedidentities.googleapis.com,managedidentities.googleapis.com/Domain,7,,0,ActiveDirectoryDomain,7,0,false,api=v1:projects.locations.global.domains; ours-spec-fields-unmatched=3/9,7,0,7,0
 managedidentities.googleapis.com,managedidentities.googleapis.com/DomainBackup,1,,0,,0,1,false,api=v1:projects.locations.global.domains.backups,1,0,0,1
 managedidentities.googleapis.com,managedidentities.googleapis.com/Peering,3,,0,,0,3,false,api=v1:projects.locations.global.peerings,3,0,0,3
 managedkafka.googleapis.com,managedkafka.googleapis.com/Cluster,13,ManagedKafkaCluster,7,,0,6,false,api=v1:projects.locations.clusters; official-spec-fields-unmatched=3/9,13,7,0,6
