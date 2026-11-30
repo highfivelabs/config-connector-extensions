@@ -67,7 +67,15 @@ func main() {
 	check := flag.Bool("check", false, "fail if the committed outputs differ from a regeneration")
 	updateSources := flag.Bool("update-sources", false, "rewrite the input digests in docs/coverage/sources.yaml")
 	derive := flag.String("derive-priority", "", "write docs/coverage/priority.csv from the catalog checkout at this path (a one-off; the file is hand-edited afterwards)")
+	inventory := flag.Bool("inventory", false, "export normalized inventories for shared duplication guard")
 	flag.Parse()
+	if *inventory {
+		if err := exportInventory(*repo, *kccDir, *discDir, *protoDir); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *derive != "" {
 		if err := derivePriority(*repo, *derive); err != nil {
 			fmt.Fprintln(os.Stderr, "coverage:", err)
