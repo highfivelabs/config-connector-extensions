@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 373 | 9888 | 52.9% | 3.9% | 43.3% |
+| Application | 549 | 373 | 9888 | 52.9% | 3.9% | 43.2% |
 
 By service:
 
@@ -28,7 +28,7 @@ By service:
 | application | `networkservices.googleapis.com` | 21 | 314 | 54.5% | 12.7% | 32.8% |
 | application | `dataplex.googleapis.com` | 22 | 295 | 83.1% | 8.5% | 8.5% |
 | application | `discoveryengine.googleapis.com` | 27 | 270 | 51.5% | 0.0% | 48.5% |
-| application | `run.googleapis.com` | 6 | 258 | 46.1% | 7.8% | 46.1% |
+| application | `run.googleapis.com` | 6 | 258 | 46.1% | 9.3% | 44.6% |
 | application | `cloudbuild.googleapis.com` | 10 | 246 | 57.3% | 1.2% | 41.5% |
 | application | `servicemanagement.googleapis.com` | 3 | 245 | 0.0% | 0.0% | 100.0% |
 | application | `sqladmin.googleapis.com` | 6 | 245 | 41.6% | 0.4% | 58.0% |
@@ -99,7 +99,7 @@ What these numbers miss, for the application services:
 | 5 | [BigQuery dataset fields (external catalog options, linked datasets, resource tags)](#5-bigquery-dataset-fields-external-catalog-options-linked-datasets-resource-tags) | A | field | 1 | S | 2 / 40 (65.0%) | master's direct `BigQueryDataset` (opt-in) has none of them; no pull request adds them. |
 | 6 | [Cloud Run job and worker pool template fields](#6-cloud-run-job-and-worker-pool-template-fields) | A | field | 1 | L | 90 / 254 (59.1%) | both kinds have opt-in direct controllers on master; not read further. |
 | 7 | [Cloud SQL instance fields](#7-cloud-sql-instance-fields) | A | field | 1 | L | 116 / 199 (41.7%) | in progress: PRs #14854, #7227, #14419, #14431 on the direct kind (design section 6.3, rank 4). |
-| 8 | [Cloud Run domain mappings](#8-cloud-run-domain-mappings) | C | whole | 0 | M | 32 / 32 (0.0%) | none: no kind on master or in a pull request. |
+| 8 | [Cloud Run domain mappings](#8-cloud-run-domain-mappings) | C | whole | 0 | M | 28 / 32 (0.0%) | none: no kind on master or in a pull request. |
 
 ### 1. Pub/Sub topic ingestion and message transforms, subscription exports
 
@@ -188,10 +188,10 @@ What these numbers miss, for the application services:
 
 - **Importance** C, **gap** whole, **size** M, **modules** 0 (none known (the inventory names the service, not this resource)).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `run.googleapis.com/Domainmapping`: 0 / 0 / 32 of 32; no kind
+  - `run.googleapis.com/Domainmapping`: 0 / 4 / 28 of 32; RunDomainMapping (ours)
 - **Missing, whole resources:** `RunDomainMapping` (Terraform's `google_cloud_run_domain_mapping`): Cloud Run's v1 (Knative) domain mappings.
 - **Missing, attributes that matter:** The measured list.
-  - uncovered in `run.googleapis.com/Domainmapping` (measured): `apiVersion`, `metadata.annotations{}`, `metadata.clusterName`, `metadata.deletionGracePeriodSeconds`, `metadata.deletionTimestamp`, `metadata.finalizers[]`, `metadata.generateName`, `metadata.labels{}`, `metadata.name`, `metadata.namespace` and 22 more
+  - uncovered in `run.googleapis.com/Domainmapping` (measured): `apiVersion`, `metadata.clusterName`, `metadata.deletionGracePeriodSeconds`, `metadata.deletionTimestamp`, `metadata.finalizers[]`, `metadata.generateName`, `metadata.labels{}`, `metadata.name`, `metadata.namespace`, `metadata.ownerReferences[].apiVersion` and 18 more
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-23): none: no kind on master or in a pull request.
 - **Build:** A hand-written kind on the v1 namespaces API (the v2 API has no domain mappings); not before the A rows. Decided 2026-11-23 (the A rows built or waiting): not built yet. Upstream still has no kind (master `5d27e1c6`, open pull requests from #13500). The v1 API is Knative-shaped (the name in the body's metadata, regional endpoints, no update), not a collection `hack/discokind` generates, and mockgcp serves no Cloud Run v1 API, so the kind needs a fake of our own as well as hand-written code (size M to L); and a live run, which a kind needs to be done, needs a domain verified for the live-test account, which the test project does not have. No tracked module creates one, and the feature is in preview. Recommendation: build it when a workload asks, with the verified domain arranged first.
 
@@ -262,6 +262,8 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | NetworkServicesGateway | networkservices.googleapis.com/Gateway | 10 | false |
 | PubSubSubscriptionFields | pubsub.googleapis.com/Subscription | 17 | false |
 | PubSubTopicFields | pubsub.googleapis.com/Topic | 34 | false |
+| RunDomainMapping | run.googleapis.com/NamespaceDomainmapping | 4 | false |
+| RunDomainMapping | run.googleapis.com/Domainmapping | 4 | false |
 | RunJob | run.googleapis.com/Job | 12 | false |
 | RunService | run.googleapis.com/Service | 21 | false |
 | RunWorkerPool | run.googleapis.com/WorkerPool | 2 | false |
@@ -1003,10 +1005,10 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `redis.googleapis.com/AclPolicy` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `redis.googleapis.com/Cluster` | RedisCluster | - | 48 | 32 | 0 | 16 | - |
 | application | `redis.googleapis.com/Instance` | RedisInstance | - | 31 | 27 | 0 | 4 | - |
-| application | `run.googleapis.com/Domainmapping` | - | - | 32 | 0 | 0 | 32 | 8 |
+| application | `run.googleapis.com/Domainmapping` | - | RunDomainMapping | 32 | 0 | 4 | 28 | 8 |
 | application | `run.googleapis.com/Instance` | - | - | 121 | 0 | 0 | 121 | - |
 | application | `run.googleapis.com/Job` | RunJob | RunJob | 128 | 68 | 12 | 48 | 6 |
-| application | `run.googleapis.com/NamespaceDomainmapping` | - | - | 32 | 0 | 0 | 32 | - |
+| application | `run.googleapis.com/NamespaceDomainmapping` | - | RunDomainMapping | 32 | 0 | 4 | 28 | - |
 | application | `run.googleapis.com/Service` | RunService | RunService | 160 | 78 | 21 | 61 | - |
 | application | `run.googleapis.com/WorkerPool` | RunWorkerPool (alpha) | RunWorkerPool | 126 | 82 | 2 | 42 | 6 |
 | application | `securesourcemanager.googleapis.com/Instance` | SecureSourceManagerInstance | - | 7 | 5 | 0 | 2 | - |

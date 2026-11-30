@@ -39531,7 +39531,7 @@ retail.googleapis.com,retail.googleapis.com/CatalogServingConfig,replacementCont
 retail.googleapis.com,retail.googleapis.com/CatalogServingConfig,solutionTypes[],string,true,official,spec.solutionTypes[],,v2:GoogleCloudRetailV2ServingConfig.solutionTypes[],true
 retail.googleapis.com,retail.googleapis.com/CatalogServingConfig,twowaySynonymsControlIds[],string,false,official,spec.twowaySynonymsControlIDs[],,v2:GoogleCloudRetailV2ServingConfig.twowaySynonymsControlIds[],true
 run.googleapis.com,run.googleapis.com/Domainmapping,apiVersion,string,false,none,,,v1:DomainMapping.apiVersion,true
-run.googleapis.com,run.googleapis.com/Domainmapping,metadata.annotations{},string,false,none,,,v1:ObjectMeta.annotations{},true
+run.googleapis.com,run.googleapis.com/Domainmapping,metadata.annotations{},string,false,ours,,spec.annotations{},v1:ObjectMeta.annotations{},true
 run.googleapis.com,run.googleapis.com/Domainmapping,metadata.clusterName,string,false,none,,,v1:ObjectMeta.clusterName,true
 run.googleapis.com,run.googleapis.com/Domainmapping,metadata.deletionGracePeriodSeconds,integer,false,none,,,v1:ObjectMeta.deletionGracePeriodSeconds,true
 run.googleapis.com,run.googleapis.com/Domainmapping,metadata.deletionTimestamp,string,false,none,,,v1:ObjectMeta.deletionTimestamp,true
@@ -39547,9 +39547,9 @@ run.googleapis.com,run.googleapis.com/Domainmapping,metadata.ownerReferences[].n
 run.googleapis.com,run.googleapis.com/Domainmapping,metadata.ownerReferences[].uid,string,false,none,,,v1:OwnerReference.uid,true
 run.googleapis.com,run.googleapis.com/Domainmapping,metadata.resourceVersion,string,false,none,,,v1:ObjectMeta.resourceVersion,true
 run.googleapis.com,run.googleapis.com/Domainmapping,metadata.uid,string,false,none,,,v1:ObjectMeta.uid,true
-run.googleapis.com,run.googleapis.com/Domainmapping,spec.certificateMode,string,false,none,,,v1:DomainMapping.spec.certificateMode,true
-run.googleapis.com,run.googleapis.com/Domainmapping,spec.forceOverride,boolean,false,none,,,v1:DomainMapping.spec.forceOverride,true
-run.googleapis.com,run.googleapis.com/Domainmapping,spec.routeName,string,false,none,,,v1:DomainMapping.spec.routeName,true
+run.googleapis.com,run.googleapis.com/Domainmapping,spec.certificateMode,string,false,ours,,spec.certificateMode,v1:DomainMapping.spec.certificateMode,true
+run.googleapis.com,run.googleapis.com/Domainmapping,spec.forceOverride,boolean,false,ours,,spec.forceOverride,v1:DomainMapping.spec.forceOverride,true
+run.googleapis.com,run.googleapis.com/Domainmapping,spec.routeName,string,false,ours,,spec.routeName,v1:DomainMapping.spec.routeName,true
 run.googleapis.com,run.googleapis.com/Domainmapping,status.conditions[].lastTransitionTime,string,false,none,,,v1:GoogleCloudRunV1Condition.lastTransitionTime,true
 run.googleapis.com,run.googleapis.com/Domainmapping,status.conditions[].message,string,false,none,,,v1:GoogleCloudRunV1Condition.message,true
 run.googleapis.com,run.googleapis.com/Domainmapping,status.conditions[].reason,string,false,none,,,v1:GoogleCloudRunV1Condition.reason,true
@@ -39812,7 +39812,7 @@ run.googleapis.com,run.googleapis.com/Job,template.template.workloadIdentityConf
 run.googleapis.com,run.googleapis.com/Job,template.template.workloadIdentityConfig.identityCertificateEnabled,boolean,false,none,,,v2:GoogleCloudRunV2TaskTemplate.workloadIdentityConfig.identityCertificateEnabled,true
 run.googleapis.com,run.googleapis.com/Job,template.template.workloadIdentityConfig.identityType,string,false,none,,,v2:GoogleCloudRunV2TaskTemplate.workloadIdentityConfig.identityType,true
 run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,apiVersion,string,false,none,,,v1:DomainMapping.apiVersion,false
-run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,metadata.annotations{},string,false,none,,,v1:ObjectMeta.annotations{},false
+run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,metadata.annotations{},string,false,ours,,spec.annotations{},v1:ObjectMeta.annotations{},false
 run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,metadata.clusterName,string,false,none,,,v1:ObjectMeta.clusterName,false
 run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,metadata.deletionGracePeriodSeconds,integer,false,none,,,v1:ObjectMeta.deletionGracePeriodSeconds,false
 run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,metadata.deletionTimestamp,string,false,none,,,v1:ObjectMeta.deletionTimestamp,false
@@ -39828,9 +39828,9 @@ run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,metadata.ownerRefer
 run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,metadata.ownerReferences[].uid,string,false,none,,,v1:OwnerReference.uid,false
 run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,metadata.resourceVersion,string,false,none,,,v1:ObjectMeta.resourceVersion,false
 run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,metadata.uid,string,false,none,,,v1:ObjectMeta.uid,false
-run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,spec.certificateMode,string,false,none,,,v1:DomainMapping.spec.certificateMode,false
-run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,spec.forceOverride,boolean,false,none,,,v1:DomainMapping.spec.forceOverride,false
-run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,spec.routeName,string,false,none,,,v1:DomainMapping.spec.routeName,false
+run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,spec.certificateMode,string,false,ours,,spec.certificateMode,v1:DomainMapping.spec.certificateMode,false
+run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,spec.forceOverride,boolean,false,ours,,spec.forceOverride,v1:DomainMapping.spec.forceOverride,false
+run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,spec.routeName,string,false,ours,,spec.routeName,v1:DomainMapping.spec.routeName,false
 run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,status.conditions[].lastTransitionTime,string,false,none,,,v1:GoogleCloudRunV1Condition.lastTransitionTime,false
 run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,status.conditions[].message,string,false,none,,,v1:GoogleCloudRunV1Condition.message,false
 run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,status.conditions[].reason,string,false,none,,,v1:GoogleCloudRunV1Condition.reason,false

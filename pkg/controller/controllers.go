@@ -142,6 +142,7 @@ var Kinds = []kind{
 	{gvk: runv1beta1.RunServiceGVK, crdName: "runservices.run.gcp.hfl.dev", model: run.NewRunServiceModel, labels: slotguard.Spec},
 	{gvk: runv1beta1.RunWorkerPoolGVK, crdName: "runworkerpools.run.gcp.hfl.dev", model: run.NewWorkerPoolModel, labels: slotguard.Spec},
 	{gvk: runv1alpha1.RunJobGVK, crdName: "runjobs.run.gcp.hfl.dev", model: run.NewRunJobModel, labels: slotguard.Metadata},
+	{gvk: runv1alpha1.RunDomainMappingGVK, crdName: "rundomainmappings.run.gcp.hfl.dev", model: run.NewRunDomainMappingModel, labels: slotguard.Spec},
 	{gvk: bigqueryv1alpha1.BigQueryDatasetGVK, crdName: "bigquerydatasets.bigquery.gcp.hfl.dev", model: bigquery.NewDatasetModel, labels: slotguard.Metadata},
 	{gvk: computev1beta1.ComputeRegionNetworkEndpointGVK, crdName: "computeregionnetworkendpoints.compute.gcp.hfl.dev", model: compute.NewRegionNetworkEndpointModel},
 	{gvk: computev1beta1.ComputeNetworkEndpointGVK, crdName: "computenetworkendpoints.compute.gcp.hfl.dev", model: compute.NewComputeNetworkEndpointModel},

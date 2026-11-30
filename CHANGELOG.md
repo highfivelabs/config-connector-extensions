@@ -162,6 +162,14 @@ has been released yet; each release moves its entries out of
   account and unstructured inference parameters) beside `javascriptUdf`
   (HFL-910, the application queue's first row).
 
+- **`run.gcp.hfl.dev/v1alpha1` `RunDomainMapping`**, a Cloud Run (v1)
+  domain mapping: a custom domain served by a Cloud Run service
+  (`google_cloud_run_domain_mapping`; HFL-909). Config Connector has no
+  kind for it. Every field is immutable (the API has no update);
+  `routeRef` names a Config Connector `RunService`; the DNS records to add
+  are in `status.observedState.resourceRecords`. Live pending a verified
+  domain.
+
 - **`RunWorkerPool`** (`run.gcp.hfl.dev/v1beta1`): a stable Cloud Run
   worker pool, where Config Connector's `RunWorkerPool` is alpha only, with
   the revision template's `labels` and `binaryAuthorization.policy`

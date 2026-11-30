@@ -182,6 +182,10 @@ kinds:
   # Owns the application's dispatchRules (HFL-909).
   AppEngineApplicationURLDispatchRules: [appengine.googleapis.com/App]
 
+  # One Cloud Run v1 domain mapping, which Discovery lists under
+  # namespaces and under projects.locations (HFL-909).
+  RunDomainMapping: [run.googleapis.com/Domainmapping, run.googleapis.com/NamespaceDomainmapping]
+
 # Kinds that are not an API resource with a create method (IAM policy
 # attachments, associations), with the reason.
 no_resource:

@@ -656,15 +656,20 @@ forwarding rules, that the authorization extension exists and shares the
 target's scheme, and which rules go with which action. A live run shows
 these.
 
-Apigee environment children (2026-11-29, HFL-909): the fake keeps a
-keystore, reference or target server under any organization and
-environment, where the API needs both to exist (and a paid Apigee
-organization); it answers a reference's ID as its `name`, as the API
-does, but a keystore's or target server's full name, where the API
-answers the ID (the controller takes the name from status, so neither
-reads it). It checks none of a reference's `refers` or a target server's
-TLS settings. An update (PUT) must carry the ID as the body's `name`,
-as the API's does.
+## Cloud Run's domain mapping fake (`pkg/controller/direct/run/domainmappingfake`)
+
+mockgcp does not serve Cloud Run's v1 domain mappings
+(`domains.cloudrun.com/v1` at `<region>-run.googleapis.com`), which
+`RunDomainMapping` calls, so a small in-memory fake does, in front of
+mockgcp (in `pkg/test/mockenv` and both fake-cloud binaries): create, get,
+list and delete under `namespaces/{project}`, a 409 for a domain mapped
+already, and the API's metadata (`uid`, `generation`, `selfLink`) and
+status filled in. What it cannot show: that the caller has verified the
+domain (the API refuses any other), that `routeName` names a service in
+the region, the records the API really asks for (it always answers a
+`CNAME` to `ghs.googlehosted.com.`), `forceOverride` taking a domain
+mapped elsewhere, and the certificate: its `Ready` condition stays
+`Unknown`, where the real one turns `True` once DNS is in place.
 
 Server-assigned IDs (2026-11-29, HFL-909): for a `serverAssignedID` kind
 the fake makes a UUID, where Firebase Rules makes its own and Dialogflow
