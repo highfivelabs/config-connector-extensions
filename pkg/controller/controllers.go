@@ -46,6 +46,7 @@ import (
 	accesscontextmanagerv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/accesscontextmanager/v1beta1"
 	aiplatformv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/aiplatform/v1beta1"
 	apigeev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/apigee/v1beta1"
+	appenginev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/appengine/v1alpha1"
 	artifactregistryv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/artifactregistry/v1beta1"
 	assetv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/asset/v1beta1"
 	bigqueryv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/bigquery/v1alpha1"
@@ -82,6 +83,7 @@ import (
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/accesscontextmanager"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/aiplatform"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/apigee"
+	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/appengine"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/artifactregistry"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/asset"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/bigquery"
@@ -152,6 +154,7 @@ var Kinds = []kind{
 	{gvk: computev1beta1.ComputeRouterRoutePolicyGVK, crdName: "computerouterroutepolicies.compute.gcp.hfl.dev", model: compute.NewRouterRoutePolicyModel},
 	{gvk: computev1beta1.ComputeProjectMetadataItemGVK, crdName: "computeprojectmetadataitems.compute.gcp.hfl.dev", model: compute.NewProjectMetadataItemModel},
 	{gvk: storagev1beta1.StorageBucketObjectGVK, crdName: "storagebucketobjects.storage.gcp.hfl.dev", model: storage.NewStorageBucketObjectModel},
+	{gvk: storagev1alpha1.StorageObjectAccessControlGVK, crdName: "storageobjectaccesscontrols.storage.gcp.hfl.dev", model: storage.NewStorageObjectAccessControlModel},
 	{gvk: computev1beta1.ComputeRegionNetworkFirewallPolicyGVK, crdName: "computeregionnetworkfirewallpolicies.compute.gcp.hfl.dev", model: compute.NewRegionNetworkFirewallPolicyModel},
 	{gvk: computev1beta1.ComputeRegionNetworkFirewallPolicyRuleGVK, crdName: "computeregionnetworkfirewallpolicyrules.compute.gcp.hfl.dev", model: compute.NewRegionNetworkFirewallPolicyRuleModel},
 	{gvk: computev1beta1.ComputeRegionNetworkFirewallPolicyAssociationGVK, crdName: "computeregionnetworkfirewallpolicyassociations.compute.gcp.hfl.dev", model: compute.NewRegionNetworkFirewallPolicyAssociationModel},
@@ -160,6 +163,7 @@ var Kinds = []kind{
 	{gvk: loggingv1beta1.LoggingBillingAccountSinkGVK, crdName: "loggingbillingaccountsinks.logging.gcp.hfl.dev", model: logging.NewBillingAccountSinkModel},
 	{gvk: serviceusagev1beta1.ServiceIdentityGVK, crdName: "serviceidentities.serviceusage.gcp.hfl.dev", model: serviceusage.NewServiceIdentityModel},
 	{gvk: computev1alpha1.ComputeProjectDefaultNetworkTierGVK, crdName: "computeprojectdefaultnetworktiers.compute.gcp.hfl.dev", model: compute.NewProjectDefaultNetworkTierModel},
+	{gvk: appenginev1alpha1.AppEngineApplicationURLDispatchRulesGVK, crdName: "appengineapplicationurldispatchrules.appengine.gcp.hfl.dev", model: appengine.NewURLDispatchRulesModel},
 	{gvk: resourcemanagerv1alpha1.ProjectDefaultServiceAccountsGVK, crdName: "projectdefaultserviceaccounts.resourcemanager.gcp.hfl.dev", model: resourcemanager.NewProjectDefaultServiceAccountsModel},
 	{gvk: networksecurityv1beta1.NetworkSecurityAddressGroupGVK, crdName: "networksecurityaddressgroups.networksecurity.gcp.hfl.dev", model: networksecurity.NewAddressGroupModel, labels: slotguard.Spec},
 	{gvk: networksecurityv1beta1.NetworkSecuritySecurityProfileGVK, crdName: "networksecuritysecurityprofiles.networksecurity.gcp.hfl.dev", model: networksecurity.NewSecurityProfileModel, labels: slotguard.Spec},
@@ -217,6 +221,7 @@ var Kinds = []kind{
 func AddToScheme(scheme *runtime.Scheme) error {
 	for _, add := range []func(*runtime.Scheme) error{
 		sqlv1beta1.AddToScheme,
+		appenginev1alpha1.AddToScheme,
 		sqladminv1beta1.AddToScheme,
 		secretmanagerv1beta1.AddToScheme,
 		artifactregistryv1beta1.AddToScheme,
@@ -235,6 +240,7 @@ func AddToScheme(scheme *runtime.Scheme) error {
 		chroniclev1alpha1.AddToScheme,
 		chroniclev1beta1.AddToScheme,
 		storagev1beta1.AddToScheme,
+		storagev1alpha1.AddToScheme,
 		loggingv1alpha1.AddToScheme,
 		privatecav1alpha1.AddToScheme,
 		loggingv1beta1.AddToScheme,

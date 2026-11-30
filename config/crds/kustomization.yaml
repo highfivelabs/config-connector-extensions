@@ -13,6 +13,7 @@ resources:
 - apigee.gcp.hfl.dev_apigeeenvreferences.yaml
 - apigee.gcp.hfl.dev_apigeenataddresses.yaml
 - apigee.gcp.hfl.dev_apigeetargetservers.yaml
+- appengine.gcp.hfl.dev_appengineapplicationurldispatchrules.yaml
 - artifactregistry.gcp.hfl.dev_artifactregistryrepositories.yaml
 - artifactregistry.gcp.hfl.dev_artifactregistrytags.yaml
 - asset.gcp.hfl.dev_assetfeeds.yaml
@@ -170,3 +171,4 @@ resources:
 - sqladmin.gcp.hfl.dev_sqladminbackups.yaml
 - storage.gcp.hfl.dev_storagebucketfields.yaml
 - storage.gcp.hfl.dev_storagebucketobjects.yaml
+- storage.gcp.hfl.dev_storageobjectaccesscontrols.yaml

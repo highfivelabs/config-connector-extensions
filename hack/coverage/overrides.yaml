@@ -179,6 +179,8 @@ kinds:
   PrivateCACAPoolFields: [privateca.googleapis.com/CaPool]
   PrivateCACertificateTemplateFields: [privateca.googleapis.com/CertificateTemplate]
   StorageBucketFields: [storage.googleapis.com/Bucket]
+  # Owns the application's dispatchRules (HFL-909).
+  AppEngineApplicationURLDispatchRules: [appengine.googleapis.com/App]
 
 # Kinds that are not an API resource with a create method (IAM policy
 # attachments, associations), with the reason.
