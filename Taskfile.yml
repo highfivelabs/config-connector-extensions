@@ -142,6 +142,11 @@ tasks:
     cmds:
       - hack/coverage/run.sh --check
 
+  "coverage:guard":
+    desc: Audit extension gaps against pinned upstream main (fails on unresolved findings).
+    cmds:
+      - hack/coverage/run.sh --guard
+
   build:
     desc: Build bin/manager, bin/operator, bin/fakegcp and bin/fakecloud.
     cmds:

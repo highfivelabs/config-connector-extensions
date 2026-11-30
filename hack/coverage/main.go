@@ -67,7 +67,15 @@ func main() {
 	check := flag.Bool("check", false, "fail if the committed outputs differ from a regeneration")
 	updateSources := flag.Bool("update-sources", false, "rewrite the input digests in docs/coverage/sources.yaml")
 	derive := flag.String("derive-priority", "", "write docs/coverage/priority.csv from the catalog checkout at this path (a one-off; the file is hand-edited afterwards)")
+	guard := flag.String("guard", "", "audit pinned upstream using declarations at this YAML path; CSV on stdout")
 	flag.Parse()
+	if *guard != "" {
+		if err := runGuard(*repo, *kccDir, *discDir, *protoDir, *guard); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *derive != "" {
 		if err := derivePriority(*repo, *derive); err != nil {
 			fmt.Fprintln(os.Stderr, "coverage:", err)

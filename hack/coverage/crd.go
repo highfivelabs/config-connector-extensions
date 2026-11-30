@@ -84,16 +84,19 @@ func loadCRDs(dir string) ([]*CRD, error) {
 		// The version to read: the storage version, else the last served.
 		var chosen map[string]any
 		vs, _ := spec["versions"].([]any)
-		c.Alpha = len(vs) > 0
+		served, stable := false, false
 		for _, v := range vs {
 			vm := asMap(v)
 			if vm["storage"] == true {
 				chosen = vm
 			}
-			if n, _ := vm["name"].(string); n != "v1alpha1" {
-				c.Alpha = false
+			if vm["served"] == true {
+				served = true
+				n, _ := vm["name"].(string)
+				stable = stable || !strings.Contains(n, "alpha")
 			}
 		}
+		c.Alpha = served && !stable
 		if chosen == nil && len(vs) > 0 {
 			chosen = asMap(vs[len(vs)-1])
 		}
