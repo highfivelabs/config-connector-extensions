@@ -469,6 +469,16 @@ a ruleset itself, so a live ruleset carries neither the run's name
 prefix nor labels, and the sweeper (`docs/live-runs.md`) could not find
 one a failed run left; they run live once the sweeper can take rulesets
 by `createTime`.
+
+And (2026-11-29, HFL-909, the same list)
+`ActiveDirectoryDomain` (`v1alpha1`, `managedidentities.gcp.hfl.dev`;
+Terraform's name, decision 18, in the API's group; Config Connector has
+nothing for Managed Microsoft AD on `master` or in an open pull request):
+its create's ID parameter is `domainName` (`idParam`), the ID is the
+domain's fully qualified name, `admin` and `reservedIpRange` cannot
+change, and `authorizedNetworkRefs` name `ComputeNetwork`s. It skips
+live: a domain takes about an hour to make and is billed while it
+exists.
 Then (2026-11-13) a collection with no create: `DiscoveryEngineCmekConfig`
 (`v1alpha1`, no Config Connector kind; Terraform's name, decision 18;
 the catalog's `ai-applications` module). Discovery Engine makes a CMEK

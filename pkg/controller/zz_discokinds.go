@@ -45,6 +45,7 @@ import (
 	iamv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/iam/v1beta1"
 	loggingv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/logging/v1beta1"
 	lookerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/looker/v1alpha1"
+	managedidentitiesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/managedidentities/v1alpha1"
 	networkconnectivityv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/networkconnectivity/v1alpha1"
 	networksecurityv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/networksecurity/v1beta1"
 	networkservicesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/networkservices/v1alpha1"
@@ -1085,6 +1086,20 @@ var discoKinds = []*discokind.Kind{
 		Updatable: true,
 		Output:    []string{"createTime", "nluSettings", "state"},
 	},
+	{
+		GVK:       managedidentitiesv1alpha1.ActiveDirectoryDomainGVK,
+		CRDName:   "activedirectorydomains.managedidentities.gcp.hfl.dev",
+		BaseURL:   "https://managedidentities.googleapis.com/v1/",
+		Name:      "{parent}/locations/global/domains/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "domainName",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "fqdn", "state", "statusMessage", "trusts", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "authorizedNetworks", List: true, Target: "ComputeNetwork"},
+		},
+	},
 }
 
 var discoSchemes = []func(*runtime.Scheme) error{
@@ -1119,6 +1134,7 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	accesscontextmanagerv1alpha1.AddToScheme,
 	firebaserulesv1alpha1.AddToScheme,
 	dialogflowcxv1alpha1.AddToScheme,
+	managedidentitiesv1alpha1.AddToScheme,
 }
 
 func init() {
