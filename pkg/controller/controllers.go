@@ -46,8 +46,10 @@ import (
 	accesscontextmanagerv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/accesscontextmanager/v1beta1"
 	aiplatformv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/aiplatform/v1beta1"
 	apigeev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/apigee/v1beta1"
+	appenginev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/appengine/v1alpha1"
 	artifactregistryv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/artifactregistry/v1beta1"
 	assetv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/asset/v1beta1"
+	bigqueryv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/bigquery/v1alpha1"
 	chroniclev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/chronicle/v1alpha1"
 	chroniclev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/chronicle/v1beta1"
 	computev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1alpha1"
@@ -76,12 +78,15 @@ import (
 	spannerv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/spanner/v1beta1"
 	sqlv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/sql/v1beta1"
 	sqladminv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/sqladmin/v1beta1"
+	storagev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/storage/v1alpha1"
 	storagev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/storage/v1beta1"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/accesscontextmanager"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/aiplatform"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/apigee"
+	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/appengine"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/artifactregistry"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/asset"
+	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/bigquery"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/chronicle"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/compute"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/container"
@@ -137,7 +142,8 @@ var Kinds = []kind{
 	{gvk: runv1beta1.RunServiceGVK, crdName: "runservices.run.gcp.hfl.dev", model: run.NewRunServiceModel, labels: slotguard.Spec},
 	{gvk: runv1beta1.RunWorkerPoolGVK, crdName: "runworkerpools.run.gcp.hfl.dev", model: run.NewWorkerPoolModel, labels: slotguard.Spec},
 	{gvk: runv1alpha1.RunJobGVK, crdName: "runjobs.run.gcp.hfl.dev", model: run.NewRunJobModel, labels: slotguard.Metadata},
-	{gvk: runv1alpha1.RunDomainMappingGVK, crdName: "rundomainmappings.run.gcp.hfl.dev", model: run.NewRunDomainMappingModel},
+	{gvk: runv1alpha1.RunDomainMappingGVK, crdName: "rundomainmappings.run.gcp.hfl.dev", model: run.NewRunDomainMappingModel, labels: slotguard.Spec},
+	{gvk: bigqueryv1alpha1.BigQueryDatasetGVK, crdName: "bigquerydatasets.bigquery.gcp.hfl.dev", model: bigquery.NewDatasetModel, labels: slotguard.Metadata},
 	{gvk: computev1beta1.ComputeRegionNetworkEndpointGVK, crdName: "computeregionnetworkendpoints.compute.gcp.hfl.dev", model: compute.NewRegionNetworkEndpointModel},
 	{gvk: computev1beta1.ComputeNetworkEndpointGVK, crdName: "computenetworkendpoints.compute.gcp.hfl.dev", model: compute.NewComputeNetworkEndpointModel},
 	{gvk: computev1beta1.ComputeAutoscalerGVK, crdName: "computeautoscalers.compute.gcp.hfl.dev", model: compute.NewComputeAutoscalerModel},
@@ -149,6 +155,7 @@ var Kinds = []kind{
 	{gvk: computev1beta1.ComputeRouterRoutePolicyGVK, crdName: "computerouterroutepolicies.compute.gcp.hfl.dev", model: compute.NewRouterRoutePolicyModel},
 	{gvk: computev1beta1.ComputeProjectMetadataItemGVK, crdName: "computeprojectmetadataitems.compute.gcp.hfl.dev", model: compute.NewProjectMetadataItemModel},
 	{gvk: storagev1beta1.StorageBucketObjectGVK, crdName: "storagebucketobjects.storage.gcp.hfl.dev", model: storage.NewStorageBucketObjectModel},
+	{gvk: storagev1alpha1.StorageObjectAccessControlGVK, crdName: "storageobjectaccesscontrols.storage.gcp.hfl.dev", model: storage.NewStorageObjectAccessControlModel},
 	{gvk: computev1beta1.ComputeRegionNetworkFirewallPolicyGVK, crdName: "computeregionnetworkfirewallpolicies.compute.gcp.hfl.dev", model: compute.NewRegionNetworkFirewallPolicyModel},
 	{gvk: computev1beta1.ComputeRegionNetworkFirewallPolicyRuleGVK, crdName: "computeregionnetworkfirewallpolicyrules.compute.gcp.hfl.dev", model: compute.NewRegionNetworkFirewallPolicyRuleModel},
 	{gvk: computev1beta1.ComputeRegionNetworkFirewallPolicyAssociationGVK, crdName: "computeregionnetworkfirewallpolicyassociations.compute.gcp.hfl.dev", model: compute.NewRegionNetworkFirewallPolicyAssociationModel},
@@ -157,6 +164,7 @@ var Kinds = []kind{
 	{gvk: loggingv1beta1.LoggingBillingAccountSinkGVK, crdName: "loggingbillingaccountsinks.logging.gcp.hfl.dev", model: logging.NewBillingAccountSinkModel},
 	{gvk: serviceusagev1beta1.ServiceIdentityGVK, crdName: "serviceidentities.serviceusage.gcp.hfl.dev", model: serviceusage.NewServiceIdentityModel},
 	{gvk: computev1alpha1.ComputeProjectDefaultNetworkTierGVK, crdName: "computeprojectdefaultnetworktiers.compute.gcp.hfl.dev", model: compute.NewProjectDefaultNetworkTierModel},
+	{gvk: appenginev1alpha1.AppEngineApplicationURLDispatchRulesGVK, crdName: "appengineapplicationurldispatchrules.appengine.gcp.hfl.dev", model: appengine.NewURLDispatchRulesModel},
 	{gvk: resourcemanagerv1alpha1.ProjectDefaultServiceAccountsGVK, crdName: "projectdefaultserviceaccounts.resourcemanager.gcp.hfl.dev", model: resourcemanager.NewProjectDefaultServiceAccountsModel},
 	{gvk: networksecurityv1beta1.NetworkSecurityAddressGroupGVK, crdName: "networksecurityaddressgroups.networksecurity.gcp.hfl.dev", model: networksecurity.NewAddressGroupModel, labels: slotguard.Spec},
 	{gvk: networksecurityv1beta1.NetworkSecuritySecurityProfileGVK, crdName: "networksecuritysecurityprofiles.networksecurity.gcp.hfl.dev", model: networksecurity.NewSecurityProfileModel, labels: slotguard.Spec},
@@ -193,6 +201,7 @@ var Kinds = []kind{
 	{gvk: computev1alpha1.ComputeRegionSecurityPolicyRuleGVK, crdName: "computeregionsecuritypolicyrules.compute.gcp.hfl.dev", model: compute.NewRegionSecurityPolicyRuleModel},
 	{gvk: pubsubv1alpha1.PubSubTopicFieldsGVK, crdName: "pubsubtopicfields.pubsub.gcp.hfl.dev", model: pubsub.NewTopicFieldsModel},
 	{gvk: pubsubv1alpha1.PubSubSubscriptionFieldsGVK, crdName: "pubsubsubscriptionfields.pubsub.gcp.hfl.dev", model: pubsub.NewSubscriptionFieldsModel},
+	{gvk: storagev1alpha1.StorageBucketFieldsGVK, crdName: "storagebucketfields.storage.gcp.hfl.dev", model: storage.NewStorageBucketFieldsModel},
 	{gvk: monitoringv1alpha1.MonitoringUptimeCheckConfigFieldsGVK, crdName: "monitoringuptimecheckconfigfields.monitoring.gcp.hfl.dev", model: monitoring.NewUptimeCheckConfigFieldsModel},
 	{gvk: monitoringv1alpha1.MonitoringAlertPolicyFieldsGVK, crdName: "monitoringalertpolicyfields.monitoring.gcp.hfl.dev", model: monitoring.NewAlertPolicyFieldsModel},
 	{gvk: accesscontextmanagerv1beta1.AccessContextManagerGCPUserAccessBindingGVK, crdName: "accesscontextmanagergcpuseraccessbindings.accesscontextmanager.gcp.hfl.dev", model: accesscontextmanager.NewGCPUserAccessBindingModel},
@@ -213,6 +222,7 @@ var Kinds = []kind{
 func AddToScheme(scheme *runtime.Scheme) error {
 	for _, add := range []func(*runtime.Scheme) error{
 		sqlv1beta1.AddToScheme,
+		appenginev1alpha1.AddToScheme,
 		sqladminv1beta1.AddToScheme,
 		secretmanagerv1beta1.AddToScheme,
 		artifactregistryv1beta1.AddToScheme,
@@ -231,6 +241,7 @@ func AddToScheme(scheme *runtime.Scheme) error {
 		chroniclev1alpha1.AddToScheme,
 		chroniclev1beta1.AddToScheme,
 		storagev1beta1.AddToScheme,
+		storagev1alpha1.AddToScheme,
 		loggingv1alpha1.AddToScheme,
 		privatecav1alpha1.AddToScheme,
 		loggingv1beta1.AddToScheme,
@@ -244,6 +255,8 @@ func AddToScheme(scheme *runtime.Scheme) error {
 		containerv1beta1.AddToScheme,
 		accesscontextmanagerv1beta1.AddToScheme,
 		pubsubv1alpha1.AddToScheme,
+		bigqueryv1alpha1.AddToScheme,
+		storagev1alpha1.AddToScheme,
 		monitoringv1alpha1.AddToScheme,
 	} {
 		if err := add(scheme); err != nil {

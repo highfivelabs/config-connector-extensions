@@ -1,0 +1,200 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: dialogflowcxversions.dialogflowcx.gcp.hfl.dev
+spec:
+  group: dialogflowcx.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: DialogflowCXVersion
+    listKind: DialogflowCXVersionList
+    plural: dialogflowcxversions
+    shortNames:
+    - hfldialogflowcxversion
+    - hfldialogflowcxversions
+    singular: dialogflowcxversion
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: 'DialogflowCXVersion is a dialogflow.v3 resource (https://dialogflow.googleapis.com/v3/{parent}/locations/{location}/agents/{agent}/flows/{flow}/versions/{id}),
+          from its Discovery document dialogflow.v3 (hack/discokind). Terraform''s
+          google_dialogflow_cx_version. A version of a Dialogflow CX flow: a snapshot
+          of the flow that an environment can serve. The API makes its ID; agent and
+          flow are the agent''s and the flow''s IDs. Outside the global location the
+          API is served at <location>-dialogflow.googleapis.com. A create whose operation
+          cannot be read to its end (a failed poll, a restart) is not resumed, and
+          the next reconcile makes another version: after a failed create, check the
+          flow for versions no object names.'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              agent:
+                description: Immutable. The agent, part of the resource's name ({parent}/locations/{location}/agents/{agent}/flows/{flow}/versions/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: agent is immutable
+                  rule: self == oldSelf
+              description:
+                type: string
+              displayName:
+                type: string
+              flow:
+                description: Immutable. The flow, part of the resource's name ({parent}/locations/{location}/agents/{agent}/flows/{flow}/versions/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: flow is immutable
+                  rule: self == oldSelf
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/agents/{agent}/flows/{flow}/versions/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The ID of an existing resource to acquire,
+                  the last part of its name. When unset, the API makes the resource
+                  and its ID, and status.externalRef records its name.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+            required:
+            - agent
+            - flow
+            - location
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/agents/{agent}/flows/{flow}/versions/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    type: string
+                  nluSettings:
+                    properties:
+                      classificationThreshold:
+                        type: number
+                      modelTrainingMode:
+                        type: string
+                      modelType:
+                        type: string
+                    type: object
+                  state:
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

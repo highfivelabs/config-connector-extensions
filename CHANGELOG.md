@@ -74,6 +74,13 @@ has been released yet; each release moves its entries out of
 
 ### Fixed
 
+- **A generated kind's location can no longer name the request's host**
+  (HFL-909). `DiscoveryEngineCmekConfig` built its host from
+  `spec.location`, so a value such as `attacker.example?` would have sent
+  the manager's Google credentials to another host. A location that is not
+  a location's name is now refused before any request, as is a name part,
+  ID or parent that holds `?`, `#`, `%`, a backslash or a space.
+
 - **An `IAMWorkforcePoolProviderScimToken` no longer loses its token
   when the manager's cache is behind.** The write after the create read
   the Secret it had just reserved through the manager's cache, found
@@ -127,6 +134,34 @@ has been released yet; each release moves its entries out of
 
 ### Added
 
+- **`StorageObjectAccessControl`** (`storage.gcp.hfl.dev/v1alpha1`;
+  HFL-909): one entity's entry in a Cloud Storage object's ACL
+  (`google_storage_object_access_control`), on an object named by
+  `object` or by `objectRef` to a `StorageBucketObject`. The role changes
+  in place; the entity cannot. Refused on a bucket with uniform
+  bucket-level access. Live pending.
+
+- **`appengine.gcp.hfl.dev/v1alpha1` `AppEngineApplicationURLDispatchRules`**:
+  the URL dispatch rules of a project's App Engine application
+  (`google_app_engine_application_url_dispatch_rules`; HFL-909). It
+  owns the rules only, on an application that exists, and its delete
+  removes the rules, not the application. One object per application.
+
+- **`BigQueryDataset`** (`bigquery.gcp.hfl.dev/v1alpha1`, ours): a BigQuery
+  dataset with the fields Config Connector's `BigQueryDataset` lacks:
+  `externalCatalogDatasetOptions`, `externalDatasetReference` (a federated
+  dataset), `linkedDatasetSource` (a linked dataset), `defaultRoundingMode`,
+  `resourceTags` and an access entry's `condition`
+  (`docs/kinds/BigQueryDataset.md`). The application queue's row 5.
+
+- **`PubSubSubscriptionFields` takes a BigQuery export's
+  `useTableSchema`**, which Config Connector's `PubSubSubscription` gains
+  only in open pull request #13712 (sent with the export as read, like
+  `serviceAccountEmail`), and **both Pub/Sub field kinds take the
+  `aiInference` transform** (a Vertex AI endpoint, with its service
+  account and unstructured inference parameters) beside `javascriptUdf`
+  (HFL-910, the application queue's first row).
+
 - **`run.gcp.hfl.dev/v1alpha1` `RunDomainMapping`**, a Cloud Run (v1)
   domain mapping: a custom domain served by a Cloud Run service
   (`google_cloud_run_domain_mapping`; HFL-909). Config Connector has no
@@ -171,6 +206,15 @@ has been released yet; each release moves its entries out of
   `MonitoringUptimeCheckConfig` owns, and only those
   (`docs/kinds/MonitoringUptimeCheckConfigFields.md`). Application queue
   row 3, its uptime check half.
+
+- **`StorageBucketFields`** (`storage.gcp.hfl.dev/v1alpha1`, a field kind,
+  in a new version of our storage group): sets `rpo` (turbo replication)
+  and the encryption enforcement configs (Google-managed,
+  customer-managed, customer-supplied) on a bucket Config Connector's
+  `StorageBucket` owns, and only those; the fields of the open upstream
+  pull requests #13713 and #15145 (`docs/kinds/StorageBucketFields.md`).
+  Encryption is refused on a `StorageBucket` with no `kmsKeyRef`, whose
+  Terraform update would clear it. Application queue row 2.
 
 - **`PubSubSubscriptionFields`** (`pubsub.gcp.hfl.dev/v1alpha1`, a field
   kind): sets `messageTransforms` (JavaScript UDFs), `bigtableConfig` (an
@@ -581,6 +625,15 @@ has been released yet; each release moves its entries out of
   alpha only, so ours are stable equivalents (decision 26). Other resources
   are named by their paths (a TLS inspection policy, a CA pool), not by
   references.
+- **`firebaserules.gcp.hfl.dev/v1alpha1` `FirebaseRulesRuleset` and
+  `FirebaseRulesRelease`, and `dialogflowcx.gcp.hfl.dev/v1alpha1`
+  `DialogflowCXVersion`**, generated from Discovery
+  (`google_firebaserules_ruleset`, `google_firebaserules_release`,
+  `google_dialogflow_cx_version`; HFL-909). The API makes a ruleset's and
+  a version's ID: `status.externalRef` records it, and `spec.resourceID`
+  acquires an existing one. A ruleset cannot be changed; a release's
+  `rulesetNameRef` names a ruleset. A release ID with a slash (Cloud
+  Storage's) is not supported yet.
 - **`apigee.gcp.hfl.dev/v1alpha1` `ApigeeEnvKeystore`,
   `ApigeeEnvReference` and `ApigeeTargetServer`**, generated from
   Discovery: an Apigee environment's keystores, references and target

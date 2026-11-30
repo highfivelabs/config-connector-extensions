@@ -156,7 +156,7 @@ apihub.googleapis.com,apihub.googleapis.com/RuntimeProjectAttachment,2,APIHubRun
 apikeys.googleapis.com,apikeys.googleapis.com/Key,11,APIKeysKey,9,,0,2,false,api=v2:projects.locations.keys; official-spec-fields-unmatched=2/10,11,9,0,2
 apim.googleapis.com,apim.googleapis.com/ObservationJob,2,,0,,0,2,false,api=v1alpha:projects.locations.observationJobs,2,0,0,2
 apim.googleapis.com,apim.googleapis.com/ObservationSource,3,,0,,0,3,false,api=v1alpha:projects.locations.observationSources,3,0,0,3
-appengine.googleapis.com,appengine.googleapis.com/App,17,,0,,0,17,false,api=v1:apps,17,0,0,17
+appengine.googleapis.com,appengine.googleapis.com/App,17,,0,AppEngineApplicationURLDispatchRules,3,14,false,api=v1:apps; ours-spec-fields-unmatched=1/4,17,0,3,14
 appengine.googleapis.com,appengine.googleapis.com/AppAuthorizedCertificate,7,AppEngineAuthorizedCertificate,3,,0,4,false,api=v1:apps.authorizedCertificates; official-spec-fields-unmatched=2/5,7,3,0,4
 appengine.googleapis.com,appengine.googleapis.com/AppDomainMapping,3,AppEngineDomainMapping,2,,0,1,false,api=v1:apps.domainMappings; official-spec-fields-unmatched=4/6,3,2,0,1
 appengine.googleapis.com,appengine.googleapis.com/AppFirewallIngressRule,4,AppEngineFirewallRule,3,,0,1,false,api=v1:apps.firewall.ingressRules; official-spec-fields-unmatched=2/5,4,3,0,1
@@ -586,19 +586,19 @@ dialogflow.googleapis.com,dialogflow.googleapis.com/AgentEnvironmentUserSessionC
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentFlow,211,DialogflowCXFlow;DialogflowFlow,211,,0,0,false,api=v3:projects.locations.agents.flows; recursive-cut=5,35,35,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentFlowPage,373,DialogflowCXPage;DialogflowPage,373,,0,0,false,api=v3:projects.locations.agents.flows.pages; recursive-cut=6,36,36,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentFlowTransitionRouteGroup,60,DialogflowTransitionRouteGroup,60,,0,0,false,api=v3:projects.locations.agents.flows.transitionRouteGroups; recursive-cut=1; official-spec-fields-unmatched=8/67,2,2,0,0
-dialogflow.googleapis.com,dialogflow.googleapis.com/AgentFlowVersion,3,,0,,0,3,false,api=v3:projects.locations.agents.flows.versions,3,0,0,3
+dialogflow.googleapis.com,dialogflow.googleapis.com/AgentFlowVersion,3,,0,DialogflowCXVersion,3,0,false,api=v3:projects.locations.agents.flows.versions; ours-spec-fields-unmatched=5/7,3,0,3,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentGenerator,11,DialogflowGenerator,2,,0,9,false,api=v3:projects.locations.agents.generators; official-spec-fields-unmatched=26/27,11,2,0,9
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentIntent,14,DialogflowCXIntent;DialogflowIntent,12,,0,2,false,api=v3:projects.locations.agents.intents,14,12,0,2
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentKnowledgeBase,3,DialogflowKnowledgeBase,3,,0,0,false,api=v2:projects.agent.knowledgeBases; official-spec-fields-unmatched=3/5,3,3,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentKnowledgeBaseDocument,8,,0,,0,8,false,api=v2:projects.agent.knowledgeBases.documents,8,0,0,8
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentPlaybook,135,DialogflowPlaybook,135,,0,0,false,api=v3:projects.locations.agents.playbooks; recursive-cut=5; official-spec-fields-unmatched=12/146,21,21,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentPlaybookExample,21,,0,,0,21,false,api=v3:projects.locations.agents.playbooks.examples,21,0,0,21
-dialogflow.googleapis.com,dialogflow.googleapis.com/AgentPlaybookVersion,2,,0,,0,2,false,api=v3:projects.locations.agents.playbooks.versions,2,0,0,2
+dialogflow.googleapis.com,dialogflow.googleapis.com/AgentPlaybookVersion,2,,0,DialogflowCXVersion,2,0,false,api=v3:projects.locations.agents.playbooks.versions; ours-spec-fields-unmatched=6/7,2,0,2,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentSessionContext,3,,0,,0,3,false,api=v2:projects.agent.sessions.contexts,0,0,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentSessionEntityType,4,,0,,0,4,false,api=v3:projects.locations.agents.sessions.entityTypes,0,0,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentTestCase,845,,0,,0,845,false,api=v3:projects.locations.agents.testCases; recursive-cut=12,41,0,0,41
-dialogflow.googleapis.com,dialogflow.googleapis.com/AgentTool,27,,0,,0,27,false,api=v3:projects.locations.agents.tools,27,0,0,27
-dialogflow.googleapis.com,dialogflow.googleapis.com/AgentToolVersion,29,,0,,0,29,false,api=v3:projects.locations.agents.tools.versions,2,0,0,2
+dialogflow.googleapis.com,dialogflow.googleapis.com/AgentTool,27,,0,,0,27,false,api=v3:projects.locations.agents.tools,27,0,1,26
+dialogflow.googleapis.com,dialogflow.googleapis.com/AgentToolVersion,29,,0,DialogflowCXVersion,3,26,false,api=v3:projects.locations.agents.tools.versions; ours-spec-fields-unmatched=5/7,2,0,2,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentTransitionRouteGroup,60,DialogflowTransitionRouteGroup,60,,0,0,false,api=v3:projects.locations.agents.transitionRouteGroups; recursive-cut=1; official-spec-fields-unmatched=8/67,0,0,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentWebhook,41,DialogflowCXWebhook;DialogflowWebhook,33,,0,8,false,api=v3:projects.locations.agents.webhooks,23,23,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/CompanionAgent,29,DialogflowCompanionAgent,19,,0,10,false,api=v2:projects.locations.companionAgents; official-spec-fields-unmatched=3/21,29,19,0,10
@@ -727,8 +727,8 @@ firebasedataconnect.googleapis.com,firebasedataconnect.googleapis.com/ServiceCon
 firebasedataconnect.googleapis.com,firebasedataconnect.googleapis.com/ServiceSchema,14,,0,,0,14,false,api=v1:projects.locations.services.schemas,14,0,0,14
 firebasedynamiclinks.googleapis.com,firebasedynamiclinks.googleapis.com/ManagedShortLink,34,,0,,0,34,false,api=v1:managedShortLinks,34,0,0,34
 firebasedynamiclinks.googleapis.com,firebasedynamiclinks.googleapis.com/ShortLink,33,,0,,0,33,false,api=v1:shortLinks,4,0,0,4
-firebaserules.googleapis.com,firebaserules.googleapis.com/Release,2,,0,,0,2,false,api=v1:projects.releases,2,0,0,2
-firebaserules.googleapis.com,firebaserules.googleapis.com/Ruleset,3,,0,,0,3,false,api=v1:projects.rulesets,3,0,0,3
+firebaserules.googleapis.com,firebaserules.googleapis.com/Release,2,,0,FirebaseRulesRelease,2,0,false,api=v1:projects.releases; ours-spec-fields-unmatched=3/4,2,0,2,0
+firebaserules.googleapis.com,firebaserules.googleapis.com/Ruleset,3,,0,FirebaseRulesRuleset,3,0,false,api=v1:projects.rulesets; ours-spec-fields-unmatched=3/6,3,0,3,0
 firebasestorage.googleapis.com,firebasestorage.googleapis.com/DefaultBucket,3,FirebaseStorageBucket,1,,0,2,false,api=v1beta:projects.defaultBucket; official-spec-fields-unmatched=2/2,3,1,0,2
 firestore.googleapis.com,firestore.googleapis.com/Database,13,FirestoreDatabase,5,,0,8,false,api=v1:projects.databases; official-spec-fields-unmatched=2/6,13,5,0,8
 firestore.googleapis.com,firestore.googleapis.com/DatabaseBackupSchedule,3,FirestoreBackupSchedule,3,FirestoreBackupSchedule,0,0,false,api=v1:projects.databases.backupSchedules; official-spec-fields-unmatched=1/4; ours-spec-fields-unmatched=1/4,3,3,0,0
@@ -1169,7 +1169,7 @@ storage.googleapis.com,storage.googleapis.com/Folder,6,StorageFolder,1,,0,5,fals
 storage.googleapis.com,storage.googleapis.com/ManagedFolder,7,StorageManagedFolder,1,,0,6,false,api=v1:managedFolders; official-spec-fields-unmatched=3/3,7,1,0,6
 storage.googleapis.com,storage.googleapis.com/Notification,6,StorageNotification,5,,0,1,false,api=v1:notifications; official-spec-fields-unmatched=2/7,6,5,0,1
 storage.googleapis.com,storage.googleapis.com/Object,45,,0,StorageBucketObject,8,37,false,api=v1:objects; embedded-child=storage.googleapis.com/DefaultObjectAccessControl:9; ours-spec-fields-unmatched=6/13,36,0,8,28
-storage.googleapis.com,storage.googleapis.com/ObjectAccessControl,9,,0,,0,9,false,api=v1:objectAccessControls,0,0,0,0
+storage.googleapis.com,storage.googleapis.com/ObjectAccessControl,9,,0,StorageObjectAccessControl,4,5,false,api=v1:objectAccessControls; ours-spec-fields-unmatched=1/5,0,0,0,0
 storage.googleapis.com,storage.googleapis.com/RapidCach,12,StorageRapidCache,4,,0,8,false,api=v1:rapidCaches; official-spec-fields-unmatched=2/6,12,4,0,8
 storagebatchoperations.googleapis.com,storagebatchoperations.googleapis.com/Job,41,,0,,0,41,false,api=v1:projects.locations.jobs,41,0,0,41
 storageinsights.googleapis.com,storageinsights.googleapis.com/DatasetConfig,18,StorageInsightsDatasetConfig,17,,0,1,false,api=v1:google.cloud.storageinsights.v1.StorageInsights.CreateDatasetConfig; official-spec-fields-unmatched=5/21,18,17,0,1

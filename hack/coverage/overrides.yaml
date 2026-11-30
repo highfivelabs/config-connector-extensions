@@ -179,6 +179,9 @@ kinds:
   PrivateCACAPoolFields: [privateca.googleapis.com/CaPool]
   PrivateCACertificateTemplateFields: [privateca.googleapis.com/CertificateTemplate]
   StorageBucketFields: [storage.googleapis.com/Bucket]
+  # Owns the application's dispatchRules (HFL-909).
+  AppEngineApplicationURLDispatchRules: [appengine.googleapis.com/App]
+
   # One Cloud Run v1 domain mapping, which Discovery lists under
   # namespaces and under projects.locations (HFL-909).
   RunDomainMapping: [run.googleapis.com/Domainmapping, run.googleapis.com/NamespaceDomainmapping]

@@ -19,6 +19,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -356,6 +357,37 @@ func TestIDInBody(t *testing.T) {
 	}
 	if _, err := api.Do(ctx, http.MethodPut, coll+"/r1", nil, map[string]any{"name": "r1", "refers": "y"}); err != nil {
 		t.Errorf("an update with the ID in the body: %v", err)
+	}
+}
+
+// TestServerAssignedID: a create with no ID gets one from the API, and a
+// patch through a request message (Kind.PatchWrapper) changes the field
+// its mask names.
+func TestServerAssignedID(t *testing.T) {
+	ctx := context.Background()
+	rs := &discokind.Kind{BaseURL: "https://example.googleapis.com/v1/", Name: "{parent}/rulesets/{id}", Parents: []string{"project"}, ServerAssignedID: true}
+	rel := &discokind.Kind{BaseURL: "https://example.googleapis.com/v1/", Name: "{parent}/releases/{id}", Parents: []string{"project"}, NameInBody: true, Updatable: true, PatchWrapper: "release"}
+	api := &discokind.API{HTTP: &http.Client{Transport: New(unreachable{}, []*discokind.Kind{rs, rel})}, BaseURL: rs.BaseURL, PollInterval: time.Millisecond}
+	got, err := api.Do(ctx, http.MethodPost, "projects/p/rulesets", nil, map[string]any{"source": "x"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	name, _ := got["name"].(string)
+	if !strings.HasPrefix(name, "projects/p/rulesets/") || len(name) <= len("projects/p/rulesets/") {
+		t.Fatalf("name = %q, want one the fake made under projects/p/rulesets", name)
+	}
+	if _, err := api.Do(ctx, http.MethodPost, "projects/p/releases", nil, map[string]any{"name": "projects/p/releases/r1", "rulesetName": name}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := api.Do(ctx, http.MethodPatch, "projects/p/releases/r1", nil, map[string]any{"rulesetName": "other"}); !direct.HasHTTPCode(err, 400) {
+		t.Errorf("a patch without the request message: err = %v, want 400", err)
+	}
+	body := map[string]any{"release": map[string]any{"name": "projects/p/releases/r1", "rulesetName": "projects/p/rulesets/other"}, "updateMask": "rulesetName"}
+	if _, err := api.Do(ctx, http.MethodPatch, "projects/p/releases/r1", nil, body); err != nil {
+		t.Fatal(err)
+	}
+	if got, err = api.Get(ctx, "projects/p/releases/r1"); err != nil || got["rulesetName"] != "projects/p/rulesets/other" {
+		t.Errorf("after the patch: %v, %v", got, err)
 	}
 }
 

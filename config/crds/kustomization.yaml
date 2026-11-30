@@ -13,6 +13,7 @@ resources:
 - apigee.gcp.hfl.dev_apigeeenvreferences.yaml
 - apigee.gcp.hfl.dev_apigeenataddresses.yaml
 - apigee.gcp.hfl.dev_apigeetargetservers.yaml
+- appengine.gcp.hfl.dev_appengineapplicationurldispatchrules.yaml
 - artifactregistry.gcp.hfl.dev_artifactregistryrepositories.yaml
 - artifactregistry.gcp.hfl.dev_artifactregistrytags.yaml
 - asset.gcp.hfl.dev_assetfeeds.yaml
@@ -92,11 +93,14 @@ resources:
 - dataplex.gcp.hfl.dev_dataplexdatascans.yaml
 - dataplex.gcp.hfl.dev_dataplexlakes.yaml
 - dataplex.gcp.hfl.dev_dataplexzones.yaml
+- dialogflowcx.gcp.hfl.dev_dialogflowcxversions.yaml
 - discoveryengine.gcp.hfl.dev_discoveryenginecmekconfigs.yaml
 - dns.gcp.hfl.dev_dnsoutboundendpoints.yaml
 - dns.gcp.hfl.dev_dnspolicyfields.yaml
 - dns.gcp.hfl.dev_dnsresponsepolicies.yaml
 - dns.gcp.hfl.dev_dnsresponsepolicyrules.yaml
+- firebaserules.gcp.hfl.dev_firebaserulesreleases.yaml
+- firebaserules.gcp.hfl.dev_firebaserulesrulesets.yaml
 - firestore.gcp.hfl.dev_firestorebackupschedules.yaml
 - gkebackup.gcp.hfl.dev_gkebackupbackupchannels.yaml
 - gkebackup.gcp.hfl.dev_gkebackupbackupplans.yaml
@@ -168,3 +172,4 @@ resources:
 - sqladmin.gcp.hfl.dev_sqladminbackups.yaml
 - storage.gcp.hfl.dev_storagebucketfields.yaml
 - storage.gcp.hfl.dev_storagebucketobjects.yaml
+- storage.gcp.hfl.dev_storageobjectaccesscontrols.yaml

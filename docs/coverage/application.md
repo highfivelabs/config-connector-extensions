@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 373 | 9888 | 52.9% | 3.8% | 43.3% |
+| Application | 549 | 373 | 9888 | 52.9% | 3.9% | 43.2% |
 
 By service:
 
@@ -18,7 +18,7 @@ By service:
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | application | `aiplatform.googleapis.com` | 62 | 1433 | 53.5% | 0.0% | 46.5% |
 | application | `compute.googleapis.com` | 63 | 1093 | 62.4% | 7.9% | 29.7% |
-| application | `dialogflow.googleapis.com` | 44 | 599 | 47.1% | 0.0% | 52.9% |
+| application | `dialogflow.googleapis.com` | 44 | 599 | 47.1% | 1.3% | 51.6% |
 | application | `apigee.googleapis.com` | 55 | 419 | 19.3% | 6.4% | 74.2% |
 | application | `dlp.googleapis.com` | 22 | 417 | 71.5% | 0.0% | 28.5% |
 | application | `monitoring.googleapis.com` | 12 | 412 | 56.3% | 2.4% | 41.3% |
@@ -35,7 +35,7 @@ By service:
 | application | `dataflow.googleapis.com` | 7 | 191 | 3.1% | 0.0% | 96.9% |
 | application | `clouddeploy.googleapis.com` | 7 | 168 | 81.5% | 3.6% | 14.9% |
 | application | `storage.googleapis.com` | 10 | 167 | 38.3% | 7.2% | 54.5% |
-| application | `appengine.googleapis.com` | 7 | 159 | 67.9% | 0.0% | 32.1% |
+| application | `appengine.googleapis.com` | 7 | 159 | 67.9% | 1.9% | 30.2% |
 | application | `notebooks.googleapis.com` | 5 | 116 | 90.5% | 0.0% | 9.5% |
 | application | `alloydb.googleapis.com` | 4 | 104 | 56.7% | 0.0% | 43.3% |
 | application | `pubsub.googleapis.com` | 4 | 102 | 40.2% | 43.1% | 16.7% |
@@ -210,6 +210,7 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | ApigeeEnvReference | apigee.googleapis.com/EnvironmentReference | 4 | false |
 | ApigeeNATAddress | apigee.googleapis.com/InstanceNatAddress | 0 | false |
 | ApigeeTargetServer | apigee.googleapis.com/EnvironmentTargetserver | 17 | false |
+| AppEngineApplicationURLDispatchRules | appengine.googleapis.com/App | 3 | false |
 | ArtifactRegistryRepository | artifactregistry.googleapis.com/Repository | 15 | true |
 | ArtifactRegistryTag | artifactregistry.googleapis.com/RepositoryPackageTag | 2 | false |
 | BackupDRManagementServer | backupdr.googleapis.com/ManagementServer | 0 | false |
@@ -243,6 +244,9 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | DataplexDataScan | dataplex.googleapis.com/DataScan | 19 | false |
 | DataplexLake | dataplex.googleapis.com/Lake | 1 | false |
 | DataplexZone | dataplex.googleapis.com/LakeZone | 1 | false |
+| DialogflowCXVersion | dialogflow.googleapis.com/AgentFlowVersion | 3 | false |
+| DialogflowCXVersion | dialogflow.googleapis.com/AgentPlaybookVersion | 2 | false |
+| DialogflowCXVersion | dialogflow.googleapis.com/AgentToolVersion | 3 | false |
 | EndpointsService | servicemanagement.googleapis.com/Service | 0 | false |
 | FirestoreBackupSchedule | firestore.googleapis.com/DatabaseBackupSchedule | 0 | false |
 | GKEBackupBackupChannel | gkebackup.googleapis.com/BackupChannel | 0 | false |
@@ -268,6 +272,7 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | SpannerInstanceConfig | spanner.googleapis.com/InstanceConfig | 0 | false |
 | StorageBucketFields | storage.googleapis.com/Bucket | 4 | true |
 | StorageBucketObject | storage.googleapis.com/Object | 8 | false |
+| StorageObjectAccessControl | storage.googleapis.com/ObjectAccessControl | 4 | false |
 
 ## Official but alpha-only
 
@@ -639,7 +644,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `apigee.googleapis.com/SiteApicategory` | - | - | 4 | 0 | 0 | 4 | - |
 | application | `apigee.googleapis.com/SiteApidoc` | - | - | 14 | 0 | 0 | 14 | - |
 | application | `apigee.googleapis.com/Space` | - | - | 1 | 0 | 0 | 1 | - |
-| application | `appengine.googleapis.com/App` | - | - | 17 | 0 | 0 | 17 | - |
+| application | `appengine.googleapis.com/App` | - | AppEngineApplicationURLDispatchRules | 17 | 0 | 3 | 14 | - |
 | application | `appengine.googleapis.com/AppAuthorizedCertificate` | AppEngineAuthorizedCertificate (alpha) | - | 7 | 3 | 0 | 4 | - |
 | application | `appengine.googleapis.com/AppDomainMapping` | AppEngineDomainMapping (alpha) | - | 3 | 2 | 0 | 1 | - |
 | application | `appengine.googleapis.com/AppFirewallIngressRule` | AppEngineFirewallRule (alpha) | - | 4 | 3 | 0 | 1 | - |
@@ -839,19 +844,19 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `dialogflow.googleapis.com/AgentFlow` | DialogflowCXFlow (alpha), DialogflowFlow (alpha) | - | 211 | 211 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentFlowPage` | DialogflowCXPage (alpha), DialogflowPage (alpha) | - | 373 | 373 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentFlowTransitionRouteGroup` | DialogflowTransitionRouteGroup (alpha) | - | 60 | 60 | 0 | 0 | - |
-| application | `dialogflow.googleapis.com/AgentFlowVersion` | - | - | 3 | 0 | 0 | 3 | - |
+| application | `dialogflow.googleapis.com/AgentFlowVersion` | - | DialogflowCXVersion | 3 | 0 | 3 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentGenerator` | DialogflowGenerator (alpha) | - | 11 | 2 | 0 | 9 | - |
 | application | `dialogflow.googleapis.com/AgentIntent` | DialogflowCXIntent (alpha), DialogflowIntent (alpha) | - | 14 | 12 | 0 | 2 | - |
 | application | `dialogflow.googleapis.com/AgentKnowledgeBase` | DialogflowKnowledgeBase (alpha) | - | 3 | 3 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentKnowledgeBaseDocument` | - | - | 8 | 0 | 0 | 8 | - |
 | application | `dialogflow.googleapis.com/AgentPlaybook` | DialogflowPlaybook (alpha) | - | 135 | 135 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentPlaybookExample` | - | - | 21 | 0 | 0 | 21 | - |
-| application | `dialogflow.googleapis.com/AgentPlaybookVersion` | - | - | 2 | 0 | 0 | 2 | - |
+| application | `dialogflow.googleapis.com/AgentPlaybookVersion` | - | DialogflowCXVersion | 2 | 0 | 2 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentSessionContext` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `dialogflow.googleapis.com/AgentSessionEntityType` | - | - | 4 | 0 | 0 | 4 | - |
 | application | `dialogflow.googleapis.com/AgentTestCase` | - | - | 845 | 0 | 0 | 845 | - |
 | application | `dialogflow.googleapis.com/AgentTool` | - | - | 27 | 0 | 0 | 27 | - |
-| application | `dialogflow.googleapis.com/AgentToolVersion` | - | - | 29 | 0 | 0 | 29 | - |
+| application | `dialogflow.googleapis.com/AgentToolVersion` | - | DialogflowCXVersion | 29 | 0 | 3 | 26 | - |
 | application | `dialogflow.googleapis.com/AgentTransitionRouteGroup` | DialogflowTransitionRouteGroup (alpha) | - | 60 | 60 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentWebhook` | DialogflowCXWebhook (alpha), DialogflowWebhook (alpha) | - | 41 | 33 | 0 | 8 | - |
 | application | `dialogflow.googleapis.com/CompanionAgent` | DialogflowCompanionAgent (alpha) | - | 29 | 19 | 0 | 10 | - |
@@ -1041,7 +1046,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `storage.googleapis.com/ManagedFolder` | StorageManagedFolder (alpha) | - | 7 | 1 | 0 | 6 | - |
 | application | `storage.googleapis.com/Notification` | StorageNotification | - | 6 | 5 | 0 | 1 | - |
 | application | `storage.googleapis.com/Object` | - | StorageBucketObject | 45 | 0 | 8 | 37 | - |
-| application | `storage.googleapis.com/ObjectAccessControl` | - | - | 9 | 0 | 0 | 9 | - |
+| application | `storage.googleapis.com/ObjectAccessControl` | - | StorageObjectAccessControl | 9 | 0 | 4 | 5 | - |
 | application | `storage.googleapis.com/RapidCach` | StorageRapidCache (alpha) | - | 12 | 4 | 0 | 8 | - |
 | application | `tpu.googleapis.com/Node` | TPUNode (alpha), TPUVirtualMachine (alpha) | - | 29 | 25 | 0 | 4 | - |
 | application | `tpu.googleapis.com/QueuedResource` | TPUQueuedResource (alpha) | - | 42 | 40 | 0 | 2 | - |

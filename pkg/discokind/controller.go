@@ -63,7 +63,8 @@ var _ directbase.Model = &model{}
 func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForObjectOperation) (directbase.Adapter, error) {
 	u := op.GetUnstructured()
 	ext, _, _ := unstructured.NestedString(u.Object, "status", "externalRef")
-	var name, inputVersion string
+	var name, inputVersion, pending string
+	acquired := false
 	var body map[string]any
 	switch deleting := !u.GetDeletionTimestamp().IsZero(); {
 	case deleting && k8s.HasAbandonAnnotation(u):
@@ -91,7 +92,21 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 			}
 			return nil, err
 		}
-		if ext != "" && ext != name {
+		if m.kind.ServerAssignedID {
+			// The name is the one the create answered (status.externalRef),
+			// or spec.resourceID's; until then there is none, and Find
+			// reports nothing, so the reconciler creates it.
+			rid, _, _ := unstructured.NestedString(u.Object, "spec", "resourceID")
+			acquired = rid != ""
+			switch coll := CollectionOf(name); {
+			case ext != "" && (CollectionOf(ext) != coll || (rid != "" && ext != name)):
+				return nil, fmt.Errorf("cannot change %s identity (old=%q, new=%q)", m.kind.GVK.Kind, ext, name)
+			case ext != "":
+				name = ext
+			case rid == "":
+				pending, name = coll, ""
+			}
+		} else if ext != "" && ext != name {
 			return nil, fmt.Errorf("cannot change %s identity (old=%q, new=%q)", m.kind.GVK.Kind, ext, name)
 		}
 	}
@@ -109,7 +124,7 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 		// compare them.
 		resend = m.kind.WriteOnlySet(body)
 	}
-	a := &adapter{kind: m.kind, api: api, name: name, desired: body, inputVersion: inputVersion, query: m.kind.QueryOf(spec), recorded: ext != "", deleting: deleting, resend: resend}
+	a := &adapter{kind: m.kind, api: api, name: name, pending: pending, acquired: acquired, desired: body, inputVersion: inputVersion, query: m.kind.QueryOf(spec), recorded: ext != "", deleting: deleting, resend: resend}
 	if len(m.kind.SecretOutputs) > 0 && !deleting {
 		if a.secrets, err = newSecretOutput(m.kind, op.Reader, u); err != nil {
 			return nil, err
@@ -339,10 +354,16 @@ func resolveParent(ctx context.Context, reader client.Reader, u *unstructured.Un
 }
 
 type adapter struct {
-	kind    *Kind
-	api     *API
-	name    string
-	desired map[string]any
+	kind *Kind
+	api  *API
+	name string
+	// pending is the collection a resource with a server-assigned ID
+	// (Kind.ServerAssignedID) is to be made in, while name is "".
+	pending string
+	// acquired: a ServerAssignedID object names its resource by
+	// spec.resourceID.
+	acquired bool
+	desired  map[string]any
 	// query is the spec's query parameters (Kind.Query), sent with every
 	// write.
 	query  map[string]string
@@ -434,6 +455,20 @@ func (a *adapter) Create(ctx context.Context, op *directbase.CreateOperation) er
 			return err
 		}
 	}
+	if a.kind.ServerAssignedID {
+		if a.pending == "" {
+			// The resource this object names is gone. One it acquired is
+			// not made again; one it made is made again, once, in its
+			// place: the new name replaces status.externalRef (HFL-909
+			// review: never a create to the collection with no ID that
+			// records nothing).
+			if a.acquired {
+				return fmt.Errorf("%s %s does not exist: spec.resourceID acquires an existing resource; unset it to have the API make one", a.kind.GVK.Kind, a.name)
+			}
+			a.pending, a.name = CollectionOf(a.name), ""
+		}
+		return a.createAssigned(ctx, op)
+	}
 	coll := CollectionOf(a.name)
 	id := a.name[len(coll)+1:]
 	query := map[string]string{}
@@ -518,6 +553,12 @@ func (a *adapter) Update(ctx context.Context, op *directbase.UpdateOperation) er
 			}
 		}
 		method, query := http.MethodPatch, map[string]string{"updateMask": strings.Join(mask, ",")}
+		if a.kind.PatchWrapper != "" {
+			// The resource inside a request message, the mask beside it.
+			body["name"] = a.name
+			body = map[string]any{a.kind.PatchWrapper: body, "updateMask": query["updateMask"]}
+			query = nil
+		}
 		if a.kind.UpdatePUT && !a.kind.InsertStyle {
 			// A replace (Kind.UpdatePUT, a named PUT method such as
 			// replacePlatformPolicy): the whole spec, no mask.
@@ -581,6 +622,40 @@ func (a *adapter) writeSecrets(ctx context.Context, got map[string]any) error {
 		return fmt.Errorf("%s %s: %w", a.kind.GVK.Kind, a.name, err)
 	}
 	return nil
+}
+
+// createAssigned makes a resource whose ID the API assigns
+// (Kind.ServerAssignedID): the create goes to the collection with no ID,
+// and the name it answers is the object's from then on.
+func (a *adapter) createAssigned(ctx context.Context, op *directbase.CreateOperation) error {
+	resp, err := a.api.Do(ctx, http.MethodPost, a.pending, nil, a.desired)
+	if err != nil {
+		return fmt.Errorf("creating %s in %s: %w", a.kind.GVK.Kind, a.pending, err)
+	}
+	created := resp
+	if a.kind.CreateLRO {
+		if created, err = a.api.Wait(ctx, resp); err != nil {
+			return fmt.Errorf("creating %s in %s: %w", a.kind.GVK.Kind, a.pending, err)
+		}
+	}
+	name, _ := created["name"].(string)
+	if name != "" && !strings.Contains(name, "/") {
+		name = a.pending + "/" + name
+	}
+	if CollectionOf(name) != a.pending {
+		return fmt.Errorf("creating %s in %s: the answer's name %q is not in the collection", a.kind.GVK.Kind, a.pending, name)
+	}
+	a.name = name
+	got, err := a.api.Get(ctx, a.name)
+	if err != nil {
+		// Record the name now, so the next reconcile reads this resource
+		// rather than making another.
+		if serr := op.UpdateStatus(ctx, a.status(created), nil); serr != nil {
+			return fmt.Errorf("reading %s %s after create: %w; and %w", a.kind.GVK.Kind, a.name, err, serr)
+		}
+		return fmt.Errorf("reading %s %s after create: %w", a.kind.GVK.Kind, a.name, err)
+	}
+	return op.UpdateStatus(ctx, a.status(got), nil)
 }
 
 // patch sends body to the resource's name, with the spec's query

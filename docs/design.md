@@ -437,7 +437,38 @@ keystore cannot change, and its aliases (the keys and certificates in
 it) are left to the API. `environment` takes a reference to Config
 Connector's `ApigeeEnvironment` (`environmentRef`, Upjet's `env_id`).
 All three skip live until the live-test project has an Apigee
-organization.
+organization. Then (2026-11-29, HFL-909, the same list) two collections
+whose API makes the ID: Firebase Security Rules' `FirebaseRulesRuleset`
+and `FirebaseRulesRelease`, and a Dialogflow CX flow's
+`DialogflowCXVersion` (`v1alpha1`; Terraform's names in Config
+Connector's `FirebaseHosting*` and `DialogflowCX*` families, decision 18;
+neither on `master` nor in an open pull request, read 2026-11-29).
+`kinds.yaml` `serverAssignedID` marks such a kind: the create goes to the
+collection with no ID, the name it answers goes to `status.externalRef`
+and is the object's from then on, and `spec.resourceID` acquires an
+existing resource instead. A create whose answer is lost before status
+records it leaves a resource the next create does not know about, as
+Terraform's would; the controller records the name before it reads the
+resource back, to keep that window small. A recorded resource deleted behind the
+object's back is made again once, and its new name replaces
+`status.externalRef`; an acquired one (`spec.resourceID`) is not made
+again. Still open: a long-running create (a CX version's) whose
+operation poll fails is not resumed, so the next reconcile makes another
+version; recording the operation needs a status field the generator does
+not have yet. A name part or ID holding `?`, `#`, `%`, a backslash or a
+space, and a location that is not a location's name
+(`^[a-z][a-z0-9-]*$`), are refused before any request, so neither can
+end the path or move a `locationHost` kind's request to another host. A release changes its ruleset
+through `UpdateReleaseRequest` (`patchWrapper: release`: the resource
+under `release`, the mask beside it in the body). `rulesetNameRef` names
+a `FirebaseRulesRuleset`. A release whose ID holds a slash (Cloud
+Storage's `firebase.storage/BUCKET`) is not supported yet: the name rules
+take the ID as the last segment. All three skip live for now: the version until its test makes
+a Dialogflow CX agent, and the Firebase Rules kinds because the API names
+a ruleset itself, so a live ruleset carries neither the run's name
+prefix nor labels, and the sweeper (`docs/live-runs.md`) could not find
+one a failed run left; they run live once the sweeper can take rulesets
+by `createTime`.
 Then (2026-11-13) a collection with no create: `DiscoveryEngineCmekConfig`
 (`v1alpha1`, no Config Connector kind; Terraform's name, decision 18;
 the catalog's `ai-applications` module). Discovery Engine makes a CMEK
@@ -1453,6 +1484,24 @@ What was built is described in "What is copied" in `UPSTREAM.md`, and:
   `project`), granting with `IAMMember`; the kind retires when
   upstream ships `interceptChildren` and a project destination (section
   3.4).
+- **`AppEngineApplicationURLDispatchRules`** (2026-11-29, HFL-909, from
+  `docs/coverage/upjet-gaps.csv`; `appengine.gcp.hfl.dev/v1alpha1`,
+  Terraform's `google_app_engine_application_url_dispatch_rules`,
+  decision 18). The URL dispatch rules of a project's App Engine
+  application. Config Connector has App Engine versions, services,
+  domain mappings and firewall rules but no application kind on
+  `master`, and no open pull request adds one (read 2026-11-29), so there
+  is nothing to copy: written here, after the API (`apps.get`,
+  `apps.patch` with the mask `dispatch_rules`) and `pkg/fieldkind`'s
+  rules, as Config Connector's `AppEngineServiceSplitTraffic` owns a
+  service's split. It owns the rules only and never makes the
+  application (it waits while there is none, `fieldkind.NotFoundError`);
+  one object per application (`fieldkind.CheckSoleOwner`); order matters,
+  since the first matching rule wins; delete sets no rules and leaves
+  the application, as Terraform does. Patch 0080 gives mockgcp App
+  Engine applications. Live: not run, and not runnable as the live tests
+  stand: an App Engine application cannot be deleted once made, so a
+  test may not make one, and the live-test project has none.
 
 ### 6.5 From the seed catalog (read 2026-11-09)
 
@@ -1532,6 +1581,26 @@ Notes on what was built from this table:
   changes. Patch 0013: mockgcp's objects were stubs; it now serves media
   and multipart uploads, content reads, get and delete. The managers' role
   now reads ConfigMaps.
+- `StorageObjectAccessControl` (`storage.gcp.hfl.dev/v1alpha1`, 2026-11-29,
+  HFL-909, from `docs/coverage/upjet-gaps.csv`:
+  `google_storage_object_access_control`). **Written here**: Config
+  Connector has `StorageBucketAccessControl` and
+  `StorageDefaultObjectAccessControl` (Terraform-based) and nothing per
+  object, on `master` or in an open pull request (read 2026-11-29). One
+  entity's entry in one object's ACL: `bucketRef`, `object` or `objectRef`
+  (a `StorageBucketObject`, ours, whose bucket must be `bucketRef`'s),
+  `entity` (the entry's ID: `user-`, `group-`, `domain-`, `project-TEAM-`
+  NUMBER, `allUsers`, `allAuthenticatedUsers`; immutable) and `role`
+  (`OWNER` or `READER`, patched in place). The controller uses the JSON
+  API's `objectAccessControls` (insert, get, patch, delete), as
+  `StorageBucketObject` does `objects`, and `status.externalRef` is
+  `projects/_/buckets/B/objects/O/acl/ENTITY`. The API refuses object ACLs
+  on a bucket with uniform bucket-level access; the object then stays not
+  Ready with that refusal. A new upload of the object (another
+  `StorageBucketObject` generation) starts with the bucket's default ACL,
+  so the entry is written again at the next reconcile. Patch 0081:
+  mockgcp registered no `objectAccessControls` server. Live pending
+  (`v1alpha1` until it passes).
 - `ComputeRegionNetworkFirewallPolicy` (`compute.gcp.hfl.dev/v1beta1` since decision 27, first `v1alpha1`;
   rank 6, the policy). **Copied** from Config Connector's opt-in direct
   `ComputeNetworkFirewallPolicy` (types, identity, controller, the status
