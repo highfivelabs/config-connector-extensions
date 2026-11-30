@@ -1,0 +1,233 @@
+config-connector-extensions patch 0074: mockgcp serves an object's ACL entries.
+
+For storage.gcp.hfl.dev StorageObjectAccessControl (HFL-909). mockgcp
+generated the ObjectAccessControls service but registered no server, so
+every objectAccessControls call was a 404. Now insert, get, patch, update
+and delete of b/{bucket}/o/{object}/acl/{entity} are served for objects
+stored by patch 0013, with the entity's email, domain or project team
+filled in as the API does, OWNER and READER the only roles, and the
+API's refusal on a bucket with uniform bucket-level access. Listing is
+not faked. Upstream candidate: yes, with patch 0013.
+
+diff --git a/mockgcp/mockstorage/objectacl.go b/mockgcp/mockstorage/objectacl.go
+new file mode 100644
+index 000000000..cb257f49f
+--- /dev/null
++++ b/mockgcp/mockstorage/objectacl.go
+@@ -0,0 +1,197 @@
++// Copyright 2026 High Five Labs
++// SPDX-License-Identifier: Apache-2.0
++//
++// config-connector-extensions patch 0074: an object's ACL entries
++// (objectAccessControls), for storage.gcp.hfl.dev StorageObjectAccessControl.
++
++package mockstorage
++
++import (
++	"context"
++	"fmt"
++	"net/url"
++	"strings"
++
++	"github.com/golang/protobuf/ptypes/empty"
++	"github.com/google/uuid"
++	"google.golang.org/grpc/codes"
++	"google.golang.org/grpc/status"
++	"google.golang.org/protobuf/proto"
++
++	pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/storage/v1"
++)
++
++type objectAccessControls struct {
++	*MockService
++	pb.UnimplementedObjectAccessControlsServerServer
++}
++
++func objectACLKey(bucket, object, entity string) string {
++	return objectKey(bucket, object) + "#acl/" + entity
++}
++
++// aclTarget checks the object exists and its bucket takes ACLs, and returns
++// the object's unescaped name.
++func (s *objectAccessControls) aclTarget(ctx context.Context, bucket, object string) (string, error) {
++	name, err := url.PathUnescape(object)
++	if err != nil {
++		return "", status.Errorf(codes.InvalidArgument, "object name %q: %v", object, err)
++	}
++	b := &pb.Bucket{}
++	if err := s.storage.Get(ctx, "buckets/"+bucket, b); err != nil {
++		if status.Code(err) == codes.NotFound {
++			return "", status.Errorf(codes.NotFound, "The specified bucket does not exist.")
++		}
++		return "", err
++	}
++	if b.GetIamConfiguration().GetUniformBucketLevelAccess().GetEnabled() {
++		// As the API answers on a bucket with uniform bucket-level access.
++		return "", status.Errorf(codes.InvalidArgument, "Cannot use ACL API to update object policy when uniform bucket-level access is enabled.")
++	}
++	if _, err := s.getStoredObject(ctx, bucket, name); err != nil {
++		return "", err
++	}
++	return name, nil
++}
++
++func validEntity(entity string) bool {
++	switch {
++	case entity == "allUsers", entity == "allAuthenticatedUsers":
++		return true
++	}
++	for _, p := range []string{"user-", "group-", "domain-", "project-owners-", "project-editors-", "project-viewers-"} {
++		if strings.HasPrefix(entity, p) && len(entity) > len(p) {
++			return true
++		}
++	}
++	return false
++}
++
++// fill sets what the API derives from the entity.
++func fillACL(acl *pb.ObjectAccessControl, bucket, object, entity string) {
++	acl.Kind = PtrTo("storage#objectAccessControl")
++	acl.Bucket = PtrTo(bucket)
++	acl.Object = PtrTo(object)
++	acl.Entity = PtrTo(entity)
++	acl.Id = PtrTo(bucket + "/" + object + "/" + entity)
++	acl.SelfLink = PtrTo("https://www.googleapis.com/storage/v1/b/" + bucket + "/o/" + url.PathEscape(object) + "/acl/" + entity)
++	acl.Email, acl.Domain, acl.ProjectTeam = nil, nil, nil
++	switch {
++	case strings.HasPrefix(entity, "user-"):
++		acl.Email = PtrTo(strings.TrimPrefix(entity, "user-"))
++	case strings.HasPrefix(entity, "group-"):
++		acl.Email = PtrTo(strings.TrimPrefix(entity, "group-"))
++	case strings.HasPrefix(entity, "domain-"):
++		acl.Domain = PtrTo(strings.TrimPrefix(entity, "domain-"))
++	case strings.HasPrefix(entity, "project-"):
++		rest := strings.TrimPrefix(entity, "project-")
++		team, number, _ := strings.Cut(rest, "-")
++		acl.ProjectTeam = &pb.ObjectAccessControlProjectTeam{ProjectNumber: PtrTo(number), Team: PtrTo(team)}
++	}
++	acl.Etag = PtrTo(uuid.NewString())
++}
++
++func checkRole(role string) error {
++	switch role {
++	case "OWNER", "READER":
++		return nil
++	}
++	return status.Errorf(codes.InvalidArgument, "Invalid argument: role %q must be OWNER or READER", role)
++}
++
++func (s *objectAccessControls) GetObjectAccessControl(ctx context.Context, req *pb.GetObjectAccessControlRequest) (*pb.ObjectAccessControl, error) {
++	name, err := s.aclTarget(ctx, req.GetBucket(), req.GetObject())
++	if err != nil {
++		return nil, err
++	}
++	acl := &pb.ObjectAccessControl{}
++	if err := s.storage.Get(ctx, objectACLKey(req.GetBucket(), name, req.GetEntity()), acl); err != nil {
++		if status.Code(err) == codes.NotFound {
++			return nil, status.Errorf(codes.NotFound, "Not Found")
++		}
++		return nil, err
++	}
++	return acl, nil
++}
++
++func (s *objectAccessControls) InsertObjectAccessControl(ctx context.Context, req *pb.InsertObjectAccessControlRequest) (*pb.ObjectAccessControl, error) {
++	name, err := s.aclTarget(ctx, req.GetBucket(), req.GetObject())
++	if err != nil {
++		return nil, err
++	}
++	in := req.GetObjectAccessControl()
++	entity := in.GetEntity()
++	if !validEntity(entity) {
++		return nil, status.Errorf(codes.InvalidArgument, "Invalid argument: entity %q", entity)
++	}
++	if err := checkRole(in.GetRole()); err != nil {
++		return nil, err
++	}
++	// The API's insert sets the entity's role, whether or not it had one.
++	acl := &pb.ObjectAccessControl{Role: PtrTo(in.GetRole())}
++	fillACL(acl, req.GetBucket(), name, entity)
++	key := objectACLKey(req.GetBucket(), name, entity)
++	old := &pb.ObjectAccessControl{}
++	if err := s.storage.Get(ctx, key, old); err == nil {
++		err = s.storage.Update(ctx, key, acl)
++		return acl, err
++	}
++	if err := s.storage.Create(ctx, key, acl); err != nil {
++		return nil, err
++	}
++	return acl, nil
++}
++
++func (s *objectAccessControls) update(ctx context.Context, bucket, object, entity string, in *pb.ObjectAccessControl) (*pb.ObjectAccessControl, error) {
++	name, err := s.aclTarget(ctx, bucket, object)
++	if err != nil {
++		return nil, err
++	}
++	key := objectACLKey(bucket, name, entity)
++	acl := &pb.ObjectAccessControl{}
++	if err := s.storage.Get(ctx, key, acl); err != nil {
++		if status.Code(err) == codes.NotFound {
++			return nil, status.Errorf(codes.NotFound, "Not Found")
++		}
++		return nil, err
++	}
++	if in.Entity != nil && in.GetEntity() != entity {
++		return nil, status.Errorf(codes.InvalidArgument, "Invalid argument: entity %q is not %q", in.GetEntity(), entity)
++	}
++	if err := checkRole(in.GetRole()); err != nil {
++		return nil, err
++	}
++	acl = proto.CloneOf(acl)
++	acl.Role = PtrTo(in.GetRole())
++	fillACL(acl, bucket, name, entity)
++	if err := s.storage.Update(ctx, key, acl); err != nil {
++		return nil, err
++	}
++	return acl, nil
++}
++
++func (s *objectAccessControls) PatchObjectAccessControl(ctx context.Context, req *pb.PatchObjectAccessControlRequest) (*pb.ObjectAccessControl, error) {
++	return s.update(ctx, req.GetBucket(), req.GetObject(), req.GetEntity(), req.GetObjectAccessControl())
++}
++
++func (s *objectAccessControls) UpdateObjectAccessControl(ctx context.Context, req *pb.UpdateObjectAccessControlRequest) (*pb.ObjectAccessControl, error) {
++	return s.update(ctx, req.GetBucket(), req.GetObject(), req.GetEntity(), req.GetObjectAccessControl())
++}
++
++func (s *objectAccessControls) DeleteObjectAccessControl(ctx context.Context, req *pb.DeleteObjectAccessControlRequest) (*empty.Empty, error) {
++	name, err := s.aclTarget(ctx, req.GetBucket(), req.GetObject())
++	if err != nil {
++		return nil, err
++	}
++	if err := s.storage.Delete(ctx, objectACLKey(req.GetBucket(), name, req.GetEntity()), &pb.ObjectAccessControl{}); err != nil {
++		if status.Code(err) == codes.NotFound {
++			return nil, status.Errorf(codes.NotFound, "Not Found")
++		}
++		return nil, err
++	}
++	return &empty.Empty{}, nil
++}
++
++func (s *objectAccessControls) ListObjectAccessControls(ctx context.Context, req *pb.ListObjectAccessControlsRequest) (*pb.ObjectAccessControls, error) {
++	return nil, status.Errorf(codes.Unimplemented, "%s", fmt.Sprintf("listing %s/%s's ACL is not faked", req.GetBucket(), req.GetObject()))
++}
+diff --git a/mockgcp/mockstorage/service.go b/mockgcp/mockstorage/service.go
+--- a/mockgcp/mockstorage/service.go
++++ b/mockgcp/mockstorage/service.go
+@@ -62,6 +62,7 @@
+ func (s *MockService) Register(grpcServer *grpc.Server) {
+ 	pb.RegisterBucketsServerServer(grpcServer, &buckets{MockService: s})
+ 	pb.RegisterObjectsServerServer(grpcServer, &objects{MockService: s})
++	pb.RegisterObjectAccessControlsServerServer(grpcServer, &objectAccessControls{MockService: s})
+ 	pb.RegisterFoldersServerServer(grpcServer, &folder{MockService: s})
+ 	pb.RegisterNotificationsServerServer(grpcServer, &notifications{MockService: s})
+ 	pb.RegisterManagedFoldersServerServer(grpcServer, &managedFolders{MockService: s})
+@@ -74,6 +75,7 @@
+ 	},
+ 		pb.RegisterBucketsServerHandler,
+ 		pb.RegisterObjectsServerHandler,
++		pb.RegisterObjectAccessControlsServerHandler,
+ 		pb.RegisterNotificationsServerHandler,
+ 		pb.RegisterFoldersServerHandler,
+ 		pb.RegisterManagedFoldersServerHandler,
