@@ -656,6 +656,24 @@ forwarding rules, that the authorization extension exists and shares the
 target's scheme, and which rules go with which action. A live run shows
 these.
 
+Apigee environment children (2026-11-29, HFL-909): the fake keeps a
+keystore, reference or target server under any organization and
+environment, where the API needs both to exist (and a paid Apigee
+organization); it answers a reference's ID as its `name`, as the API
+does, but a keystore's or target server's full name, where the API
+answers the ID (the controller takes the name from status, so neither
+reads it). It checks none of a reference's `refers` or a target server's
+TLS settings. An update (PUT) must carry the ID as the body's `name`,
+as the API's does.
+
+Server-assigned IDs (2026-11-29, HFL-909): for a `serverAssignedID` kind
+the fake makes a UUID, where Firebase Rules makes its own and Dialogflow
+CX numbers versions 1, 2, ... in a flow. It checks no ruleset's source
+(the API compiles it and refuses one that does not), no release's
+ruleset (the API needs it to exist), and no version's agent or flow; and
+a `patchWrapper` patch must name the resource in the request message, as
+the API's does.
+
 ## Service Management's fake (`pkg/controller/direct/servicemanagement/fake`)
 
 mockgcp does not serve Service Management (`servicemanagement.googleapis.com`),

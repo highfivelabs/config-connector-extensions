@@ -36,6 +36,8 @@ DataplexAspectType	https://dataplex.googleapis.com/v1/	projects/{project}/locati
 DataplexDataScan	https://dataplex.googleapis.com/v1/	projects/{project}/locations/global/dataScans	dataScans	-
 DataplexLake	https://dataplex.googleapis.com/v1/	projects/{project}/locations/us-central1/lakes	lakes	-
 DiscoveryEngineCmekConfig	https://us-discoveryengine.googleapis.com/v1/	projects/{project}/locations/us/cmekConfigs	cmekConfigs	-
+FirebaseRulesRelease	https://firebaserules.googleapis.com/v1/	projects/{project}/releases	releases	-
+FirebaseRulesRuleset	https://firebaserules.googleapis.com/v1/	projects/{project}/rulesets	rulesets	-
 GKEBackupBackupChannel	https://gkebackup.googleapis.com/v1/	projects/{project}/locations/global/backupChannels	backupChannels	-
 GKEBackupBackupPlan	https://gkebackup.googleapis.com/v1/	projects/{project}/locations/global/backupPlans	backupPlans	-
 GKEBackupRestoreChannel	https://gkebackup.googleapis.com/v1/	projects/{project}/locations/global/restoreChannels	restoreChannels	-

@@ -1,0 +1,9 @@
+apiVersion: firebaserules.gcp.hfl.dev/v1alpha1
+kind: FirebaseRulesRelease
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  rulesetNameRef:
+    name: ${KIND_NAME}-a

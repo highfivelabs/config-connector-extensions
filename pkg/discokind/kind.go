@@ -101,6 +101,17 @@ type Kind struct {
 	// body's name and has no ID parameter (Apigee's environment
 	// references).
 	IDInBody bool
+	// ServerAssignedID: the API makes the resource's ID and the create
+	// takes none (a Firebase Rules ruleset). The object's resource is the
+	// one its create made, recorded in status.externalRef; spec.resourceID
+	// acquires an existing one instead. A create whose answer is lost
+	// before status records it leaves a resource the next create does not
+	// know about, as Terraform's would.
+	ServerAssignedID bool
+	// PatchWrapper: the patch's body is a request message holding the
+	// resource under this field and the update mask beside it
+	// (UpdateReleaseRequest's release and updateMask).
+	PatchWrapper string
 	// Output are the API's read-only top-level fields that go to
 	// status.observedState (name goes to status.externalRef instead).
 	Output []string
