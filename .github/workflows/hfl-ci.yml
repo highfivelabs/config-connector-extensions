@@ -21,17 +21,17 @@ concurrency:
 
 jobs:
   krm:
-    uses: highfivelabs/krm-ci/.github/workflows/krm-ci.yml@e7c18389c5034282e243e7509986df077c5acf3a # HFL-934
+    uses: highfivelabs/krm-ci/.github/workflows/krm-ci.yml@bdd024bc077cbdccecbe27d50a8970d082ba3103 # v1.5.0
     permissions:
       contents: read
       statuses: read
     with:
-      ci-ref: e7c18389c5034282e243e7509986df077c5acf3a
-      duplication-command: "GOTOOLCHAIN=auto hack/coverage/run.sh --inventory"
-      duplication-mode: "audit"
+      ci-ref: bdd024bc077cbdccecbe27d50a8970d082ba3103
       setup-command: ""
       lint-setup-command: "task upstream"
       check-command: "hack/ci/pr.sh check"
+      duplication-command: "GOTOOLCHAIN=auto hack/coverage/run.sh --inventory"
+      duplication-mode: "audit"
       e2e-command: "hack/ci/pr.sh e2e"
       free-disk: true
       timeout-minutes: 90
