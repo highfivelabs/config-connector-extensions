@@ -79,6 +79,7 @@ var slotLabelled = map[string]slotguard.LabelSource{
 	"AIPlatformReasoningEngine":                      slotguard.Spec,
 	"DNSOutboundEndpoint":                            slotguard.Spec,
 	"RunDomainMapping":                               slotguard.Spec,
+	"ActiveDirectoryDomain":                          slotguard.Spec,
 }
 
 func TestSlotLabelSources(t *testing.T) {
