@@ -1,0 +1,87 @@
+config-connector-extensions patch 0082: the direct reconciler can start a
+reconcile when a named annotation changes.
+
+The reconciler's event filter (UnderlyingResourceOutOfSyncPredicate) lets
+through a change of the spec, the labels, the container annotations, the
+actuation mode, the reconcile interval and the backoff delay; any other
+annotation's change waits for the next periodic reconcile (minutes). With
+Deps.TriggerAnnotations set, a change of any annotation it names starts a
+reconcile too (predicate.Or of the filter and the named annotations).
+Unset, nothing changes. Our manager sets it to krm.hfl.dev/reconcile-policy
+and krm.hfl.dev/deletion-policy (pkg/reconcilepolicy), so switching an
+object from observe to manage, or to pause, takes effect at once.
+Upstream candidate: yes (a generic hook; upstream would name its own
+annotations).
+
+diff --git a/pkg/controller/direct/directbase/directbase_controller.go b/pkg/controller/direct/directbase/directbase_controller.go
+--- a/pkg/controller/direct/directbase/directbase_controller.go
++++ b/pkg/controller/direct/directbase/directbase_controller.go
+@@ -104,6 +104,7 @@
+ 		SkipNameValidation: deps.SkipNameValidation,
+ 		rateLimiter:        ratelimiter.NewDynamicRateLimiter(),
+ 		quotaBackoff:       deps.QuotaBackoff,
++		triggerAnnotations: deps.TriggerAnnotations,
+ 	}
+ 	return &r, nil
+ }
+@@ -114,6 +115,12 @@
+ 	obj.SetGroupVersionKind(r.gvk)
+ 
+ 	predicateList := []predicate.Predicate{kccpredicate.UnderlyingResourceOutOfSyncPredicate{}}
++	if len(r.triggerAnnotations) > 0 {
++		predicateList = []predicate.Predicate{predicate.Or[client.Object](
++			kccpredicate.UnderlyingResourceOutOfSyncPredicate{},
++			annotationsChanged(r.triggerAnnotations),
++		)}
++	}
+ 
+ 	controllerBuilder := builder.
+ 		ControllerManagedBy(mgr).
+@@ -174,6 +181,12 @@
+ 	// QuotaExhausted event and a requeue. Unset, a refusal for quota is a
+ 	// failure like any other. config-connector-extensions patch 0047.
+ 	QuotaBackoff func(refusals int) time.Duration
++
++	// TriggerAnnotations are annotations whose change alone starts a
++	// reconcile, as a change of the actuation mode or the reconcile interval
++	// annotation does. Unset, nothing changes. config-connector-extensions
++	// patch 0082.
++	TriggerAnnotations []string
+ }
+ 
+ // TODO(kcc-team): we want to remove these in the future
+@@ -213,6 +226,8 @@
+ 
+ 	quotaBackoff  func(refusals int) time.Duration
+ 	quotaRefusals quotaRefusals
++
++	triggerAnnotations []string
+ }
+ 
+ type reconcileContext struct {
+@@ -716,4 +731,25 @@
+ 		return nil, fmt.Errorf("error marshalling to k8s resource: %w", err)
+ 	}
+ 	return &resource, nil
++}
++
++// annotationsChanged passes an update that changes any of names, and
++// nothing else. config-connector-extensions patch 0082.
++func annotationsChanged(names []string) predicate.Predicate {
++	return predicate.Funcs{
++		CreateFunc:  func(event.CreateEvent) bool { return false },
++		DeleteFunc:  func(event.DeleteEvent) bool { return false },
++		GenericFunc: func(event.GenericEvent) bool { return false },
++		UpdateFunc: func(e event.UpdateEvent) bool {
++			if e.ObjectOld == nil || e.ObjectNew == nil {
++				return false
++			}
++			for _, name := range names {
++				if e.ObjectOld.GetAnnotations()[name] != e.ObjectNew.GetAnnotations()[name] {
++					return true
++				}
++			}
++			return false
++		},
++	}
+ }

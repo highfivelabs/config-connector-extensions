@@ -111,6 +111,7 @@ import (
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/sqladmin"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/storage"
 	"github.com/highfivelabs/config-connector-extensions/pkg/deleting"
+	"github.com/highfivelabs/config-connector-extensions/pkg/reconcilepolicy"
 	"github.com/highfivelabs/config-connector-extensions/pkg/slotguard"
 )
 
@@ -324,6 +325,16 @@ func AddToManager(ctx context.Context, mgr manager.Manager, cfg *config.Controll
 		// cnrm.cloud.google.com/reconcile-interval-in-seconds annotation.
 		JitterGenerator:    jitter.NewDefaultGenerator(nil, nil),
 		SkipNameValidation: cfg.SkipNameValidation,
+		// krm.hfl.dev/reconcile-policy and deletion-policy take effect at
+		// once when changed (patch 0082).
+		TriggerAnnotations: reconcilepolicy.TriggerAnnotations,
+	}
+	// Every Google client the models build goes through the reconcile
+	// policy's fence: an observed object sends reads only, a paused one
+	// nothing (pkg/reconcilepolicy).
+	cfg, err = reconcilepolicy.Fenced(ctx, cfg)
+	if err != nil {
+		return err
 	}
 	quotaBase, quotaMax := opts.QuotaBackoff, opts.QuotaBackoffMax
 	if quotaBase <= 0 {
@@ -363,6 +374,11 @@ func AddToManager(ctx context.Context, mgr manager.Manager, cfg *config.Controll
 			if model, err = guard.Wrap(k.gvk, model, LabelSource(k, crd)); err != nil {
 				return err
 			}
+		}
+		// Outermost: a paused object sends nothing, not even the slot
+		// guard's read; an observed one reads only.
+		if model, err = reconcilepolicy.Wrap(k.gvk, model); err != nil {
+			return err
 		}
 		if err := directbase.AddController(mgr, k.gvk, model, deps); err != nil {
 			return fmt.Errorf("adding controller for %v: %w", k.gvk, err)
