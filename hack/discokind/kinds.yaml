@@ -1046,6 +1046,8 @@
   terraform: google_dialogflow_cx_version
   serverAssignedID: true
   locationHost: true
+  refWaivers:
+    parent: "Terraform's parent is the flow's full name, which Upjet resolves to the agent; here the agent and the flow are IDs in the path, and no Dialogflow CX flow kind is served"
   note: "A version of a Dialogflow CX flow: a snapshot of the flow that an environment can serve. The API makes its ID; agent and flow are the agent's and the flow's IDs. Outside the global location the API is served at <location>-dialogflow.googleapis.com. A create whose operation cannot be read to its end (a failed poll, a restart) is not resumed, and the next reconcile makes another version: after a failed create, check the flow for versions no object names."
 
 # Managed Service for Microsoft Active Directory (HFL-909,

@@ -91,7 +91,10 @@ func TestRefGuard(t *testing.T) {
 // zone. Listed here, each with the reason, rather than guessed.
 func nameAlias(c Config, field string) bool {
 	aliases := map[string]map[string]string{
-		"DataplexAsset": {"dataplex_zone": "zone"},
+		"DataplexAsset":      {"dataplex_zone": "zone"},
+		"ApigeeEnvKeystore":  {"env_id": "environment"},
+		"ApigeeEnvReference": {"env_id": "environment"},
+		"ApigeeTargetServer": {"env_id": "environment"},
 	}
 	p, ok := aliases[c.Kind][field]
 	if !ok {
