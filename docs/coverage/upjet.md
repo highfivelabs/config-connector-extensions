@@ -8,31 +8,31 @@ Each of our kinds is set against each Terraform resource Upjet serves for the sa
 
 | Before: the slice as delivered | |
 | --- | ---: |
-| `ours` | 719 |
-| `matched` | 322 |
-| `references` | 519 |
-| `referencesOur` | 497 |
-| `handExamples` | 364 |
-| `notTested` | 61 |
-| entries / API resources with no Upjet resource | 420 / 397 |
+| `ours` | 730 |
+| `matched` | 328 |
+| `references` | 490 |
+| `referencesOur` | 469 |
+| `handExamples` | 331 |
+| `notTested` | 41 |
+| entries / API resources with no Upjet resource | 367 / 402 |
 
 | After: folded onto our kinds | |
 | --- | ---: |
-| Our kinds with an Upjet resource | 51 |
-| Pairs counted (kind × Terraform resource) / related, not counted | 72 / 12 |
-| `hack/discokind` kinds joined by their `terraform:` / with a `terraform:` | 18 / 70 |
-| Upjet references on counted pairs | 88 |
-| … a reference here too (`*Ref`) | 61 |
-| … a plain string here | 5 |
-| … a plain string here, to a kind served here (a gap) | 5 |
-| … a field our spec does not have | 22 |
+| Our kinds with an Upjet resource | 74 |
+| Pairs counted (kind × Terraform resource) / related, not counted | 87 / 11 |
+| `hack/discokind` kinds joined by their `terraform:` / with a `terraform:` | 26 / 70 |
+| Upjet references on counted pairs | 134 |
+| … a reference here too (`*Ref`) | 64 |
+| … a plain string here | 19 |
+| … a plain string here, to a kind served here (a gap) | 19 |
+| … a field our spec does not have | 51 |
 | Secret fields (by name, or Upjet Sensitive or write-only) | 2 |
 | … a secret here (value/valueFrom, or `<field>From.secretKeyRef`) | 2 |
 | … plain, waived in `kinds.yaml` (open) | 0 |
 | … plain, not waived | 0 |
-| Pairs Upjet's maintainers did not test / … and no live PASS here | 11 / 9 |
-| Fields Upjet keeps out of late initialization | 1 |
-| Hand-written Upjet examples / their fields no field of ours matches by name / fields our fixtures never set | 62 / 5 / 1 |
+| Pairs Upjet's maintainers did not test / … and no live PASS here | 12 / 8 |
+| Fields Upjet keeps out of late initialization | 24 |
+| Hand-written Upjet examples / their fields no field of ours matches by name / fields our fixtures never set | 78 / 11 / 1 |
 
 ## Gaps, ranked
 
@@ -40,16 +40,16 @@ Score: 5 a plain secret field, 2 a reference to a kind served here taken as a pl
 
 | # | Kind | Score | What |
 | ---: | --- | ---: | --- |
-| 1 | `ComputeFirewallPolicyRule` | 4 | 2 reference(s) to kinds served here taken as plain strings (`google_compute_firewall_policy_rule`) |
-| 2 | `AssetFeed` | 3 | `google_cloud_asset_folder_feed` untested by Upjet and no live PASS here; `google_cloud_asset_organization_feed` untested by Upjet and no live PASS here; `google_cloud_asset_project_feed` untested by Upjet and no live PASS here |
-| 3 | `ApigeeNATAddress` | 2 | 1 reference(s) to kinds served here taken as plain strings (`google_apigee_nat_address`) |
-| 4 | `ArtifactRegistryRepository` | 2 | 1 reference(s) to kinds served here taken as plain strings (`google_artifact_registry_repository`) |
-| 5 | `CloudFunctions2Function` | 2 | 1 reference(s) to kinds served here taken as plain strings (`google_cloudfunctions2_function`) |
-| 6 | `LoggingLink` | 2 | `google_logging_billing_account_bucket_config` untested by Upjet and no live PASS here; `google_logging_organization_bucket_config` untested by Upjet and no live PASS here |
-| 7 | `AccessContextManagerGCPUserAccessBinding` | 1 | `google_access_context_manager_gcp_user_access_binding` untested by Upjet and no live PASS here |
-| 8 | `AccessContextManagerServicePerimeter` | 1 | Upjet example fields no field of our spec matches by name: `parent` |
-| 9 | `CloudDeployTarget` | 1 | `google_clouddeploy_target` untested by Upjet and no live PASS here |
-| 10 | `ComputeFirewallPolicyPacketMirroringRule` | 1 | `google_compute_region_network_firewall_policy_rule` untested by Upjet and no live PASS here |
+| 1 | `BigQueryDataset` | 11 | 5 reference(s) to kinds served here taken as plain strings (`google_bigquery_dataset`); Upjet example fields no field of our spec matches by name: `labels` |
+| 2 | `PubSubSubscriptionFields` | 6 | 3 reference(s) to kinds served here taken as plain strings (`google_pubsub_subscription`) |
+| 3 | `ComputeFirewallPolicyRule` | 4 | 2 reference(s) to kinds served here taken as plain strings (`google_compute_firewall_policy_rule`) |
+| 4 | `ComputeNetworkFirewallPolicyRule` | 4 | 2 reference(s) to kinds served here taken as plain strings (`google_compute_network_firewall_policy_rule`) |
+| 5 | `LoggingLogBucketFields` | 4 | `google_logging_billing_account_bucket_config` untested by Upjet and no live PASS here; `google_logging_organization_bucket_config` untested by Upjet and no live PASS here; 1 reference(s) to kinds served here taken as plain strings (`google_logging_project_bucket_config`) |
+| 6 | `AssetFeed` | 3 | `google_cloud_asset_folder_feed` untested by Upjet and no live PASS here; `google_cloud_asset_organization_feed` untested by Upjet and no live PASS here; `google_cloud_asset_project_feed` untested by Upjet and no live PASS here |
+| 7 | `ApigeeNATAddress` | 2 | 1 reference(s) to kinds served here taken as plain strings (`google_apigee_nat_address`) |
+| 8 | `AppEngineApplicationURLDispatchRules` | 2 | 1 reference(s) to kinds served here taken as plain strings (`google_app_engine_application_url_dispatch_rules`) |
+| 9 | `ArtifactRegistryRepository` | 2 | 1 reference(s) to kinds served here taken as plain strings (`google_artifact_registry_repository`) |
+| 10 | `CloudFunctions2Function` | 2 | 1 reference(s) to kinds served here taken as plain strings (`google_cloudfunctions2_function`) |
 
 ## Where we and Upjet disagree
 
@@ -69,10 +69,24 @@ Upjet resolves these fields from another managed resource; our spec takes a stri
 | Kind | Terraform | Field → target (kinds here) |
 | --- | --- | --- |
 | `ApigeeNATAddress` | `google_apigee_nat_address` | `instance_id → google_apigee_instance (ApigeeInstance)` |
+| `AppEngineApplicationURLDispatchRules` | `google_app_engine_application_url_dispatch_rules` | `dispatch_rules.service → google_app_engine_standard_app_version (AppEngineFlexibleAppVersion, AppEngineStandardAppVersion)` |
 | `ArtifactRegistryRepository` | `google_artifact_registry_repository` | `remote_repository_config.common_repository.uri → google_artifact_registry_repository (ArtifactRegistryRepository)` |
-| `CloudFunctions2Function` | `google_cloudfunctions2_function` | `event_trigger.event_filters.value → google_storage_bucket (StorageBucket)` |
+| `BigQueryDataset` | `google_bigquery_dataset` | `access.dataset.dataset.dataset_id → google_bigquery_dataset (BigQueryDataset, BigQueryDatasetAccess)` |
+| `BigQueryDataset` | `google_bigquery_dataset` | `access.routine.dataset_id → google_bigquery_routine (BigQueryRoutine)` |
+| `BigQueryDataset` | `google_bigquery_dataset` | `access.routine.project_id → google_bigquery_routine (BigQueryRoutine)` |
+| `BigQueryDataset` | `google_bigquery_dataset` | `access.routine.routine_id → google_bigquery_routine (BigQueryRoutine)` |
+| `BigQueryDataset` | `google_bigquery_dataset` | `access.user_by_email → google_service_account (IAMServiceAccount)` |
+| `CloudFunctions2Function` | `google_cloudfunctions2_function` | `event_trigger.event_filters.value → google_storage_bucket (StorageBucket, StorageBucketFields)` |
 | `ComputeFirewallPolicyRule` | `google_compute_firewall_policy_rule` | `match.dest_address_groups → google_network_security_address_group (NetworkSecurityAddressGroup)` |
-| `ComputeFirewallPolicyRule` | `google_compute_firewall_policy_rule` | `match.src_networks → google_compute_network (ComputeNetwork)` |
+| `ComputeFirewallPolicyRule` | `google_compute_firewall_policy_rule` | `match.src_networks → google_compute_network (ComputeNetwork, ComputeNetworkFields)` |
+| `ComputeNetworkFirewallPolicyRule` | `google_compute_network_firewall_policy_rule` | `match.src_address_groups → google_network_security_address_group (NetworkSecurityAddressGroup)` |
+| `ComputeNetworkFirewallPolicyRule` | `google_compute_network_firewall_policy_rule` | `match.src_networks → google_compute_network (ComputeNetwork, ComputeNetworkFields)` |
+| `ComputeRegionAutoscaler` | `google_compute_region_autoscaler` | `target → google_compute_region_instance_group_manager (ComputeInstanceGroupManager)` |
+| `LoggingLogBucketFields` | `google_logging_project_bucket_config` | `cmek_settings.kms_key_name → google_kms_crypto_key (KMSCryptoKey, KMSCryptoKeyFields)` |
+| `PubSubSubscriptionFields` | `google_pubsub_subscription` | `bigquery_config.service_account_email → google_service_account (IAMServiceAccount)` |
+| `PubSubSubscriptionFields` | `google_pubsub_subscription` | `cloud_storage_config.service_account_email → google_service_account (IAMServiceAccount)` |
+| `PubSubSubscriptionFields` | `google_pubsub_subscription` | `message_transforms.ai_inference.service_account_email → google_service_account (IAMServiceAccount)` |
+| `PubSubTopicFields` | `google_pubsub_topic` | `message_transforms.ai_inference.service_account_email → google_service_account (IAMServiceAccount)` |
 
 ### Not tested by Upjet
 
@@ -85,10 +99,11 @@ Live here is the kind's best result in `docs/live-runs.md`'s ledger, whichever o
 | `AssetFeed` | `google_cloud_asset_organization_feed` | resource | no row |
 | `AssetFeed` | `google_cloud_asset_project_feed` | resource | no row |
 | `CloudDeployTarget` | `google_clouddeploy_target` | terraform | no row |
-| `ComputeFirewallPolicyPacketMirroringRule` | `google_compute_region_network_firewall_policy_rule` | resource | no row |
+| `ComputeRegionNetworkFirewallPolicyAssociation` | `google_compute_region_network_firewall_policy_rule` | resource | PASS |
+| `ComputeRegionNetworkFirewallPolicyRule` | `google_compute_region_network_firewall_policy_rule` | name | PASS |
 | `LoggingBillingAccountSink` | `google_logging_billing_account_sink` | name | pending |
-| `LoggingLink` | `google_logging_billing_account_bucket_config` | resource | no row |
-| `LoggingLink` | `google_logging_organization_bucket_config` | resource | no row |
+| `LoggingLogBucketFields` | `google_logging_billing_account_bucket_config` | resource | no row |
+| `LoggingLogBucketFields` | `google_logging_organization_bucket_config` | resource | no row |
 | `LoggingLogSink` | `google_logging_billing_account_sink` | resource | PASS |
 | `LoggingLogSink` | `google_logging_organization_sink` | resource | PASS |
 
@@ -99,6 +114,8 @@ Fields Upjet keeps out of late initialization: the API fills them, and copying t
 | Kind | Terraform | Fields |
 | --- | --- | --- |
 | `AIPlatformReasoningEngine` | `google_vertex_ai_reasoning_engine` | spec.deployment_spec.env (here) |
+| `ContainerClusterFields` | `google_container_cluster` | cluster_ipv4_cidr (absent here); ip_allocation_policy (absent here); node_config (absent here); node_version (absent here); enable_autopilot (absent here); workload_identity_config (absent here); addons_config.network_policy_config (absent here); addons_config.gcp_filestore_csi_driver_config (absent here); addons_config.gcs_fuse_csi_driver_config (absent here); addons_config.dns_cache_config (absent here); default_max_pods_per_node (absent here); cluster_autoscaling.enabled (absent here); cluster_autoscaling.resource_limits (absent here); enable_intranode_visibility (absent here); network_policy (absent here); enable_shielded_nodes (absent here); logging_config (absent here); monitoring_config (absent here); logging_service (absent here); monitoring_service (absent here) |
+| `ContainerNodePoolFields` | `google_container_node_pool` | version (absent here); node_count (absent here); initial_node_count (absent here) |
 
 ### Example fields
 
@@ -107,6 +124,12 @@ Fields Upjet's hand-written examples set (for the kind's own resource) that no f
 | Kind | Terraform | Not in our spec | Not in our fixtures |
 | --- | --- | --- | --- |
 | `AccessContextManagerServicePerimeter` | `google_access_context_manager_service_perimeter` | `parent` |  |
+| `ActiveDirectoryDomain` | `google_active_directory_domain` | `domain_name` |  |
+| `ApigeeEnvKeystore` | `google_apigee_env_keystore` | `env_id` |  |
+| `ApigeeEnvReference` | `google_apigee_env_references` | `env_id` |  |
+| `ApigeeTargetServer` | `google_apigee_target_server` | `env_id` |  |
+| `BigQueryDataset` | `google_bigquery_dataset` | `labels` |  |
+| `FirebaseRulesRuleset` | `google_firebaserules_ruleset` | `source.language` |  |
 | `NetworkSecurityAddressGroup` | `google_network_security_address_group` | `parent` |  |
 | `NetworkSecurityDNSThreatDetector` | `google_network_security_dns_threat_detector` | `threat_detector_provider` |  |
 | `NetworkServicesGateway` | `google_network_services_gateway` | `delete_swg_autogen_router_on_destroy` | `addresses` |
@@ -119,11 +142,18 @@ Fields Upjet's hand-written examples set (for the kind's own resource) that no f
 | `AIPlatformReasoningEngine` | `google_vertex_ai_reasoning_engine` | resource | true | no row | 4 (3 / 0 / 1) | none | 1 |
 | `AccessContextManagerGCPUserAccessBinding` | `google_access_context_manager_gcp_user_access_binding` | name | false | no row | 0 (0 / 0 / 0) | none | 0 |
 | `AccessContextManagerServicePerimeter` | `google_access_context_manager_service_perimeter` | terraform | true | no row | 3 (3 / 0 / 0) | none | 1 |
+| `ActiveDirectoryDomain` | `google_active_directory_domain` | terraform | true | no row | 0 (0 / 0 / 0) | none | 1 |
+| `ApigeeEnvKeystore` | `google_apigee_env_keystore` | terraform | true | no row | 1 (0 / 0 / 1) | none | 1 |
+| `ApigeeEnvReference` | `google_apigee_env_references` | terraform | true | no row | 1 (0 / 0 / 1) | none | 1 |
 | `ApigeeNATAddress` | `google_apigee_nat_address` | name | true | no row | 1 (0 / 1 / 0) | none | 1 |
+| `ApigeeTargetServer` | `google_apigee_target_server` | terraform | true | no row | 1 (0 / 0 / 1) | none | 1 |
+| `AppEngineApplicationURLDispatchRules` | `google_app_engine_application_url_dispatch_rules` | name | true | no row | 1 (0 / 1 / 0) | none | 1 |
 | `ArtifactRegistryRepository` | `google_artifact_registry_repository` | name | true | PASS | 3 (2 / 1 / 0) | none | 1 |
 | `AssetFeed` | `google_cloud_asset_folder_feed` | resource | false | no row | 0 (0 / 0 / 0) | none | 0 |
 | `AssetFeed` | `google_cloud_asset_organization_feed` | resource | false | no row | 0 (0 / 0 / 0) | none | 0 |
 | `AssetFeed` | `google_cloud_asset_project_feed` | resource | false | no row | 0 (0 / 0 / 0) | none | 0 |
+| `BigQueryDataset` | `google_bigquery_dataset` | name | true | no row | 6 (0 / 5 / 1) | none | 1 |
+| `BigQueryDataset` | `google_bigquery_dataset_access` (related) | resource | true | no row | 8 (0 / 0 / 8) | none | 1 |
 | `CertificateManagerTrustConfig` | `google_certificate_manager_trust_config` | terraform | true | no row | 0 (0 / 0 / 0) | none | 1 |
 | `CloudDeployTarget` | `google_clouddeploy_target` | terraform | false | no row | 0 (0 / 0 / 0) | none | 0 |
 | `CloudFunctions2Function` | `google_cloudfunctions2_function` | terraform | true | no row | 11 (10 / 1 / 0) | none | 1 |
@@ -132,60 +162,59 @@ Fields Upjet's hand-written examples set (for the kind's own resource) that no f
 | `ComputeAutoscaler` | `google_compute_region_autoscaler` (related) | resource | true | no row | 1 (1 / 0 / 0) | none | 1 |
 | `ComputeFirewallPolicyPacketMirroringRule` | `google_compute_firewall_policy` | resource | true | no row | 0 (0 / 0 / 0) | none | 1 |
 | `ComputeFirewallPolicyPacketMirroringRule` | `google_compute_firewall_policy_rule` | resource | true | no row | 5 (1 / 0 / 4) | none | 1 |
-| `ComputeFirewallPolicyPacketMirroringRule` | `google_compute_network_firewall_policy` | resource | true | no row | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeFirewallPolicyPacketMirroringRule` | `google_compute_network_firewall_policy_rule` | resource | true | no row | 5 (1 / 0 / 4) | none | 1 |
-| `ComputeFirewallPolicyPacketMirroringRule` | `google_compute_region_network_firewall_policy` | resource | true | no row | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeFirewallPolicyPacketMirroringRule` | `google_compute_region_network_firewall_policy_rule` | resource | false | no row | 0 (0 / 0 / 0) | none | 0 |
 | `ComputeFirewallPolicyRule` | `google_compute_firewall_policy` (related) | resource | true | no row | 0 (0 / 0 / 0) | none | 1 |
 | `ComputeFirewallPolicyRule` | `google_compute_firewall_policy_rule` | name | true | no row | 5 (1 / 2 / 2) | none | 1 |
-| `ComputeFirewallPolicyRule` | `google_compute_network_firewall_policy` (related) | resource | true | no row | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeFirewallPolicyRule` | `google_compute_network_firewall_policy_rule` (related) | resource | true | no row | 5 (1 / 2 / 2) | none | 1 |
-| `ComputeFirewallPolicyRule` | `google_compute_region_network_firewall_policy` (related) | resource | true | no row | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeFirewallPolicyRule` | `google_compute_region_network_firewall_policy_rule` (related) | resource | false | no row | 0 (0 / 0 / 0) | none | 0 |
 | `ComputeInterconnectAttachment` | `google_compute_interconnect_attachment` | terraform | true | no row | 2 (2 / 0 / 0) | none | 1 |
-| `ComputeNetworkFirewallPolicyPacketMirroringRule` | `google_compute_firewall_policy` | resource | true | FAIL | 0 (0 / 0 / 0) | none | 1 |
+| `ComputeNetworkFields` | `google_compute_network` | resource | true | no row | 0 (0 / 0 / 0) | none | 1 |
+| `ComputeNetworkFields` | `google_compute_network_peering` | resource | true | no row | 2 (0 / 0 / 2) | none | 1 |
 | `ComputeNetworkFirewallPolicyPacketMirroringRule` | `google_compute_network_firewall_policy` | resource | true | FAIL | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeNetworkFirewallPolicyPacketMirroringRule` | `google_compute_region_network_firewall_policy` | resource | true | FAIL | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeNetworkFirewallPolicyRule` | `google_compute_firewall_policy` | resource | true | PASS | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeNetworkFirewallPolicyRule` | `google_compute_network_firewall_policy` | resource | true | PASS | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeNetworkFirewallPolicyRule` | `google_compute_region_network_firewall_policy` | resource | true | PASS | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeOrganizationSecurityPolicy` | `google_compute_security_policy` | resource | true | pending | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeOrganizationSecurityPolicyAssociation` | `google_compute_security_policy` | resource | true | pending | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeOrganizationSecurityPolicyRule` | `google_compute_security_policy` | resource | true | pending | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeRegionInstanceTemplate` | `google_compute_instance_from_template` | resource | true | no row | 3 (0 / 0 / 3) | none | 1 |
-| `ComputeRegionNetworkFirewallPolicy` | `google_compute_firewall_policy` (related) | resource | true | PASS | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeRegionNetworkFirewallPolicy` | `google_compute_network_firewall_policy` (related) | resource | true | PASS | 0 (0 / 0 / 0) | none | 1 |
+| `ComputeNetworkFirewallPolicyPacketMirroringRule` | `google_compute_network_firewall_policy_rule` | resource | true | FAIL | 5 (1 / 0 / 4) | none | 1 |
+| `ComputeNetworkFirewallPolicyRule` | `google_compute_network_firewall_policy` (related) | resource | true | PASS | 0 (0 / 0 / 0) | none | 1 |
+| `ComputeNetworkFirewallPolicyRule` | `google_compute_network_firewall_policy_rule` | name | true | PASS | 5 (1 / 2 / 2) | none | 1 |
+| `ComputeRegionAutoscaler` | `google_compute_region_autoscaler` | name | true | no row | 1 (0 / 1 / 0) | none | 1 |
 | `ComputeRegionNetworkFirewallPolicy` | `google_compute_region_network_firewall_policy` | name | true | PASS | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeRegionNetworkFirewallPolicyAssociation` | `google_compute_firewall_policy` | resource | true | PASS | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeRegionNetworkFirewallPolicyAssociation` | `google_compute_network_firewall_policy` | resource | true | PASS | 0 (0 / 0 / 0) | none | 1 |
+| `ComputeRegionNetworkFirewallPolicy` | `google_compute_region_network_firewall_policy_rule` (related) | resource | false | PASS | 0 (0 / 0 / 0) | none | 0 |
 | `ComputeRegionNetworkFirewallPolicyAssociation` | `google_compute_region_network_firewall_policy` | resource | true | PASS | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeRegionNetworkFirewallPolicyRule` | `google_compute_firewall_policy` | resource | true | PASS | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeRegionNetworkFirewallPolicyRule` | `google_compute_network_firewall_policy` | resource | true | PASS | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeRegionNetworkFirewallPolicyRule` | `google_compute_region_network_firewall_policy` | resource | true | PASS | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeRegionSecurityPolicy` | `google_compute_security_policy` | resource | true | no row | 0 (0 / 0 / 0) | none | 1 |
-| `ComputeRegionSecurityPolicyRule` | `google_compute_security_policy` | resource | true | no row | 0 (0 / 0 / 0) | none | 1 |
+| `ComputeRegionNetworkFirewallPolicyAssociation` | `google_compute_region_network_firewall_policy_rule` | resource | false | PASS | 0 (0 / 0 / 0) | none | 0 |
+| `ComputeRegionNetworkFirewallPolicyRule` | `google_compute_region_network_firewall_policy` (related) | resource | true | PASS | 0 (0 / 0 / 0) | none | 1 |
+| `ComputeRegionNetworkFirewallPolicyRule` | `google_compute_region_network_firewall_policy_rule` | name | false | PASS | 0 (0 / 0 / 0) | none | 0 |
+| `ComputeRegionSecurityPolicy` | `google_compute_region_security_policy` | terraform | true | no row | 0 (0 / 0 / 0) | none | 1 |
+| `ComputeRegionSecurityPolicyRule` | `google_compute_region_security_policy` | resource | true | no row | 0 (0 / 0 / 0) | none | 1 |
 | `ComputeRouter` | `google_compute_router` | name | true | PASS | 2 (1 / 0 / 1) | none | 1 |
+| `ComputeSecurityPolicyFields` | `google_compute_security_policy` | resource | true | no row | 0 (0 / 0 / 0) | none | 1 |
 | `ComputeServiceAttachment` | `google_compute_service_attachment` | terraform | true | no row | 3 (3 / 0 / 0) | none | 1 |
+| `ComputeServiceAttachmentFields` | `google_compute_service_attachment` | resource | true | no row | 3 (0 / 0 / 3) | none | 1 |
 | `ComputeSubnetwork` | `google_compute_subnetwork` | terraform | true | no row | 1 (1 / 0 / 0) | none | 1 |
+| `ComputeSubnetworkFields` | `google_compute_subnetwork` | resource | true | no row | 1 (0 / 0 / 1) | none | 1 |
 | `ComputeVPNTunnel` | `google_compute_vpn_tunnel` | name | true | PASS | 4 (4 / 0 / 0) | secret | 1 |
+| `ContainerClusterFields` | `google_container_cluster` | resource | true | no row | 4 (0 / 0 / 4) | none | 1 |
+| `ContainerNodePoolFields` | `google_container_node_pool` | resource | true | no row | 2 (0 / 0 / 2) | none | 2 |
+| `DNSPolicyFields` | `google_dns_policy` | resource | true | no row | 1 (0 / 0 / 1) | none | 1 |
 | `DNSResponsePolicy` | `google_dns_response_policy` | name | true | pending | 2 (2 / 0 / 0) | none | 1 |
 | `DNSResponsePolicyRule` | `google_dns_response_policy_rule` | name | true | no row | 1 (1 / 0 / 0) | none | 1 |
 | `DataplexAspectType` | `google_dataplex_aspect_type` | terraform | true | no row | 1 (1 / 0 / 0) | none | 1 |
 | `DataplexAsset` | `google_dataplex_asset` | terraform | true | no row | 2 (1 / 0 / 1) | none | 1 |
 | `DataplexLake` | `google_dataplex_lake` | terraform | true | no row | 0 (0 / 0 / 0) | none | 2 |
 | `DataplexZone` | `google_dataplex_zone` | terraform | true | no row | 1 (1 / 0 / 0) | none | 0 |
+| `DialogflowCXVersion` | `google_dialogflow_cx_version` | terraform | true | no row | 1 (0 / 0 / 1) | none | 1 |
+| `FirebaseRulesRelease` | `google_firebaserules_release` | terraform | true | no row | 1 (1 / 0 / 0) | none | 1 |
+| `FirebaseRulesRuleset` | `google_firebaserules_ruleset` | terraform | true | no row | 0 (0 / 0 / 0) | none | 1 |
 | `GKEBackupBackupPlan` | `google_gke_backup_backup_plan` | terraform | true | no row | 2 (2 / 0 / 0) | none | 1 |
+| `KMSCryptoKeyFields` | `google_kms_crypto_key` | resource | true | no row | 1 (0 / 0 / 1) | none | 1 |
 | `LoggingBillingAccountSink` | `google_logging_billing_account_sink` | name | false | pending | 0 (0 / 0 / 0) | none | 0 |
 | `LoggingBillingAccountSink` | `google_logging_folder_sink` (related) | resource | true | pending | 1 (0 / 0 / 1) | none | 1 |
 | `LoggingBillingAccountSink` | `google_logging_organization_sink` (related) | resource | false | pending | 0 (0 / 0 / 0) | none | 0 |
 | `LoggingBillingAccountSink` | `google_logging_project_sink` (related) | resource | true | pending | 1 (0 / 0 / 1) | none | 1 |
-| `LoggingLink` | `google_logging_billing_account_bucket_config` | resource | false | no row | 0 (0 / 0 / 0) | none | 0 |
-| `LoggingLink` | `google_logging_folder_bucket_config` | resource | true | no row | 1 (1 / 0 / 0) | none | 1 |
-| `LoggingLink` | `google_logging_organization_bucket_config` | resource | false | no row | 0 (0 / 0 / 0) | none | 0 |
+| `LoggingLogBucketFields` | `google_logging_billing_account_bucket_config` | resource | false | no row | 0 (0 / 0 / 0) | none | 0 |
+| `LoggingLogBucketFields` | `google_logging_folder_bucket_config` | resource | true | no row | 1 (0 / 0 / 1) | none | 1 |
+| `LoggingLogBucketFields` | `google_logging_organization_bucket_config` | resource | false | no row | 0 (0 / 0 / 0) | none | 0 |
+| `LoggingLogBucketFields` | `google_logging_project_bucket_config` | resource | true | no row | 2 (0 / 1 / 1) | none | 1 |
 | `LoggingLogSink` | `google_logging_billing_account_sink` | resource | false | PASS | 0 (0 / 0 / 0) | none | 0 |
 | `LoggingLogSink` | `google_logging_folder_sink` | resource | true | PASS | 1 (1 / 0 / 0) | none | 1 |
 | `LoggingLogSink` | `google_logging_organization_sink` | resource | false | PASS | 0 (0 / 0 / 0) | none | 0 |
 | `LoggingLogSink` | `google_logging_project_sink` | resource | true | PASS | 1 (0 / 0 / 1) | none | 1 |
+| `MonitoringAlertPolicyFields` | `google_monitoring_alert_policy` | resource | true | no row | 0 (0 / 0 / 0) | none | 1 |
+| `MonitoringUptimeCheckConfigFields` | `google_monitoring_uptime_check_config` | resource | true | no row | 2 (0 / 0 / 2) | none | 1 |
 | `NetworkSecurityAddressGroup` | `google_network_security_address_group` | name | true | PASS | 0 (0 / 0 / 0) | none | 1 |
 | `NetworkSecurityDNSThreatDetector` | `google_network_security_dns_threat_detector` | terraform | true | no row | 1 (1 / 0 / 0) | none | 1 |
 | `NetworkSecurityGatewaySecurityPolicy` | `google_network_security_gateway_security_policy` | terraform | true | no row | 1 (1 / 0 / 0) | none | 1 |
@@ -193,13 +222,21 @@ Fields Upjet's hand-written examples set (for the kind's own resource) that no f
 | `NetworkSecurityTLSInspectionPolicy` | `google_network_security_tls_inspection_policy` | terraform | true | no row | 2 (2 / 0 / 0) | none | 1 |
 | `NetworkSecurityURLList` | `google_network_security_url_lists` | terraform | true | no row | 0 (0 / 0 / 0) | none | 1 |
 | `NetworkServicesGateway` | `google_network_services_gateway` | terraform | true | no row | 4 (4 / 0 / 0) | none | 1 |
+| `PrivateCACAPoolFields` | `google_privateca_ca_pool` | resource | true | no row | 0 (0 / 0 / 0) | none | 1 |
 | `PrivateCACertificateAuthority` | `google_privateca_certificate_authority` | name | true | no row | 2 (0 / 0 / 2) | none | 1 |
+| `PrivateCACertificateTemplateFields` | `google_privateca_certificate_template` | resource | true | no row | 0 (0 / 0 / 0) | none | 1 |
+| `PubSubSubscriptionFields` | `google_pubsub_subscription` | resource | true | no row | 5 (0 / 3 / 2) | none | 1 |
+| `PubSubTopicFields` | `google_pubsub_topic` | resource | true | no row | 4 (0 / 1 / 3) | none | 1 |
+| `RunDomainMapping` | `google_cloud_run_domain_mapping` | resource | true | no row | 2 (0 / 0 / 2) | none | 1 |
 | `RunJob` | `google_cloud_run_v2_job` | resource | true | no row | 3 (3 / 0 / 0) | none | 1 |
 | `RunService` | `google_cloud_run_service` | resource | true | PASS | 3 (0 / 0 / 3) | none | 1 |
 | `RunService` | `google_cloud_run_v2_service` | resource | true | PASS | 4 (4 / 0 / 0) | none | 1 |
 | `SQLUser` | `google_sql_user` | name | true | PASS | 1 (1 / 0 / 0) | secret | 2 |
 | `SecretManagerSecret` | `google_secret_manager_secret` | name | true | PASS | 0 (0 / 0 / 0) | none | 1 |
+| `StorageBucketFields` | `google_storage_bucket` | resource | true | no row | 0 (0 / 0 / 0) | none | 2 |
 | `StorageBucketObject` | `google_storage_bucket_object` | name | true | PASS | 1 (1 / 0 / 0) | none | 1 |
+| `StorageObjectAccessControl` | `google_storage_default_object_access_control` (related) | resource | true | no row | 1 (1 / 0 / 0) | none | 1 |
+| `StorageObjectAccessControl` | `google_storage_object_access_control` | name | true | no row | 2 (2 / 0 / 0) | none | 1 |
 
 ## Gaps Upjet has a resource for (ranked)
 
