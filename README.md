@@ -267,6 +267,14 @@ is Config Connector's: `cnrm.cloud.google.com/deletion-policy: abandon`,
 `ConfigConnectorContext`. An uninstall abandons cloud resources rather
 than deleting them (KCC's deletion defender, also imported unchanged).
 
+Two annotations of our own, on every kind, for moving a resource between
+clusters (`docs/design.md` 2.5): `krm.hfl.dev/reconcile-policy: observe`
+reads the resource, sends no write, and reports drift in `Ready` (False,
+reason `Drifted`, naming the fields; True at zero diff); `pause` sends
+nothing at all, not even a read. `krm.hfl.dev/deletion-policy: abandon`
+releases the object with no call, as Config Connector's does. An unknown
+value sends nothing and names itself in `Ready`.
+
 ## The copy-upstream rule
 
 > Where the official one already has a resource on master, copy their code

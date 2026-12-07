@@ -946,6 +946,57 @@ the `LoggingSavedQuery` move does. `StorageBucketObject` could carry the
 mark in its custom metadata and the compute kinds that have
 `labelFingerprint` in theirs; neither is built.
 
+**Observe, pause and release: `krm.hfl.dev/` policies** (`pkg/reconcilepolicy`,
+added 2026-12-06, HFL-1034). Config Connector's `actuation-mode: Paused`
+skips reads too, so it cannot prove that the destination's spec matches
+the live resource before cutover, and a `Paused` object is never
+finalized. Two annotations, every kind, built as recommended for the
+cloud gap fillers and awaiting the builder's confirmation of the shared
+`krm.hfl.dev/` names:
+
+- `krm.hfl.dev/reconcile-policy`: `manage` (default) | `observe` | `pause`.
+  - `observe` reads and never writes. Every Google client the models build
+    goes through the policy's fence (`reconcilepolicy.Fenced`: the HTTP
+    client's transport and a gRPC interceptor, on the `ControllerConfig`
+    `AddToManager` hands the models; in production it builds the
+    Application Default Credentials client the libraries would have).
+    During an observed reconcile the fence sends `GET`/`HEAD`/`OPTIONS`,
+    `:getIamPolicy` and `:testIamPermissions` (gRPC: `Get*`, `List*`,
+    `BatchGet*`, `TestIamPermissions`) and holds back anything else with
+    `ErrFenced`. The kind's own adapter runs its own diff: if it tries a
+    write, `Ready` is False, reason `Drifted`, naming the fields (the
+    adapter's structured-reporting diff where it reports one, else the
+    held request's update mask or body fields) and the call manage would
+    make; if it tries none, the diff is zero and `Ready` is True with the
+    adapter's own status (`status.externalRef` where the kind writes it).
+    A missing resource is `Ready` False `NotFound` and never created.
+    Deleting an observed object never deletes the resource: without
+    abandon its deletion waits (`DeleteFailed`). A kind that writes on
+    every update (`SQLUser` re-sends its password, `EndpointsService`
+    rolls out a config) therefore shows `Drifted` in observe: the honest
+    answer to "would manage write?".
+  - `pause` is a fence: nothing is sent, not even a read (`Ready` False
+    `Paused`). Unlike `actuation-mode: Paused`, a paused object is
+    released by abandon with nothing sent; without abandon its deletion
+    waits.
+- `krm.hfl.dev/deletion-policy`: `abandon` | `delete`; `abandon` releases
+  the object with no call, as `cnrm.cloud.google.com/deletion-policy:
+  abandon` does (still honoured; the two must not disagree).
+- An unknown value, or the two deletion policies disagreeing, is never
+  guessed at: nothing is sent, `Ready` False `UnknownPolicy` names the
+  value, and deletion waits with the finalizer, abandon or not.
+- Patch 0082 (`Deps.TriggerAnnotations`) makes a change of either
+  annotation start a reconcile at once, so `observe` -> `manage` acts
+  without waiting for the periodic reconcile.
+
+The move with them: source `pause` (no calls), source `deletion-policy:
+abandon` and delete (nothing sent); destination `observe` until `Ready`
+True (zero diff), then `manage` (its first reconcile has nothing to
+write); rollback the same way back. `TestObserveReportsDriftAndSendsNothing`,
+`TestObserveNeverCreates`, `TestPauseFencesAndAbandonReleases` and
+`TestUnknownPolicyHolds` (`pkg/reconcilepolicy`) check the requests the
+controllers sent on the fake cloud.
+
 ## 3. Keeping in sync with upstream
 
 ### 3.1 Pin, patches, record
