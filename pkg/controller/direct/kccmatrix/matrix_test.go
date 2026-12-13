@@ -395,7 +395,9 @@ func kinds() []kind {
 	}
 	bucket := kind{
 		name: n("bkt-bnd502"), gvk: gvk("storage", "StorageBucket"),
-		spec: map[string]any{"location": "US", "storageClass": "STANDARD", "versioning": map[string]any{"enabled": false}},
+		// Uniform access: a project under
+		// constraints/storage.uniformBucketLevelAccess refuses any other.
+		spec: map[string]any{"location": "US", "storageClass": "STANDARD", "uniformBucketLevelAccess": true, "versioning": map[string]any{"enabled": false}},
 		url:  func(n string) string { return "https://storage.googleapis.com/storage/v1/b/" + n },
 		changes: []change{
 			{"in-place", "spec.versioning.enabled", true, "versioning.enabled", "true"},
@@ -417,7 +419,11 @@ func kinds() []kind {
 	}
 	sql := kind{
 		name: n("sql"), gvk: gvk("sql", "SQLInstance"), direct: false,
-		spec: map[string]any{"databaseVersion": "POSTGRES_15", "region": region, "settings": map[string]any{"tier": "db-custom-1-3840", "diskType": "PD_SSD"}},
+		// Private Service Connect only: a project under
+		// constraints/sql.restrictPublicIp refuses a public IP, and this
+		// needs no network of its own.
+		spec: map[string]any{"databaseVersion": "POSTGRES_15", "region": region, "settings": map[string]any{"tier": "db-custom-1-3840", "diskType": "PD_SSD",
+			"ipConfiguration": map[string]any{"ipv4Enabled": false, "pscConfig": []any{map[string]any{"pscEnabled": true, "allowedConsumerProjects": []any{project}}}}}},
 		url: func(n string) string {
 			return "https://sqladmin.googleapis.com/sql/v1beta4/projects/" + project + "/instances/" + n
 		},
