@@ -21,8 +21,9 @@ const (
 
 // expected is what the matrix measured against the fake cloud at the pin in
 // UPSTREAM.md, keyed by kind, controller and field, in the order the cases
-// run. A pin or mock patch that changes a verdict fails the test, so the
-// finding gets looked at again (docs/kcc-mutation-matrix.md).
+// run. It is a point-in-time measurement, run by hand: no task or CI job
+// runs it, so it does not guard a pin move. A run that disagrees means
+// docs/kcc-mutation-matrix.md needs another look.
 var expected = map[string][]string{
 	"ComputeNetwork/" + terraform:  {applied, refused, refused, refused},
 	"ComputeNetwork/" + direct:     {applied, refused, refused, refused},

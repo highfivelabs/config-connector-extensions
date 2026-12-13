@@ -246,6 +246,16 @@ for name in ${names}; do
   act "Cloud SQL instance" "${name}" "${G[@]}" sql instances delete "${name}"
 done
 
+# IAM service accounts: by the run's name only (no labels, no creation
+# time). Listed only where the account may manage them.
+if [[ "${E2E_SERVICE_ACCOUNT_ADMIN:-}" == true ]]; then
+  emails="$("${G[@]}" iam service-accounts list --verbosity=error --format='value(email)')"
+  for email in ${emails}; do
+    by_run "${email%%@*}" || continue
+    act "service account" "${email}" "${G[@]}" iam service-accounts delete "${email}"
+  done
+fi
+
 # Compute Engine: by name only (these take no labels), and by
 # creationTimestamp; what is in a network goes before the network.
 cfilter() {

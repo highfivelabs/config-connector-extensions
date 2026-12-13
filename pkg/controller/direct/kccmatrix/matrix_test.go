@@ -294,6 +294,9 @@ func createProject(ctx context.Context, t *testing.T, c *http.Client) {
 				t.Fatal(err)
 			}
 		}
+		if !op.Done {
+			t.Fatalf("creating project %s did not finish", p)
+		}
 	}
 }
 
@@ -879,5 +882,8 @@ func TestMatrix(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	check(t, results, only == "" && !mockenv.Live())
+	if !mockenv.Live() {
+		// The expectations are the fake cloud's; a live run measures.
+		check(t, results, only == "")
+	}
 }
