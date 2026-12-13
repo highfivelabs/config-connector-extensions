@@ -20,7 +20,7 @@
 # attachments, forwarding rules, backend services and health checks, network endpoint groups (their endpoints go with
 # them), VPN tunnels, HA and external VPN gateways, addresses, Cloud Routers
 # (their route policies go with them), subnets and VPC
-# networks, which take no labels and are found by name, Cloud Storage
+# networks and firewall rules, which take no labels and are found by name, Cloud Storage
 # buckets (their managed folders go with them), by name, keys of the project's common instance metadata, by
 # name and aged by the run ID in them, and workload identity pools (with
 # what is in them) and Cloud Run services, jobs and worker pools, by name, and Network Security
@@ -246,6 +246,16 @@ for name in ${names}; do
   act "Cloud SQL instance" "${name}" "${G[@]}" sql instances delete "${name}"
 done
 
+# IAM service accounts: by the run's name only (no labels, no creation
+# time). Listed only where the account may manage them.
+if [[ "${E2E_SERVICE_ACCOUNT_ADMIN:-}" == true ]]; then
+  emails="$("${G[@]}" iam service-accounts list --verbosity=error --format='value(email)')"
+  for email in ${emails}; do
+    by_run "${email%%@*}" || continue
+    act "service account" "${email}" "${G[@]}" iam service-accounts delete "${email}"
+  done
+fi
+
 # Compute Engine: by name only (these take no labels), and by
 # creationTimestamp; what is in a network goes before the network.
 cfilter() {
@@ -299,8 +309,10 @@ done
 # run's name: gcloud knows only an organization's, so through the API.
 # Names are projects/P/locations/global/securityProfile{Group}s/S.
 ns_api() { # ns_api METHOD NAME
-  curl -sS --fail-with-body -X "$1" -H "Authorization: Bearer $("${G[@]}" auth print-access-token)" \
-    "https://networksecurity.googleapis.com/v1/$2"
+  local body
+  body="$(curl -sS --fail-with-body -X "$1" -H "Authorization: Bearer $("${G[@]}" auth print-access-token)" \
+    "https://networksecurity.googleapis.com/v1/$2")" || { echo "sweep: $1 $2 failed: ${body}" >&2; return 1; }
+  printf '%s\n' "${body}"
 }
 ns_delete() { # ns_delete NAME: delete and wait for the operation (a group
   # must be gone before its profiles can go).
@@ -346,7 +358,10 @@ done <<<"${rows}"
 # dashes (cce11091530a3f2...) is read as the run's name with them. A
 # soft-deleted resource is already gone.
 disco_api() { # disco_api METHOD URL
-  curl -sS --fail-with-body -X "$1" -H "Authorization: Bearer $("${G[@]}" auth print-access-token)" "$2"
+  local body
+  body="$(curl -sS --fail-with-body -X "$1" -H "Authorization: Bearer $("${G[@]}" auth print-access-token)" "$2")" \
+    || { printf '%s\n' "${body}"; echo "sweep: $1 $2 failed: ${body}" >&2; return 22; }
+  printf '%s\n' "${body}"
 }
 disco_delete() { # disco_delete BASE NAME: delete, and wait if it answers an operation
   local op name self fin
@@ -953,6 +968,13 @@ done <<<"${rows}"
 names="$("${G[@]}" compute instance-templates list --verbosity=error --filter="$(cfilter)" --format='value(name)')"
 for name in ${names}; do
   act "instance template" "${name}" "${G[@]}" compute instance-templates delete "${name}" --global
+done
+
+# VPC firewall rules (the mutation matrix, pkg/controller/direct/kccmatrix),
+# by name: a rule left in a run's network keeps the network from going.
+names="$("${G[@]}" compute firewall-rules list --verbosity=error --filter="$(cfilter)" --format='value(name)')"
+for name in ${names}; do
+  act "firewall rule" "${name}" "${G[@]}" compute firewall-rules delete "${name}"
 done
 
 # Subnets (a live test's Setup makes them for the network attachments and

@@ -4635,3 +4635,17 @@ moves to section 8.
     mechanical names, and have the catalog prefer the references; revisit
     when a kind moves to Config Connector's own (section 3.4), whose names
     then win.
+
+15. **Live runs stop in the sweeper** (2026-12-12, BND-502). The sweeper
+    lists Binary Authorization platform policies, and
+    `binaryauthorization.googleapis.com` is off in the live-test project,
+    so every `task test-live` fails before its first test. Options: turn
+    the API on and grant the live-test account
+    `roles/binaryauthorization.policyAdmin`, as `docs/live-runs.md` says
+    `BinaryAuthorizationPlatformPolicy` needs; or have the sweeper treat
+    `SERVICE_DISABLED` as nothing to sweep, which would also leave unseen
+    any policy made before the API was turned off. Recommendation: turn
+    the API on. Separately, offload VMs resolve `*.rep.googleapis.com` to
+    `private.googleapis.com`, whose certificate does not cover regional
+    endpoints; recommendation: fix the VM network's DNS so regional
+    endpoints resolve publicly.
