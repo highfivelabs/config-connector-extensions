@@ -20,7 +20,7 @@
 # attachments, forwarding rules, backend services and health checks, network endpoint groups (their endpoints go with
 # them), VPN tunnels, HA and external VPN gateways, addresses, Cloud Routers
 # (their route policies go with them), subnets and VPC
-# networks, which take no labels and are found by name, Cloud Storage
+# networks and firewall rules, which take no labels and are found by name, Cloud Storage
 # buckets (their managed folders go with them), by name, keys of the project's common instance metadata, by
 # name and aged by the run ID in them, and workload identity pools (with
 # what is in them) and Cloud Run services, jobs and worker pools, by name, and Network Security
@@ -953,6 +953,13 @@ done <<<"${rows}"
 names="$("${G[@]}" compute instance-templates list --verbosity=error --filter="$(cfilter)" --format='value(name)')"
 for name in ${names}; do
   act "instance template" "${name}" "${G[@]}" compute instance-templates delete "${name}" --global
+done
+
+# VPC firewall rules (the mutation matrix, pkg/controller/direct/kccmatrix),
+# by name: a rule left in a run's network keeps the network from going.
+names="$("${G[@]}" compute firewall-rules list --verbosity=error --filter="$(cfilter)" --format='value(name)')"
+for name in ${names}; do
+  act "firewall rule" "${name}" "${G[@]}" compute firewall-rules delete "${name}"
 done
 
 # Subnets (a live test's Setup makes them for the network attachments and
