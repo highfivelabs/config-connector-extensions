@@ -348,7 +348,10 @@ done <<<"${rows}"
 # dashes (cce11091530a3f2...) is read as the run's name with them. A
 # soft-deleted resource is already gone.
 disco_api() { # disco_api METHOD URL
-  curl -sS --fail-with-body -X "$1" -H "Authorization: Bearer $("${G[@]}" auth print-access-token)" "$2"
+  local body
+  body="$(curl -sS --fail-with-body -X "$1" -H "Authorization: Bearer $("${G[@]}" auth print-access-token)" "$2")" \
+    || { printf '%s\n' "${body}"; echo "sweep: $1 $2 failed: ${body}" >&2; return 22; }
+  printf '%s\n' "${body}"
 }
 disco_delete() { # disco_delete BASE NAME: delete, and wait if it answers an operation
   local op name self fin
