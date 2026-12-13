@@ -156,6 +156,9 @@ with the roles the live-test account in the previous dev project was given on 20
 | `roles/iam.serviceAccountUser` | project | `ComputeProjectMetadataItem` (`setCommonInstanceMetadata` checks `actAs` on the project) |
 | `roles/cloudkms.admin` | project | `KMSCryptoKeyFields` (the test's key ring `cce-e2e-fields` and its keys; held by 2026-11-16) |
 | `roles/container.clusterAdmin` | project | `ContainerClusterFields`, `ContainerNodePoolFields` (the test's cluster; held by 2026-11-16; the test skips live without `E2E_GKE=true`) |
+| `roles/binaryauthorization.policyAdmin` | project | `BinaryAuthorizationPlatformPolicy`'s test, and the sweeper that runs before every live run (held by 2026-12-13) |
+| custom role: `iam.serviceAccounts.delete`, `.get`, `.update` | project | the mutation matrix's service account (`pkg/controller/direct/kccmatrix`), with no `setIamPolicy` (held by 2026-12-13) |
+| `roles/logging.admin`, `roles/privateca.admin` | project | the matrix's `LoggingLogBucket` and `PrivateCACAPool` (used in run `cce-12130745-ed19`) |
 
 `IAMMember` on a backend service needed no new role: the account's
 `roles/compute.networkAdmin` and `roles/compute.securityAdmin` were enough
@@ -596,11 +599,10 @@ policies (with their rules) and GKE's platform policies in sections of
 their own.
 
 `PrivateCACAPoolFields` and `PrivateCACertificateTemplateFields`
-(package `privateca`) wait on Certificate Authority Service for the
-account: whether `privateca.googleapis.com` is on in `$GCP_PROJECT` and
-`cce-live-tests` has `roles/privateca.admin` has not been checked. Until
-both are, a live `privateca` run skips the tests and the sweeper leaves
-Private CA alone. With them:
+(package `privateca`) have not run live. Certificate Authority Service is
+usable by the account (run `cce-12130745-ed19` made a CA pool); a live
+`privateca` run skips the tests and the sweeper leaves Private CA alone
+unless asked:
 `E2E_PRIVATECA=true task test-live PROJECT=$GCP_PROJECT KINDS=privateca`.
 The tests make a DevOps-tier CA pool with no certificate authority and a
 certificate template, both in us-central1 and free, and delete them; the

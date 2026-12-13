@@ -16,8 +16,10 @@ This is about upstream Config Connector, not this project's kinds.
 * **`Ready=True` (`UpToDate`) means the last update call returned, not that
   a re-read matched the spec.** Where the call is accepted and the field is
   not changed, the object reports success forever.
-* Two silent false successes against the fake cloud:
+* Two silent false successes, on the fake cloud and on Google Cloud:
   `StorageBucket.spec.location` and `SQLInstance.spec.region`.
+* Google Cloud accepts a change of a firewall's network, and grows a subnet's
+  range. Reverting the growth then fails for good: a range cannot shrink.
 * No delete and recreate was seen. A name change on a direct kind
   (`SQLInstance`) created a second resource and left the first.
 
@@ -66,60 +68,59 @@ back (line 1852). So each reconcile finds the same diff, patches the bucket
 again, succeeds, and reports `UpToDate`. This does not depend on the fake
 cloud.
 
-## Against the fake cloud (mockgcp)
+## The matrix
 
 "Refused" is at admission. Each accepted change was watched across periodic
-reconciles, then reverted; every revert returned to `Ready` with the old
-value.
+reconciles, then reverted. The first three columns are the fake cloud
+(mockgcp), where every revert returned to `Ready` with the old value. The
+last is the same test against Google Cloud.
 
-| Kind (controller) | In place | Create-only | Name (`resourceID`) |
-| --- | --- | --- | --- |
-| ComputeNetwork (terraform and direct) | `routingMode` applied | `autoCreateSubnetworks`, `description` refused | refused |
-| ComputeSubnetwork (terraform) | `privateIpGoogleAccess` applied; growing `ipCidrRange` not testable (below) | `region`, `networkRef` refused; moving `ipCidrRange` accepted, then `UpdateFailed` | refused |
-| ComputeFirewall (terraform and direct) | `priority` applied | `direction` refused; `networkRef` **accepted and applied by the fake** | refused |
-| ComputeRouterNAT (terraform and direct) | `minPortsPerVm` applied | `type`, `region` refused | refused |
-| StorageBucket (terraform) | `versioning` applied | `location`: **silent false success** (patched again on every reconcile) | refused |
-| IAMServiceAccount (terraform) | `displayName` applied | project annotation refused | refused |
-| SQLInstance (direct) | `settings.tier` applied | `region`: **silent false success**; `settings.diskType`, `databaseVersion` **accepted and applied by the fake** | **second instance created, first left** |
-| ContainerCluster (terraform) | `loggingService` applied | `defaultMaxPodsPerNode`, `networkingMode`, `location` refused | refused |
-| LoggingLogBucket (dcl) | `description` applied | `location` refused | refused |
-| PrivateCACAPool (dcl) | `publishingOptions.publishCrl` applied | `tier` refused | refused |
+| Kind (controller) | In place | Create-only | Name (`resourceID`) | Live, Google Cloud (2026-12-13) |
+| --- | --- | --- | --- | --- |
+| ComputeNetwork (terraform and direct) | `routingMode` applied | `autoCreateSubnetworks`, `description` refused | refused | same |
+| ComputeSubnetwork (terraform) | `privateIpGoogleAccess` applied; growing `ipCidrRange` not testable (below) | `region`, `networkRef` refused; moving `ipCidrRange` accepted, then `UpdateFailed` | refused | same, and **growing `ipCidrRange` applied; reverting it stays `UpdateFailed`** |
+| ComputeFirewall (terraform and direct) | `priority` applied | `direction` refused; `networkRef` **accepted and applied by the fake** | refused | same: **the network change is applied**, `Ready`, and reverts |
+| ComputeRouterNAT (terraform and direct) | `minPortsPerVm` applied | `type`, `region` refused | refused | same |
+| StorageBucket (terraform) | `versioning` applied | `location`: **silent false success** (patched again on every reconcile) | refused | same: **silent false success** |
+| IAMServiceAccount (terraform) | `displayName` applied | project annotation refused | refused | same; the project change is not run live |
+| SQLInstance (direct) | `settings.tier` applied | `region`: **silent false success**; `settings.diskType`, `databaseVersion` **accepted and applied by the fake** | **second instance created, first left** | tier, `region` (**silent false success**) and name the same; **`diskType` and `databaseVersion` refused by Cloud SQL (400), `UpdateFailed`**, and revert |
+| ContainerCluster (terraform) | `loggingService` applied | `defaultMaxPodsPerNode`, `networkingMode`, `location` refused | refused | same |
+| LoggingLogBucket (dcl) | `description` applied | `location` refused | refused | same |
+| PrivateCACAPool (dcl) | `publishingOptions.publishCrl` applied | `tier` refused | refused | same |
 
-### Where the fake cloud can't be trusted
+`SQLInstance` is the one direct-only kind here. Admission accepted all its
+changes on Google Cloud too.
 
-* It accepts a `ComputeFirewall` network change, a Cloud SQL disk type change
-  and a Postgres to MySQL change. Google Cloud is expected to refuse all
-  three; only a live run settles what Config Connector then reports.
-* It answers a Cloud SQL update that changes `region` with success and keeps
-  the old region. The false success is real Config Connector behaviour for
-  any accepted-and-ignored field, but whether Cloud SQL ignores or refuses a
-  region change needs a live run.
+### Where the fake cloud is wrong
+
+* It applies a Cloud SQL disk type change and a Postgres to MySQL change.
+  Cloud SQL refuses both ("Storage type ... cannot be changed", "Database
+  type cannot be changed").
 * It does not implement `subnetworks.expandIpCidrRange` (501), so growing a
-  subnet's range was not tested.
+  subnet's range is measured live only.
 
-## Against real Google Cloud
+It agrees with Google Cloud on the firewall network change and on the
+accepted-and-ignored Cloud SQL `region`.
 
-Not measured yet. The same test is ready to run through `task test-live`
-(`pkg/controller/direct/kccmatrix/README.md`), but every live run currently
-stops in the sweeper before any test starts:
+## The live runs
 
-* The sweeper lists Binary Authorization platform policies, and
-  `binaryauthorization.googleapis.com` is off in the live-test project
-  (`403 SERVICE_DISABLED`).
-* Offload VMs resolve `*.rep.googleapis.com` to the
-  `private.googleapis.com` address, whose certificate does not cover
-  regional endpoints, so listing regional secrets fails. Mapping the two
-  Secret Manager hosts to their public addresses on the VM got past it.
+2026-12-13, through `task test-live`, at the same pin. The fake cloud half of
+each run passed.
 
-Nothing was created in the project. A live run would settle:
+| Run | Kinds | Commit | Result |
+| --- | --- | --- | --- |
+| `cce-12130745-ed19` | all | `5567145` | 11 of 13 cases ran; the SQL instance and the bucket were never created |
+| `cce-12130843-146d` | `StorageBucket` | `654ff91` | measured |
+| `cce-12130855-fe6c` | `SQLInstance` | `654ff91` | measured |
 
-* what Cloud SQL answers to a `region`, `diskType` or engine change, and
-  whether any of them is a silent false success there;
-* whether Compute refuses a firewall's `network` change;
-* whether a subnet's range grows;
-* the `StorageBucket.location` result, which the provider source already
-  predicts.
-
-With the roles documented today the live-test account can also not run
-`IAMServiceAccount`, `LoggingLogBucket` or `PrivateCACAPool`; the test
-skips those unless told the account may.
+* The first run's two failures were organization policies refusing the test's
+  objects: `constraints/sql.restrictPublicIp` and
+  `constraints/storage.uniformBucketLevelAccess`. The test's instance is now
+  Private Service Connect only and its bucket has uniform access.
+* Each run swept to `0 live-test resource(s)`. A check by run ID afterwards
+  found one thing: the first run's log bucket, `DELETE_REQUESTED`, which
+  Cloud Logging removes after 7 days.
+* The sweeper cannot list uptime checks or alert policies: the live-test
+  account lacks `monitoring.uptimeCheckConfigs.list` and permission to list
+  alert policies. These runs make neither (`docs/design.md` section 10,
+  question 16).
