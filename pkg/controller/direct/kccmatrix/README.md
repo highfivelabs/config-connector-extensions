@@ -17,7 +17,8 @@ pkg/controller/direct/kccmatrix/run.sh   # a fresh kind cluster, against mockgcp
 real project through `task test-live` (`docs/live-runs.md`):
 
 ```sh
-env KCC_MATRIX=1 E2E_GKE=true LIVE_TIMEOUT=150m \
+env KCC_MATRIX=1 E2E_GKE=true E2E_SERVICE_ACCOUNT_ADMIN=true \
+  E2E_LOG_BUCKETS=true E2E_PRIVATECA=true LIVE_TIMEOUT=150m \
   task test-live PROJECT="$GCP_PROJECT" KINDS=kccmatrix
 ```
 

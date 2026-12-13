@@ -4649,3 +4649,15 @@ moves to section 8.
     `private.googleapis.com`, whose certificate does not cover regional
     endpoints; recommendation: fix the VM network's DNS so regional
     endpoints resolve publicly.
+    **Resolved** (2026-12-13): the API is on, the account has the role, and
+    regional endpoints resolve publicly on offload VMs. The matrix ran live
+    (`docs/kcc-mutation-matrix.md`).
+
+16. **The sweeper cannot see monitoring leftovers** (2026-12-13, BND-502).
+    `cce-live-tests` is refused `monitoring.uptimeCheckConfigs.list` and the
+    alert policy list, and the sweeper prints the error, counts nothing and
+    reports success. Options: grant the account
+    `roles/monitoring.viewer` in the live-test project, or a custom role
+    with the two list permissions and the deletes the kinds' tests need;
+    and make the sweeper fail on a list it is refused. Recommendation: both,
+    granting first so that runs do not start failing.
