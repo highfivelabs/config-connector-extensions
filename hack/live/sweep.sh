@@ -299,8 +299,10 @@ done
 # run's name: gcloud knows only an organization's, so through the API.
 # Names are projects/P/locations/global/securityProfile{Group}s/S.
 ns_api() { # ns_api METHOD NAME
-  curl -sS --fail-with-body -X "$1" -H "Authorization: Bearer $("${G[@]}" auth print-access-token)" \
-    "https://networksecurity.googleapis.com/v1/$2"
+  local body
+  body="$(curl -sS --fail-with-body -X "$1" -H "Authorization: Bearer $("${G[@]}" auth print-access-token)" \
+    "https://networksecurity.googleapis.com/v1/$2")" || { echo "sweep: $1 $2 failed: ${body}" >&2; return 1; }
+  printf '%s\n' "${body}"
 }
 ns_delete() { # ns_delete NAME: delete and wait for the operation (a group
   # must be gone before its profiles can go).
