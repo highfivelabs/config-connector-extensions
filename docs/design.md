@@ -1030,8 +1030,11 @@ still running.
 
 The SQL password cannot be read back. Adoption requires the source
 generation to match its observed generation. The caller attests that the
-destination uses the copied spec and password. The destination records
-its own generation and can apply later password and role changes.
+destination uses the copied spec and password. The attestation applies
+to the destination's initial generation. If it needs a password write
+while adoption is still pending, it reports drift. Release and recreate
+the destination from the Ready source spec to retry a write-free move.
+After adoption, the destination can apply password and role changes.
 EndpointsService checks the source digest against the destination files
 and checks that the source's active config ID is still being served.
 

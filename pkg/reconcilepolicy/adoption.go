@@ -97,9 +97,10 @@ func adoptionFor(gk schema.GroupKind, u *unstructured.Unstructured) adoption {
 		if err := unstructured.SetNestedStringSlice(status, state.AppliedDatabaseRoles, "appliedDatabaseRoles"); err != nil {
 			return adoption{problem: err.Error()}
 		}
-		// The caller attests that the source reconciled this same spec.
-		// Object generations are local to a cluster.
-		status["observedGeneration"] = u.GetGeneration()
+		// The attestation applies to the spec copied at destination
+		// creation. A later password edit must be detected as drift
+		// while acquisition is still observing.
+		status["observedGeneration"] = int64(1)
 
 	case schema.GroupKind{Group: "servicemanagement.gcp.hfl.dev", Kind: "EndpointsService"}:
 		if hasID {
@@ -127,7 +128,7 @@ func adoptionFor(gk schema.GroupKind, u *unstructured.Unstructured) adoption {
 			ExternalRef string `json:"externalRef"`
 		}
 		if !decodeAdoptionState(raw, &state) || state.ExternalRef == "" {
-			return badState("must contain the source externalRef only; transfer the restore list through the status subresource")
+			return badState("must contain only the source externalRef. Transfer the restore list through the status subresource")
 		}
 		// Restoring an account uses the controller's IAM permissions. Only
 		// an actor authorized to write the status subresource can seed the

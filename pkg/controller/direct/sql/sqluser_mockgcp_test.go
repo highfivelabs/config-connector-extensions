@@ -132,12 +132,16 @@ func TestSQLUserAdoptsPassword(t *testing.T) {
 		t.Fatal(err)
 	}
 	h.env.WaitGone(source)
-	destination := &sqlv1beta1.SQLUser{
-		ObjectMeta: metav1.ObjectMeta{Namespace: namespace, Name: "destination", Annotations: map[string]string{
-			reconcilepolicy.AdoptStateAnnotation: stateFor(u.GetGeneration() + 1),
-		}},
-		Spec: *source.Spec.DeepCopy(),
+	newDestination := func(state string) *sqlv1beta1.SQLUser {
+		return &sqlv1beta1.SQLUser{
+			ObjectMeta: metav1.ObjectMeta{Namespace: namespace, Name: "destination", Annotations: map[string]string{
+				reconcilepolicy.AdoptStateAnnotation: state,
+				reconcilepolicy.DeletionAnnotation:   reconcilepolicy.Abandon,
+			}},
+			Spec: *source.Spec.DeepCopy(),
+		}
 	}
+	destination := newDestination(stateFor(u.GetGeneration() + 1))
 	mark := len(h.env.Requests())
 	if err := h.env.Kube.Create(h.env.Ctx, destination); err != nil {
 		t.Fatal(err)
@@ -151,8 +155,20 @@ func TestSQLUserAdoptsPassword(t *testing.T) {
 			return err
 		}
 		destination.Annotations[reconcilepolicy.AdoptStateAnnotation] = stateFor(u.GetGeneration())
+		destination.Spec.Password.Value = mockenv.Ptr("fake-cloud-pending-edit")
 		return h.env.Kube.Update(h.env.Ctx, destination)
 	}); err != nil {
+		t.Fatal(err)
+	}
+	if msg := h.env.WaitNotReady(gvk, namespace, destination.Name); !strings.Contains(msg, "waits for zero drift") {
+		t.Fatalf("a password edited before adoption completed reported %q", msg)
+	}
+	if err := h.env.Kube.Delete(h.env.Ctx, destination); err != nil {
+		t.Fatal(err)
+	}
+	h.env.WaitGone(destination)
+	destination = newDestination(stateFor(u.GetGeneration()))
+	if err := h.env.Kube.Create(h.env.Ctx, destination); err != nil {
 		t.Fatal(err)
 	}
 	h.env.WaitReady(gvk, namespace, destination.Name)
