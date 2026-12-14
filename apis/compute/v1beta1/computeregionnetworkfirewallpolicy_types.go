@@ -55,6 +55,10 @@ type ComputeRegionNetworkFirewallPolicySpec struct {
 
 // ComputeRegionNetworkFirewallPolicyStatus defines the config connector machine state of ComputeRegionNetworkFirewallPolicy
 type ComputeRegionNetworkFirewallPolicyStatus struct {
+	// ExternalRef is the canonical resource name in Google Cloud.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
+
 	/* Conditions represent the latest available observations of the
 	   ComputeRegionNetworkFirewallPolicy's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`

@@ -223,6 +223,9 @@ func TestComputeAutoscaler(t *testing.T) {
 
 	t.Run("create makes the autoscaler on the group", func(t *testing.T) {
 		u := env.WaitReady(gvk, "example", "web-scaler")
+		if ref, _, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !strings.HasPrefix(ref, "projects/") || !strings.HasSuffix(ref, "/autoscalers/"+mockenv.Name("web-scaler")) {
+			t.Errorf("status.externalRef = %q", ref)
+		}
 		got, err := get("web-scaler")
 		if err != nil {
 			t.Fatalf("reading the autoscaler: %v", err)

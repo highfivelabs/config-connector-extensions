@@ -60,6 +60,10 @@ type ComputeOrganizationSecurityPolicySpec struct {
 
 // ComputeOrganizationSecurityPolicyStatus defines the config connector machine state of ComputeOrganizationSecurityPolicy
 type ComputeOrganizationSecurityPolicyStatus struct {
+	// ExternalRef is the canonical resource name in Google Cloud.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
+
 	/* Conditions represent the latest available observations of the
 	   ComputeOrganizationSecurityPolicy's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`

@@ -484,6 +484,10 @@ type ComputeRouterSpec struct {
 // ComputeRouterStatus defines the config connector machine state of ComputeRouter
 // +kcc:status:proto=google.cloud.compute.v1.Router
 type ComputeRouterStatus struct {
+	// ExternalRef is the canonical resource name in Google Cloud.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
+
 	/* Conditions represent the latest available observations of the
 	   ComputeRouter's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`

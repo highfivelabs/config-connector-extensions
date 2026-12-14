@@ -199,6 +199,9 @@ func TestComputeRouter(t *testing.T) {
 	var keysVersion string
 	t.Run("create makes the whole router", func(t *testing.T) {
 		u := env.WaitReady(routerGVK, namespace, name)
+		if ref, _, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !strings.HasPrefix(ref, "projects/") || !strings.HasSuffix(ref, "/routers/"+router) {
+			t.Errorf("status.externalRef = %q", ref)
+		}
 		got := get(t, router)
 		if got.GetDescription() != "on-premises link" || got.GetBgp().GetAsn() != 64514 || got.GetBgp().GetAdvertiseMode() != "CUSTOM" || len(got.GetBgp().GetAdvertisedIpRanges()) != 1 {
 			t.Errorf("cloud router = %v", got)

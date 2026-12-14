@@ -25,6 +25,7 @@ package servicemanagement_test
 
 import (
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
@@ -41,6 +42,7 @@ import (
 	"k8s.io/client-go/util/retry"
 
 	krm "github.com/highfivelabs/config-connector-extensions/apis/servicemanagement/v1alpha1"
+	"github.com/highfivelabs/config-connector-extensions/pkg/reconcilepolicy"
 	"github.com/highfivelabs/config-connector-extensions/pkg/test/mockenv"
 )
 
@@ -207,6 +209,38 @@ func TestEndpointsService(t *testing.T) {
 		if s, r := writes(echo, "configs:submit"), writes(echo, "rollouts"); s != 1 || r != 1 {
 			t.Errorf("submitted %d and rolled out %d times, want once each", s, r)
 		}
+	})
+
+	t.Run("adopting the active config sends no submit or rollout", func(t *testing.T) {
+		source := getObj(t, "echo")
+		state, err := json.Marshal(map[string]any{
+			"externalRef":  source.Status.ExternalRef,
+			"configDigest": source.Status.ConfigDigest,
+			"configID":     source.Status.ObservedState.ConfigID,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		adopted := newService("adopted", echo)
+		adopted.Annotations = map[string]string{
+			reconcilepolicy.AdoptStateAnnotation: string(state),
+			reconcilepolicy.DeletionAnnotation:   reconcilepolicy.Abandon,
+		}
+		submits, rollouts := writes(echo, "configs:submit"), writes(echo, "rollouts")
+		if err := env.Kube.Create(env.Ctx, adopted); err != nil {
+			t.Fatal(err)
+		}
+		u := env.WaitReady(gvk, namespace, adopted.Name)
+		if got := configID(u); got != firstConfig {
+			t.Errorf("adopted config ID = %q, want %q", got, firstConfig)
+		}
+		if writes(echo, "configs:submit") != submits || writes(echo, "rollouts") != rollouts {
+			t.Error("adoption submitted or rolled out a config")
+		}
+		if err := env.Kube.Delete(env.Ctx, adopted); err != nil {
+			t.Fatal(err)
+		}
+		env.WaitGone(adopted)
 	})
 
 	t.Run("a resync writes nothing", func(t *testing.T) {

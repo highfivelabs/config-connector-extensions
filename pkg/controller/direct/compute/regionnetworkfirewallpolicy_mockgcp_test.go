@@ -109,6 +109,9 @@ func TestComputeRegionNetworkFirewallPolicy(t *testing.T) {
 	var fingerprint string
 	t.Run("create makes the policy in the region", func(t *testing.T) {
 		u := env.WaitReady(policyGVK, namespace, "vpc-us-central1")
+		if ref, _, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !strings.HasPrefix(ref, "projects/") || !strings.HasSuffix(ref, "/firewallPolicies/"+*policy.Spec.ResourceID) {
+			t.Errorf("status.externalRef = %q", ref)
+		}
 		got, err := cloud(t, "vpc-us-central1")
 		if err != nil {
 			t.Fatalf("reading the policy from the fake cloud: %v", err)

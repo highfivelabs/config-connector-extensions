@@ -27,6 +27,7 @@ package resourcemanager_test
 // and App Engine does, and one account that is not a default.
 
 import (
+	"encoding/json"
 	"sort"
 	"strings"
 	"testing"
@@ -44,6 +45,7 @@ import (
 	rmv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/resourcemanager/v1alpha1"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/resourcemanager"
 	"github.com/highfivelabs/config-connector-extensions/pkg/iampolicy"
+	"github.com/highfivelabs/config-connector-extensions/pkg/reconcilepolicy"
 	"github.com/highfivelabs/config-connector-extensions/pkg/test/mockenv"
 )
 
@@ -304,6 +306,32 @@ func TestProjectDefaultServiceAccounts(t *testing.T) {
 		time.Sleep(3 * time.Second)
 		statusAccounts(t, env.WaitReady(gvk, namespace, "delete"))
 		remove(t, "delete")
+		waitState(t, ids, "enabled")
+	})
+
+	t.Run("moving a DELETE action preserves its restore list", func(t *testing.T) {
+		source := newObj("source", "DELETE", nil)
+		source.Annotations = map[string]string{reconcilepolicy.DeletionAnnotation: reconcilepolicy.Abandon}
+		if err := env.Kube.Create(env.Ctx, source); err != nil {
+			t.Fatal(err)
+		}
+		u := env.WaitReady(gvk, namespace, source.Name)
+		ref, _, _ := unstructured.NestedString(u.Object, "status", "externalRef")
+		accounts, _, _ := unstructured.NestedStringMap(u.Object, "status", "serviceAccounts")
+		state, err := json.Marshal(map[string]any{"externalRef": ref, "serviceAccounts": accounts})
+		if err != nil {
+			t.Fatal(err)
+		}
+		remove(t, source.Name)
+		waitState(t, ids, "deleted")
+
+		destination := newObj("destination", "DELETE", nil)
+		destination.Annotations = map[string]string{reconcilepolicy.AdoptStateAnnotation: string(state)}
+		if err := env.Kube.Create(env.Ctx, destination); err != nil {
+			t.Fatal(err)
+		}
+		statusAccounts(t, env.WaitReady(gvk, namespace, destination.Name))
+		remove(t, destination.Name)
 		waitState(t, ids, "enabled")
 	})
 

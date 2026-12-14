@@ -89,13 +89,17 @@ func (m *computeOrganizationSecurityPolicyModel) AdapterForObject(ctx context.Co
 	}
 
 	if op.IsDeleting() {
-		// Deleting: the policy's name is status.policyId (this kind has no
-		// status.externalRef), else spec.resourceID, and Find and Delete
+		// Deleting: the policy's name is in status.externalRef or the legacy
+		// status.policyId, else spec.resourceID. Find and Delete
 		// need nothing else, so no reference is resolved. An object one
 		// names already gone (everything deleted at once) would otherwise
 		// hold the delete forever. With neither, Find finds nothing.
 		id := &krm.ComputeOrganizationSecurityPolicyIdentity{SecurityPolicy: direct.ValueOf(obj.Status.PolicyId)}
-		if id.SecurityPolicy == "" {
+		if ext := direct.ValueOf(obj.Status.ExternalRef); ext != "" {
+			if err := id.FromExternal(ext); err != nil {
+				return nil, err
+			}
+		} else if id.SecurityPolicy == "" {
 			id.SecurityPolicy = direct.ValueOf(obj.Spec.ResourceID)
 		}
 		gcpClient, err := m.client(ctx)
@@ -164,6 +168,9 @@ func (a *computeOrganizationSecurityPolicyAdapter) Find(ctx context.Context) (bo
 		return false, fmt.Errorf("getting ComputeOrganizationSecurityPolicy %s: %w", a.id, err)
 	}
 
+	if a.desired != nil && a.desired.DeletionTimestamp.IsZero() && a.desired.Spec.Parent != policy.GetParent() {
+		return false, fmt.Errorf("ComputeOrganizationSecurityPolicy %s belongs to %q, expected %q", a.id, policy.GetParent(), a.desired.Spec.Parent)
+	}
 	a.actual = policy
 	return true, nil
 }
@@ -341,6 +348,7 @@ func (a *computeOrganizationSecurityPolicyAdapter) updateStatus(ctx context.Cont
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return op.UpdateStatus(ctx, status, nil)
 }
 

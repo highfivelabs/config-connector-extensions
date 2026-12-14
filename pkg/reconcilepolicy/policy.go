@@ -46,9 +46,12 @@
 // False with reason UnknownPolicy naming the value, and its deletion waits
 // with the finalizer, abandon or not.
 //
-// Config Connector's reconciler (directbase) is unchanged but for patch
-// 0082, which reconciles when either annotation changes: this wraps the
-// Model and Adapter it calls.
+// krm.hfl.dev/adopt-id and krm.hfl.dev/adopt-state identify an existing
+// resource and carry status that the API cannot reconstruct. Adoption
+// fences writes until the destination can record the resource in status.
+//
+// Patch 0082 starts a reconcile when any of these annotations change.
+// The policy wraps the Model and Adapter that directbase calls.
 package reconcilepolicy
 
 import (
@@ -88,7 +91,7 @@ const (
 )
 
 // TriggerAnnotations start a reconcile when they change (patch 0082).
-var TriggerAnnotations = []string{ReconcileAnnotation, DeletionAnnotation}
+var TriggerAnnotations = []string{ReconcileAnnotation, DeletionAnnotation, AdoptIDAnnotation, AdoptStateAnnotation}
 
 type policy struct {
 	reconcile string // Manage, Observe or Pause
@@ -157,15 +160,37 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 		return deleting.Gone{}, nil
 	case p.reconcile == Pause:
 		return &hold{reason: ReasonPaused, msg: ReconcileAnnotation + " is pause: nothing is sent; deleting the object waits unless " + DeletionAnnotation + " is abandon", deleting: deletingObj}, nil
-	case p.reconcile == Observe:
+	}
+	proposed, err := adoptionFor(m.gvk.GroupKind(), u)
+	if err != nil {
+		return &hold{reason: ReasonUnknownPolicy, msg: err.Error(), deleting: deletingObj, waitAlways: true}, nil
+	}
+	if proposed.status != nil && deletingObj {
+		return &hold{reason: ReasonNotFound, msg: "adoption has not completed; set " + DeletionAnnotation + " to abandon to release the object", deleting: true}, nil
+	}
+	if p.reconcile == Observe || proposed.status != nil {
+		if proposed.status != nil {
+			op = proposed.operation(op)
+		}
 		fctx, _ := withFence(ctx, Observe)
 		inner, err := m.inner.AdapterForObject(fctx, op)
 		if err != nil {
 			return nil, err
 		}
-		return &observe{inner: inner, kind: m.gvk.Kind}, nil
+		return &observe{inner: inner, kind: m.gvk.Kind, adopting: proposed.status != nil}, nil
 	}
-	return m.inner.AdapterForObject(ctx, op)
+	inner, err := m.inner.AdapterForObject(ctx, op)
+	if err != nil {
+		return nil, err
+	}
+	ann := u.GetAnnotations()
+	_, hasID := ann[AdoptIDAnnotation]
+	_, hasState := ann[AdoptStateAnnotation]
+	if !deletingObj && (hasID || hasState) {
+		// An explicit adoption continues to require an existing resource.
+		return &existingOnly{Adapter: inner, kind: m.gvk.Kind}, nil
+	}
+	return inner, nil
 }
 
 func (m *model) AdapterForURL(ctx context.Context, url string) (directbase.Adapter, error) {
@@ -222,8 +247,9 @@ func (h *hold) Export(ctx context.Context) (*unstructured.Unstructured, error) {
 // observe is the adapter of an observed object: every call to the kind's
 // adapter runs under an observe fence.
 type observe struct {
-	inner directbase.Adapter
-	kind  string
+	inner    directbase.Adapter
+	kind     string
+	adopting bool
 }
 
 func (o *observe) Find(ctx context.Context) (bool, error) {
@@ -236,6 +262,9 @@ func (o *observe) Find(ctx context.Context) (bool, error) {
 }
 
 func (o *observe) Create(ctx context.Context, op *directbase.CreateOperation) error {
+	if o.adopting {
+		return missingAdoption(ctx, op, o.kind)
+	}
 	msg := fmt.Sprintf("%s is observe: the %s does not exist in the cloud and is not created", ReconcileAnnotation, o.kind)
 	return op.UpdateStatus(ctx, statusAsIs(op.GetUnstructured()), notReady(ReasonNotFound, msg))
 }
@@ -261,6 +290,9 @@ func (o *observe) Update(ctx context.Context, op *directbase.UpdateOperation) er
 	}
 	msg := fmt.Sprintf("spec differs from the live resource in %s; %s is observe, so nothing was sent (manage would send %s)",
 		what, ReconcileAnnotation, strings.Join(calls, ", "))
+	if o.adopting {
+		msg = fmt.Sprintf("adoption of %s waits for zero drift in %s; no write was sent (would send %s)", o.kind, what, strings.Join(calls, ", "))
+	}
 	return op.UpdateStatus(ctx, statusAsIs(op.GetUnstructured()), notReady(ReasonDrifted, msg))
 }
 
@@ -276,6 +308,20 @@ func (o *observe) Export(ctx context.Context) (*unstructured.Unstructured, error
 
 // IsUnreadableButDeletable is false: an observed object never deletes.
 func (o *observe) IsUnreadableButDeletable(error) bool { return false }
+
+type existingOnly struct {
+	directbase.Adapter
+	kind string
+}
+
+func (a *existingOnly) Create(ctx context.Context, op *directbase.CreateOperation) error {
+	return missingAdoption(ctx, op, a.kind)
+}
+
+func missingAdoption(ctx context.Context, op *directbase.CreateOperation, kind string) error {
+	msg := fmt.Sprintf("cannot adopt %s: the resource does not exist in the cloud", kind)
+	return op.UpdateStatus(ctx, statusAsIs(op.GetUnstructured()), notReady(ReasonNotFound, msg))
+}
 
 func listenerFrom(ctx context.Context) structuredreporting.Listener {
 	l, _ := structuredreporting.GetListenerFromContext(ctx)

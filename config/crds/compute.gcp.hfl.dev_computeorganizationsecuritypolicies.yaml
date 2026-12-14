@@ -124,6 +124,10 @@ spec:
                       type: string
                   type: object
                 type: array
+              externalRef:
+                description: ExternalRef is the canonical resource name in Google
+                  Cloud.
+                type: string
               fingerprint:
                 description: Fingerprint of this resource. This field is used internally
                   during updates of this resource.

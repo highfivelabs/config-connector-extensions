@@ -38,6 +38,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 
 	sqladminv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/sqladmin/v1beta1"
+	"github.com/highfivelabs/config-connector-extensions/pkg/reconcilepolicy"
 	"github.com/highfivelabs/config-connector-extensions/pkg/test/mockenv"
 )
 
@@ -137,6 +138,36 @@ func TestSQLAdminBackup(t *testing.T) {
 		}
 		if status, _, _ := unstructured.NestedString(u.Object, "status", "observedState", "status"); status != "SUCCESSFUL" {
 			t.Errorf("status.observedState.status = %q, want SUCCESSFUL", status)
+		}
+	})
+
+	t.Run("adopt-id does not take another backup", func(t *testing.T) {
+		source := env.WaitReady(gvk, namespace, name)
+		ref, _, _ := unstructured.NestedString(source.Object, "status", "externalRef")
+		adopted := newBackup(instance, "adopted", "before the Postgres 17 upgrade")
+		adopted.Annotations = map[string]string{
+			reconcilepolicy.AdoptIDAnnotation:  ref,
+			reconcilepolicy.DeletionAnnotation: reconcilepolicy.Abandon,
+		}
+		mark := len(env.Requests())
+		if err := env.Kube.Create(env.Ctx, adopted); err != nil {
+			t.Fatal(err)
+		}
+		got := env.WaitReady(gvk, namespace, adopted.Name)
+		if gotID := backupID(t, got); gotID != id {
+			t.Errorf("adopted backup ID = %d, want %d", gotID, id)
+		}
+		if _, found, _ := unstructured.NestedString(got.Object, "spec", "resourceID"); found {
+			t.Error("adopting changed spec.resourceID")
+		}
+		if err := env.Kube.Delete(env.Ctx, adopted); err != nil {
+			t.Fatal(err)
+		}
+		env.WaitGone(adopted)
+		for _, req := range env.Requests()[mark:] {
+			if strings.Contains(req, "/backupRuns") && !strings.HasPrefix(req, "GET ") {
+				t.Errorf("adoption sent %s", req)
+			}
 		}
 	})
 

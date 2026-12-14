@@ -1024,6 +1024,10 @@ spec:
               creationTimestamp:
                 description: Creation timestamp in RFC3339 text format.
                 type: string
+              externalRef:
+                description: ExternalRef is the canonical resource name in Google
+                  Cloud.
+                type: string
               md5AuthenticationKeysVersion:
                 description: 'Which Secret versions the MD5 authentication keys were
                   last written from: a digest of each key''s name and its Secret''s

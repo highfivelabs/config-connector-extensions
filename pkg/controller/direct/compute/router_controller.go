@@ -505,6 +505,7 @@ func (a *RouterAdapter) updateStatus(ctx context.Context, op directbase.Operatio
 	if keysVersion != "" {
 		status.MD5AuthenticationKeysVersion = direct.LazyPtr(keysVersion)
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return op.UpdateStatus(ctx, status, nil)
 }
 

@@ -298,7 +298,9 @@ func (a *regionNetworkFirewallPolicyAdapter) Delete(ctx context.Context, deleteO
 }
 
 func (a *regionNetworkFirewallPolicyAdapter) updateStatus(ctx context.Context, op directbase.Operation, latest *pb.FirewallPolicy) error {
-	return op.UpdateStatus(ctx, regionNetworkFirewallPolicyStatusFromProto(latest), nil)
+	status := regionNetworkFirewallPolicyStatusFromProto(latest)
+	status.ExternalRef = direct.LazyPtr(a.id.String())
+	return op.UpdateStatus(ctx, status, nil)
 }
 
 // regionNetworkFirewallPolicySpecToProto is written here: the spec's one
