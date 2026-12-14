@@ -70,6 +70,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
 	"github.com/highfivelabs/config-connector-extensions/pkg/deleting"
+	"github.com/highfivelabs/config-connector-extensions/pkg/slotguard"
 )
 
 const (
@@ -296,9 +297,32 @@ func (o *observe) Update(ctx context.Context, op *directbase.UpdateOperation) er
 	msg := fmt.Sprintf("spec differs from the live resource in %s; %s is observe, so nothing was sent (manage would send %s)",
 		what, ReconcileAnnotation, strings.Join(calls, ", "))
 	if o.adopting {
-		msg = fmt.Sprintf("adoption of %s waits for zero drift in %s; no write was sent (would send %s)", o.kind, what, strings.Join(calls, ", "))
+		if cloudSlot, thisSlot, differs := slotguard.CloudSlotDiff(o.inner); differs {
+			msg = slotAdoptionDriftMessage(o.kind, cloudSlot, thisSlot, fields, calls)
+		} else {
+			msg = fmt.Sprintf("adoption of %s waits for zero drift in %s; no write was sent (would send %s)", o.kind, what, strings.Join(calls, ", "))
+		}
 	}
 	return op.UpdateStatus(ctx, statusAsIs(op.GetUnstructured()), notReady(ReasonDrifted, msg))
+}
+
+func slotAdoptionDriftMessage(kind, cloudSlot, thisSlot string, fields, calls []string) string {
+	actual := "unset"
+	if cloudSlot != "" {
+		actual = fmt.Sprintf("%q", cloudSlot)
+	}
+	var other []string
+	for _, f := range fields {
+		if f != "labels" {
+			other = append(other, f)
+		}
+	}
+	cause := fmt.Sprintf("adoption of %s cannot complete because cloud ownership label %s is %s, which differs from this slot %q",
+		kind, slotguard.CloudLabel, actual, thisSlot)
+	if len(other) > 0 {
+		cause += fmt.Sprintf(" (and spec differs in fields: %s)", strings.Join(other, ", "))
+	}
+	return fmt.Sprintf("%s; no write was sent (would send %s)", cause, strings.Join(calls, ", "))
 }
 
 func (o *observe) Delete(ctx context.Context, op *directbase.DeleteOperation) (bool, error) {

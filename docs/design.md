@@ -1044,6 +1044,25 @@ An actor authorized to update the status subresource copies
 has no entries. Then switch to `observe` to start adoption. Keep the
 entire restore list, including deleted accounts that no longer appear in
 cloud reads. A managed delete uses those entries to restore the accounts.
+The restore list stays in `status.serviceAccounts` behind the CRD's
+`status` subresource rather than outside status so ordinary spec or
+metadata editors cannot choose which service accounts a delete undeletes
+or re-enables with the controller's IAM permissions. In the shipped RBAC
+(`config/operator/rbac.yaml`), only the controller's
+`config-connector-extensions-manager` ClusterRole grants write access to
+`projectdefaultserviceaccounts/status`, so only the controller and
+cluster-privileged relocation actors explicitly granted status-subresource
+write access can populate it.
+
+With version slots enabled, `AIPlatformReasoningEngine` is the only
+`adopt-id` kind whose cloud resource carries the `hfl-dev-slot` ownership
+label. Because adoption fences writes until the destination records
+`status.externalRef`, adopting an engine across slots whose cloud
+`hfl-dev-slot` label differs from the destination's slot stays `Ready`
+False `Drifted` even with `hfl.dev/slot-takeover` and `manage`, naming
+the ownership label mismatch as the cause (without `hfl.dev/slot-takeover`,
+the slot guard refuses it with `SlotMismatch`). Moving the cloud ownership
+label to the destination slot requires a separate ownership transfer.
 
 ComputeAutoscaler, ComputeRegionAutoscaler, ComputeRouter,
 ComputeRegionNetworkFirewallPolicy, ComputeOrganizationSecurityPolicy and

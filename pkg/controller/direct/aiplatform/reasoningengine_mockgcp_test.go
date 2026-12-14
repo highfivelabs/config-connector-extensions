@@ -43,6 +43,8 @@ import (
 
 	aiplatformv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/aiplatform/v1beta1"
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind"
+	"github.com/highfivelabs/config-connector-extensions/pkg/reconcilepolicy"
+	"github.com/highfivelabs/config-connector-extensions/pkg/slotguard"
 	"github.com/highfivelabs/config-connector-extensions/pkg/test/mockenv"
 )
 
@@ -241,4 +243,152 @@ func TestAIPlatformReasoningEngine(t *testing.T) {
 			t.Errorf("after delete, reading the engine: %v, want not found", err)
 		}
 	})
+}
+
+func TestAIPlatformReasoningEngineCrossSlotAdoption(t *testing.T) {
+	if mockenv.Live() && os.Getenv("E2E_VERTEX_AI") != "true" {
+		t.Skip("a live AIPlatformReasoningEngine needs aiplatform.googleapis.com on and roles/aiplatform.user for the live-test service account; set E2E_VERTEX_AI=true where it has them (docs/live-runs.md)")
+	}
+	const (
+		oldSlot = "blue"
+		newSlot = "green"
+	)
+	oldNS := mockenv.SlotNamespace(oldSlot)
+	newNS := mockenv.SlotNamespace(newSlot)
+	gvk := aiplatformv1beta1.AIPlatformReasoningEngineGVK
+	env := mockenv.NewSlots(t, oldSlot, newSlot)
+	cloud := &discokind.API{HTTP: env.HTTP, BaseURL: "https://" + location + "-aiplatform.googleapis.com/v1/", PollInterval: time.Second}
+
+	notFound := func(err error) bool {
+		e, ok := err.(*googleapi.Error)
+		return ok && e.Code == http.StatusNotFound
+	}
+	var engine string
+	t.Cleanup(func() {
+		if engine == "" {
+			return
+		}
+		op, err := cloud.Do(env.Ctx, http.MethodDelete, engine, nil, nil)
+		if err == nil {
+			_, err = cloud.Wait(env.Ctx, op)
+		}
+		if err != nil && !notFound(err) {
+			t.Errorf("cleaning up %s: %v", engine, err)
+		}
+	})
+
+	newEngine := func(ns, name string, ann map[string]string) *aiplatformv1beta1.AIPlatformReasoningEngine {
+		labels := map[string]string{"team": "agents"}
+		for k, v := range mockenv.Labels() {
+			labels[k] = v
+		}
+		return &aiplatformv1beta1.AIPlatformReasoningEngine{
+			ObjectMeta: metav1.ObjectMeta{Namespace: ns, Name: name, Labels: mockenv.Labels(), Annotations: ann},
+			Spec: aiplatformv1beta1.AIPlatformReasoningEngineSpec{
+				ProjectRef:  &refsv1beta1.ProjectRef{External: mockenv.Project},
+				Location:    mockenv.Ptr(location),
+				DisplayName: mockenv.Ptr(mockenv.Name("cross-slot-agent")),
+				Description: mockenv.Ptr("sessions and memory for the cross-slot agent"),
+				Labels:      labels,
+			},
+		}
+	}
+
+	source := newEngine(oldNS, "source-agent", nil)
+	if err := env.Kube.Create(env.Ctx, source); err != nil {
+		t.Fatal(err)
+	}
+	u := env.WaitReady(gvk, oldNS, source.Name)
+	engine, _, _ = unstructured.NestedString(u.Object, "status", "externalRef")
+	if engine == "" {
+		t.Fatal("source status.externalRef is empty")
+	}
+
+	mark := len(env.SlotRequests(newSlot))
+	dest := newEngine(newNS, "dest-agent", map[string]string{
+		reconcilepolicy.ReconcileAnnotation: reconcilepolicy.Observe,
+		reconcilepolicy.DeletionAnnotation:  reconcilepolicy.Abandon,
+		reconcilepolicy.AdoptIDAnnotation:   engine,
+		slotguard.TakeoverAnnotation:        oldSlot,
+	})
+	if err := env.Kube.Create(env.Ctx, dest); err != nil {
+		t.Fatal(err)
+	}
+
+	waitDrifted := func(t *testing.T) string {
+		t.Helper()
+		deadline := time.Now().Add(mockenv.Timeout())
+		var last string
+		for time.Now().Before(deadline) {
+			msg := env.WaitNotReady(gvk, newNS, dest.Name)
+			cur := &unstructured.Unstructured{}
+			cur.SetGroupVersionKind(gvk)
+			if err := env.Kube.Get(env.Ctx, types.NamespacedName{Namespace: newNS, Name: dest.Name}, cur); err != nil {
+				t.Fatal(err)
+			}
+			conds, _, _ := unstructured.NestedSlice(cur.Object, "status", "conditions")
+			for _, c := range conds {
+				cm, _ := c.(map[string]any)
+				if cm["type"] == "Ready" && cm["reason"] == reconcilepolicy.ReasonDrifted {
+					m, _ := cm["message"].(string)
+					return m
+				}
+			}
+			last = msg
+			time.Sleep(200 * time.Millisecond)
+		}
+		t.Fatalf("destination never reported %s; last message %q", reconcilepolicy.ReasonDrifted, last)
+		return ""
+	}
+
+	msg := waitDrifted(t)
+	for _, want := range []string{slotguard.CloudLabel, `"` + oldSlot + `"`, `"` + newSlot + `"`, "differs from this slot"} {
+		if !strings.Contains(msg, want) {
+			t.Errorf("Drifted message %q does not contain %q", msg, want)
+		}
+	}
+	if strings.Contains(msg, "waits for zero drift") {
+		t.Errorf("Drifted message %q used the generic adoption text", msg)
+	}
+
+	// Switching to manage still stays Drifted with no write sent.
+	beforeManage := len(env.SlotRequests(newSlot))
+	cur := &aiplatformv1beta1.AIPlatformReasoningEngine{}
+	if err := env.Kube.Get(env.Ctx, types.NamespacedName{Namespace: newNS, Name: dest.Name}, cur); err != nil {
+		t.Fatal(err)
+	}
+	cur.Annotations[reconcilepolicy.ReconcileAnnotation] = reconcilepolicy.Manage
+	if err := env.Kube.Update(env.Ctx, cur); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(mockenv.Timeout())
+	for len(env.SlotRequests(newSlot)) == beforeManage {
+		if time.Now().After(deadline) {
+			t.Fatal("timed out waiting for manage reconcile after switching from observe")
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+	msg = waitDrifted(t)
+	if !strings.Contains(msg, slotguard.CloudLabel) || !strings.Contains(msg, "differs from this slot") {
+		t.Errorf("Drifted message under manage %q lost the ownership label cause", msg)
+	}
+	for _, req := range env.SlotRequests(newSlot)[mark:] {
+		if strings.Contains(req, "/reasoningEngines") && !strings.HasPrefix(req, "GET ") {
+			t.Errorf("cross-slot adoption sent write %s", req)
+		}
+	}
+
+	// Release the destination without touching the cloud engine, then clean up the source.
+	if err := env.Kube.Delete(env.Ctx, dest); err != nil {
+		t.Fatal(err)
+	}
+	env.WaitGone(dest)
+	if _, err := cloud.Get(env.Ctx, engine); err != nil {
+		t.Errorf("after abandoning destination, reading %s: %v", engine, err)
+	}
+	if err := env.Kube.Delete(env.Ctx, source); err != nil {
+		t.Fatal(err)
+	}
+	env.WaitGone(source)
+	engine = ""
 }
