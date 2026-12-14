@@ -161,9 +161,9 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 	case p.reconcile == Pause:
 		return &hold{reason: ReasonPaused, msg: ReconcileAnnotation + " is pause: nothing is sent; deleting the object waits unless " + DeletionAnnotation + " is abandon", deleting: deletingObj}, nil
 	}
-	proposed, err := adoptionFor(m.gvk.GroupKind(), u)
-	if err != nil {
-		return &hold{reason: ReasonUnknownPolicy, msg: err.Error(), deleting: deletingObj, waitAlways: true}, nil
+	proposed := adoptionFor(m.gvk.GroupKind(), u)
+	if proposed.problem != "" {
+		return &hold{reason: ReasonUnknownPolicy, msg: proposed.problem, deleting: deletingObj, waitAlways: true}, nil
 	}
 	if proposed.status != nil && deletingObj {
 		return &hold{reason: ReasonNotFound, msg: "adoption has not completed; set " + DeletionAnnotation + " to abandon to release the object", deleting: true}, nil

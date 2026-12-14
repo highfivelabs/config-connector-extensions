@@ -38,22 +38,23 @@ const (
 // Give them a private copy so an unsuccessful adoption cannot publish the
 // proposed status or make the destination look like it owns the resource.
 type adoption struct {
-	status map[string]any
+	status  map[string]any
+	problem string
 }
 
-func adoptionFor(gk schema.GroupKind, u *unstructured.Unstructured) (adoption, error) {
+func adoptionFor(gk schema.GroupKind, u *unstructured.Unstructured) adoption {
 	ann := u.GetAnnotations()
 	ref, hasID := ann[AdoptIDAnnotation]
 	raw, hasState := ann[AdoptStateAnnotation]
 	if (!hasID && !hasState) || hasRecordedIdentity(gk, u) {
-		return adoption{}, nil
+		return adoption{}
 	}
 
-	badID := func(msg string) (adoption, error) {
-		return adoption{}, fmt.Errorf("%s %s", AdoptIDAnnotation, msg)
+	badID := func(msg string) adoption {
+		return adoption{problem: AdoptIDAnnotation + " " + msg}
 	}
-	badState := func(msg string) (adoption, error) {
-		return adoption{}, fmt.Errorf("%s %s", AdoptStateAnnotation, msg)
+	badState := func(msg string) adoption {
+		return adoption{problem: AdoptStateAnnotation + " " + msg}
 	}
 	status := map[string]any{}
 	switch gk {
@@ -90,7 +91,7 @@ func adoptionFor(gk schema.GroupKind, u *unstructured.Unstructured) (adoption, e
 		}
 		ref = state.ExternalRef
 		if err := unstructured.SetNestedStringSlice(status, state.AppliedDatabaseRoles, "appliedDatabaseRoles"); err != nil {
-			return adoption{}, err
+			return adoption{problem: err.Error()}
 		}
 		// The caller attests that the source reconciled this same spec.
 		// Object generations are local to a cluster.
@@ -132,13 +133,13 @@ func adoptionFor(gk schema.GroupKind, u *unstructured.Unstructured) (adoption, e
 		}
 		ref = state.ExternalRef
 		if err := unstructured.SetNestedStringMap(status, state.ServiceAccounts, "serviceAccounts"); err != nil {
-			return adoption{}, err
+			return adoption{problem: err.Error()}
 		}
 	default:
-		return adoption{}, fmt.Errorf("relocation annotations are not supported on %s", gk.Kind)
+		return adoption{problem: fmt.Sprintf("relocation annotations are not supported on %s", gk.Kind)}
 	}
 	status["externalRef"] = ref
-	return adoption{status: status}, nil
+	return adoption{status: status}
 }
 
 func hasRecordedIdentity(gk schema.GroupKind, u *unstructured.Unstructured) bool {
