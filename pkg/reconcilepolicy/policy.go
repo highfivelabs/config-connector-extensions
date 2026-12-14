@@ -177,6 +177,11 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 		if err != nil {
 			return nil, err
 		}
+		if proposed.status != nil {
+			// Preserve labels set by the slot guard for the finalizer
+			// update. The proposed status stays on the adapter's copy.
+			u.SetLabels(op.GetUnstructured().GetLabels())
+		}
 		return &observe{inner: inner, kind: m.gvk.Kind, adopting: proposed.status != nil}, nil
 	}
 	inner, err := m.inner.AdapterForObject(ctx, op)

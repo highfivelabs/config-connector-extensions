@@ -39,6 +39,7 @@ import (
 
 	smv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/secretmanager/v1beta1"
 	"github.com/highfivelabs/config-connector-extensions/pkg/reconcilepolicy"
+	"github.com/highfivelabs/config-connector-extensions/pkg/slotguard"
 	"github.com/highfivelabs/config-connector-extensions/pkg/test/mockenv"
 )
 
@@ -81,8 +82,15 @@ func externalRef(t *testing.T, u *unstructured.Unstructured) string {
 }
 
 func TestRegionalSecret(t *testing.T) {
-	env := mockenv.New(t, namespace)
+	const slot = "blue"
+	namespace := mockenv.SlotNamespace(slot)
+	env := mockenv.NewSlots(t, slot)
 	cloud := regionalClient(t, env, region)
+	metadata := func(name string) metav1.ObjectMeta {
+		m := meta(name)
+		m.Namespace = namespace
+		return m
+	}
 
 	secretName := mockenv.Name("app-db-password")
 	if err := env.Kube.Create(env.Ctx, &corev1.Secret{
@@ -93,7 +101,7 @@ func TestRegionalSecret(t *testing.T) {
 	}
 
 	secret := &smv1beta1.SecretManagerSecret{
-		ObjectMeta: meta(secretName),
+		ObjectMeta: metadata(secretName),
 		Spec:       smv1beta1.SecretManagerSecretSpec{Location: mockenv.Ptr(region)},
 	}
 	if err := env.Kube.Create(env.Ctx, secret); err != nil {
@@ -120,7 +128,7 @@ func TestRegionalSecret(t *testing.T) {
 		}
 		// The controller went to the regional endpoint, never the global one.
 		var regional int
-		for _, r := range env.Requests() {
+		for _, r := range env.SlotRequests(slot) {
 			if strings.Contains(r, "/secrets") && strings.Contains(r, "://secretmanager.googleapis.com") {
 				t.Errorf("request to the global endpoint for a regional secret: %s", r)
 			}
@@ -135,7 +143,7 @@ func TestRegionalSecret(t *testing.T) {
 
 	versionName := mockenv.Name("app-db-password-1")
 	version := &smv1beta1.SecretManagerSecretVersion{
-		ObjectMeta: meta(versionName),
+		ObjectMeta: metadata(versionName),
 		Spec: smv1beta1.SecretManagerSecretVersionSpec{
 			SecretRef: &smv1beta1.SecretManagerSecretRef{Name: secretName},
 			SecretData: &smv1beta1.SecretData_OneOf{Legacy: &refsv1beta1secret.Legacy{
@@ -165,7 +173,7 @@ func TestRegionalSecret(t *testing.T) {
 
 	t.Run("adopt-id records the version and lets later enabled changes reconcile", func(t *testing.T) {
 		adopted := &smv1beta1.SecretManagerSecretVersion{
-			ObjectMeta: meta(mockenv.Name("adopted-db-password")),
+			ObjectMeta: metadata(mockenv.Name("adopted-db-password")),
 			Spec:       *version.Spec.DeepCopy(),
 		}
 		adopted.Annotations = map[string]string{
@@ -173,14 +181,18 @@ func TestRegionalSecret(t *testing.T) {
 			reconcilepolicy.DeletionAnnotation: reconcilepolicy.Abandon,
 		}
 		gvk := smv1beta1.SecretManagerSecretVersionGVK
-		mark := len(env.Requests())
+		mark := len(env.SlotRequests(slot))
 		if err := env.Kube.Create(env.Ctx, adopted); err != nil {
 			t.Fatal(err)
 		}
-		if ref := externalRef(t, env.WaitReady(gvk, namespace, adopted.Name)); ref != versionRef {
+		u := env.WaitReady(gvk, namespace, adopted.Name)
+		if ref := externalRef(t, u); ref != versionRef {
 			t.Fatalf("adopted version = %q, want %q", ref, versionRef)
 		}
-		for _, req := range env.Requests()[mark:] {
+		if label := u.GetLabels()[slotguard.ObjectLabel]; label != slot {
+			t.Errorf("adopted version's slot label = %q, want %q", label, slot)
+		}
+		for _, req := range env.SlotRequests(slot)[mark:] {
 			if strings.Contains(req, "/secrets/") && !strings.HasPrefix(req, "GET ") {
 				t.Errorf("adoption sent %s", req)
 			}
