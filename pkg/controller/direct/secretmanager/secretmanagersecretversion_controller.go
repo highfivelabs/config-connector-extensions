@@ -230,7 +230,7 @@ func (a *SecretVersionAdapter) Update(ctx context.Context, updateOp *directbase.
 
 	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
 
-	var updated *pb.SecretVersion
+	updated := a.actual
 	var err error
 
 	switch a.actual.State {
@@ -277,13 +277,15 @@ func (a *SecretVersionAdapter) Update(ctx context.Context, updateOp *directbase.
 	}
 
 	mapCtx := &direct.MapContext{}
-	status := &krm.SecretManagerSecretVersionStatus{}
-	status.ObservedState = SecretManagerSecretVersionObservedState_FromProto(mapCtx, updated)
+	status := &krm.SecretManagerSecretVersionStatus{
+		ExternalRef:   direct.LazyPtr(a.id.String()),
+		ObservedState: SecretManagerSecretVersionObservedState_FromProto(mapCtx, updated),
+	}
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
 	if err := updateLegacyFields(status); err != nil {
-		return nil
+		return err
 	}
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
