@@ -41,6 +41,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/client-go/util/retry"
 
 	rmv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/resourcemanager/v1alpha1"
 	"github.com/highfivelabs/config-connector-extensions/pkg/controller/direct/resourcemanager"
@@ -318,7 +319,7 @@ func TestProjectDefaultServiceAccounts(t *testing.T) {
 		u := env.WaitReady(gvk, namespace, source.Name)
 		ref, _, _ := unstructured.NestedString(u.Object, "status", "externalRef")
 		accounts, _, _ := unstructured.NestedStringMap(u.Object, "status", "serviceAccounts")
-		state, err := json.Marshal(map[string]any{"externalRef": ref, "serviceAccounts": accounts})
+		state, err := json.Marshal(map[string]any{"externalRef": ref})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -330,9 +331,59 @@ func TestProjectDefaultServiceAccounts(t *testing.T) {
 		if err := env.Kube.Create(env.Ctx, destination); err != nil {
 			t.Fatal(err)
 		}
+		if msg := env.WaitNotReady(gvk, namespace, destination.Name); !strings.Contains(msg, "status.serviceAccounts") {
+			t.Fatalf("adoption without a restore list reported %q", msg)
+		}
+		key := types.NamespacedName{Namespace: namespace, Name: destination.Name}
+		if err := retry.RetryOnConflict(retry.DefaultRetry, func() error {
+			current := &unstructured.Unstructured{}
+			current.SetGroupVersionKind(gvk)
+			if err := env.Kube.Get(env.Ctx, key, current); err != nil {
+				return err
+			}
+			if err := unstructured.SetNestedStringMap(current.Object, accounts, "status", "serviceAccounts"); err != nil {
+				return err
+			}
+			return env.Kube.Status().Update(env.Ctx, current)
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if err := retry.RetryOnConflict(retry.DefaultRetry, func() error {
+			current := getObj(t, destination.Name)
+			current.Annotations[reconcilepolicy.ReconcileAnnotation] = reconcilepolicy.Manage
+			return env.Kube.Update(env.Ctx, current)
+		}); err != nil {
+			t.Fatal(err)
+		}
 		statusAccounts(t, env.WaitReady(gvk, namespace, destination.Name))
 		remove(t, destination.Name)
 		waitState(t, ids, "enabled")
+	})
+
+	t.Run("an annotation cannot supply the restore list", func(t *testing.T) {
+		destination := newObj("invalid-restore", "DISABLE", nil)
+		state, err := json.Marshal(map[string]any{
+			"externalRef":     "projects/" + project + "/defaultServiceAccounts",
+			"serviceAccounts": map[string]string{},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		destination.Annotations = map[string]string{
+			reconcilepolicy.AdoptStateAnnotation: string(state),
+			reconcilepolicy.DeletionAnnotation:   reconcilepolicy.Abandon,
+		}
+		before := calls("disable")
+		if err := env.Kube.Create(env.Ctx, destination); err != nil {
+			t.Fatal(err)
+		}
+		if msg := env.WaitNotReady(gvk, namespace, destination.Name); !strings.Contains(msg, "status subresource") {
+			t.Fatalf("adoption with an annotation restore list reported %q", msg)
+		}
+		remove(t, destination.Name)
+		if calls("disable") != before {
+			t.Error("an invalid adoption disabled an account")
+		}
 	})
 
 	t.Run("DEPRIVILEGE removes them from every binding", func(t *testing.T) {

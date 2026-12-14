@@ -1011,9 +1011,9 @@ creation if the resource later disappears.
 | Kind | Annotation | Value |
 | --- | --- | --- |
 | ComputeOrganizationSecurityPolicy, SQLAdminBackup, SecretManagerSecretVersion, ChronicleRule, DataCatalogTag, AIPlatformReasoningEngine, FirestoreBackupSchedule | `krm.hfl.dev/adopt-id` | The source's complete `status.externalRef`. |
-| SQLUser | `krm.hfl.dev/adopt-state` | JSON with `externalRef`, `observedGeneration` and `appliedDatabaseRoles` from status. Include the source's `spec.host` as `host` when set. Omit an empty roles list. |
+| SQLUser | `krm.hfl.dev/adopt-state` | JSON with `externalRef`, `observedGeneration` and `appliedDatabaseRoles` from status and `generation` from `metadata.generation`. Include `spec.host` as `host` when set. Omit an empty roles list. |
 | EndpointsService | `krm.hfl.dev/adopt-state` | JSON with `externalRef`, `configDigest` and `configID` from `status.observedState.configID`. |
-| ProjectDefaultServiceAccounts | `krm.hfl.dev/adopt-state` | JSON with `externalRef` and `serviceAccounts` from status. Preserve the complete restore list, including accounts that no longer appear in cloud reads. |
+| ProjectDefaultServiceAccounts | `krm.hfl.dev/adopt-state` | JSON with the source's `externalRef`. Transfer the restore list separately through the destination's status subresource. |
 
 These annotations supply the existing identity and applied state until the
 destination records its own identity. The controller validates the resource
@@ -1023,16 +1023,24 @@ An attempted write reports `Drifted`. To release a destination whose
 adoption has not succeeded, set `krm.hfl.dev/deletion-policy: abandon`.
 The annotations leave `spec.resourceID` as supplied. Once the destination
 records the resource, its own status supplies the identity and applied
-state.
+state. Before downgrading to a controller that predates these annotations,
+release any destination that has yet to record its identity with
+`krm.hfl.dev/deletion-policy: abandon` while the current controller is
+still running.
 
-The SQL password cannot be read back. The source's observed generation
-attests that it reconciled the copied spec with the same password. The
-destination records its own generation and can apply later password and
-role changes. EndpointsService checks the source digest against the
-destination files and checks that the source's active config ID is still
-being served. ProjectDefaultServiceAccounts writes the imported restore
-list to destination status so that a later managed delete can enable or
-undelete the accounts recorded by the source.
+The SQL password cannot be read back. Adoption requires the source
+generation to match its observed generation. The caller attests that the
+destination uses the copied spec and password. The destination records
+its own generation and can apply later password and role changes.
+EndpointsService checks the source digest against the destination files
+and checks that the source's active config ID is still being served.
+
+For ProjectDefaultServiceAccounts, create the destination in `pause`.
+An actor authorized to update the status subresource copies
+`status.serviceAccounts` from the source, using an empty map if the source
+has no entries. Then switch to `observe` to start adoption. Keep the
+entire restore list, including deleted accounts that no longer appear in
+cloud reads. A managed delete uses those entries to restore the accounts.
 
 ComputeAutoscaler, ComputeRegionAutoscaler, ComputeRouter,
 ComputeRegionNetworkFirewallPolicy, ComputeOrganizationSecurityPolicy and

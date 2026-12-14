@@ -40,6 +40,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/client-go/util/retry"
 
 	sqlv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/sql/v1beta1"
 	"github.com/highfivelabs/config-connector-extensions/pkg/reconcilepolicy"
@@ -118,9 +119,14 @@ func TestSQLUserAdoptsPassword(t *testing.T) {
 	}
 	u := h.env.WaitReady(gvk, namespace, source.Name)
 	ref, _, _ := unstructured.NestedString(u.Object, "status", "externalRef")
-	state, err := json.Marshal(map[string]any{"externalRef": ref, "observedGeneration": u.GetGeneration()})
-	if err != nil {
-		t.Fatal(err)
+	observed, _, _ := unstructured.NestedInt64(u.Object, "status", "observedGeneration")
+	stateFor := func(generation int64) string {
+		t.Helper()
+		state, err := json.Marshal(map[string]any{"externalRef": ref, "generation": generation, "observedGeneration": observed})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(state)
 	}
 	if err := h.env.Kube.Delete(h.env.Ctx, source); err != nil {
 		t.Fatal(err)
@@ -128,12 +134,25 @@ func TestSQLUserAdoptsPassword(t *testing.T) {
 	h.env.WaitGone(source)
 	destination := &sqlv1beta1.SQLUser{
 		ObjectMeta: metav1.ObjectMeta{Namespace: namespace, Name: "destination", Annotations: map[string]string{
-			reconcilepolicy.AdoptStateAnnotation: string(state),
+			reconcilepolicy.AdoptStateAnnotation: stateFor(u.GetGeneration() + 1),
 		}},
 		Spec: *source.Spec.DeepCopy(),
 	}
 	mark := len(h.env.Requests())
 	if err := h.env.Kube.Create(h.env.Ctx, destination); err != nil {
+		t.Fatal(err)
+	}
+	if msg := h.env.WaitNotReady(gvk, namespace, destination.Name); !strings.Contains(msg, "matching source generation") {
+		t.Fatalf("adoption of stale password state reported %q", msg)
+	}
+	key := types.NamespacedName{Namespace: namespace, Name: destination.Name}
+	if err := retry.RetryOnConflict(retry.DefaultRetry, func() error {
+		if err := h.env.Kube.Get(h.env.Ctx, key, destination); err != nil {
+			return err
+		}
+		destination.Annotations[reconcilepolicy.AdoptStateAnnotation] = stateFor(u.GetGeneration())
+		return h.env.Kube.Update(h.env.Ctx, destination)
+	}); err != nil {
 		t.Fatal(err)
 	}
 	h.env.WaitReady(gvk, namespace, destination.Name)
@@ -205,8 +224,9 @@ func TestSQLUserDatabaseRoles(t *testing.T) {
 		u := h.env.WaitReady(gvk, namespace, name)
 		ref, _, _ := unstructured.NestedString(u.Object, "status", "externalRef")
 		roles, _, _ := unstructured.NestedStringSlice(u.Object, "status", "appliedDatabaseRoles")
+		observed, _, _ := unstructured.NestedInt64(u.Object, "status", "observedGeneration")
 		state, err := json.Marshal(map[string]any{
-			"externalRef": ref, "observedGeneration": u.GetGeneration(), "appliedDatabaseRoles": roles,
+			"externalRef": ref, "generation": u.GetGeneration(), "observedGeneration": observed, "appliedDatabaseRoles": roles,
 		})
 		if err != nil {
 			t.Fatal(err)

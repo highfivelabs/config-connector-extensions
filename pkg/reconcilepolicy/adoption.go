@@ -78,12 +78,16 @@ func adoptionFor(gk schema.GroupKind, u *unstructured.Unstructured) adoption {
 		}
 		var state struct {
 			ExternalRef          string   `json:"externalRef"`
+			Generation           int64    `json:"generation"`
 			ObservedGeneration   int64    `json:"observedGeneration"`
 			Host                 string   `json:"host"`
 			AppliedDatabaseRoles []string `json:"appliedDatabaseRoles"`
 		}
-		if !decodeAdoptionState(raw, &state) || state.ExternalRef == "" || state.ObservedGeneration <= 0 {
-			return badState("must contain the source externalRef and observedGeneration, and appliedDatabaseRoles when present")
+		if !decodeAdoptionState(raw, &state) || state.ExternalRef == "" {
+			return badState("must contain the source externalRef, generation and observedGeneration, and appliedDatabaseRoles when present")
+		}
+		if state.Generation <= 0 || state.ObservedGeneration != state.Generation {
+			return badState("requires matching source generation and observedGeneration")
 		}
 		host, _, _ := unstructured.NestedString(u.Object, "spec", "host")
 		if host != state.Host {
@@ -120,19 +124,25 @@ func adoptionFor(gk schema.GroupKind, u *unstructured.Unstructured) adoption {
 			return badID("is not supported on this kind")
 		}
 		var state struct {
-			ExternalRef     string            `json:"externalRef"`
-			ServiceAccounts map[string]string `json:"serviceAccounts"`
+			ExternalRef string `json:"externalRef"`
 		}
 		if !decodeAdoptionState(raw, &state) || state.ExternalRef == "" {
-			return badState("must contain the source externalRef and serviceAccounts when present")
+			return badState("must contain the source externalRef only; transfer the restore list through the status subresource")
 		}
-		for id, email := range state.ServiceAccounts {
+		// Restoring an account uses the controller's IAM permissions. Only
+		// an actor authorized to write the status subresource can seed the
+		// IDs, including accounts that no longer appear in API reads.
+		accounts, found, err := unstructured.NestedStringMap(u.Object, "status", "serviceAccounts")
+		if err != nil || !found {
+			return badState("requires status.serviceAccounts transferred through the status subresource")
+		}
+		for id, email := range accounts {
 			if id == "" || strings.Trim(id, "0123456789") != "" || email == "" {
-				return badState("must map numeric service account IDs to email addresses")
+				return badState("requires status.serviceAccounts to map numeric account IDs to email addresses")
 			}
 		}
 		ref = state.ExternalRef
-		if err := unstructured.SetNestedStringMap(status, state.ServiceAccounts, "serviceAccounts"); err != nil {
+		if err := unstructured.SetNestedStringMap(status, accounts, "serviceAccounts"); err != nil {
 			return adoption{problem: err.Error()}
 		}
 	default:
