@@ -20,9 +20,11 @@ import (
 	pb "cloud.google.com/go/compute/apiv1/computepb"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/types"
 
 	computev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1beta1"
+	"github.com/highfivelabs/config-connector-extensions/pkg/reconcilepolicy"
 	"github.com/highfivelabs/config-connector-extensions/pkg/test/mockenv"
 )
 
@@ -88,15 +90,71 @@ func TestComputeOrganizationSecurityPolicy(t *testing.T) {
 	var policyID string
 
 	t.Run("create makes the policy under the organization", func(t *testing.T) {
-		if id := getPolicy(t, "baseline").Status.PolicyId; id != nil {
+		status := getPolicy(t, "baseline").Status
+		if id := status.PolicyId; id != nil {
 			policyID = *id
 		}
 		if policyID == "" {
 			t.Fatal("status.policyId is empty")
 		}
+		if want := "locations/global/securityPolicies/" + policyID; status.ExternalRef == nil || *status.ExternalRef != want {
+			t.Errorf("status.externalRef = %v, want %s", status.ExternalRef, want)
+		}
 		got := cloudPolicy(t, policyID)
 		if got.GetShortName() != "lz-baseline" || got.GetParent() != org || got.GetDescription() != "the landing zone's baseline" {
 			t.Errorf("cloud policy = shortName %q, parent %q, description %q", got.GetShortName(), got.GetParent(), got.GetDescription())
+		}
+	})
+
+	t.Run("adopt-id acquires the policy without changing spec or writing to the API", func(t *testing.T) {
+		ref := "locations/global/securityPolicies/" + policyID
+		other := newPolicy("adopted", "lz-baseline")
+		other.Annotations = map[string]string{
+			reconcilepolicy.AdoptIDAnnotation:   ref,
+			reconcilepolicy.ReconcileAnnotation: reconcilepolicy.Observe,
+			reconcilepolicy.DeletionAnnotation:  reconcilepolicy.Abandon,
+		}
+		mark := len(env.Requests())
+		if err := env.Kube.Create(env.Ctx, other); err != nil {
+			t.Fatal(err)
+		}
+		env.WaitReady(policyGVK, namespace, other.Name)
+		got := getPolicy(t, other.Name)
+		if got.Status.ExternalRef == nil || *got.Status.ExternalRef != ref || got.Spec.ResourceID != nil {
+			t.Fatalf("adopted externalRef = %v, spec.resourceID = %v", got.Status.ExternalRef, got.Spec.ResourceID)
+		}
+		if err := env.Kube.Delete(env.Ctx, got); err != nil {
+			t.Fatal(err)
+		}
+		env.WaitGone(got)
+		for _, req := range env.Requests()[mark:] {
+			if strings.Contains(req, "/securityPolicies") && !strings.HasPrefix(req, "GET ") {
+				t.Errorf("adoption sent %s", req)
+			}
+		}
+	})
+
+	t.Run("an adopt-id for a missing policy does not create one", func(t *testing.T) {
+		other := newPolicy("missing", "missing")
+		other.Annotations = map[string]string{
+			reconcilepolicy.AdoptIDAnnotation:  "locations/global/securityPolicies/999999999",
+			reconcilepolicy.DeletionAnnotation: reconcilepolicy.Abandon,
+		}
+		mark := len(env.Requests())
+		if err := env.Kube.Create(env.Ctx, other); err != nil {
+			t.Fatal(err)
+		}
+		if msg := env.WaitNotReady(policyGVK, namespace, other.Name); !strings.Contains(msg, "does not exist") {
+			t.Fatalf("Ready message = %q", msg)
+		}
+		if err := env.Kube.Delete(env.Ctx, getPolicy(t, other.Name)); err != nil {
+			t.Fatal(err)
+		}
+		env.WaitGone(other)
+		for _, req := range env.Requests()[mark:] {
+			if strings.Contains(req, "/securityPolicies") && !strings.HasPrefix(req, "GET ") {
+				t.Errorf("missing adoption sent %s", req)
+			}
 		}
 	})
 
@@ -154,7 +212,10 @@ func TestComputeOrganizationSecurityPolicy(t *testing.T) {
 		if err := env.Kube.Create(env.Ctx, a); err != nil {
 			t.Fatal(err)
 		}
-		env.WaitReady(assocGVK, namespace, "org-baseline")
+		u := env.WaitReady(assocGVK, namespace, "org-baseline")
+		if ref, _, _ := unstructured.NestedString(u.Object, "status", "externalRef"); ref != "locations/global/securityPolicies/"+policyID+"/associations/org-baseline" {
+			t.Errorf("association status.externalRef = %q", ref)
+		}
 		got, err := getAssoc("org-baseline")
 		if err != nil {
 			t.Fatalf("reading the association: %v", err)

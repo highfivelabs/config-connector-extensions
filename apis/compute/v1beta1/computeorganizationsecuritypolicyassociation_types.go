@@ -67,6 +67,10 @@ type ComputeOrganizationSecurityPolicyAssociationSpec struct {
 
 // +kcc:status:proto=google.cloud.compute.v1.SecurityPolicyAssociation
 type ComputeOrganizationSecurityPolicyAssociationStatus struct {
+	// ExternalRef is the canonical resource name in Google Cloud.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
+
 	/* Conditions represent the latest available observations of the
 	   ComputeOrganizationSecurityPolicyAssociation's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`

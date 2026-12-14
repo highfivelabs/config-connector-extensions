@@ -372,6 +372,7 @@ func (a *ComputeAutoscalerAdapter) updateStatus(ctx context.Context, op directba
 		return mapCtx.Err()
 	}
 
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return op.UpdateStatus(ctx, status, nil)
 }
 

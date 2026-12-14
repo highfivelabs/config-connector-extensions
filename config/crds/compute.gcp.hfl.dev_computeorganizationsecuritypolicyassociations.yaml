@@ -157,6 +157,10 @@ spec:
               displayName:
                 description: The display name of the security policy of the association.
                 type: string
+              externalRef:
+                description: ExternalRef is the canonical resource name in Google
+                  Cloud.
+                type: string
               observedGeneration:
                 description: ObservedGeneration is the generation of the resource
                   that was most recently observed by the Config Connector controller.

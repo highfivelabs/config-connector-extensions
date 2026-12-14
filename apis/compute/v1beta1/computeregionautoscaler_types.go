@@ -227,6 +227,10 @@ type ComputeRegionAutoscalerSpec struct {
 
 // ComputeRegionAutoscalerStatus defines the config connector machine state of ComputeRegionAutoscaler
 type ComputeRegionAutoscalerStatus struct {
+	// ExternalRef is the canonical resource name in Google Cloud.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
+
 	/* Conditions represent the latest available observations of the
 	   object's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`

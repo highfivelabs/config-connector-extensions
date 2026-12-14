@@ -753,3 +753,10 @@ are kept as sent), whether a run frequency suits the rule, chained rules
 (`producerRules` and `consumerRules` stay empty), detections and
 permissions. A new fake was chosen over a mockgcp patch because mockgcp has
 no Chronicle service to extend.
+
+
+The relocation tests use mockgcp's request log to check that adoption sends
+reads only and that restoring a transferred default service account list
+targets the recorded IDs. Mockgcp does not prove that a transferred SQL
+password matches the live password, which the Cloud SQL API does not return.
+The destination relies on the source's applied state and the copied spec.

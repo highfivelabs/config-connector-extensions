@@ -971,10 +971,10 @@ cloud gap fillers and awaiting the builder's confirmation of the shared
     adapter's own status (`status.externalRef` where the kind writes it).
     A missing resource is `Ready` False `NotFound` and never created.
     Deleting an observed object never deletes the resource: without
-    abandon its deletion waits (`DeleteFailed`). A kind that writes on
-    every update (`SQLUser` re-sends its password, `EndpointsService`
-    rolls out a config) therefore shows `Drifted` in observe: the honest
-    answer to "would manage write?".
+    abandon its deletion waits (`DeleteFailed`). A SQLUser or
+    EndpointsService observed without its applied state can report drift
+    even when its spec was already applied at the source. Supply
+    `adopt-state` as described below.
   - `pause` is a fence: nothing is sent, not even a read (`Ready` False
     `Paused`). Unlike `actuation-mode: Paused`, a paused object is
     released by abandon with nothing sent; without abandon its deletion
@@ -985,7 +985,7 @@ cloud gap fillers and awaiting the builder's confirmation of the shared
 - An unknown value, or the two deletion policies disagreeing, is never
   guessed at: nothing is sent, `Ready` False `UnknownPolicy` names the
   value, and deletion waits with the finalizer, abandon or not.
-- Patch 0082 (`Deps.TriggerAnnotations`) makes a change of either
+- Patch 0082 (`Deps.TriggerAnnotations`) makes a change to a relocation
   annotation start a reconcile at once, so `observe` -> `manage` acts
   without waiting for the periodic reconcile.
 
@@ -996,6 +996,81 @@ write); rollback the same way back. `TestObserveReportsDriftAndSendsNothing`,
 `TestObserveNeverCreates`, `TestPauseFencesAndAbandonReleases` and
 `TestUnknownPolicyHolds` (`pkg/reconcilepolicy`) check the requests the
 controllers sent on the fake cloud.
+
+#### Relocation with adopt-id and adopt-state
+
+Capture the source's spec and status while it is Ready for its current
+generation. Pause and release the source as above, including on rollback.
+Create the destination with the same spec and `krm.hfl.dev/reconcile-policy:
+observe`. Copy any Secrets it references. Set the applicable annotation
+from the table. Wait for the destination to report Ready and record
+`status.externalRef`, then switch it to manage. The annotations can remain
+on the object. When kept, an adoption annotation continues to prevent
+creation if the resource later disappears.
+
+| Kind | Annotation | Value |
+| --- | --- | --- |
+| ComputeOrganizationSecurityPolicy, SQLAdminBackup, SecretManagerSecretVersion, ChronicleRule, DataCatalogTag, AIPlatformReasoningEngine, FirestoreBackupSchedule | `krm.hfl.dev/adopt-id` | The source's complete `status.externalRef`. |
+| SQLUser | `krm.hfl.dev/adopt-state` | JSON with `externalRef`, `observedGeneration` and `appliedDatabaseRoles` from status and `generation` from `metadata.generation`. Include `spec.host` as `host` when set. Omit an empty roles list. |
+| EndpointsService | `krm.hfl.dev/adopt-state` | JSON with `externalRef`, `configDigest` and `configID` from `status.observedState.configID`. |
+| ProjectDefaultServiceAccounts | `krm.hfl.dev/adopt-state` | JSON with the source's `externalRef`. Transfer the restore list separately through the destination's status subresource. |
+
+These annotations supply the existing identity and applied state until the
+destination records its own identity. The controller validates the resource
+against the destination's references and fences writes during the initial
+adoption, including under manage. A missing target reports `NotFound`.
+An attempted write reports `Drifted`. To release a destination whose
+adoption has not succeeded, set `krm.hfl.dev/deletion-policy: abandon`.
+The annotations leave `spec.resourceID` as supplied. Once the destination
+records the resource, its own status supplies the identity and applied
+state. Before downgrading to a controller that predates these annotations,
+release any destination that has yet to record its identity with
+`krm.hfl.dev/deletion-policy: abandon` while the current controller is
+still running.
+
+The SQL password cannot be read back. Adoption requires the source
+generation to match its observed generation. The caller attests that the
+destination uses the copied spec and password. The attestation applies
+to the destination's initial generation. If it needs a password write
+while adoption is still pending, it reports drift. Release and recreate
+the destination from the Ready source spec to retry a write-free move.
+After adoption, the destination can apply password and role changes.
+EndpointsService checks the source digest against the destination files
+and checks that the source's active config ID is still being served.
+
+For ProjectDefaultServiceAccounts, create the destination in `pause`.
+An actor authorized to update the status subresource copies
+`status.serviceAccounts` from the source, using an empty map if the source
+has no entries. Then switch to `observe` to start adoption. Keep the
+entire restore list, including deleted accounts that no longer appear in
+cloud reads. A managed delete uses those entries to restore the accounts.
+The restore list stays in `status.serviceAccounts` behind the CRD's
+`status` subresource rather than outside status so ordinary spec or
+metadata editors cannot choose which service accounts a delete undeletes
+or re-enables with the controller's IAM permissions. In the shipped RBAC
+(`config/operator/rbac.yaml`), only the controller's
+`config-connector-extensions-manager` ClusterRole grants write access to
+`projectdefaultserviceaccounts/status`, so only the controller and
+cluster-privileged relocation actors explicitly granted status-subresource
+write access can populate it.
+
+With version slots enabled, `AIPlatformReasoningEngine` is the only
+`adopt-id` kind whose cloud resource carries the `hfl-dev-slot` ownership
+label. Because adoption fences writes until the destination records
+`status.externalRef`, adopting an engine across slots whose cloud
+`hfl-dev-slot` label differs from the destination's slot stays `Ready`
+False `Drifted` even with `hfl.dev/slot-takeover` and `manage`, naming
+the ownership label mismatch as the cause (without `hfl.dev/slot-takeover`,
+the slot guard refuses it with `SlotMismatch`). Moving the cloud ownership
+label to the destination slot requires a separate ownership transfer.
+
+ComputeAutoscaler, ComputeRegionAutoscaler, ComputeRouter,
+ComputeRegionNetworkFirewallPolicy, ComputeOrganizationSecurityPolicy and
+ComputeOrganizationSecurityPolicyAssociation publish their canonical names
+in `status.externalRef`. Config Connector v1.162.0 and its newer master
+were checked for the Compute controllers. Upstream has direct autoscaler
+and organization security policy controllers. The relocation policies and
+status on the extension kinds are implemented locally.
 
 ## 3. Keeping in sync with upstream
 

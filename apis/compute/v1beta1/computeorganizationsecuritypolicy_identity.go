@@ -104,8 +104,15 @@ func (obj *ComputeOrganizationSecurityPolicy) GetIdentity(ctx context.Context, r
 		return nil, err
 	}
 
-	// Cross-check the identity against status.policyId, if present.
+	// Check the canonical identity, falling back to policyId for older objects.
 	policyID := common.ValueOf(obj.Status.PolicyId)
+	if ref := common.ValueOf(obj.Status.ExternalRef); ref != "" {
+		id, err := ParseComputeOrganizationSecurityPolicyExternal(ref)
+		if err != nil {
+			return nil, err
+		}
+		policyID = id.SecurityPolicy
+	}
 	if policyID != "" {
 		if specIdentity.SecurityPolicy == "" {
 			specIdentity.SecurityPolicy = policyID

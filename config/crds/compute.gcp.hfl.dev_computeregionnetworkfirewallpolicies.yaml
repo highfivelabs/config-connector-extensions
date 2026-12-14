@@ -140,6 +140,10 @@ spec:
               creationTimestamp:
                 description: Creation timestamp in RFC3339 text format.
                 type: string
+              externalRef:
+                description: ExternalRef is the canonical resource name in Google
+                  Cloud.
+                type: string
               fingerprint:
                 description: Fingerprint of the resource. This field is used internally
                   during updates of this resource.

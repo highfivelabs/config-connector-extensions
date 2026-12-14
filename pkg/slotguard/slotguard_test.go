@@ -207,6 +207,47 @@ func TestHolder(t *testing.T) {
 	}
 }
 
+func TestCloudSlotDiff(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		src       LabelSource
+		cloud     map[string]string
+		wantCloud string
+		wantDiff  bool
+	}{
+		{name: "different slot", src: Spec, cloud: map[string]string{CloudLabel: "green"}, wantCloud: "green", wantDiff: true},
+		{name: "unset cloud slot", src: Spec, cloud: map[string]string{"app": "x"}, wantCloud: "", wantDiff: true},
+		{name: "same slot", src: Spec, cloud: map[string]string{CloudLabel: "blue"}, wantCloud: "blue", wantDiff: false},
+		{name: "unlabelled kind", src: None, cloud: map[string]string{CloudLabel: "green"}, wantCloud: "", wantDiff: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := &Guard{Slot: "blue", Recorder: record.NewFakeRecorder(10)}
+			m, err := g.Wrap(gvk, &fakeModel{}, tc.src)
+			if err != nil {
+				t.Fatal(err)
+			}
+			a, err := m.AdapterForObject(context.Background(), &directbase.AdapterForObjectOperation{Object: object(nil, map[string]string{TakeoverAnnotation: "green"})})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, _, differs := CloudSlotDiff(a); differs {
+				t.Fatal("CloudSlotDiff before Find = true, want false")
+			}
+			a.(*adapter).inner.(*fakeAdapter).labels = tc.cloud
+			if found, err := a.Find(context.Background()); !found || err != nil {
+				t.Fatalf("Find = %v, %v", found, err)
+			}
+			gotCloud, gotSlot, differs := CloudSlotDiff(a)
+			if differs != tc.wantDiff || gotCloud != tc.wantCloud {
+				t.Errorf("CloudSlotDiff = (%q, %q, %v), want (%q, _, %v)", gotCloud, gotSlot, differs, tc.wantCloud, tc.wantDiff)
+			}
+			if tc.src != None && gotSlot != "blue" {
+				t.Errorf("thisSlot = %q, want blue", gotSlot)
+			}
+		})
+	}
+}
+
 func TestFindNeedsCloudLabels(t *testing.T) {
 	g := &Guard{Slot: "blue", Recorder: record.NewFakeRecorder(1)}
 	m, _ := g.Wrap(gvk, &noLabelsModel{}, Spec)

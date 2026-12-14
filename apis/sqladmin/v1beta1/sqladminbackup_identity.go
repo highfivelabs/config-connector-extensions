@@ -98,17 +98,13 @@ func (obj *SQLAdminBackup) GetIdentity(ctx context.Context, reader client.Reader
 			return nil, err
 		}
 
-		specID := common.ValueOf(obj.Spec.ResourceID)
-		if specID == "" {
-			if statusIdentity.Project != specIdentity.Project {
-				return nil, fmt.Errorf("cannot change SQLAdminBackup identity (old project=%q, new project=%q)", statusIdentity.Project, specIdentity.Project)
-			}
-			return statusIdentity, nil
+		if statusIdentity.Project != specIdentity.Project {
+			return nil, fmt.Errorf("cannot change SQLAdminBackup identity (old project=%q, new project=%q)", statusIdentity.Project, specIdentity.Project)
 		}
-
-		if statusIdentity.Backup != specID {
-			return nil, fmt.Errorf("cannot change SQLAdminBackup identity (old=%q, new=%q)", statusIdentity.Backup, specID)
+		if specIdentity.Backup != "" && statusIdentity.Backup != specIdentity.Backup {
+			return nil, fmt.Errorf("cannot change SQLAdminBackup identity (old=%q, new=%q)", statusIdentity.Backup, specIdentity.Backup)
 		}
+		return statusIdentity, nil
 	}
 
 	return specIdentity, nil

@@ -225,7 +225,7 @@ func (a *endpointsServiceAdapter) Update(ctx context.Context, op *directbase.Upd
 	case active.Id != statusConfigID:
 		klog.FromContext(ctx).V(2).Info("another configuration was rolled out", "service", a.name, "active", active.Id, "ours", statusConfigID)
 	default:
-		return a.updateStatus(ctx, op)
+		return a.writeStatus(ctx, op, active)
 	}
 	if err := a.submitAndRollOut(ctx); err != nil {
 		return err
@@ -289,6 +289,12 @@ func (a *endpointsServiceAdapter) updateStatus(ctx context.Context, op directbas
 	if active == nil {
 		return fmt.Errorf("service %s has no configuration rolled out", a.name)
 	}
+	return a.writeStatus(ctx, op, active)
+}
+
+// Use the same active configuration the update compared, so a rollout
+// between reads cannot be mistaken for one from these files.
+func (a *endpointsServiceAdapter) writeStatus(ctx context.Context, op directbase.Operation, active *gcp.Service) error {
 	ref := "services/" + a.name
 	digest := a.digest
 	status := &krm.EndpointsServiceStatus{

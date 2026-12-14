@@ -93,6 +93,10 @@ func (m *sqlUserModel) AdapterForObject(ctx context.Context, op *directbase.Adap
 		}
 	}
 
+	if ext := direct.ValueOf(obj.Status.ExternalRef); ext != "" && ext != typedID.String() {
+		return nil, fmt.Errorf("cannot change SQLUser identity (old=%q, new=%q)", ext, typedID.String())
+	}
+
 	gcpClient, err := newGCPClient(ctx, m.config)
 	if err != nil {
 		return nil, err

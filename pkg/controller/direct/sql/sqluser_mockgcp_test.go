@@ -24,6 +24,7 @@ package sql_test
 // Needs KUBEBUILDER_ASSETS (task test sets it).
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -32,14 +33,17 @@ import (
 	"testing"
 
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1/secret"
 	"google.golang.org/api/googleapi"
 	sqladmin "google.golang.org/api/sqladmin/v1beta4"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/client-go/util/retry"
 
 	sqlv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/sql/v1beta1"
+	"github.com/highfivelabs/config-connector-extensions/pkg/reconcilepolicy"
 	"github.com/highfivelabs/config-connector-extensions/pkg/test/mockenv"
 )
 
@@ -93,6 +97,107 @@ func (h *harness) setRoles(name string, roles []string) {
 	}
 }
 
+func TestSQLUserAdoptsPassword(t *testing.T) {
+	if mockenv.Live() {
+		t.Skip("the password relocation test uses a fake-only credential")
+	}
+	h := newHarness(t)
+	gvk := sqlv1beta1.SQLUserGVK
+	source := &sqlv1beta1.SQLUser{
+		ObjectMeta: metav1.ObjectMeta{Namespace: namespace, Name: "source", Annotations: map[string]string{
+			reconcilepolicy.DeletionAnnotation: reconcilepolicy.Abandon,
+		}},
+		Spec: sqlv1beta1.SQLUserSpec{
+			ResourceID:  mockenv.Ptr("relocation-user"),
+			Type:        mockenv.Ptr("BUILT_IN"),
+			InstanceRef: refsv1beta1.SQLInstanceRef{External: fmt.Sprintf("projects/%s/instances/%s", mockenv.Project, h.instance)},
+			Password:    &secret.Legacy{Value: mockenv.Ptr("fake-cloud-only")},
+		},
+	}
+	if err := h.env.Kube.Create(h.env.Ctx, source); err != nil {
+		t.Fatal(err)
+	}
+	u := h.env.WaitReady(gvk, namespace, source.Name)
+	ref, _, _ := unstructured.NestedString(u.Object, "status", "externalRef")
+	observed, _, _ := unstructured.NestedInt64(u.Object, "status", "observedGeneration")
+	stateFor := func(generation int64) string {
+		t.Helper()
+		state, err := json.Marshal(map[string]any{"externalRef": ref, "generation": generation, "observedGeneration": observed})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(state)
+	}
+	if err := h.env.Kube.Delete(h.env.Ctx, source); err != nil {
+		t.Fatal(err)
+	}
+	h.env.WaitGone(source)
+	newDestination := func(state string) *sqlv1beta1.SQLUser {
+		return &sqlv1beta1.SQLUser{
+			ObjectMeta: metav1.ObjectMeta{Namespace: namespace, Name: "destination", Annotations: map[string]string{
+				reconcilepolicy.AdoptStateAnnotation: state,
+				reconcilepolicy.DeletionAnnotation:   reconcilepolicy.Abandon,
+			}},
+			Spec: *source.Spec.DeepCopy(),
+		}
+	}
+	destination := newDestination(stateFor(u.GetGeneration() + 1))
+	mark := len(h.env.Requests())
+	if err := h.env.Kube.Create(h.env.Ctx, destination); err != nil {
+		t.Fatal(err)
+	}
+	if msg := h.env.WaitNotReady(gvk, namespace, destination.Name); !strings.Contains(msg, "matching source generation") {
+		t.Fatalf("adoption of stale password state reported %q", msg)
+	}
+	key := types.NamespacedName{Namespace: namespace, Name: destination.Name}
+	if err := retry.RetryOnConflict(retry.DefaultRetry, func() error {
+		if err := h.env.Kube.Get(h.env.Ctx, key, destination); err != nil {
+			return err
+		}
+		destination.Annotations[reconcilepolicy.AdoptStateAnnotation] = stateFor(u.GetGeneration())
+		destination.Spec.Password.Value = mockenv.Ptr("fake-cloud-pending-edit")
+		return h.env.Kube.Update(h.env.Ctx, destination)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if msg := h.env.WaitNotReady(gvk, namespace, destination.Name); !strings.Contains(msg, "waits for zero drift") {
+		t.Fatalf("a password edited before adoption completed reported %q", msg)
+	}
+	if err := h.env.Kube.Delete(h.env.Ctx, destination); err != nil {
+		t.Fatal(err)
+	}
+	h.env.WaitGone(destination)
+	destination = newDestination(stateFor(u.GetGeneration()))
+	if err := h.env.Kube.Create(h.env.Ctx, destination); err != nil {
+		t.Fatal(err)
+	}
+	h.env.WaitReady(gvk, namespace, destination.Name)
+	for _, req := range h.env.Requests()[mark:] {
+		if strings.Contains(req, "/users") && !strings.HasPrefix(req, "GET ") {
+			t.Errorf("adopting a password sent %s", req)
+		}
+	}
+	if err := h.env.Kube.Get(h.env.Ctx, types.NamespacedName{Namespace: namespace, Name: destination.Name}, destination); err != nil {
+		t.Fatal(err)
+	}
+	destination.Spec.Password.Value = mockenv.Ptr("fake-cloud-rotation")
+	mark = len(h.env.Requests())
+	if err := h.env.Kube.Update(h.env.Ctx, destination); err != nil {
+		t.Fatal(err)
+	}
+	h.env.WaitReady(gvk, namespace, destination.Name)
+	updated := slices.ContainsFunc(h.env.Requests()[mark:], func(req string) bool {
+		return strings.HasPrefix(req, "PUT ") && strings.Contains(req, "/users")
+	})
+	if !updated {
+		t.Error("changing the password after adoption did not send users.update")
+	}
+	if err := h.env.Kube.Delete(h.env.Ctx, destination); err != nil {
+		t.Fatal(err)
+	}
+	h.env.WaitGone(destination)
+}
+
 // The case: an application's Google service account as an IAM database
 // user, granted its roles declaratively.
 func TestSQLUserDatabaseRoles(t *testing.T) {
@@ -128,6 +233,44 @@ func TestSQLUserDatabaseRoles(t *testing.T) {
 		}
 		if ext, _, _ := unstructured.NestedString(u.Object, "status", "externalRef"); ext == "" {
 			t.Errorf("status.externalRef is empty")
+		}
+	})
+
+	t.Run("adopting applied roles sends no update", func(t *testing.T) {
+		u := h.env.WaitReady(gvk, namespace, name)
+		ref, _, _ := unstructured.NestedString(u.Object, "status", "externalRef")
+		roles, _, _ := unstructured.NestedStringSlice(u.Object, "status", "appliedDatabaseRoles")
+		observed, _, _ := unstructured.NestedInt64(u.Object, "status", "observedGeneration")
+		state, err := json.Marshal(map[string]any{
+			"externalRef": ref, "generation": u.GetGeneration(), "observedGeneration": observed, "appliedDatabaseRoles": roles,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		adopted := &sqlv1beta1.SQLUser{
+			ObjectMeta: metav1.ObjectMeta{Namespace: namespace, Name: "adopted", Annotations: map[string]string{
+				reconcilepolicy.AdoptStateAnnotation: string(state),
+				reconcilepolicy.DeletionAnnotation:   reconcilepolicy.Abandon,
+			}},
+			Spec: *user.Spec.DeepCopy(),
+		}
+		mark := len(h.env.Requests())
+		if err := h.env.Kube.Create(h.env.Ctx, adopted); err != nil {
+			t.Fatal(err)
+		}
+		got := h.env.WaitReady(gvk, namespace, adopted.Name)
+		applied, _, _ := unstructured.NestedStringSlice(got.Object, "status", "appliedDatabaseRoles")
+		if !slices.Equal(applied, roles) {
+			t.Errorf("adopted roles = %v, want %v", applied, roles)
+		}
+		if err := h.env.Kube.Delete(h.env.Ctx, adopted); err != nil {
+			t.Fatal(err)
+		}
+		h.env.WaitGone(adopted)
+		for _, req := range h.env.Requests()[mark:] {
+			if strings.Contains(req, "/users") && !strings.HasPrefix(req, "GET ") {
+				t.Errorf("adoption sent %s", req)
+			}
 		}
 	})
 

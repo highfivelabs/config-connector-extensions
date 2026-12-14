@@ -35,8 +35,11 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/client-go/util/retry"
 
 	smv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/secretmanager/v1beta1"
+	"github.com/highfivelabs/config-connector-extensions/pkg/reconcilepolicy"
+	"github.com/highfivelabs/config-connector-extensions/pkg/slotguard"
 	"github.com/highfivelabs/config-connector-extensions/pkg/test/mockenv"
 )
 
@@ -79,8 +82,15 @@ func externalRef(t *testing.T, u *unstructured.Unstructured) string {
 }
 
 func TestRegionalSecret(t *testing.T) {
-	env := mockenv.New(t, namespace)
+	const slot = "blue"
+	namespace := mockenv.SlotNamespace(slot)
+	env := mockenv.NewSlots(t, slot)
 	cloud := regionalClient(t, env, region)
+	metadata := func(name string) metav1.ObjectMeta {
+		m := meta(name)
+		m.Namespace = namespace
+		return m
+	}
 
 	secretName := mockenv.Name("app-db-password")
 	if err := env.Kube.Create(env.Ctx, &corev1.Secret{
@@ -91,7 +101,7 @@ func TestRegionalSecret(t *testing.T) {
 	}
 
 	secret := &smv1beta1.SecretManagerSecret{
-		ObjectMeta: meta(secretName),
+		ObjectMeta: metadata(secretName),
 		Spec:       smv1beta1.SecretManagerSecretSpec{Location: mockenv.Ptr(region)},
 	}
 	if err := env.Kube.Create(env.Ctx, secret); err != nil {
@@ -118,7 +128,7 @@ func TestRegionalSecret(t *testing.T) {
 		}
 		// The controller went to the regional endpoint, never the global one.
 		var regional int
-		for _, r := range env.Requests() {
+		for _, r := range env.SlotRequests(slot) {
 			if strings.Contains(r, "/secrets") && strings.Contains(r, "://secretmanager.googleapis.com") {
 				t.Errorf("request to the global endpoint for a regional secret: %s", r)
 			}
@@ -133,7 +143,7 @@ func TestRegionalSecret(t *testing.T) {
 
 	versionName := mockenv.Name("app-db-password-1")
 	version := &smv1beta1.SecretManagerSecretVersion{
-		ObjectMeta: meta(versionName),
+		ObjectMeta: metadata(versionName),
 		Spec: smv1beta1.SecretManagerSecretVersionSpec{
 			SecretRef: &smv1beta1.SecretManagerSecretRef{Name: secretName},
 			SecretData: &smv1beta1.SecretData_OneOf{Legacy: &refsv1beta1secret.Legacy{
@@ -159,6 +169,60 @@ func TestRegionalSecret(t *testing.T) {
 		if string(got.GetPayload().GetData()) != "s3cret" {
 			t.Errorf("version payload = %q, want the Secret's value", got.GetPayload().GetData())
 		}
+	})
+
+	t.Run("adopt-id records the version and lets later enabled changes reconcile", func(t *testing.T) {
+		adopted := &smv1beta1.SecretManagerSecretVersion{
+			ObjectMeta: metadata(mockenv.Name("adopted-db-password")),
+			Spec:       *version.Spec.DeepCopy(),
+		}
+		adopted.Annotations = map[string]string{
+			reconcilepolicy.AdoptIDAnnotation:  versionRef,
+			reconcilepolicy.DeletionAnnotation: reconcilepolicy.Abandon,
+		}
+		gvk := smv1beta1.SecretManagerSecretVersionGVK
+		mark := len(env.SlotRequests(slot))
+		if err := env.Kube.Create(env.Ctx, adopted); err != nil {
+			t.Fatal(err)
+		}
+		u := env.WaitReady(gvk, namespace, adopted.Name)
+		if ref := externalRef(t, u); ref != versionRef {
+			t.Fatalf("adopted version = %q, want %q", ref, versionRef)
+		}
+		if label := u.GetLabels()[slotguard.ObjectLabel]; label != slot {
+			t.Errorf("adopted version's slot label = %q, want %q", label, slot)
+		}
+		for _, req := range env.SlotRequests(slot)[mark:] {
+			if strings.Contains(req, "/secrets/") && !strings.HasPrefix(req, "GET ") {
+				t.Errorf("adoption sent %s", req)
+			}
+		}
+		setEnabled := func(enabled bool, want pb.SecretVersion_State) {
+			t.Helper()
+			if err := retry.RetryOnConflict(retry.DefaultRetry, func() error {
+				if err := env.Kube.Get(env.Ctx, types.NamespacedName{Namespace: namespace, Name: adopted.Name}, adopted); err != nil {
+					return err
+				}
+				adopted.Spec.Enabled = mockenv.Ptr(enabled)
+				return env.Kube.Update(env.Ctx, adopted)
+			}); err != nil {
+				t.Fatal(err)
+			}
+			env.WaitReady(gvk, namespace, adopted.Name)
+			got, err := cloud.GetSecretVersion(env.Ctx, &pb.GetSecretVersionRequest{Name: versionRef})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.GetState() != want {
+				t.Errorf("version state = %v, want %v", got.GetState(), want)
+			}
+		}
+		setEnabled(false, pb.SecretVersion_DISABLED)
+		setEnabled(true, pb.SecretVersion_ENABLED)
+		if err := env.Kube.Delete(env.Ctx, adopted); err != nil {
+			t.Fatal(err)
+		}
+		env.WaitGone(adopted)
 	})
 
 	t.Run("a secret cannot move region", func(t *testing.T) {

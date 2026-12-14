@@ -227,6 +227,9 @@ func TestComputeRegionAutoscaler(t *testing.T) {
 
 	t.Run("create makes the autoscaler on the regional group", func(t *testing.T) {
 		u := env.WaitReady(gvk, "example", "web-rscaler")
+		if ref, _, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !strings.HasPrefix(ref, "projects/") || !strings.HasSuffix(ref, "/autoscalers/"+mockenv.Name("web-rscaler")) {
+			t.Errorf("status.externalRef = %q", ref)
+		}
 		got, err := get("web-rscaler")
 		if err != nil {
 			t.Fatalf("reading the autoscaler: %v", err)

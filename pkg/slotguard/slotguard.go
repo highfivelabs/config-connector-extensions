@@ -202,7 +202,23 @@ type adapter struct {
 	obj      *unstructured.Unstructured
 	takeover string
 	// holder is the other slot that holds the resource, if one does.
-	holder string
+	holder    string
+	found     bool
+	cloudSlot string
+}
+
+// CloudSlotDiff reports whether a (wrapped by Guard.Wrap) found a
+// cloud-labelled resource whose hfl-dev-slot ownership label differs from
+// this controller's slot. It is valid after Find returned true.
+func CloudSlotDiff(a directbase.Adapter) (cloudSlot, thisSlot string, differs bool) {
+	sa, ok := a.(*adapter)
+	if !ok || !sa.found || sa.m.src == None {
+		return "", "", false
+	}
+	if sa.cloudSlot == sa.m.g.Slot {
+		return sa.cloudSlot, sa.m.g.Slot, false
+	}
+	return sa.cloudSlot, sa.m.g.Slot, true
 }
 
 // Find reads the resource, and with it the slot that holds it.
@@ -215,8 +231,10 @@ func (a *adapter) Find(ctx context.Context) (bool, error) {
 	if !ok {
 		return false, fmt.Errorf("slot guard: %v has cloud labels but its adapter cannot read them (CloudLabels)", a.m.gvk)
 	}
-	if h := l.CloudLabels()[CloudLabel]; h != "" && h != a.m.g.Slot && h != a.takeover {
-		a.holder = h
+	a.found = true
+	a.cloudSlot = l.CloudLabels()[CloudLabel]
+	if a.cloudSlot != "" && a.cloudSlot != a.m.g.Slot && a.cloudSlot != a.takeover {
+		a.holder = a.cloudSlot
 	}
 	return true, nil
 }

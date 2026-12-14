@@ -191,3 +191,22 @@ func TestParse(t *testing.T) {
 		}
 	}
 }
+
+func TestSlotAdoptionDriftMessage(t *testing.T) {
+	calls := []string{"PATCH /v1/projects/p/locations/us-central1/reasoningEngines/1"}
+	got := slotAdoptionDriftMessage("AIPlatformReasoningEngine", "blue", "green", []string{"labels"}, calls)
+	for _, want := range []string{"hfl-dev-slot", `"blue"`, `"green"`, "differs from this slot", "no write was sent"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("message %q missing %q", got, want)
+		}
+	}
+	if strings.Contains(got, "waits for zero drift") {
+		t.Errorf("message %q used the generic adoption text", got)
+	}
+	unset := slotAdoptionDriftMessage("AIPlatformReasoningEngine", "", "green", []string{"description", "labels"}, calls)
+	for _, want := range []string{"hfl-dev-slot is unset", `"green"`, "fields: description"} {
+		if !strings.Contains(unset, want) {
+			t.Errorf("unset message %q missing %q", unset, want)
+		}
+	}
+}
