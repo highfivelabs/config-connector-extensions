@@ -28,6 +28,7 @@ package aiplatform_test
 // E2E_VERTEX_AI=true.
 
 import (
+	"errors"
 	"net/http"
 	"os"
 	"strings"
@@ -63,8 +64,8 @@ func TestAIPlatformReasoningEngine(t *testing.T) {
 
 	parent := "projects/" + mockenv.Project + "/locations/" + location
 	notFound := func(err error) bool {
-		e, ok := err.(*googleapi.Error)
-		return ok && e.Code == http.StatusNotFound
+		var e *googleapi.Error
+		return errors.As(err, &e) && e.Code == http.StatusNotFound
 	}
 	writes := func() []string {
 		var out []string
@@ -260,8 +261,8 @@ func TestAIPlatformReasoningEngineCrossSlotAdoption(t *testing.T) {
 	cloud := &discokind.API{HTTP: env.HTTP, BaseURL: "https://" + location + "-aiplatform.googleapis.com/v1/", PollInterval: time.Second}
 
 	notFound := func(err error) bool {
-		e, ok := err.(*googleapi.Error)
-		return ok && e.Code == http.StatusNotFound
+		var e *googleapi.Error
+		return errors.As(err, &e) && e.Code == http.StatusNotFound
 	}
 	var engine string
 	t.Cleanup(func() {
