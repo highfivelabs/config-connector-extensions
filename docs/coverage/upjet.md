@@ -22,9 +22,9 @@ Each of our kinds is set against each Terraform resource Upjet serves for the sa
 | Pairs counted (kind × Terraform resource) / related, not counted | 89 / 11 |
 | `hack/discokind` kinds joined by their `terraform:` / with a `terraform:` | 28 / 70 |
 | Upjet references on counted pairs | 136 |
-| … a reference here too (`*Ref`) | 64 |
-| … a plain string here | 21 |
-| … a plain string here, to a kind served here (a gap) | 21 |
+| … a reference here too (`*Ref`) | 65 |
+| … a plain string here | 20 |
+| … a plain string here, to a kind served here (a gap) | 20 |
 | … a field our spec does not have | 51 |
 | Secret fields (by name, or Upjet Sensitive or write-only) | 2 |
 | … a secret here (value/valueFrom, or `<field>From.secretKeyRef`) | 2 |
@@ -44,12 +44,12 @@ Score: 5 a plain secret field, 2 a reference to a kind served here taken as a pl
 | 2 | `PubSubSubscriptionFields` | 6 | 3 reference(s) to kinds served here taken as plain strings (`google_pubsub_subscription`) |
 | 3 | `ComputeFirewallPolicyRule` | 4 | 2 reference(s) to kinds served here taken as plain strings (`google_compute_firewall_policy_rule`) |
 | 4 | `ComputeNetworkFirewallPolicyRule` | 4 | 2 reference(s) to kinds served here taken as plain strings (`google_compute_network_firewall_policy_rule`) |
-| 5 | `IAMOauthClientCredential` | 4 | 2 reference(s) to kinds served here taken as plain strings (`google_iam_oauth_client_credential`) |
-| 6 | `LoggingLogBucketFields` | 4 | `google_logging_billing_account_bucket_config` untested by Upjet and no live PASS here; `google_logging_organization_bucket_config` untested by Upjet and no live PASS here; 1 reference(s) to kinds served here taken as plain strings (`google_logging_project_bucket_config`) |
-| 7 | `AssetFeed` | 3 | `google_cloud_asset_folder_feed` untested by Upjet and no live PASS here; `google_cloud_asset_organization_feed` untested by Upjet and no live PASS here; `google_cloud_asset_project_feed` untested by Upjet and no live PASS here |
-| 8 | `ApigeeNATAddress` | 2 | 1 reference(s) to kinds served here taken as plain strings (`google_apigee_nat_address`) |
-| 9 | `AppEngineApplicationURLDispatchRules` | 2 | 1 reference(s) to kinds served here taken as plain strings (`google_app_engine_application_url_dispatch_rules`) |
-| 10 | `ArtifactRegistryRepository` | 2 | 1 reference(s) to kinds served here taken as plain strings (`google_artifact_registry_repository`) |
+| 5 | `LoggingLogBucketFields` | 4 | `google_logging_billing_account_bucket_config` untested by Upjet and no live PASS here; `google_logging_organization_bucket_config` untested by Upjet and no live PASS here; 1 reference(s) to kinds served here taken as plain strings (`google_logging_project_bucket_config`) |
+| 6 | `AssetFeed` | 3 | `google_cloud_asset_folder_feed` untested by Upjet and no live PASS here; `google_cloud_asset_organization_feed` untested by Upjet and no live PASS here; `google_cloud_asset_project_feed` untested by Upjet and no live PASS here |
+| 7 | `ApigeeNATAddress` | 2 | 1 reference(s) to kinds served here taken as plain strings (`google_apigee_nat_address`) |
+| 8 | `AppEngineApplicationURLDispatchRules` | 2 | 1 reference(s) to kinds served here taken as plain strings (`google_app_engine_application_url_dispatch_rules`) |
+| 9 | `ArtifactRegistryRepository` | 2 | 1 reference(s) to kinds served here taken as plain strings (`google_artifact_registry_repository`) |
+| 10 | `CloudFunctions2Function` | 2 | 1 reference(s) to kinds served here taken as plain strings (`google_cloudfunctions2_function`) |
 
 ## Where we and Upjet disagree
 
@@ -83,7 +83,6 @@ Upjet resolves these fields from another managed resource; our spec takes a stri
 | `ComputeNetworkFirewallPolicyRule` | `google_compute_network_firewall_policy_rule` | `match.src_networks → google_compute_network (ComputeNetwork, ComputeNetworkFields)` |
 | `ComputeRegionAutoscaler` | `google_compute_region_autoscaler` | `target → google_compute_region_instance_group_manager (ComputeInstanceGroupManager)` |
 | `IAMOauthClientCredential` | `google_iam_oauth_client_credential` | `location → google_iam_oauth_client (IAMOauthClient)` |
-| `IAMOauthClientCredential` | `google_iam_oauth_client_credential` | `oauthclient → google_iam_oauth_client (IAMOauthClient)` |
 | `LoggingLogBucketFields` | `google_logging_project_bucket_config` | `cmek_settings.kms_key_name → google_kms_crypto_key (KMSCryptoKey, KMSCryptoKeyFields)` |
 | `PubSubSubscriptionFields` | `google_pubsub_subscription` | `bigquery_config.service_account_email → google_service_account (IAMServiceAccount)` |
 | `PubSubSubscriptionFields` | `google_pubsub_subscription` | `cloud_storage_config.service_account_email → google_service_account (IAMServiceAccount)` |
@@ -204,7 +203,7 @@ Fields Upjet's hand-written examples set (for the kind's own resource) that no f
 | `FirebaseRulesRuleset` | `google_firebaserules_ruleset` | terraform | true | no row | 0 (0 / 0 / 0) | none | 1 |
 | `GKEBackupBackupPlan` | `google_gke_backup_backup_plan` | terraform | true | no row | 2 (2 / 0 / 0) | none | 1 |
 | `IAMOauthClient` | `google_iam_oauth_client` | terraform | true | no row | 0 (0 / 0 / 0) | none | 1 |
-| `IAMOauthClientCredential` | `google_iam_oauth_client_credential` | terraform | true | no row | 2 (0 / 2 / 0) | none | 1 |
+| `IAMOauthClientCredential` | `google_iam_oauth_client_credential` | terraform | true | no row | 2 (1 / 1 / 0) | none | 1 |
 | `KMSCryptoKeyFields` | `google_kms_crypto_key` | resource | true | no row | 1 (0 / 0 / 1) | none | 1 |
 | `LoggingBillingAccountSink` | `google_logging_billing_account_sink` | name | false | pending | 0 (0 / 0 / 0) | none | 0 |
 | `LoggingBillingAccountSink` | `google_logging_folder_sink` (related) | resource | true | pending | 1 (0 / 0 / 1) | none | 1 |
