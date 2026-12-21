@@ -20,11 +20,13 @@ package v1alpha1
 import (
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	commonv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 var IAMOauthClientCredentialGVK = GroupVersion.WithKind("IAMOauthClientCredential")
 
+// +kubebuilder:validation:XValidation:rule="has(self.oauthClient) != has(self.oauthClientRef)",message="exactly one of oauthClient and oauthClientRef is required"
 type IAMOauthClientCredentialSpec struct {
 	// Immutable. The project the resource belongs to.
 	// +kubebuilder:validation:Required
@@ -37,9 +39,18 @@ type IAMOauthClientCredentialSpec struct {
 	Location string `json:"location"`
 
 	// Immutable. The oauthClient, part of the resource's name ({parent}/locations/{location}/oauthClients/{oauthClient}/credentials/{id}).
-	// +kubebuilder:validation:Required
+	// +optional
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="oauthClient is immutable"
-	OauthClient string `json:"oauthClient"`
+	OauthClient string `json:"oauthClient,omitempty"`
+
+	// Immutable. A reference to the IAMOauthClient whose ID is oauthClient, in
+	// its place: external (its full name), or the name (and namespace) of an
+	// IAMOauthClient object, this repository's kind of that name first, then
+	// Config Connector's. Its name must be the start of this resource's: the same
+	// project and location. Set oauthClient or this, not both.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="oauthClientRef is immutable"
+	OauthClientRef *commonv1alpha1.ResourceRef `json:"oauthClientRef,omitempty"`
 
 	// Immutable. The resource's ID, the last part of its name. When unset,
 	// metadata.name is used.

@@ -117,6 +117,9 @@ var discoKinds = []*discokind.Kind{
 		Output:              []string{"clientSecret"},
 		SecretOutputs:       []string{"clientSecret"},
 		DisableBeforeDelete: "disabled",
+		Refs: []discokind.Ref{
+			{Path: "oauthClient", NamePart: true, Target: "IAMOauthClient", Upjet: "google_iam_oauth_client"},
+		},
 	},
 	{
 		GVK:       iamv1alpha1.IAMWorkforcePoolProviderScimTokenGVK,
@@ -1071,7 +1074,7 @@ var discoKinds = []*discokind.Kind{
 		Updatable: true,
 		Output:    []string{"createTime", "updateTime"},
 		Refs: []discokind.Ref{
-			{Path: "rulesetName", Target: "FirebaseRulesRuleset"},
+			{Path: "rulesetName", Target: "FirebaseRulesRuleset", Upjet: "google_firebaserules_ruleset"},
 		},
 	},
 	{
