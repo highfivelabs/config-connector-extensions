@@ -17,7 +17,7 @@ Terraform's documentation, only the field paths are kept.
 
 | File | Provider | Release | Commit | Licence |
 | --- | --- | --- | --- | --- |
-| [`provider-upjet-gcp.json`](provider-upjet-gcp.json) | [crossplane-contrib/provider-upjet-gcp](https://github.com/crossplane-contrib/provider-upjet-gcp) | v3.1.0 | `9fc3f0375399` | Apache-2.0 |
+| [`provider-upjet-gcp.json`](provider-upjet-gcp.json) | [crossplane-contrib/provider-upjet-gcp](https://github.com/crossplane-contrib/provider-upjet-gcp) | v3.2.0 | `48341a3d5d1e` | Apache-2.0 |
 
 Each provider is its authors' work, licensed under the licence named
 above; the facts here are derived from its source at the commit named.

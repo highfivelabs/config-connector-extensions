@@ -82,6 +82,10 @@
   terraform: google_iam_oauth_client_credential
   secretOutputs: [clientSecret]
   disableBeforeDelete: disabled
+  refs:
+    oauthClient: {target: IAMOauthClient}
+  refWaivers:
+    location: "location is a location string (such as global), not a reference to an IAMOauthClient; Upjet infers it via an extractor on the client's location parameter"
   note: oauthClient is the OAuth client's ID. The client secret goes to a Secret (spec.secretOutput), never to status.
 
 - kind: IAMWorkforcePoolProviderScimToken
