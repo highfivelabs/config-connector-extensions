@@ -31,8 +31,8 @@
   ],
   "questions": [],
   "risks": [
-    "Permissions: the set of resources whose IAM policy a user with rights to create IAMMember or IAMBinding objects can change grows, within what the manager's Google service account already allows. Kubernetes RBAC on the IAM kinds is unchanged.",
     "Secrets: none read or written.",
-    "The new rows are checked for names and URLs against Google's Discovery documents and unit tests, not against the real API. A wrong path shows as the API's error on the object's Ready condition."
+    "The new rows are checked for names and URLs against Google's Discovery documents and unit tests, not against the real API. A wrong path shows as the API's error on the object's Ready condition.",
+    "Permissions: the manager ClusterRole gains read access (get, list, watch) to the Config Connector API groups these rows name, so it can resolve a reference by name."
   ]
 }
