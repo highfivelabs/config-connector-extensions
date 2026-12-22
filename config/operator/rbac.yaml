@@ -74,7 +74,7 @@ rules:
   resources: ["events"]
   verbs: ["create", "patch"]
 # Config Connector kinds IAMBinding and IAMMember name (data).
-- apiGroups: ["bigquerybiglake.cnrm.cloud.google.com", "bigquerydatapolicy.cnrm.cloud.google.com", "bigqueryreservation.cnrm.cloud.google.com", "bigtable.cnrm.cloud.google.com", "datafusion.cnrm.cloud.google.com", "dataproc.cnrm.cloud.google.com", "healthcare.cnrm.cloud.google.com", "metastore.cnrm.cloud.google.com", "spanner.cnrm.cloud.google.com"]
+- apiGroups: ["bigquerydatapolicy.cnrm.cloud.google.com", "bigqueryreservation.cnrm.cloud.google.com", "bigtable.cnrm.cloud.google.com", "datafusion.cnrm.cloud.google.com", "dataproc.cnrm.cloud.google.com", "healthcare.cnrm.cloud.google.com", "metastore.cnrm.cloud.google.com", "spanner.cnrm.cloud.google.com"]
   resources: ["*"]
   verbs: ["get", "list", "watch"]
 # Config Connector kinds the gap kinds reference.

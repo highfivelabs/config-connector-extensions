@@ -114,14 +114,16 @@ func dataTypes() []*ResourceType {
 		pathType("HealthcareConsentStore", "healthcare.googleapis.com", "v1", false, false,
 			"projects/{project}/locations/{location}/datasets/{}/consentStores/{id}",
 			nil),
+		// The BigLakeCatalog and BigLakeTable objects manage resources under a
+		// location's catalog, not these, so these take external names only.
 		pathType("BigLakeCatalog", "biglake.googleapis.com", "v1", false, false,
 			"projects/{project}/catalogs/{id}",
-			[]schema.GroupVersionKind{gvk("biglake.gcp.hfl.dev", "v1beta1", "BigLakeCatalog"), cnrm("bigquerybiglake", "v1alpha1", "BigLakeCatalog")}),
+			nil),
 		pathType("BigLakeNamespace", "biglake.googleapis.com", "v1", false, false,
 			"projects/{project}/catalogs/{}/namespaces/{id}",
 			nil),
 		pathType("BigLakeTable", "biglake.googleapis.com", "v1", false, false,
 			"projects/{project}/catalogs/{}/namespaces/{}/tables/{id}",
-			[]schema.GroupVersionKind{cnrm("bigquerybiglake", "v1beta1", "BigLakeTable"), gvk("biglake.gcp.hfl.dev", "v1beta1", "BigLakeTable")}),
+			nil),
 	}
 }
