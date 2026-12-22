@@ -1,0 +1,17 @@
+{
+  "summary": "A location from a user's object is now checked to be a location's name before it becomes part of an API host, in the Secret Manager, reasoning engine, Chronicle and IAM code. IAM resource names may not hold query or fragment characters.",
+  "primer": {
+    "question": "Where may the manager send its Google credentials? Principle: only to Google's API hosts; nothing a user writes chooses the host.",
+    "use_cases": [
+      {"name": "A team uses regional secrets", "teams": ["A platform team"], "resources": ["a regional Secret Manager secret and an IAM grant on it"], "decided": ["Real location names work as before; anything else is refused with an error on the object."], "open_rows": []}
+    ]
+  },
+  "decisions": [
+    {"title": "Check at each place a host is built", "rationale": "Hosts are built in a handful of places; one shared check covers them without a new concept.", "example": "A location containing a dot or a question mark leaves the object with an error and no request is sent.", "eli5": "The controller now refuses made-up place names that could point it at someone else's server."}
+  ],
+  "questions": [],
+  "risks": [
+    "Security: closes a way for someone who can create these objects to receive the manager's access token. Installs on earlier releases stay exposed until they upgrade.",
+    "An object whose location was not a real location's name now fails with an error."
+  ]
+}
