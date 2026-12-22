@@ -122,7 +122,7 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 		// The input-only fields, or a Secret one comes from, changed since
 		// they were last sent: send them again, since a read cannot
 		// compare them.
-		resend = m.kind.WriteOnlySet(body)
+		resend = m.kind.Resend(body)
 	}
 	a := &adapter{kind: m.kind, api: api, name: name, pending: pending, acquired: acquired, desired: body, inputVersion: inputVersion, query: m.kind.QueryOf(spec), recorded: ext != "", deleting: deleting, resend: resend}
 	if len(m.kind.SecretOutputs) > 0 && !deleting {
