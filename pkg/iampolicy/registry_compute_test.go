@@ -57,7 +57,9 @@ func TestComputeScopeFromObject(t *testing.T) {
 		{"ComputeDisk", "us-east1", "projects/p/regions/us-east1/disks/d"},
 		{"ComputeInstance", "northamerica-northeast1-a", "projects/p/zones/northamerica-northeast1-a/instances/d"},
 		{"ComputeInstanceTemplate", "", "projects/p/global/instanceTemplates/d"},
-		{"ComputeInstanceTemplate", "us-east1", "projects/p/regions/us-east1/instanceTemplates/d"},
+		{"ComputeInstanceTemplate", "us-east1", "projects/p/global/instanceTemplates/d"},
+		{"ComputeSnapshot", "us-east1-b", "projects/p/global/snapshots/d"},
+		{"ComputeInstance", "us-central1-ai1a", "projects/p/zones/us-central1-ai1a/instances/d"},
 		{"ComputeImage", "us-east1", "projects/p/global/images/d"},
 		{"ComputeInstance", "", ""},
 		{"ComputeInstance", "us-east1", ""},
@@ -68,5 +70,17 @@ func TestComputeScopeFromObject(t *testing.T) {
 		if got != c.want || (err == nil) != (c.want != "") {
 			t.Errorf("%s in %q = %q, %v; want %q", c.kind, c.location, got, err, c.want)
 		}
+	}
+}
+
+func TestComputeFirewallPolicyFromObject(t *testing.T) {
+	rt, _ := Lookup("ComputeFirewallPolicy")
+	link := "https://www.googleapis.com/compute/v1/locations/global/firewallPolicies/123"
+	got, err := rt.FromObject(ObjectParts{ID: "baseline", Status: map[string]interface{}{"selfLink": link}})
+	if want := "locations/global/firewallPolicies/123"; err != nil || got != want {
+		t.Errorf("from selfLink: %q, %v; want %q", got, err, want)
+	}
+	if got, err := rt.FromObject(ObjectParts{ID: "baseline"}); err == nil {
+		t.Errorf("an object with no ID yet gave %q", got)
 	}
 }

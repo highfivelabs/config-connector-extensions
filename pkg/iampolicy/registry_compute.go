@@ -23,6 +23,7 @@ package iampolicy
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 
 	"k8s.io/apimachinery/pkg/runtime/schema"
@@ -79,10 +80,27 @@ func computeType(kind, collection string, scope computeScope, inPolicyMember boo
 	return t
 }
 
-// isZone tells a zone (us-central1-a) from a region (us-central1).
-func isZone(location string) bool {
-	i := strings.LastIndex(location, "-")
-	return i > 0 && len(location)-i == 2
+// isZone tells a zone (us-central1-a, us-central1-ai1a) from a region
+// (us-central1).
+func isZone(location string) bool { return zoneName.MatchString(location) }
+
+var (
+	zoneName           = regexp.MustCompile(`^[a-z]+-[a-z]+[0-9]+-[a-z0-9]+$`)
+	firewallPolicyLink = regexp.MustCompile(`locations/global/firewallPolicies/[0-9]+$`)
+	numericID          = regexp.MustCompile(`^[0-9]+$`)
+)
+
+// snapshotType takes a regional snapshot by external name only: an
+// object is a global one, and its spec.zone is the source disk's.
+func snapshotType(gvks ...schema.GroupVersionKind) *ResourceType {
+	t := computeType("ComputeSnapshot", "snapshots", computeGlobal|computeRegional, true, gvks...)
+	t.FromObject = func(o ObjectParts) (string, error) {
+		if o.Project == "" {
+			return "", fmt.Errorf("the object does not say where the ComputeSnapshot is; use resourceRef.external")
+		}
+		return "projects/" + o.Project + "/global/snapshots/" + o.ID, nil
+	}
+	return t
 }
 
 func computeTypes() []*ResourceType {
@@ -95,7 +113,7 @@ func computeTypes() []*ResourceType {
 		computeType("ComputeDisk", "disks", computeZonal|computeRegional, true, kcc("ComputeDisk")),
 		computeType("ComputeImage", "images", computeGlobal, true, kcc("ComputeImage")),
 		computeType("ComputeInstance", "instances", computeZonal, true, kcc("ComputeInstance")),
-		computeType("ComputeInstanceTemplate", "instanceTemplates", computeGlobal|computeRegional, false, kcc("ComputeInstanceTemplate")),
+		computeType("ComputeInstanceTemplate", "instanceTemplates", computeGlobal, false, kcc("ComputeInstanceTemplate")),
 		computeType("ComputeInstantSnapshot", "instantSnapshots", computeZonal|computeRegional, false, alpha("ComputeInstantSnapshot")),
 		computeType("ComputeInterconnectAttachmentGroup", "interconnectAttachmentGroups", computeGlobal, false,
 			ours("v1alpha1", "ComputeInterconnectAttachmentGroup"), alpha("ComputeInterconnectAttachmentGroup")),
@@ -109,19 +127,29 @@ func computeTypes() []*ResourceType {
 		computeType("ComputeNodeTemplate", "nodeTemplates", computeRegional, false, kcc("ComputeNodeTemplate")),
 		computeType("ComputeReservation", "reservations", computeZonal, false, kcc("ComputeReservation")),
 		computeType("ComputeResourcePolicy", "resourcePolicies", computeRegional, false, kcc("ComputeResourcePolicy")),
-		computeType("ComputeServiceAttachment", "serviceAttachments", computeRegional, false, kcc("ComputeServiceAttachment")),
-		computeType("ComputeSnapshot", "snapshots", computeGlobal|computeRegional, true, kcc("ComputeSnapshot")),
+		computeType("ComputeServiceAttachment", "serviceAttachments", computeRegional, false,
+			kcc("ComputeServiceAttachment"), ours("v1alpha1", "ComputeServiceAttachment")),
+		snapshotType(kcc("ComputeSnapshot")),
 		computeType("ComputeSSLPolicy", "sslPolicies", computeGlobal|computeRegional, false, kcc("ComputeSSLPolicy")),
 		computeType("ComputeStoragePool", "storagePools", computeZonal, false, alpha("ComputeStoragePool")),
-		computeType("ComputeSubnetwork", "subnetworks", computeRegional, true, kcc("ComputeSubnetwork")),
+		computeType("ComputeSubnetwork", "subnetworks", computeRegional, true,
+			kcc("ComputeSubnetwork"), ours("v1alpha1", "ComputeSubnetwork")),
 		// A hierarchical firewall policy is an organization's or folder's.
 		{
 			Kind: "ComputeFirewallPolicy", NotInIAMPolicyMember: true,
 			GVKs:     []schema.GroupVersionKind{kcc("ComputeFirewallPolicy")},
 			Protocol: Compute, Host: "compute.googleapis.com", Version: "v1",
 			Name: re(`locations/global/firewallPolicies/[^/]+`),
+			// Google assigns the ID, so an object's name is never it.
 			FromObject: func(o ObjectParts) (string, error) {
-				return "locations/global/firewallPolicies/" + o.ID, nil
+				selfLink, _ := o.Status["selfLink"].(string)
+				if m := firewallPolicyLink.FindString(selfLink); m != "" {
+					return m, nil
+				}
+				if numericID.MatchString(o.ID) {
+					return "locations/global/firewallPolicies/" + o.ID, nil
+				}
+				return "", fmt.Errorf("the ComputeFirewallPolicy has no status.selfLink yet")
 			},
 		},
 	}
