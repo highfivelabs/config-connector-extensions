@@ -20,6 +20,7 @@ package v1beta1
 import (
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	commonv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
@@ -64,6 +65,7 @@ type NotebookInstanceV2Spec struct {
 	// Optional. Compute Engine setup for the notebook. Uses notebook-defined
 	// fields.
 	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="gceSetup is immutable"
 	GceSetup *NotebookInstanceV2GceSetup `json:"gceSetup,omitempty"`
 
 	// Optional. The owner of this instance after creation. Format:
@@ -194,6 +196,8 @@ type NotebookInstanceV2AccessConfig struct {
 	ExternalIP *string `json:"externalIp,omitempty"`
 }
 
+// +kubebuilder:validation:XValidation:rule="!(has(self.network) && has(self.networkRef))",message="set network or networkRef, not both"
+// +kubebuilder:validation:XValidation:rule="!(has(self.subnet) && has(self.subnetRef))",message="set subnet or subnetRef, not both"
 type NotebookInstanceV2NetworkInterface struct {
 	// Optional. An array of configurations for this interface. Currently, only
 	// one access config, ONE_TO_ONE_NAT, is supported. If no accessConfigs
@@ -214,6 +218,13 @@ type NotebookInstanceV2NetworkInterface struct {
 	// +optional
 	Network *string `json:"network,omitempty"`
 
+	// A reference to the ComputeNetwork that fills network, in its place:
+	// external (the value network takes), or the name (and namespace) of a
+	// ComputeNetwork object, this repository's kind of that name first, then
+	// Config Connector's. Set network or this, not both.
+	// +optional
+	NetworkRef *commonv1alpha1.ResourceRef `json:"networkRef,omitempty"`
+
 	// Optional. The type of vNIC to be used on this interface. This may be gVNIC
 	// or VirtioNet.
 	//
@@ -225,6 +236,13 @@ type NotebookInstanceV2NetworkInterface struct {
 	// `projects/{project_id}/regions/{region}/subnetworks/{subnetwork_id}`
 	// +optional
 	Subnet *string `json:"subnet,omitempty"`
+
+	// A reference to the ComputeSubnetwork that fills subnet, in its place:
+	// external (the value subnet takes), or the name (and namespace) of a
+	// ComputeSubnetwork object, this repository's kind of that name first, then
+	// Config Connector's. Set subnet or this, not both.
+	// +optional
+	SubnetRef *commonv1alpha1.ResourceRef `json:"subnetRef,omitempty"`
 }
 
 type NotebookInstanceV2ReservationAffinity struct {
@@ -364,11 +382,6 @@ type NotebookInstanceV2GceSetup struct {
 	// features](https://cloud.google.com/compute/docs/instances/modifying-shielded-vm).
 	// +optional
 	ShieldedInstanceConfig *NotebookInstanceV2ShieldedInstanceConfig `json:"shieldedInstanceConfig,omitempty"`
-
-	// Optional. The Compute Engine network tags to add to runtime (see [Add
-	// network tags](https://cloud.google.com/vpc/docs/add-remove-network-tags)).
-	// +optional
-	Tags []string `json:"tags,omitempty"`
 
 	// Optional. Use a Compute Engine VM image to start the notebook instance.
 	// +optional

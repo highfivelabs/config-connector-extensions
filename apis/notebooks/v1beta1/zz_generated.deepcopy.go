@@ -22,7 +22,8 @@ package v1beta1
 
 import (
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	k8sv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	"github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 )
 
@@ -331,11 +332,6 @@ func (in *NotebookInstanceV2GceSetup) DeepCopyInto(out *NotebookInstanceV2GceSet
 		*out = new(NotebookInstanceV2ShieldedInstanceConfig)
 		(*in).DeepCopyInto(*out)
 	}
-	if in.Tags != nil {
-		in, out := &in.Tags, &out.Tags
-		*out = make([]string, len(*in))
-		copy(*out, *in)
-	}
 	if in.VmImage != nil {
 		in, out := &in.VmImage, &out.VmImage
 		*out = new(NotebookInstanceV2VmImage)
@@ -405,6 +401,11 @@ func (in *NotebookInstanceV2NetworkInterface) DeepCopyInto(out *NotebookInstance
 		*out = new(string)
 		**out = **in
 	}
+	if in.NetworkRef != nil {
+		in, out := &in.NetworkRef, &out.NetworkRef
+		*out = new(v1alpha1.ResourceRef)
+		**out = **in
+	}
 	if in.NicType != nil {
 		in, out := &in.NicType, &out.NicType
 		*out = new(string)
@@ -413,6 +414,11 @@ func (in *NotebookInstanceV2NetworkInterface) DeepCopyInto(out *NotebookInstance
 	if in.Subnet != nil {
 		in, out := &in.Subnet, &out.Subnet
 		*out = new(string)
+		**out = **in
+	}
+	if in.SubnetRef != nil {
+		in, out := &in.SubnetRef, &out.SubnetRef
+		*out = new(v1alpha1.ResourceRef)
 		**out = **in
 	}
 }
@@ -713,7 +719,7 @@ func (in *NotebookInstanceV2Status) DeepCopyInto(out *NotebookInstanceV2Status) 
 	*out = *in
 	if in.Conditions != nil {
 		in, out := &in.Conditions, &out.Conditions
-		*out = make([]v1alpha1.Condition, len(*in))
+		*out = make([]k8sv1alpha1.Condition, len(*in))
 		copy(*out, *in)
 	}
 	if in.ObservedGeneration != nil {

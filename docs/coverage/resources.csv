@@ -1017,7 +1017,7 @@ networkservices.googleapis.com,networkservices.googleapis.com/WasmPlugin,12,Netw
 networkservices.googleapis.com,networkservices.googleapis.com/WasmPluginVersion,6,,0,,0,6,false,api=v1:projects.locations.wasmPlugins.versions,6,0,0,6
 notebooks.googleapis.com,notebooks.googleapis.com/Environment,8,NotebooksEnvironment,8,,0,0,false,api=v1:projects.locations.environments; official-spec-fields-unmatched=3/11,8,8,0,0
 notebooks.googleapis.com,notebooks.googleapis.com/Execution,19,NotebooksExecution,19,,0,0,false,api=v1:projects.locations.executions; official-spec-fields-unmatched=3/22,19,19,0,0
-notebooks.googleapis.com,notebooks.googleapis.com/Instance,43,NotebookInstance;NotebookInstanceV2,34,NotebookInstanceV2,9,0,false,api=v2:projects.locations.instances; ours-spec-fields-unmatched=3/46,43,34,9,0
+notebooks.googleapis.com,notebooks.googleapis.com/Instance,43,NotebookInstance;NotebookInstanceV2,34,NotebookInstanceV2,9,0,false,api=v2:projects.locations.instances; ours-spec-fields-unmatched=5/47,43,34,9,0
 notebooks.googleapis.com,notebooks.googleapis.com/Runtime,42,NotebooksRuntime,40,,0,2,false,api=v1:projects.locations.runtimes; official-spec-fields-unmatched=3/43,42,40,0,2
 notebooks.googleapis.com,notebooks.googleapis.com/Schedule,21,NotebooksSchedule,21,,0,0,false,api=v1:projects.locations.schedules; official-spec-fields-unmatched=3/24,4,4,0,0
 observability.googleapis.com,observability.googleapis.com/Bucket,4,,0,,0,4,false,api=v1:projects.locations.buckets,4,0,0,4

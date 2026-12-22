@@ -263,6 +263,43 @@ spec:
                           description: 'Optional. The name of the VPC that this VM
                             instance is in. Format: `projects/{project_id}/global/networks/{network_id}`'
                           type: string
+                        networkRef:
+                          description: 'A reference to the ComputeNetwork that fills
+                            network, in its place: external (the value network takes),
+                            or the name (and namespace) of a ComputeNetwork object,
+                            this repository''s kind of that name first, then Config
+                            Connector''s. Set network or this, not both.'
+                          oneOf:
+                          - not:
+                              required:
+                              - external
+                            required:
+                            - name
+                          - not:
+                              anyOf:
+                              - required:
+                                - name
+                              - required:
+                                - namespace
+                            required:
+                            - external
+                          properties:
+                            external:
+                              description: 'The value itself, as the string field
+                                beside the reference takes it: the resource''s name,
+                                or for a service account its email.'
+                              type: string
+                            name:
+                              description: 'The name of an object of the referenced
+                                kind: this repository''s kind of that name first,
+                                then Config Connector''s. The controller takes the
+                                value from the object''s status.'
+                              type: string
+                            namespace:
+                              description: The object's namespace; the referencing
+                                object's when unset.
+                              type: string
+                          type: object
                         nicType:
                           description: |-
                             Optional. The type of vNIC to be used on this interface. This may be gVNIC
@@ -274,7 +311,49 @@ spec:
                           description: 'Optional. The name of the subnet that this
                             VM instance is in. Format: `projects/{project_id}/regions/{region}/subnetworks/{subnetwork_id}`'
                           type: string
+                        subnetRef:
+                          description: 'A reference to the ComputeSubnetwork that
+                            fills subnet, in its place: external (the value subnet
+                            takes), or the name (and namespace) of a ComputeSubnetwork
+                            object, this repository''s kind of that name first, then
+                            Config Connector''s. Set subnet or this, not both.'
+                          oneOf:
+                          - not:
+                              required:
+                              - external
+                            required:
+                            - name
+                          - not:
+                              anyOf:
+                              - required:
+                                - name
+                              - required:
+                                - namespace
+                            required:
+                            - external
+                          properties:
+                            external:
+                              description: 'The value itself, as the string field
+                                beside the reference takes it: the resource''s name,
+                                or for a service account its email.'
+                              type: string
+                            name:
+                              description: 'The name of an object of the referenced
+                                kind: this repository''s kind of that name first,
+                                then Config Connector''s. The controller takes the
+                                value from the object''s status.'
+                              type: string
+                            namespace:
+                              description: The object's namespace; the referencing
+                                object's when unset.
+                              type: string
+                          type: object
                       type: object
+                      x-kubernetes-validations:
+                      - message: set network or networkRef, not both
+                        rule: '!(has(self.network) && has(self.networkRef))'
+                      - message: set subnet or subnetRef, not both
+                        rule: '!(has(self.subnet) && has(self.subnetRef))'
                     type: array
                   reservationAffinity:
                     description: Optional. Specifies the reservations that this instance
@@ -340,12 +419,6 @@ spec:
                           the vTPM enabled.
                         type: boolean
                     type: object
-                  tags:
-                    description: Optional. The Compute Engine network tags to add
-                      to runtime (see [Add network tags](https://cloud.google.com/vpc/docs/add-remove-network-tags)).
-                    items:
-                      type: string
-                    type: array
                   vmImage:
                     description: Optional. Use a Compute Engine VM image to start
                       the notebook instance.
@@ -365,6 +438,9 @@ spec:
                     - project
                     type: object
                 type: object
+                x-kubernetes-validations:
+                - message: gceSetup is immutable
+                  rule: self == oldSelf
               instanceOwners:
                 description: 'Optional. The owner of this instance after creation.
                   Format: `alias@example.com` Currently supports one owner only. If

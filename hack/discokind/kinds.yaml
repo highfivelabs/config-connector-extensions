@@ -1199,4 +1199,11 @@
   parents: [project]
   terraform: google_workbench_instance
   sweepLocation: us-central1-a
+  # The API patches gceSetup only by narrower paths, some with the VM
+  # stopped, which the generator does not do yet.
+  immutable: [gceSetup]
+  skip: {gceSetup.tags: "Workbench adds its own network tags, which would read as a difference"}
+  refs:
+    "gceSetup.networkInterfaces[].network": {target: ComputeNetwork}
+    "gceSetup.networkInterfaces[].subnet": {target: ComputeSubnetwork}
   note: "A Vertex AI Workbench instance; location is a zone. Config Connector's kind is alpha only (decision 26)."
