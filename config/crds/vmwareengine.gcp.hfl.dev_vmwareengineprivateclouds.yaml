@@ -135,11 +135,15 @@ spec:
                 - message: location is immutable
                   rule: self == oldSelf
               managementCluster:
-                description: 'Required. Input only. The management cluster for this
-                  private cloud. This field is required during creation of the private
-                  cloud to provide details for the default cluster. The following
-                  fields can''t be changed after private cloud creation: `ManagementCluster.clusterId`,
-                  `ManagementCluster.nodeTypeId`.'
+                description: |-
+                  Required. Input only. The management cluster for this private cloud. This
+                  field is required during creation of the private cloud to provide details
+                  for the default cluster. The following fields can't be changed after
+                  private cloud creation: `ManagementCluster.clusterId`,
+                  `ManagementCluster.nodeTypeId`.
+
+                  The API never returns it: it is sent when the spec changes, and a
+                  change made in the cloud is not seen.
                 properties:
                   clusterId:
                     description: 'Required. The user-provided identifier of the new
@@ -208,6 +212,9 @@ spec:
                 - clusterId
                 - nodeTypeConfigs
                 type: object
+                x-kubernetes-validations:
+                - message: managementCluster is immutable
+                  rule: self == oldSelf
               networkConfig:
                 description: Required. Network configuration of the private cloud.
                 properties:
@@ -350,6 +357,12 @@ spec:
                 type: array
               externalRef:
                 description: The resource's name, {parent}/locations/{location}/privateClouds/{id}.
+                type: string
+              inputVersion:
+                description: 'A digest of the input-only fields last sent (managementCluster):
+                  their values, and each Secret''s name, key and resourceVersion,
+                  never its value. The API never returns these fields, so they are
+                  sent again when it changes.'
                 type: string
               observedGeneration:
                 description: ObservedGeneration is the generation of the resource

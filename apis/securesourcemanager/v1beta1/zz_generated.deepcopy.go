@@ -165,11 +165,6 @@ func (in *SecureSourceManagerBranchRuleSpec) DeepCopyInto(out *SecureSourceManag
 		*out = new(bool)
 		**out = **in
 	}
-	if in.Etag != nil {
-		in, out := &in.Etag, &out.Etag
-		*out = new(string)
-		**out = **in
-	}
 	if in.IncludePattern != nil {
 		in, out := &in.IncludePattern, &out.IncludePattern
 		*out = new(string)

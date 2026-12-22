@@ -1081,8 +1081,11 @@
   parents: [project]
   terraform: google_workflows_workflow
   note: "A Workflows workflow and its source. Config Connector's kind is alpha only (decision 26)."
+  sweepLocation: us-central1
+  immutable: [tags]
+  inputOnly: [tags]
   refs:
-    serviceAccount: {target: IAMServiceAccount}
+    serviceAccount: {target: IAMServiceAccount, format: serviceAccountName}
     cryptoKeyName: {target: KMSCryptoKey}
 
 - kind: SecureSourceManagerBranchRule
@@ -1092,6 +1095,7 @@
   resource: projects.locations.repositories.branchRules
   parents: [project]
   terraform: google_secure_source_manager_branch_rule
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
   note: "What a Secure Source Manager repository requires of a change to the matching branches. Config Connector's kind is alpha only (decision 26)."
 
 - kind: VMwareEngineNetwork
@@ -1101,6 +1105,7 @@
   resource: projects.locations.vmwareEngineNetworks
   parents: [project]
   terraform: google_vmwareengine_network
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
   note: "A VMware Engine network. Config Connector's kind is alpha only (decision 26)."
   sweepLocation: global
 
@@ -1111,6 +1116,7 @@
   resource: projects.locations.networkPolicies
   parents: [project]
   terraform: google_vmwareengine_network_policy
+  sweepLocation: us-central1
   note: "Internet and public IP access for the private clouds of a network, per region. Config Connector's kind is alpha only (decision 26)."
   refs:
     vmwareEngineNetwork: {target: VMwareEngineNetwork}
@@ -1135,6 +1141,9 @@
   resource: projects.locations.privateClouds
   parents: [project]
   terraform: google_vmwareengine_private_cloud
+  sweepLocation: us-central1-a
+  immutable: [managementCluster]
+  inputOnly: [managementCluster]
   note: "A VMware private cloud; location is a zone. A deleted one is kept for some hours and can be restored. Config Connector's kind is alpha only (decision 26)."
   softDelete: {field: state, value: DELETED}
   refs:
@@ -1148,6 +1157,7 @@
   resource: projects.locations.privateClouds.clusters
   parents: [project]
   terraform: google_vmwareengine_cluster
+  skip: {autoscalingSettings: "the autoscaler changes the node count, which this controller would set back"}
   note: "A workload cluster of a private cloud; privateCloud is its ID. Config Connector's kind is alpha only (decision 26)."
 
 - kind: TasksQueue

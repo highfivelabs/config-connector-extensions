@@ -46,13 +46,6 @@ type VMwareEngineNetworkSpec struct {
 	// +optional
 	Description *string `json:"description,omitempty"`
 
-	// Checksum that may be sent on update and delete requests to ensure that the
-	// user-provided value is up to date before the server processes a request.
-	// The server computes checksums based on the value of other fields in the
-	// request.
-	// +optional
-	Etag *string `json:"etag,omitempty"`
-
 	// Required. VMware Engine network type.
 	//
 	// One of TYPE_UNSPECIFIED, LEGACY, STANDARD.

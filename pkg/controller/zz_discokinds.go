@@ -1118,9 +1118,10 @@ var discoKinds = []*discokind.Kind{
 		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
 		Updatable: true,
 		Output:    []string{"allKmsKeys", "allKmsKeysVersions", "createTime", "cryptoKeyVersion", "revisionCreateTime", "revisionId", "state", "stateError", "updateTime"},
+		InputOnly: []string{"tags"},
 		Refs: []discokind.Ref{
 			{Path: "cryptoKeyName", Target: "KMSCryptoKey"},
-			{Path: "serviceAccount", Target: "IAMServiceAccount"},
+			{Path: "serviceAccount", Target: "IAMServiceAccount", Format: "serviceAccountName"},
 		},
 	},
 	{
@@ -1185,6 +1186,7 @@ var discoKinds = []*discokind.Kind{
 		Updatable:  true,
 		Output:     []string{"createTime", "deleteTime", "expireTime", "hcx", "name", "nsx", "state", "uid", "updateTime", "vcenter"},
 		SoftDelete: &discokind.FieldValue{Field: "state", Value: "DELETED"},
+		InputOnly:  []string{"managementCluster"},
 		Refs: []discokind.Ref{
 			{Path: "encryptionConfig.cryptoKeyName", Target: "KMSCryptoKey"},
 			{Path: "networkConfig.vmwareEngineNetwork", Target: "VMwareEngineNetwork"},

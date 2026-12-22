@@ -65,6 +65,6 @@ SecurityCenterNotificationConfig	https://securitycenter.googleapis.com/v1/	proje
 TasksQueue	https://cloudtasks.googleapis.com/v2/	projects/{project}/locations/global/queues	queues	-
 VMwareEngineNetwork	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/global/vmwareEngineNetworks	vmwareEngineNetworks	-
 VMwareEngineNetworkPeering	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/global/networkPeerings	networkPeerings	-
-VMwareEngineNetworkPolicy	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/global/networkPolicies	networkPolicies	-
-VMwareEnginePrivateCloud	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/global/privateClouds	privateClouds	state=DELETED
-WorkflowsWorkflow	https://workflows.googleapis.com/v1/	projects/{project}/locations/global/workflows	workflows	-
+VMwareEngineNetworkPolicy	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/us-central1/networkPolicies	networkPolicies	-
+VMwareEnginePrivateCloud	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/us-central1-a/privateClouds	privateClouds	state=DELETED
+WorkflowsWorkflow	https://workflows.googleapis.com/v1/	projects/{project}/locations/us-central1/workflows	workflows	-

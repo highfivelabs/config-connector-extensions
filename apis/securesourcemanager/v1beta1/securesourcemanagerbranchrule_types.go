@@ -62,12 +62,6 @@ type SecureSourceManagerBranchRuleSpec struct {
 	// +optional
 	Disabled *bool `json:"disabled,omitempty"`
 
-	// Optional. This checksum is computed by the server based on the value of
-	// other fields, and may be sent on update and delete requests to ensure the
-	// client has an up-to-date value before proceeding.
-	// +optional
-	Etag *string `json:"etag,omitempty"`
-
 	// Optional. The pattern of the branch that can match to this BranchRule.
 	// Specified as regex. .* for all branches. Examples: main, (main|release.*).
 	// Current MVP phase only support `.*` for wildcard.
