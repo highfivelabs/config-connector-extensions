@@ -1,0 +1,37 @@
+{
+  "summary": "Eight new kinds at v1beta1, generated from Google's Discovery documents: five VMware Engine kinds (network, network policy, network peering, private cloud, cluster) plus TasksQueue, ManagedKafkaConnectCluster and ManagedKafkaConnector. Config Connector serves them only as v1alpha1, which the catalog charts refuse. The operator's ClusterRoles gain the vmwareengine.gcp.hfl.dev, cloudtasks.gcp.hfl.dev and managedkafka.gcp.hfl.dev API groups.",
+  "primer": {
+    "question": "How do resources Config Connector serves only as alpha become stable Kubernetes objects? Principles: (1) A kind Config Connector has only as alpha is served here at v1beta1 (design decision 26). (2) Standard API collections are generated, not written by hand. (3) The kind retires when upstream releases a stable one.",
+    "use_cases": [
+      {
+        "name": "A team runs a VMware private cloud from the same repository",
+        "teams": ["An infrastructure team"],
+        "resources": ["a VMware Engine network, peering, policy, private cloud and cluster"],
+        "decided": ["A private cloud names its network by reference; a deleted private cloud can be restored for some hours."],
+        "open_rows": []
+      },
+      {
+        "name": "A team declares its queues and Kafka connectors",
+        "teams": ["A platform team"],
+        "resources": ["a Cloud Tasks queue", "a Kafka Connect cluster and connector"],
+        "decided": ["Each is one object with the API's fields."],
+        "open_rows": []
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "title": "Generate all eight kinds with discokind",
+      "rationale": "Each is a create, get, patch, delete collection, which the generator already covers, so no controller is written by hand.",
+      "example": "A VMwareEnginePrivateCloud whose network names a VMwareEngineNetwork is created once the network is ready; editing a TasksQueue's maxAttempts patches the queue, and deleting the object deletes the queue while its name stays held for some days.",
+      "eli5": "You can now describe VMware Engine resources, Cloud Tasks queues and Managed Kafka Connect clusters and connectors in Kubernetes, and they are made in Google Cloud."
+    }
+  ],
+  "questions": [],
+  "risks": [
+    "Permissions: the manager and operator ClusterRoles gain the vmwareengine.gcp.hfl.dev, cloudtasks.gcp.hfl.dev and managedkafka.gcp.hfl.dev groups. The manager's Google service account needs the matching roles before these objects work.",
+    "Money: a VMwareEnginePrivateCloud or VMwareEngineCluster buys dedicated hardware costing thousands of dollars a day, and a ManagedKafkaConnectCluster is billed while it exists. Kubernetes RBAC on those objects is the only gate here.",
+    "Secrets: a Connect cluster's secretPaths name Secret Manager secrets the service mounts; no secret value is read or stored by the controller. A connector's configs are plain text in the object.",
+    "Tested against the fake cloud only."
+  ]
+}

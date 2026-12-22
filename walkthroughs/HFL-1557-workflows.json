@@ -1,21 +1,30 @@
 {
-  "summary": "Seven new kinds at v1beta1, generated from Google's Discovery documents: WorkflowsWorkflow, SecureSourceManagerBranchRule and five VMware Engine kinds. Config Connector serves them only as v1alpha1, which the catalog charts refuse. The operator's ClusterRoles gain three API groups.",
+  "summary": "Two new kinds, WorkflowsWorkflow and SecureSourceManagerBranchRule, at v1beta1, generated from Google's Discovery documents. Config Connector serves both only as v1alpha1, which the catalog charts refuse. The operator's ClusterRoles gain the two new API groups.",
   "primer": {
-    "question": "How do resources Config Connector serves only as alpha become stable Kubernetes objects? Principles: (1) A kind Config Connector has only as alpha is served here at v1beta1 (design decision 26). (2) Standard API collections are generated, not written by hand. (3) The kind retires when upstream releases a stable one.",
+    "question": "How do the workflows and Secure Source Manager branch rules a platform needs become stable Kubernetes objects? Principles: (1) A kind Config Connector has only as alpha is served here at v1beta1 (design decision 26). (2) Standard API collections are generated, not written by hand. (3) The kind retires when upstream releases a stable one.",
     "use_cases": [
-      {"name": "A team deploys a workflow with its platform's other objects", "teams": ["A platform team"], "resources": ["a Workflows workflow", "a protected branch in Secure Source Manager"], "decided": ["Both are one object each, with the API's fields."], "open_rows": []},
-      {"name": "A team runs a VMware private cloud from the same repository", "teams": ["An infrastructure team"], "resources": ["a VMware Engine network, peering, policy, private cloud and cluster"], "decided": ["A private cloud names its network by reference; a deleted private cloud can be restored for some hours."], "open_rows": []}
+      {
+        "name": "A team deploys a workflow with its platform's other objects",
+        "teams": ["A platform team"],
+        "resources": ["a Workflows workflow", "a Secure Source Manager repository's protected branch"],
+        "decided": ["Both are one object each, with the API's fields; a workflow names its service account and KMS key by reference or string."],
+        "open_rows": []
+      }
     ]
   },
   "decisions": [
-    {"title": "Generate the kinds with discokind", "rationale": "Each is a create, get, patch, delete collection, which the generator already covers, so no controller is written by hand.", "example": "A VMwareEnginePrivateCloud whose network names a VMwareEngineNetwork is created once the network is ready; deleting the object starts Google's delayed deletion.", "eli5": "You can now describe these things in Kubernetes, and they are made in Google Cloud."}
+    {
+      "title": "Generate both kinds with discokind",
+      "rationale": "Each is a create, get, patch, delete collection, which the generator already covers, so no controller is written by hand.",
+      "example": "A WorkflowsWorkflow with serviceAccountRef naming an IAMServiceAccount is created once the account is ready; editing sourceContents patches the workflow.",
+      "eli5": "You can now describe a workflow or a branch protection rule in Kubernetes, and it is made in Google Cloud."
+    }
   ],
   "questions": [],
   "risks": [
-    "Permissions: the manager and operator ClusterRoles gain the workflows.gcp.hfl.dev, securesourcemanager.gcp.hfl.dev and vmwareengine.gcp.hfl.dev groups. The manager's Google service account needs the matching roles before these objects work.",
-    "A workflow runs as the service account it names, within what the manager's Google identity may attach.",
-    "Money: a VMwareEnginePrivateCloud or VMwareEngineCluster buys dedicated hardware costing thousands of dollars a day. Kubernetes RBAC on those objects is the only gate here.",
-    "Secrets: none read or written. A workflow's userEnvVars are stored as plain text.",
+    "Permissions: the manager and operator ClusterRoles gain the workflows.gcp.hfl.dev and securesourcemanager.gcp.hfl.dev groups. The manager's Google service account needs Workflows or Secure Source Manager roles before these objects work.",
+    "A workflow runs as the service account it names, so a user who can create a WorkflowsWorkflow can run code as any account the manager's service account may attach.",
+    "Secrets: none read or written. userEnvVars are stored in the object as plain text.",
     "Tested against the fake cloud only."
   ]
 }
