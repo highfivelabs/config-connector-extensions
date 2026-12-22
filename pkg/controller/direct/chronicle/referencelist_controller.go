@@ -93,6 +93,9 @@ func (m *referenceListModel) AdapterForObject(ctx context.Context, op *directbas
 	if err != nil {
 		return nil, err
 	}
+	if err := discokind.CheckLocation(id.Location); err != nil {
+		return nil, err
+	}
 	return &referenceListAdapter{
 		api:     &discokind.API{HTTP: httpClient, BaseURL: BaseURL(id.Location)},
 		id:      id,

@@ -62,6 +62,9 @@ type aiplatformReasoningEngineModel struct {
 
 // api is Vertex AI's regional REST endpoint for location.
 func (m *aiplatformReasoningEngineModel) api(ctx context.Context, location string) (*discokind.API, error) {
+	if err := discokind.CheckLocation(location); err != nil {
+		return nil, err
+	}
 	httpClient, err := m.config.NewAuthenticatedHTTPClient(ctx)
 	if err != nil {
 		return nil, err

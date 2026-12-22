@@ -2623,6 +2623,13 @@ others in the inventory): not ranked here yet. Container Registry is
 deprecated upstream and is not built; the catalog maps it to an Artifact
 Registry `gcr.io` repository (decision 30).
 
+Later IAM rows (HFL-1549, 2026-12-22) live in per-family files
+(`registry_compute.go`, `registry_data.go`, `registry_platform.go`,
+`registry_ai.go`) that add themselves with `register`. `pathType` builds
+a row from a path template, where `{}` is a parent's ID and leaves the
+type to an external name or the object's `status.externalRef`. None of
+them has run live.
+
 ### 6.6 Field gaps on large Terraform-based kinds (proposed 2026-11-10)
 
 Decision 19 fills field gaps now instead of waiting for Config Connector.
