@@ -231,6 +231,11 @@ has been released yet; each release moves its entries out of
   `v1alpha1`. The operator's ClusterRoles gain the two API groups. Not yet
   run against the real API.
 
+- **`NotebookInstanceV2`** (`notebooks.gcp.hfl.dev/v1beta1`; HFL-1557),
+  a Vertex AI Workbench instance, generated from Discovery. Config Connector
+  has it only as `v1alpha1`. The operator's ClusterRoles gain the API group.
+  Not yet run against the real API.
+
 - **VMware Engine kinds** (`vmwareengine.gcp.hfl.dev/v1beta1`; HFL-1557),
   generated from Discovery: `VMwareEngineNetwork`, `VMwareEngineNetworkPolicy`,
   `VMwareEngineNetworkPeering`, `VMwareEnginePrivateCloud` and

@@ -52,6 +52,7 @@ import (
 	networksecurityv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/networksecurity/v1beta1"
 	networkservicesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/networkservices/v1alpha1"
 	networkservicesv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/networkservices/v1beta1"
+	notebooksv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/notebooks/v1beta1"
 	resourcemanagerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/resourcemanager/v1alpha1"
 	securesourcemanagerv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securesourcemanager/v1beta1"
 	securitycenterv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securitycenter/v1beta1"
@@ -1236,6 +1237,17 @@ var discoKinds = []*discokind.Kind{
 		Updatable: true,
 		Output:    []string{"state"},
 	},
+	{
+		GVK:       notebooksv1beta1.NotebookInstanceV2GVK,
+		CRDName:   "notebookinstancev2s.notebooks.gcp.hfl.dev",
+		BaseURL:   "https://notebooks.googleapis.com/v2/",
+		Name:      "{parent}/locations/{location}/instances/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "instanceId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "creator", "healthInfo", "healthState", "id", "name", "proxyUri", "satisfiesPzi", "satisfiesPzs", "state", "thirdPartyProxyUrl", "updateTime", "upgradeHistory"},
+	},
 }
 
 var discoSchemes = []func(*runtime.Scheme) error{
@@ -1276,6 +1288,7 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	vmwareenginev1beta1.AddToScheme,
 	cloudtasksv1beta1.AddToScheme,
 	managedkafkav1beta1.AddToScheme,
+	notebooksv1beta1.AddToScheme,
 }
 
 func init() {

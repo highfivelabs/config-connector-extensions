@@ -80,6 +80,7 @@ var slotLabelled = map[string]slotguard.LabelSource{
 	"DNSOutboundEndpoint":                            slotguard.Spec,
 	"RunDomainMapping":                               slotguard.Spec,
 	"ActiveDirectoryDomain":                          slotguard.Spec,
+	"NotebookInstanceV2":                             slotguard.Spec,
 	"ManagedKafkaConnectCluster":                     slotguard.Spec,
 	"WorkflowsWorkflow":                              slotguard.Spec,
 }

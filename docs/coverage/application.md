@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 373 | 9888 | 52.9% | 4.1% | 43.0% |
+| Application | 549 | 373 | 9888 | 52.9% | 4.2% | 42.9% |
 
 By service:
 
@@ -36,7 +36,7 @@ By service:
 | application | `clouddeploy.googleapis.com` | 7 | 168 | 81.5% | 3.6% | 14.9% |
 | application | `storage.googleapis.com` | 10 | 167 | 38.3% | 7.2% | 54.5% |
 | application | `appengine.googleapis.com` | 7 | 159 | 67.9% | 1.9% | 30.2% |
-| application | `notebooks.googleapis.com` | 5 | 116 | 90.5% | 0.0% | 9.5% |
+| application | `notebooks.googleapis.com` | 5 | 116 | 90.5% | 7.8% | 1.7% |
 | application | `alloydb.googleapis.com` | 4 | 104 | 56.7% | 0.0% | 43.3% |
 | application | `pubsub.googleapis.com` | 4 | 102 | 40.2% | 43.1% | 16.7% |
 | application | `gkebackup.googleapis.com` | 6 | 98 | 90.8% | 3.1% | 6.1% |
@@ -262,10 +262,11 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | NetworkServicesAgentGateway | networkservices.googleapis.com/AgentGateway | 13 | false |
 | NetworkServicesAuthzExtension | networkservices.googleapis.com/AuthzExtension | 2 | false |
 | NetworkServicesGateway | networkservices.googleapis.com/Gateway | 10 | false |
+| NotebookInstanceV2 | notebooks.googleapis.com/Instance | 9 | false |
 | PubSubSubscriptionFields | pubsub.googleapis.com/Subscription | 17 | false |
 | PubSubTopicFields | pubsub.googleapis.com/Topic | 34 | false |
-| RunDomainMapping | run.googleapis.com/NamespaceDomainmapping | 4 | false |
 | RunDomainMapping | run.googleapis.com/Domainmapping | 4 | false |
+| RunDomainMapping | run.googleapis.com/NamespaceDomainmapping | 4 | false |
 | RunJob | run.googleapis.com/Job | 12 | false |
 | RunService | run.googleapis.com/Service | 21 | false |
 | RunWorkerPool | run.googleapis.com/WorkerPool | 2 | false |
@@ -1003,7 +1004,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `networkservices.googleapis.com/WasmPluginVersion` | - | - | 6 | 0 | 0 | 6 | - |
 | application | `notebooks.googleapis.com/Environment` | NotebooksEnvironment (alpha) | - | 8 | 8 | 0 | 0 | - |
 | application | `notebooks.googleapis.com/Execution` | NotebooksExecution (alpha) | - | 19 | 19 | 0 | 0 | - |
-| application | `notebooks.googleapis.com/Instance` | NotebookInstance, NotebookInstanceV2 (alpha) | - | 43 | 34 | 0 | 9 | - |
+| application | `notebooks.googleapis.com/Instance` | NotebookInstance, NotebookInstanceV2 (alpha) | NotebookInstanceV2 | 43 | 34 | 9 | 0 | - |
 | application | `notebooks.googleapis.com/Runtime` | NotebooksRuntime (alpha) | - | 42 | 40 | 0 | 2 | - |
 | application | `notebooks.googleapis.com/Schedule` | NotebooksSchedule (alpha) | - | 21 | 21 | 0 | 0 | - |
 | application | `privilegedaccessmanager.googleapis.com/Entitlement` | PrivilegedAccessManagerEntitlement | - | 14 | 11 | 0 | 3 | - |

@@ -152,6 +152,7 @@ resources:
 - networkservices.gcp.hfl.dev_networkservicesagentgateways.yaml
 - networkservices.gcp.hfl.dev_networkservicesauthzextensions.yaml
 - networkservices.gcp.hfl.dev_networkservicesgateways.yaml
+- notebooks.gcp.hfl.dev_notebookinstancev2s.yaml
 - privateca.gcp.hfl.dev_privatecacapoolfields.yaml
 - privateca.gcp.hfl.dev_privatecacertificateauthorities.yaml
 - privateca.gcp.hfl.dev_privatecacertificatetemplatefields.yaml

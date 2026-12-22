@@ -1190,3 +1190,13 @@
   terraform: google_managed_kafka_connector
   sweepLocation: us-central1
   note: "A connector on a Connect cluster; connectCluster is its ID. Config Connector's kind is alpha only (decision 26)."
+
+- kind: NotebookInstanceV2
+  group: notebooks.gcp.hfl.dev
+  version: v1beta1
+  discovery: notebooks.v2
+  resource: projects.locations.instances
+  parents: [project]
+  terraform: google_workbench_instance
+  sweepLocation: us-central1-a
+  note: "A Vertex AI Workbench instance; location is a zone. Config Connector's kind is alpha only (decision 26)."

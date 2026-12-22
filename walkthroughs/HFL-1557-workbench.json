@@ -1,0 +1,36 @@
+{
+  "summary": "One new kind at v1beta1, NotebookInstanceV2 (a Vertex AI Workbench instance), generated from Google's Discovery document. Config Connector serves it only as v1alpha1. The operator's ClusterRoles gain its API group.",
+  "primer": {
+    "question": "How do resources Config Connector serves only as alpha become stable Kubernetes objects? Principles: (1) such a kind is served here at v1beta1 (design decision 26). (2) Standard API collections are generated. (3) The kind retires when upstream releases a stable one.",
+    "use_cases": [
+      {
+        "name": "A data team declares a notebook machine",
+        "teams": [
+          "A data science team"
+        ],
+        "resources": [
+          "a Workbench instance"
+        ],
+        "decided": [
+          "One object with the API's fields."
+        ],
+        "open_rows": []
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "title": "Generate the kind with discokind",
+      "rationale": "It is a create, get, patch, delete collection the generator covers.",
+      "example": "Changing a label on a NotebookInstanceV2 patches the instance.",
+      "eli5": "You can now describe a notebook machine in Kubernetes."
+    }
+  ],
+  "questions": [],
+  "risks": [
+    "Permissions: the manager and operator ClusterRoles gain the notebooks.gcp.hfl.dev group; the manager's Google service account needs the matching roles. An instance runs as the service account it names, within what that identity may attach.",
+    "Money: an instance is a billed VM.",
+    "Secrets: none read or written; instance metadata is plain text.",
+    "Tested against the fake cloud only."
+  ]
+}
