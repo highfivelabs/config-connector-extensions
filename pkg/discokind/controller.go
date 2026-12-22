@@ -753,7 +753,7 @@ func Subset(want, got any) bool {
 		return true
 	case string:
 		if g, ok := got.(string); ok {
-			return w == g || sameComputeURL(w, g) || sameBucket(w, g)
+			return w == g || sameComputeURL(w, g) || sameBucket(w, g) || sameServiceAccount(w, g)
 		}
 		if got == nil {
 			return w == ""
@@ -782,6 +782,17 @@ var bucketPathRE = regexp.MustCompile(`^projects/[^/]+/buckets/([^/]+)$`)
 func sameBucket(want, got string) bool {
 	m := bucketPathRE.FindStringSubmatch(want)
 	return m != nil && m[1] == got
+}
+
+// serviceAccountRE is a service account's resource name.
+var serviceAccountRE = regexp.MustCompile(`^projects/[^/]+/serviceAccounts/([^/]+@[^/]+)$`)
+
+// sameServiceAccount reports whether want, a service account's email or
+// its name under projects/-, names the account got names in its project:
+// an API that takes either answers with the project's (Workflows).
+func sameServiceAccount(want, got string) bool {
+	m := serviceAccountRE.FindStringSubmatch(got)
+	return m != nil && (want == m[1] || want == "projects/-/serviceAccounts/"+m[1])
 }
 
 // computeURLPrefixes are the forms of a Compute Engine resource's URL

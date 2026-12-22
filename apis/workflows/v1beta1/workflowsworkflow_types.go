@@ -114,6 +114,9 @@ type WorkflowsWorkflowSpec struct {
 	SourceContents *string `json:"sourceContents,omitempty"`
 
 	// Optional. Input only. Immutable. Tags associated with this workflow.
+	//
+	// The API never returns it: it is sent when the spec changes, and a
+	// change made in the cloud is not seen.
 	// +optional
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="tags is immutable"
 	Tags map[string]string `json:"tags,omitempty"`
@@ -195,6 +198,12 @@ type WorkflowsWorkflowStatus struct {
 	// The API's read-only fields.
 	// +optional
 	ObservedState *WorkflowsWorkflowObservedState `json:"observedState,omitempty"`
+
+	// A digest of the input-only fields last sent (tags): their values, and each
+	// Secret's name, key and resourceVersion, never its value. The API never
+	// returns these fields, so they are sent again when it changes.
+	// +optional
+	InputVersion *string `json:"inputVersion,omitempty"`
 }
 
 // +genclient

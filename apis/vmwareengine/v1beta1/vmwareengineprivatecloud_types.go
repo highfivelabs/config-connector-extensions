@@ -58,7 +58,11 @@ type VMwareEnginePrivateCloudSpec struct {
 	// for the default cluster. The following fields can't be changed after
 	// private cloud creation: `ManagementCluster.clusterId`,
 	// `ManagementCluster.nodeTypeId`.
+	//
+	// The API never returns it: it is sent when the spec changes, and a
+	// change made in the cloud is not seen.
 	// +kubebuilder:validation:Required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="managementCluster is immutable"
 	ManagementCluster *VMwareEnginePrivateCloudManagementCluster `json:"managementCluster,omitempty"`
 
 	// Required. Network configuration of the private cloud.
@@ -277,6 +281,12 @@ type VMwareEnginePrivateCloudStatus struct {
 	// The API's read-only fields.
 	// +optional
 	ObservedState *VMwareEnginePrivateCloudObservedState `json:"observedState,omitempty"`
+
+	// A digest of the input-only fields last sent (managementCluster): their
+	// values, and each Secret's name, key and resourceVersion, never its value.
+	// The API never returns these fields, so they are sent again when it changes.
+	// +optional
+	InputVersion *string `json:"inputVersion,omitempty"`
 }
 
 // +genclient

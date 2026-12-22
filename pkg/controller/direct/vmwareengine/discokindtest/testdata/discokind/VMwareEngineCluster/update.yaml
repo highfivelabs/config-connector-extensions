@@ -9,4 +9,4 @@ spec:
   privateCloud: cloud
   nodeTypeConfigs:
     standard-72:
-      nodeCount: 3
+      nodeCount: 4

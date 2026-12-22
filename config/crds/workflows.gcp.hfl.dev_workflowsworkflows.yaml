@@ -236,8 +236,11 @@ spec:
               tags:
                 additionalProperties:
                   type: string
-                description: Optional. Input only. Immutable. Tags associated with
-                  this workflow.
+                description: |-
+                  Optional. Input only. Immutable. Tags associated with this workflow.
+
+                  The API never returns it: it is sent when the spec changes, and a
+                  change made in the cloud is not seen.
                 type: object
                 x-kubernetes-validations:
                 - message: tags is immutable
@@ -289,6 +292,12 @@ spec:
                 type: array
               externalRef:
                 description: The resource's name, {parent}/locations/{location}/workflows/{id}.
+                type: string
+              inputVersion:
+                description: 'A digest of the input-only fields last sent (tags):
+                  their values, and each Secret''s name, key and resourceVersion,
+                  never its value. The API never returns these fields, so they are
+                  sent again when it changes.'
                 type: string
               observedGeneration:
                 description: ObservedGeneration is the generation of the resource
