@@ -20,7 +20,7 @@ Each of our kinds is set against each Terraform resource Upjet serves for the sa
 | --- | ---: |
 | Our kinds with an Upjet resource | 76 |
 | Pairs counted (kind × Terraform resource) / related, not counted | 89 / 11 |
-| `hack/discokind` kinds joined by their `terraform:` / with a `terraform:` | 28 / 70 |
+| `hack/discokind` kinds joined by their `terraform:` / with a `terraform:` | 28 / 72 |
 | Upjet references on counted pairs | 136 |
 | … a reference here too (`*Ref`) | 65 |
 | … a plain string here | 20 |

@@ -67,7 +67,7 @@ By service:
 | application | `memcache.googleapis.com` | 1 | 21 | 76.2% | 0.0% | 23.8% |
 | application | `privilegedaccessmanager.googleapis.com` | 2 | 18 | 61.1% | 0.0% | 38.9% |
 | application | `biglake.googleapis.com` | 3 | 10 | 100.0% | 0.0% | 0.0% |
-| application | `workflows.googleapis.com` | 1 | 10 | 70.0% | 0.0% | 30.0% |
+| application | `workflows.googleapis.com` | 1 | 10 | 70.0% | 30.0% | 0.0% |
 | application | `cloudquotas.googleapis.com` | 1 | 9 | 88.9% | 0.0% | 11.1% |
 | application | `servicedirectory.googleapis.com` | 3 | 9 | 77.8% | 0.0% | 22.2% |
 | application | `datacatalog.googleapis.com` | 2 | 8 | 100.0% | 0.0% | 0.0% |
@@ -262,17 +262,19 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | NetworkServicesGateway | networkservices.googleapis.com/Gateway | 10 | false |
 | PubSubSubscriptionFields | pubsub.googleapis.com/Subscription | 17 | false |
 | PubSubTopicFields | pubsub.googleapis.com/Topic | 34 | false |
-| RunDomainMapping | run.googleapis.com/NamespaceDomainmapping | 4 | false |
 | RunDomainMapping | run.googleapis.com/Domainmapping | 4 | false |
+| RunDomainMapping | run.googleapis.com/NamespaceDomainmapping | 4 | false |
 | RunJob | run.googleapis.com/Job | 12 | false |
 | RunService | run.googleapis.com/Service | 21 | false |
 | RunWorkerPool | run.googleapis.com/WorkerPool | 2 | false |
 | SQLAdminBackup | sqladmin.googleapis.com/BackupRun | 0 | true |
 | SQLUser | sqladmin.googleapis.com/User | 1 | false |
+| SecureSourceManagerBranchRule | securesourcemanager.googleapis.com/RepositoryBranchRule | 0 | false |
 | SpannerInstanceConfig | spanner.googleapis.com/InstanceConfig | 0 | false |
 | StorageBucketFields | storage.googleapis.com/Bucket | 4 | true |
 | StorageBucketObject | storage.googleapis.com/Object | 8 | false |
 | StorageObjectAccessControl | storage.googleapis.com/ObjectAccessControl | 4 | false |
+| WorkflowsWorkflow | workflows.googleapis.com/Workflow | 3 | false |
 
 ## Official but alpha-only
 
@@ -1013,7 +1015,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `run.googleapis.com/WorkerPool` | RunWorkerPool (alpha) | RunWorkerPool | 126 | 82 | 2 | 42 | 6 |
 | application | `securesourcemanager.googleapis.com/Instance` | SecureSourceManagerInstance | - | 7 | 5 | 0 | 2 | - |
 | application | `securesourcemanager.googleapis.com/Repository` | SecureSourceManagerRepository | - | 7 | 6 | 0 | 1 | - |
-| application | `securesourcemanager.googleapis.com/RepositoryBranchRule` | SecureSourceManagerBranchRule (alpha) | - | 11 | 11 | 0 | 0 | - |
+| application | `securesourcemanager.googleapis.com/RepositoryBranchRule` | SecureSourceManagerBranchRule (alpha) | SecureSourceManagerBranchRule | 11 | 11 | 0 | 0 | - |
 | application | `securesourcemanager.googleapis.com/RepositoryHook` | SecureSourceManagerHook (alpha) | - | 6 | 6 | 0 | 0 | - |
 | application | `securesourcemanager.googleapis.com/RepositoryIssue` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `securesourcemanager.googleapis.com/RepositoryIssueIssueComment` | - | - | 2 | 0 | 0 | 2 | - |
@@ -1062,7 +1064,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `vmwareengine.googleapis.com/PrivateCloudManagementDnsZoneBinding` | VMwareEngineManagementDNSZoneBinding (alpha) | - | 3 | 3 | 0 | 0 | - |
 | application | `vmwareengine.googleapis.com/PrivateConnection` | VMwareEnginePrivateConnection (alpha) | - | 5 | 5 | 0 | 0 | - |
 | application | `vmwareengine.googleapis.com/VmwareEngineNetwork` | VMwareEngineNetwork (alpha) | - | 2 | 2 | 0 | 0 | - |
-| application | `workflows.googleapis.com/Workflow` | WorkflowsWorkflow (alpha) | - | 10 | 7 | 0 | 3 | - |
+| application | `workflows.googleapis.com/Workflow` | WorkflowsWorkflow (alpha) | WorkflowsWorkflow | 10 | 7 | 3 | 0 | - |
 | application | `workstations.googleapis.com/WorkstationCluster` | WorkstationCluster | - | 13 | 8 | 0 | 5 | - |
 | application | `workstations.googleapis.com/WorkstationClusterWorkstationConfig` | WorkstationConfig | - | 67 | 34 | 0 | 33 | - |
 | application | `workstations.googleapis.com/WorkstationClusterWorkstationConfigWorkstation` | Workstation | - | 8 | 4 | 0 | 4 | - |

@@ -163,6 +163,7 @@ resources:
 - run.gcp.hfl.dev_runworkerpools.yaml
 - secretmanager.gcp.hfl.dev_secretmanagersecrets.yaml
 - secretmanager.gcp.hfl.dev_secretmanagersecretversions.yaml
+- securesourcemanager.gcp.hfl.dev_securesourcemanagerbranchrules.yaml
 - securitycenter.gcp.hfl.dev_securitycenterbigqueryexports.yaml
 - securitycenter.gcp.hfl.dev_securitycentermuteconfigs.yaml
 - securitycenter.gcp.hfl.dev_securitycenternotificationconfigs.yaml
@@ -174,3 +175,4 @@ resources:
 - storage.gcp.hfl.dev_storagebucketfields.yaml
 - storage.gcp.hfl.dev_storagebucketobjects.yaml
 - storage.gcp.hfl.dev_storageobjectaccesscontrols.yaml
+- workflows.gcp.hfl.dev_workflowsworkflows.yaml
