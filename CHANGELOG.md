@@ -141,6 +141,15 @@ has been released yet; each release moves its entries out of
 
 ### Added
 
+- **`IAMMember` and `IAMBinding` reach Compute Engine resources**
+  (HFL-1549): disks, images, instances, instance templates, snapshots,
+  instant snapshots, subnetworks, backend buckets, network attachments,
+  firewall policies (hierarchical, global and regional), service
+  attachments, SSL and resource policies, node groups and templates,
+  reservations, storage pools and interconnect groups. A reference by
+  name reads the object's `spec.location`, `spec.region` or `spec.zone`.
+  Not yet run against the real API.
+
 - **`StorageObjectAccessControl`** (`storage.gcp.hfl.dev/v1alpha1`;
   HFL-909): one entity's entry in a Cloud Storage object's ACL
   (`google_storage_object_access_control`), on an object named by
