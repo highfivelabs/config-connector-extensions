@@ -134,6 +134,12 @@ has been released yet; each release moves its entries out of
 
 ### Added
 
+- **`IAMMember` and `IAMBinding` reach data service resources**
+  (HFL-1549): BigQuery tables, routines, data policies and reservations,
+  Bigtable, Spanner, Dataproc, Dataplex, Data Catalog taxonomies and policy
+  tags, Data Fusion, Dataproc Metastore, Cloud Healthcare and BigLake.
+  Not yet run against the real API.
+
 - **`StorageObjectAccessControl`** (`storage.gcp.hfl.dev/v1alpha1`;
   HFL-909): one entity's entry in a Cloud Storage object's ACL
   (`google_storage_object_access_control`), on an object named by
