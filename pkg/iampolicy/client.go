@@ -23,6 +23,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 
@@ -30,6 +31,9 @@ import (
 	"google.golang.org/api/googleapi"
 	"google.golang.org/protobuf/encoding/protojson"
 )
+
+// locationRE is a location's name: us, us-central1, europe-west4-a.
+var locationRE = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
 
 // Client reads and writes IAM policies over HTTP, with whatever
 // authentication its http.Client carries (Application Default Credentials
@@ -42,6 +46,16 @@ type Client struct {
 }
 
 func (c *Client) url(t *ResourceType, name string, verb string) (string, error) {
+	// The name is often a user's external reference. It goes into the
+	// request's path, and its location into the host of a regional API.
+	if t.Protocol != Storage && strings.ContainsAny(name, "?#%\\ \t\r\n") {
+		return "", fmt.Errorf("the %s name %q may not hold ?, #, %%, a backslash or a space", t.Kind, name)
+	}
+	if m := t.Name.FindStringSubmatch(name); m != nil && strings.Contains(t.Host, "{location}") {
+		if i := t.Name.SubexpIndex("location"); i >= 0 && m[i] != "" && !locationRE.MatchString(m[i]) {
+			return "", fmt.Errorf("%s: location %q is not a location's name", t.Kind, m[i])
+		}
+	}
 	host := t.Endpoint(name)
 	switch t.Protocol {
 	case IAMv1:

@@ -66,6 +66,10 @@ var _ directbase.Model = &ruleDeploymentModel{}
 // BaseURL is the API's base URL for a location, as Terraform's Chronicle
 // provider builds it.
 func BaseURL(location string) string {
+	if discokind.CheckLocation(location) != nil {
+		// Never let it name a host; Google refuses the request's path.
+		return "https://chronicle.googleapis.com/v1/"
+	}
 	return "https://" + location + "-chronicle.googleapis.com/v1/"
 }
 

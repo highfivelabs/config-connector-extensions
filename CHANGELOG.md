@@ -6,6 +6,13 @@ has been released yet; each release moves its entries out of
 
 ## Unreleased
 
+### Security
+
+- **A location is checked before it becomes part of an API host**
+  (HFL-1575), for `SecretManagerSecret` and its versions, IAM grants on
+  regional secrets, `AIPlatformReasoningEngine` and the Chronicle kinds. A
+  value that is not a location's name is refused. Upgrade.
+
 ### Changed
 
 - **`ComputeRegionInstanceTemplate` no longer takes customer-supplied
