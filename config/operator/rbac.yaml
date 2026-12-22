@@ -80,6 +80,10 @@ rules:
 - apiGroups: ["core.cnrm.cloud.google.com"]
   resources: ["configconnectorcontexts"]
   verbs: ["get", "list", "watch"]
+# Config Connector kinds IAMBinding and IAMMember name (ai).
+- apiGroups: ["aiplatform.cnrm.cloud.google.com", "apphub.cnrm.cloud.google.com", "backupdr.cnrm.cloud.google.com", "connectors.cnrm.cloud.google.com", "discoveryengine.cnrm.cloud.google.com", "identityplatform.cnrm.cloud.google.com", "vertexai.cnrm.cloud.google.com", "vmwareengine.cnrm.cloud.google.com"]
+  resources: ["*"]
+  verbs: ["get", "list", "watch"]
 ---
 # The cluster-scoped reads a manager scoped to one namespace still needs.
 apiVersion: rbac.authorization.k8s.io/v1
