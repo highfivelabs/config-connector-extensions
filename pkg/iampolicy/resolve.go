@@ -112,6 +112,10 @@ func Resolve(ctx context.Context, reader client.Reader, defaultNamespace string,
 		// Kinds that name it spec.region (CloudFunctionsFunction).
 		parts.Location = nestedString(obj, "spec", "region")
 	}
+	if parts.Location == "" {
+		// Zonal kinds (ComputeInstance) name it spec.zone.
+		parts.Location = nestedString(obj, "spec", "zone")
+	}
 	parts.ID = nestedString(obj, "spec", "resourceID")
 	if parts.ID == "" {
 		parts.ID = obj.GetName()

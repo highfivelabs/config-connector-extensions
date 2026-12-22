@@ -171,6 +171,16 @@ func gvk(group, version, kind string) schema.GroupVersionKind {
 
 func re(s string) *regexp.Regexp { return regexp.MustCompile("^" + s + "$") }
 
+// register adds a family's rows, each from that family's file.
+func register(rows []*ResourceType) {
+	for _, t := range rows {
+		if _, ok := resourceTypes[t.Kind]; ok {
+			panic("iampolicy: two rows for " + t.Kind)
+		}
+		resourceTypes[t.Kind] = t
+	}
+}
+
 // The resource types. Add a row to accept another resource; nothing else
 // names a kind. Rows marked NotInIAMPolicyMember are rank 2 of the seed
 // catalog (docs/design.md 6.5).
