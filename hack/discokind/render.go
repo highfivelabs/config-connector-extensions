@@ -721,6 +721,16 @@ func registryFile(kinds []*built) []byte {
 		}
 		if len(c.InputOnly) > 0 {
 			fmt.Fprintf(&b, "InputOnly: %#v,\n", c.InputOnly)
+			var createOnly []string
+			for _, p := range c.InputOnly {
+				top, _, _ := strings.Cut(p, ".")
+				if contains(c.Immutable, top) && !contains(createOnly, top) {
+					createOnly = append(createOnly, top)
+				}
+			}
+			if len(createOnly) > 0 {
+				fmt.Fprintf(&b, "CreateOnly: %#v,\n", createOnly)
+			}
 		}
 		if len(c.SecretOutputs) > 0 {
 			fmt.Fprintf(&b, "SecretOutputs: %#v,\n", c.SecretOutputs)
