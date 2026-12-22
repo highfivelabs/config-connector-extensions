@@ -134,6 +134,15 @@ has been released yet; each release moves its entries out of
 
 ### Added
 
+- **`IAMMember` and `IAMBinding` reach AI and application service
+  resources** (HFL-1549): Vertex AI datasets, models, reasoning engines,
+  feature stores and groups and notebook runtime templates, Vertex AI Search
+  data stores and engines, notebook runtimes, VMware Engine, BeyondCorp,
+  Backup and DR, Managed Microsoft AD, App Hub, Infrastructure Manager,
+  Integration Connectors, Dataform folders and workspaces, Identity Platform
+  tenants, Analytics Hub subscriptions and Apigee environments. Not yet run
+  against the real API.
+
 - **`StorageObjectAccessControl`** (`storage.gcp.hfl.dev/v1alpha1`;
   HFL-909): one entity's entry in a Cloud Storage object's ACL
   (`google_storage_object_access_control`), on an object named by
