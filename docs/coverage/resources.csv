@@ -328,7 +328,7 @@ cloudsecuritycompliance.googleapis.com,cloudsecuritycompliance.googleapis.com/Fr
 cloudsupport.googleapis.com,cloudsupport.googleapis.com/Case,14,,0,,0,14,false,api=v2:cases,14,0,0,14
 cloudsupport.googleapis.com,cloudsupport.googleapis.com/CaseComment,1,,0,,0,1,false,api=v2:cases.comments,1,0,0,1
 cloudsupport.googleapis.com,cloudsupport.googleapis.com/SupportEventSubscription,2,CloudSupportSupportEventSubscription,2,,0,0,false,api=v2:organizations.supportEventSubscriptions; official-spec-fields-unmatched=2/3,2,2,0,0
-cloudtasks.googleapis.com,cloudtasks.googleapis.com/Queue,25,TasksQueue,12,,0,13,false,api=v2:projects.locations.queues; official-spec-fields-unmatched=5/16,25,12,0,13
+cloudtasks.googleapis.com,cloudtasks.googleapis.com/Queue,25,TasksQueue,12,TasksQueue,13,0,false,api=v2:projects.locations.queues; official-spec-fields-unmatched=5/16; ours-spec-fields-unmatched=3/27,25,12,13,0
 cloudtasks.googleapis.com,cloudtasks.googleapis.com/QueueTask,25,,0,,0,25,false,api=v2:projects.locations.queues.tasks; request-wrapper=CreateTaskRequest,20,0,0,20
 commerceproducer.googleapis.com,commerceproducer.googleapis.com/PrivateOffer,81,CommerceProducerPrivateOffer,81,,0,0,false,api=v1beta:google.cloud.commerceproducer.v1beta.CommerceTransaction.CreatePrivateOffer; official-spec-fields-unmatched=17/97,62,62,0,0
 commerceproducer.googleapis.com,commerceproducer.googleapis.com/PrivateOfferDocument,4,,0,,0,4,false,api=v1beta:google.cloud.commerceproducer.v1beta.CommerceTransaction.CreatePrivateOfferDocument,4,0,0,4
@@ -895,8 +895,8 @@ managedidentities.googleapis.com,managedidentities.googleapis.com/Peering,3,,0,,
 managedkafka.googleapis.com,managedkafka.googleapis.com/Cluster,13,ManagedKafkaCluster,7,,0,6,false,api=v1:projects.locations.clusters; official-spec-fields-unmatched=3/9,13,7,0,6
 managedkafka.googleapis.com,managedkafka.googleapis.com/ClusterAcl,5,ManagedKafkaACL,5,,0,0,false,api=v1:projects.locations.clusters.acls; official-spec-fields-unmatched=2/6,5,5,0,0
 managedkafka.googleapis.com,managedkafka.googleapis.com/ClusterTopic,4,ManagedKafkaTopic,4,,0,0,false,api=v1:projects.locations.clusters.topics; official-spec-fields-unmatched=4/7,4,4,0,0
-managedkafka.googleapis.com,managedkafka.googleapis.com/ConnectCluster,10,ManagedKafkaConnectCluster,9,,0,1,false,api=v1:projects.locations.connectClusters; official-spec-fields-unmatched=4/12,10,9,0,1
-managedkafka.googleapis.com,managedkafka.googleapis.com/ConnectClusterConnector,5,ManagedKafkaConnector,4,,0,1,false,api=v1:projects.locations.connectClusters.connectors; official-spec-fields-unmatched=2/5,5,4,0,1
+managedkafka.googleapis.com,managedkafka.googleapis.com/ConnectCluster,10,ManagedKafkaConnectCluster,9,ManagedKafkaConnectCluster,1,0,false,api=v1:projects.locations.connectClusters; official-spec-fields-unmatched=4/12; ours-spec-fields-unmatched=3/12,10,9,1,0
+managedkafka.googleapis.com,managedkafka.googleapis.com/ConnectClusterConnector,5,ManagedKafkaConnector,4,ManagedKafkaConnector,1,0,false,api=v1:projects.locations.connectClusters.connectors; official-spec-fields-unmatched=2/5; ours-spec-fields-unmatched=4/8,5,4,1,0
 managedkafka.googleapis.com,managedkafka.googleapis.com/SchemaRegistry,2,ManagedKafkaSchemaRegistry,1,,0,1,false,api=v1:projects.locations.schemaRegistries; request-wrapper=CreateSchemaRegistryRequest; official-spec-fields-unmatched=3/3,2,1,0,1
 managedkafka.googleapis.com,managedkafka.googleapis.com/SchemaRegistryContextSubjectVersion,8,,0,,0,8,false,api=v1:projects.locations.schemaRegistries.contexts.subjects.versions,8,0,0,8
 managedkafka.googleapis.com,managedkafka.googleapis.com/SchemaRegistrySubjectVersion,8,,0,,0,8,false,api=v1:projects.locations.schemaRegistries.subjects.versions,0,0,0,0

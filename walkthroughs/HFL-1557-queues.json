@@ -1,0 +1,37 @@
+{
+  "summary": "Three new kinds at v1beta1, generated from Google's Discovery documents: TasksQueue, ManagedKafkaConnectCluster and ManagedKafkaConnector. Config Connector serves them only as v1alpha1. The operator's ClusterRoles gain two API groups.",
+  "primer": {
+    "question": "How do resources Config Connector serves only as alpha become stable Kubernetes objects? Principles: (1) such a kind is served here at v1beta1 (design decision 26). (2) Standard API collections are generated. (3) The kind retires when upstream releases a stable one.",
+    "use_cases": [
+      {
+        "name": "A team declares its queues and Kafka connectors",
+        "teams": [
+          "A platform team"
+        ],
+        "resources": [
+          "a Cloud Tasks queue",
+          "a Kafka Connect cluster and connector"
+        ],
+        "decided": [
+          "Each is one object with the API's fields."
+        ],
+        "open_rows": []
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "title": "Generate the kinds with discokind",
+      "rationale": "Each is a create, get, patch, delete collection the generator already covers.",
+      "example": "Editing a TasksQueue's maxAttempts patches the queue; deleting the object deletes the queue, and its name stays held for some days.",
+      "eli5": "You can now describe queues and Kafka connectors in Kubernetes."
+    }
+  ],
+  "questions": [],
+  "risks": [
+    "Permissions: the manager and operator ClusterRoles gain the cloudtasks.gcp.hfl.dev and managedkafka.gcp.hfl.dev groups; the manager's Google service account needs the matching roles.",
+    "Secrets: a Connect cluster's secretPaths name Secret Manager secrets the service mounts; no secret value is read or stored by the controller. A connector's configs are plain text in the object.",
+    "Money: a Connect cluster is billed while it exists.",
+    "Tested against the fake cloud only."
+  ]
+}

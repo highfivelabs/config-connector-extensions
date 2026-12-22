@@ -1149,3 +1149,31 @@
   parents: [project]
   terraform: google_vmwareengine_cluster
   note: "A workload cluster of a private cloud; privateCloud is its ID. Config Connector's kind is alpha only (decision 26)."
+
+- kind: TasksQueue
+  group: cloudtasks.gcp.hfl.dev
+  version: v1beta1
+  discovery: cloudtasks.v2
+  resource: projects.locations.queues
+  parents: [project]
+  terraform: google_cloud_tasks_queue
+  note: "A Cloud Tasks queue. A deleted queue name cannot be used again for some days. Config Connector's kind is alpha only (decision 26)."
+  nameInBody: true
+
+- kind: ManagedKafkaConnectCluster
+  group: managedkafka.gcp.hfl.dev
+  version: v1beta1
+  discovery: managedkafka.v1
+  resource: projects.locations.connectClusters
+  parents: [project]
+  terraform: google_managed_kafka_connect_cluster
+  note: "A Kafka Connect cluster attached to a Managed Service for Apache Kafka cluster. Config Connector's kind is alpha only (decision 26)."
+
+- kind: ManagedKafkaConnector
+  group: managedkafka.gcp.hfl.dev
+  version: v1beta1
+  discovery: managedkafka.v1
+  resource: projects.locations.connectClusters.connectors
+  parents: [project]
+  terraform: google_managed_kafka_connector
+  note: "A connector on a Connect cluster; connectCluster is its ID. Config Connector's kind is alpha only (decision 26)."
