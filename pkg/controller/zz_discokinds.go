@@ -31,6 +31,7 @@ import (
 	cloudbuildv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudbuild/v1beta1"
 	clouddeployv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/clouddeploy/v1beta1"
 	cloudfunctions2v1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudfunctions2/v1beta1"
+	cloudtasksv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudtasks/v1beta1"
 	computev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1alpha1"
 	computev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1beta1"
 	dataplexv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/dataplex/v1beta1"
@@ -46,6 +47,7 @@ import (
 	loggingv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/logging/v1beta1"
 	lookerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/looker/v1alpha1"
 	managedidentitiesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/managedidentities/v1alpha1"
+	managedkafkav1beta1 "github.com/highfivelabs/config-connector-extensions/apis/managedkafka/v1beta1"
 	networkconnectivityv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/networkconnectivity/v1alpha1"
 	networksecurityv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/networksecurity/v1beta1"
 	networkservicesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/networkservices/v1alpha1"
@@ -1205,6 +1207,39 @@ var discoKinds = []*discokind.Kind{
 		Updatable: true,
 		Output:    []string{"createTime", "datastoreMountConfig", "management", "name", "state", "uid", "updateTime"},
 	},
+	{
+		GVK:        cloudtasksv1beta1.TasksQueueGVK,
+		CRDName:    "tasksqueues.cloudtasks.gcp.hfl.dev",
+		BaseURL:    "https://cloudtasks.googleapis.com/v2/",
+		Name:       "{parent}/locations/{location}/queues/{id}",
+		Parents:    []string{"project"},
+		NameInBody: true,
+		CreateLRO:  false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"purgeTime", "state"},
+	},
+	{
+		GVK:       managedkafkav1beta1.ManagedKafkaConnectClusterGVK,
+		CRDName:   "managedkafkaconnectclusters.managedkafka.gcp.hfl.dev",
+		BaseURL:   "https://managedkafka.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/connectClusters/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "connectClusterId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "satisfiesPzi", "satisfiesPzs", "state", "updateTime"},
+	},
+	{
+		GVK:       managedkafkav1beta1.ManagedKafkaConnectorGVK,
+		CRDName:   "managedkafkaconnectors.managedkafka.gcp.hfl.dev",
+		BaseURL:   "https://managedkafka.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/connectClusters/{connectCluster}/connectors/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "connectorId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"state"},
+	},
 }
 
 var discoSchemes = []func(*runtime.Scheme) error{
@@ -1243,6 +1278,8 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	workflowsv1beta1.AddToScheme,
 	securesourcemanagerv1beta1.AddToScheme,
 	vmwareenginev1beta1.AddToScheme,
+	cloudtasksv1beta1.AddToScheme,
+	managedkafkav1beta1.AddToScheme,
 }
 
 func init() {

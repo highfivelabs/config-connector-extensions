@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 373 | 9888 | 52.9% | 4.0% | 43.1% |
+| Application | 549 | 373 | 9888 | 52.9% | 4.1% | 43.0% |
 
 By service:
 
@@ -53,8 +53,8 @@ By service:
 | application | `spanner.googleapis.com` | 7 | 60 | 56.7% | 0.0% | 43.3% |
 | application | `looker.googleapis.com` | 2 | 49 | 0.0% | 98.0% | 2.0% |
 | application | `securesourcemanager.googleapis.com` | 8 | 48 | 58.3% | 0.0% | 41.7% |
-| application | `managedkafka.googleapis.com` | 8 | 47 | 63.8% | 0.0% | 36.2% |
-| application | `cloudtasks.googleapis.com` | 2 | 45 | 26.7% | 0.0% | 73.3% |
+| application | `managedkafka.googleapis.com` | 8 | 47 | 63.8% | 4.3% | 31.9% |
+| application | `cloudtasks.googleapis.com` | 2 | 45 | 26.7% | 28.9% | 44.4% |
 | application | `analyticshub.googleapis.com` | 3 | 42 | 66.7% | 0.0% | 33.3% |
 | application | `tpu.googleapis.com` | 2 | 42 | 95.2% | 0.0% | 4.8% |
 | application | `bigqueryconnection.googleapis.com` | 1 | 41 | 39.0% | 0.0% | 61.0% |
@@ -254,6 +254,8 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | GKEBackupRestoreChannel | gkebackup.googleapis.com/RestoreChannel | 0 | false |
 | GKEBackupRestorePlan | gkebackup.googleapis.com/RestorePlan | 0 | false |
 | LookerInstance | looker.googleapis.com/Instance | 56 | false |
+| ManagedKafkaConnectCluster | managedkafka.googleapis.com/ConnectCluster | 1 | false |
+| ManagedKafkaConnector | managedkafka.googleapis.com/ConnectClusterConnector | 1 | false |
 | MonitoringAlertPolicyFields | monitoring.googleapis.com/AlertPolicy | 4 | false |
 | MonitoringUptimeCheckConfigFields | monitoring.googleapis.com/UptimeCheckConfig | 6 | false |
 | NetworkServicesAgentConnectivityTemplate | networkservices.googleapis.com/AgentConnectivityTemplate | 15 | false |
@@ -262,8 +264,8 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | NetworkServicesGateway | networkservices.googleapis.com/Gateway | 10 | false |
 | PubSubSubscriptionFields | pubsub.googleapis.com/Subscription | 17 | false |
 | PubSubTopicFields | pubsub.googleapis.com/Topic | 34 | false |
-| RunDomainMapping | run.googleapis.com/Domainmapping | 4 | false |
 | RunDomainMapping | run.googleapis.com/NamespaceDomainmapping | 4 | false |
+| RunDomainMapping | run.googleapis.com/Domainmapping | 4 | false |
 | RunJob | run.googleapis.com/Job | 12 | false |
 | RunService | run.googleapis.com/Service | 21 | false |
 | RunWorkerPool | run.googleapis.com/WorkerPool | 2 | false |
@@ -274,6 +276,7 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | StorageBucketFields | storage.googleapis.com/Bucket | 4 | true |
 | StorageBucketObject | storage.googleapis.com/Object | 8 | false |
 | StorageObjectAccessControl | storage.googleapis.com/ObjectAccessControl | 4 | false |
+| TasksQueue | cloudtasks.googleapis.com/Queue | 13 | false |
 | VMwareEngineCluster | vmwareengine.googleapis.com/PrivateCloudCluster | 3 | false |
 | VMwareEngineNetwork | vmwareengine.googleapis.com/VmwareEngineNetwork | 0 | false |
 | VMwareEngineNetworkPeering | vmwareengine.googleapis.com/NetworkPeering | 0 | false |
@@ -723,7 +726,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `cloudfunctions.googleapis.com/Function` | CloudFunctions2Function (alpha), CloudFunctionsFunction | CloudFunctions2Function | 61 | 49 | 12 | 0 | - |
 | application | `cloudquotas.googleapis.com/QuotaPreference` | APIQuotaPreference | - | 9 | 8 | 0 | 1 | - |
 | application | `cloudscheduler.googleapis.com/Job` | CloudSchedulerJob | - | 28 | 28 | 0 | 0 | - |
-| application | `cloudtasks.googleapis.com/Queue` | TasksQueue (alpha) | - | 25 | 12 | 0 | 13 | - |
+| application | `cloudtasks.googleapis.com/Queue` | TasksQueue (alpha) | TasksQueue | 25 | 12 | 13 | 0 | - |
 | application | `cloudtasks.googleapis.com/QueueTask` | - | - | 25 | 0 | 0 | 25 | - |
 | application | `composer.googleapis.com/Environment` | ComposerEnvironment | - | 82 | 78 | 0 | 4 | - |
 | application | `composer.googleapis.com/EnvironmentUserWorkloadsConfigMap` | ComposerUserWorkloadsConfigMap (alpha) | - | 2 | 2 | 0 | 0 | - |
@@ -958,8 +961,8 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `managedkafka.googleapis.com/Cluster` | ManagedKafkaCluster | - | 13 | 7 | 0 | 6 | - |
 | application | `managedkafka.googleapis.com/ClusterAcl` | ManagedKafkaACL (alpha) | - | 5 | 5 | 0 | 0 | - |
 | application | `managedkafka.googleapis.com/ClusterTopic` | ManagedKafkaTopic | - | 4 | 4 | 0 | 0 | - |
-| application | `managedkafka.googleapis.com/ConnectCluster` | ManagedKafkaConnectCluster (alpha) | - | 10 | 9 | 0 | 1 | - |
-| application | `managedkafka.googleapis.com/ConnectClusterConnector` | ManagedKafkaConnector (alpha) | - | 5 | 4 | 0 | 1 | - |
+| application | `managedkafka.googleapis.com/ConnectCluster` | ManagedKafkaConnectCluster (alpha) | ManagedKafkaConnectCluster | 10 | 9 | 1 | 0 | - |
+| application | `managedkafka.googleapis.com/ConnectClusterConnector` | ManagedKafkaConnector (alpha) | ManagedKafkaConnector | 5 | 4 | 1 | 0 | - |
 | application | `managedkafka.googleapis.com/SchemaRegistry` | ManagedKafkaSchemaRegistry (alpha) | - | 2 | 1 | 0 | 1 | - |
 | application | `managedkafka.googleapis.com/SchemaRegistryContextSubjectVersion` | - | - | 8 | 0 | 0 | 8 | - |
 | application | `managedkafka.googleapis.com/SchemaRegistrySubjectVersion` | - | - | 8 | 0 | 0 | 8 | - |

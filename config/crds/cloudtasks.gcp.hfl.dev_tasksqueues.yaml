@@ -1,0 +1,489 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: tasksqueues.cloudtasks.gcp.hfl.dev
+spec:
+  group: cloudtasks.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: TasksQueue
+    listKind: TasksQueueList
+    plural: tasksqueues
+    shortNames:
+    - hfltasksqueue
+    - hfltasksqueues
+    singular: tasksqueue
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1beta1
+    schema:
+      openAPIV3Schema:
+        description: TasksQueue is a cloudtasks.v2 resource (https://cloudtasks.googleapis.com/v2/{parent}/locations/{location}/queues/{id}),
+          from its Discovery document cloudtasks.v2 (hack/discokind). Terraform's
+          google_cloud_tasks_queue. A Cloud Tasks queue. A deleted queue name cannot
+          be used again for some days. Config Connector's kind is alpha only (decision
+          26).
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              appEngineRoutingOverride:
+                description: Overrides for task-level app_engine_routing. These settings
+                  apply only to App Engine tasks in this queue. Http tasks are not
+                  affected. If set, `app_engine_routing_override` is used for all
+                  App Engine tasks in the queue, no matter what the setting is for
+                  the task-level app_engine_routing.
+                properties:
+                  instance:
+                    description: App instance. By default, the task is sent to an
+                      instance which is available when the task is attempted. Requests
+                      can only be sent to a specific instance if [manual scaling is
+                      used in App Engine Standard](https://cloud.google.com/appengine/docs/python/an-overview-of-app-engine?hl=en_US#scaling_types_and_instance_classes).
+                      App Engine Flex does not support instances. For more information,
+                      see [App Engine Standard request routing](https://cloud.google.com/appengine/docs/standard/python/how-requests-are-routed)
+                      and [App Engine Flex request routing](https://cloud.google.com/appengine/docs/flexible/python/how-requests-are-routed).
+                    type: string
+                  service:
+                    description: App service. By default, the task is sent to the
+                      service which is the default service when the task is attempted.
+                      For some queues or tasks which were created using the App Engine
+                      Task Queue API, host is not parsable into service, version,
+                      and instance. For example, some tasks which were created using
+                      the App Engine SDK use a custom domain name; custom domains
+                      are not parsed by Cloud Tasks. If host is not parsable, then
+                      service, version, and instance are the empty string.
+                    type: string
+                  version:
+                    description: App version. By default, the task is sent to the
+                      version which is the default version when the task is attempted.
+                      For some queues or tasks which were created using the App Engine
+                      Task Queue API, host is not parsable into service, version,
+                      and instance. For example, some tasks which were created using
+                      the App Engine SDK use a custom domain name; custom domains
+                      are not parsed by Cloud Tasks. If host is not parsable, then
+                      service, version, and instance are the empty string.
+                    type: string
+                type: object
+              httpTarget:
+                description: Modifies HTTP target for HTTP tasks.
+                properties:
+                  headerOverrides:
+                    description: 'HTTP target headers. This map contains the header
+                      field names and values. Headers will be set when running the
+                      CreateTask and/or BufferTask. These headers represent a subset
+                      of the headers that will be configured for the task''s HTTP
+                      request. Some HTTP request headers will be ignored or replaced.
+                      A partial list of headers that will be ignored or replaced is:
+                      * Several predefined headers, prefixed with "X-CloudTasks-",
+                      can be used to define properties of the task. * Host: This will
+                      be computed by Cloud Tasks and derived from HttpRequest.url.
+                      * Content-Length: This will be computed by Cloud Tasks. `Content-Type`
+                      won''t be set by Cloud Tasks. You can explicitly set `Content-Type`
+                      to a media type when the task is created. For example, `Content-Type`
+                      can be set to `"application/octet-stream"` or `"application/json"`.
+                      The default value is set to `"application/json"`. * User-Agent:
+                      This will be set to `"Google-Cloud-Tasks"`. Headers which can
+                      have multiple values (according to RFC2616) can be specified
+                      using comma-separated values. The size of the headers must be
+                      less than 80KB. Queue-level headers to override headers of all
+                      the tasks in the queue. Do not put business sensitive or personally
+                      identifying data in the HTTP Header Override Configuration or
+                      other similar fields in accordance with Section 12 (Resource
+                      Fields) of the [Service Specific Terms](https://cloud.google.com/terms/service-terms).'
+                    items:
+                      properties:
+                        header:
+                          description: Header embodying a key and a value. Do not
+                            put business sensitive or personally identifying data
+                            in the HTTP Header Override Configuration or other similar
+                            fields in accordance with Section 12 (Resource Fields)
+                            of the [Service Specific Terms](https://cloud.google.com/terms/service-terms).
+                          properties:
+                            key:
+                              description: The Key of the header.
+                              type: string
+                            value:
+                              description: The Value of the header.
+                              type: string
+                          type: object
+                      type: object
+                    type: array
+                  httpMethod:
+                    description: |-
+                      The HTTP method to use for the request. When specified, it overrides
+                      HttpRequest for the task. Note that if the value is set to HttpMethod the
+                      HttpRequest of the task will be ignored at execution time.
+
+                      One of HTTP_METHOD_UNSPECIFIED, POST, GET, HEAD, PUT, DELETE, PATCH, OPTIONS.
+                    type: string
+                  oauthToken:
+                    description: If specified, an [OAuth token](https://developers.google.com/identity/protocols/OAuth2)
+                      is generated and attached as the `Authorization` header in the
+                      HTTP request. This type of authorization should generally be
+                      used only when calling Google APIs hosted on *.googleapis.com.
+                      Note that both the service account email and the scope MUST
+                      be specified when using the queue-level authorization override.
+                    properties:
+                      scope:
+                        description: OAuth scope to be used for generating OAuth access
+                          token. If not specified, "https://www.googleapis.com/auth/cloud-platform"
+                          will be used.
+                        type: string
+                      serviceAccountEmail:
+                        description: '[Service account email](https://cloud.google.com/iam/docs/service-accounts)
+                          to be used for generating OAuth token. The service account
+                          must be within the same project as the queue. The caller
+                          must have iam.serviceAccounts.actAs permission for the service
+                          account.'
+                        type: string
+                    type: object
+                  oidcToken:
+                    description: If specified, an [OIDC](https://developers.google.com/identity/protocols/OpenIDConnect)
+                      token is generated and attached as an `Authorization` header
+                      in the HTTP request. This type of authorization can be used
+                      for many scenarios, including calling Cloud Run, or endpoints
+                      where you intend to validate the token yourself. Note that both
+                      the service account email and the audience MUST be specified
+                      when using the queue-level authorization override.
+                    properties:
+                      audience:
+                        description: Audience to be used when generating OIDC token.
+                          If not specified, the URI specified in target will be used.
+                        type: string
+                      serviceAccountEmail:
+                        description: '[Service account email](https://cloud.google.com/iam/docs/service-accounts)
+                          to be used for generating OIDC token. The service account
+                          must be within the same project as the queue. The caller
+                          must have iam.serviceAccounts.actAs permission for the service
+                          account.'
+                        type: string
+                    type: object
+                  uriOverride:
+                    description: URI override. When specified, overrides the execution
+                      URI for all the tasks in the queue.
+                    properties:
+                      host:
+                        description: Host override. When specified, replaces the host
+                          part of the task URL. For example, if the task URL is "https://www.google.com,"
+                          and host value is set to "example.net", the overridden URI
+                          will be changed to "https://example.net." Host value cannot
+                          be an empty string (INVALID_ARGUMENT).
+                        type: string
+                      pathOverride:
+                        description: URI path. When specified, replaces the existing
+                          path of the task URL. Setting the path value to an empty
+                          string clears the URI path segment.
+                        properties:
+                          path:
+                            description: The URI path (e.g., /users/1234). Default
+                              is an empty string.
+                            type: string
+                        type: object
+                      port:
+                        description: Port override. When specified, replaces the port
+                          part of the task URI. For instance, for a URI "https://www.example.com/example"
+                          and port=123, the overridden URI becomes "https://www.example.com:123/example".
+                          Note that the port value must be a positive integer. Setting
+                          the port to 0 (Zero) clears the URI port.
+                        format: int64
+                        type: integer
+                      queryOverride:
+                        description: URI query. When specified, replaces the query
+                          part of the task URI. Setting the query value to an empty
+                          string clears the URI query segment.
+                        properties:
+                          queryParams:
+                            description: The query parameters (e.g., qparam1=123&qparam2=456).
+                              Default is an empty string.
+                            type: string
+                        type: object
+                      scheme:
+                        description: |-
+                          Scheme override. When specified, the task URI scheme is replaced by the
+                          provided value (HTTP or HTTPS).
+
+                          One of SCHEME_UNSPECIFIED, HTTP, HTTPS.
+                        type: string
+                      uriOverrideEnforceMode:
+                        description: |-
+                          URI Override Enforce Mode When specified, determines the Target UriOverride
+                          mode. If not specified, it defaults to ALWAYS.
+
+                          One of URI_OVERRIDE_ENFORCE_MODE_UNSPECIFIED, IF_NOT_EXISTS, ALWAYS.
+                        type: string
+                    type: object
+                type: object
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/queues/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              rateLimits:
+                description: 'Rate limits for task dispatches. rate_limits and retry_config
+                  are related because they both control task attempts. However they
+                  control task attempts in different ways: * rate_limits controls
+                  the total rate of dispatches from a queue (i.e. all traffic dispatched
+                  from the queue, regardless of whether the dispatch is from a first
+                  attempt or a retry). * retry_config controls what happens to a particular
+                  task after its first attempt fails. That is, retry_config controls
+                  task retries (the second attempt, third attempt, etc). The queue''s
+                  actual dispatch rate is the result of: * Number of tasks in the
+                  queue * User-specified throttling: rate_limits, retry_config, and
+                  the queue''s state. * System throttling due to `429` (Too Many Requests)
+                  or `503` (Service Unavailable) responses from the worker, high error
+                  rates, or to smooth sudden large traffic spikes.'
+                properties:
+                  maxConcurrentDispatches:
+                    description: The maximum number of concurrent tasks that Cloud
+                      Tasks allows to be dispatched for this queue. After this threshold
+                      has been reached, Cloud Tasks stops dispatching tasks until
+                      the number of concurrent requests decreases. If unspecified
+                      when the queue is created, Cloud Tasks will pick the default.
+                      The maximum allowed value is 5,000. This field has the same
+                      meaning as [max_concurrent_requests in queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#max_concurrent_requests).
+                    format: int32
+                    type: integer
+                  maxDispatchesPerSecond:
+                    description: The maximum rate at which tasks are dispatched from
+                      this queue. If unspecified when the queue is created, Cloud
+                      Tasks will pick the default. The maximum allowed value is 500.
+                      This field has the same meaning as [rate in queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#rate).
+                    type: number
+                type: object
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              retryConfig:
+                description: 'Settings that determine the retry behavior. * For tasks
+                  created using Cloud Tasks: the queue-level retry settings apply
+                  to all tasks in the queue that were created using Cloud Tasks. Retry
+                  settings cannot be set on individual tasks. * For tasks created
+                  using the App Engine SDK: the queue-level retry settings apply to
+                  all tasks in the queue which do not have retry settings explicitly
+                  set on the task and were created by the App Engine SDK. See [App
+                  Engine documentation](https://cloud.google.com/appengine/docs/standard/python/taskqueue/push/retrying-tasks).'
+                properties:
+                  maxAttempts:
+                    description: Number of attempts per task, including the first
+                      attempt. (If the first attempt fails, there will be `max_attempts
+                      - 1` retries.) Must be greater than or equal to -1, which indicates
+                      unlimited attempts. Cloud Tasks stops retrying only when `max_attempts`
+                      and `max_retry_duration` are both satisfied, or when the task
+                      is successfully executed. When the task has been attempted `max_attempts`
+                      times and when the `max_retry_duration` time has passed, no
+                      further attempts are made, and the task is deleted. If `max_attempts`
+                      is set to -1 and `max_retry_duration` is set to 0, the task
+                      is retried until the [maximum task retention](https://docs.cloud.google.com/tasks/docs/quotas#limits)
+                      limit is reached. If unspecified when the queue is created,
+                      Cloud Tasks will pick the default. This field has the same meaning
+                      as [task_retry_limit in queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
+                    format: int32
+                    type: integer
+                  maxBackoff:
+                    description: A task will be scheduled for retry between min_backoff
+                      and max_backoff duration after it fails, if the queue's RetryConfig
+                      specifies that the task should be retried. The value must be
+                      given as a string that indicates the length of time (in seconds)
+                      followed by `s` (for "seconds"). For more information on the
+                      format, see the documentation for [Duration](https://protobuf.dev/reference/protobuf/google.protobuf/#duration).
+                      `max_backoff` will be truncated to the nearest second. If unspecified
+                      when the queue is created, Cloud Tasks will pick the default.
+                      This field has the same meaning as [max_backoff_seconds in queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
+                    type: string
+                  maxDoublings:
+                    description: The time between retries will double `max_doublings`
+                      times. A task's retry interval starts at min_backoff, then doubles
+                      `max_doublings` times, then increases linearly, and finally
+                      retries at intervals of max_backoff up to max_attempts times.
+                      For example, if min_backoff is 10s, max_backoff is 300s, and
+                      `max_doublings` is 3, then the a task will first be retried
+                      in 10s. The retry interval will double three times, and then
+                      increase linearly by 2^3 * 10s. Finally, the task will retry
+                      at intervals of max_backoff until the task has been attempted
+                      max_attempts times. Thus, the requests will retry at 10s, 20s,
+                      40s, 80s, 160s, 240s, 300s, 300s, .... If unspecified when the
+                      queue is created, Cloud Tasks will pick the default. This field
+                      has the same meaning as [max_doublings in queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
+                    format: int32
+                    type: integer
+                  maxRetryDuration:
+                    description: If positive, `max_retry_duration` specifies the time
+                      limit for retrying a failed task, measured from when the task
+                      was first attempted. Once `max_retry_duration` time has passed
+                      *and* the task has been attempted max_attempts times, no further
+                      attempts are made and the task is deleted. A zero (0) indicates
+                      an unlimited duration, up to the [maximum task retention](https://docs.cloud.google.com/tasks/docs/quotas#limits)
+                      limit. The value must be given as a string that indicates the
+                      length of time (in seconds) followed by `s` (for "seconds").
+                      For the maximum possible value or the format, see the documentation
+                      for [Duration](https://protobuf.dev/reference/protobuf/google.protobuf/#duration).
+                      `max_retry_duration` will be truncated to the nearest second.
+                      If unspecified when the queue is created, Cloud Tasks will pick
+                      the default. This field has the same meaning as [task_age_limit
+                      in queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
+                    type: string
+                  minBackoff:
+                    description: A task will be scheduled for retry between min_backoff
+                      and max_backoff duration after it fails, if the queue's RetryConfig
+                      specifies that the task should be retried. The value must be
+                      given as a string that indicates the length of time (in seconds)
+                      followed by `s` (for "seconds"). For more information on the
+                      format, see the documentation for [Duration](https://protobuf.dev/reference/protobuf/google.protobuf/#duration).
+                      `min_backoff` will be truncated to the nearest second. If unspecified
+                      when the queue is created, Cloud Tasks will pick the default.
+                      This field has the same meaning as [min_backoff_seconds in queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
+                    type: string
+                type: object
+              stackdriverLoggingConfig:
+                description: Configuration options for writing logs to [Stackdriver
+                  Logging](https://cloud.google.com/logging/docs/). If this field
+                  is unset, then no logs are written.
+                properties:
+                  samplingRatio:
+                    description: Specifies the fraction of operations to write to
+                      [Stackdriver Logging](https://cloud.google.com/logging/docs/).
+                      This field may contain any value between 0.0 and 1.0, inclusive.
+                      0.0 is the default and means that no operations are logged.
+                    type: number
+                type: object
+            required:
+            - location
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/queues/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  purgeTime:
+                    description: Output only. The last time this queue was purged.
+                      All tasks that were created before this time were purged. A
+                      queue can be purged using PurgeQueue, the [App Engine Task Queue
+                      SDK, or the Cloud Console](https://cloud.google.com/appengine/docs/standard/python/taskqueue/push/deleting-tasks-and-queues#purging_all_tasks_from_a_queue).
+                      Purge time will be truncated to the nearest microsecond. Purge
+                      time will be unset if the queue has never been purged.
+                    type: string
+                  state:
+                    description: Output only. The state of the queue. `state` can
+                      only be changed by calling PauseQueue, ResumeQueue, or uploading
+                      [queue.yaml/xml](https://cloud.google.com/appengine/docs/python/config/queueref).
+                      UpdateQueue cannot be used to change `state`.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
