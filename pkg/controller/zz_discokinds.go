@@ -1115,9 +1115,10 @@ var discoKinds = []*discokind.Kind{
 		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
 		Updatable: true,
 		Output:    []string{"allKmsKeys", "allKmsKeysVersions", "createTime", "cryptoKeyVersion", "revisionCreateTime", "revisionId", "state", "stateError", "updateTime"},
+		InputOnly: []string{"tags"},
 		Refs: []discokind.Ref{
 			{Path: "cryptoKeyName", Target: "KMSCryptoKey"},
-			{Path: "serviceAccount", Target: "IAMServiceAccount"},
+			{Path: "serviceAccount", Target: "IAMServiceAccount", Format: "serviceAccountName"},
 		},
 	},
 	{
