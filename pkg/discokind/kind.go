@@ -384,6 +384,16 @@ func (k *Kind) Render(parent, id string, params map[string]string) (string, erro
 	return out, nil
 }
 
+// CheckLocation refuses a value that is not a location's name. A location
+// becomes part of an API host, so anything else could send the manager's
+// credentials to another host.
+func CheckLocation(location string) error {
+	if !locationRE.MatchString(location) {
+		return fmt.Errorf("location %q is not a location's name (%s)", location, locationRE)
+	}
+	return nil
+}
+
 // locationRE is a location's name: us, us-central1, europe-west4-a.
 var locationRE = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
 

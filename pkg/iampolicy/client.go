@@ -29,6 +29,8 @@ import (
 	"cloud.google.com/go/iam/apiv1/iampb"
 	"google.golang.org/api/googleapi"
 	"google.golang.org/protobuf/encoding/protojson"
+
+	"github.com/highfivelabs/config-connector-extensions/pkg/discokind"
 )
 
 // Client reads and writes IAM policies over HTTP, with whatever
@@ -42,6 +44,18 @@ type Client struct {
 }
 
 func (c *Client) url(t *ResourceType, name string, verb string) (string, error) {
+	// The name is often a user's external reference. It goes into the
+	// request's path, and its location into the host of a regional API.
+	if t.Protocol != Storage && strings.ContainsAny(name, "?#%\\ \t\r\n") {
+		return "", fmt.Errorf("the %s name %q may not hold ?, #, %%, a backslash or a space", t.Kind, name)
+	}
+	if m := t.Name.FindStringSubmatch(name); m != nil && strings.Contains(t.Host, "{location}") {
+		if i := t.Name.SubexpIndex("location"); i >= 0 && m[i] != "" {
+			if err := discokind.CheckLocation(m[i]); err != nil {
+				return "", fmt.Errorf("%s: %w", t.Kind, err)
+			}
+		}
+	}
 	host := t.Endpoint(name)
 	switch t.Protocol {
 	case IAMv1:

@@ -37,6 +37,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 	krm "github.com/highfivelabs/config-connector-extensions/apis/secretmanager/v1beta1"
+	"github.com/highfivelabs/config-connector-extensions/pkg/discokind"
 	"google.golang.org/api/option"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -67,6 +68,9 @@ func (m *modelSecretVersion) client(ctx context.Context, location string) (*gcp.
 
 	// Add regional endpoint if location is specified
 	if location != "" && location != "global" {
+		if err := discokind.CheckLocation(location); err != nil {
+			return nil, err
+		}
 		endpoint := fmt.Sprintf("secretmanager.%s.rep.googleapis.com:443", location)
 		opts = append(opts, option.WithEndpoint(endpoint))
 	}

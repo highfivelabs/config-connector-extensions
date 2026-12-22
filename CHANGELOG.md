@@ -6,6 +6,13 @@ has been released yet; each release moves its entries out of
 
 ## Unreleased
 
+### Security
+
+- **A location is checked before it becomes part of an API host**
+  (HFL-1575), for `SecretManagerSecret` and its versions, IAM grants on
+  regional secrets, `AIPlatformReasoningEngine` and the Chronicle kinds. A
+  value that is not a location's name is refused. Upgrade.
+
 ### Changed
 
 - **`ComputeRegionInstanceTemplate` no longer takes customer-supplied
@@ -134,6 +141,15 @@ has been released yet; each release moves its entries out of
 
 ### Added
 
+- **`IAMMember` and `IAMBinding` reach Compute Engine resources**
+  (HFL-1549): disks, images, instances, instance templates, snapshots,
+  instant snapshots, subnetworks, backend buckets, network attachments,
+  firewall policies (hierarchical, global and regional), service
+  attachments, SSL and resource policies, node groups and templates,
+  reservations, storage pools and interconnect groups. A reference by
+  name reads the object's `spec.location`, `spec.region` or `spec.zone`.
+  Not yet run against the real API.
+
 - **`StorageObjectAccessControl`** (`storage.gcp.hfl.dev/v1alpha1`;
   HFL-909): one entity's entry in a Cloud Storage object's ACL
   (`google_storage_object_access_control`), on an object named by
@@ -153,6 +169,12 @@ has been released yet; each release moves its entries out of
   dataset), `linkedDatasetSource` (a linked dataset), `defaultRoundingMode`,
   `resourceTags` and an access entry's `condition`
   (`docs/kinds/BigQueryDataset.md`). The application queue's row 5.
+
+- **`IAMMember` and `IAMBinding` reach data service resources**
+  (HFL-1549): BigQuery tables, routines, data policies and reservations,
+  Bigtable, Spanner, Dataproc, Dataplex, Data Catalog taxonomies and policy
+  tags, Data Fusion, Dataproc Metastore, Cloud Healthcare and BigLake.
+  Not yet run against the real API.
 
 - **`PubSubSubscriptionFields` takes a BigQuery export's
   `useTableSchema`**, which Config Connector's `PubSubSubscription` gains
@@ -177,6 +199,14 @@ has been released yet; each release moves its entries out of
   `RunService` takes `binaryAuthorization.policy` too. Application queue
   row 6.
 
+- **`IAMMember` and `IAMBinding` reach platform service resources**
+  (HFL-1549): Pub/Sub schemas and snapshots, Cloud Tasks queues, Eventarc,
+  Fleet (GKE Hub), Backup for GKE, Network Connectivity and Network
+  Security, KMS EKM connections and import jobs, certificate templates,
+  Cloud Deploy, Container Analysis notes, Security Command Center sources,
+  Service Directory, DNS zones, tag keys and values, Cloud Run jobs and
+  workforce and workload identity pools. Not yet run against the real API.
+
 - **`RunJob`** (`run.gcp.hfl.dev/v1alpha1`): a Cloud Run job that owns the
   whole job, with what Config Connector's `RunJob` cannot express: the
   job's labels (`metadata.labels`) and its executions'
@@ -198,6 +228,15 @@ has been released yet; each release moves its entries out of
   makes to the policy's documentation or alert strategy drops them until
   the next reconcile puts them back. Application queue row 3, its alert
   policy half.
+
+- **`IAMMember` and `IAMBinding` reach AI and application service
+  resources** (HFL-1549): Vertex AI datasets, models, reasoning engines,
+  feature stores and groups and notebook runtime templates, Vertex AI Search
+  data stores and engines, notebook runtimes, VMware Engine, BeyondCorp,
+  Backup and DR, Managed Microsoft AD, App Hub, Infrastructure Manager,
+  Integration Connectors, Dataform folders and workspaces, Identity Platform
+  tenants, Analytics Hub subscriptions and Apigee environments. Not yet run
+  against the real API.
 
 - **`MonitoringUptimeCheckConfigFields`** (`monitoring.gcp.hfl.dev/v1alpha1`,
   a field kind, in a new API group): sets `userLabels` and an HTTP check's
