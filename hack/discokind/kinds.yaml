@@ -1072,3 +1072,24 @@
   refs:
     authorizedNetworks: {target: ComputeNetwork}
   note: "A Managed Microsoft AD domain: domain controllers Google runs in the given regions, reachable from the authorized VPC networks; its ID is the domain's fully qualified name (ad.example.com). Making one takes about an hour, and the domain is billed while it exists."
+
+- kind: WorkflowsWorkflow
+  group: workflows.gcp.hfl.dev
+  version: v1beta1
+  discovery: workflows.v1
+  resource: projects.locations.workflows
+  parents: [project]
+  terraform: google_workflows_workflow
+  note: "A Workflows workflow and its source. Config Connector's kind is alpha only (decision 26)."
+  refs:
+    serviceAccount: {target: IAMServiceAccount}
+    cryptoKeyName: {target: KMSCryptoKey}
+
+- kind: SecureSourceManagerBranchRule
+  group: securesourcemanager.gcp.hfl.dev
+  version: v1beta1
+  discovery: securesourcemanager.v1
+  resource: projects.locations.repositories.branchRules
+  parents: [project]
+  terraform: google_secure_source_manager_branch_rule
+  note: "What a Secure Source Manager repository requires of a change to the matching branches. Config Connector's kind is alpha only (decision 26)."

@@ -1109,7 +1109,7 @@ secretmanager.googleapis.com,secretmanager.googleapis.com/Secret,15,SecretManage
 secretmanager.googleapis.com,secretmanager.googleapis.com/SecretManagerSecretVersion,0,,0,SecretManagerSecretVersion,0,0,false,"outside-denominator; a secret version, written with secrets.addVersion",0,0,0,0
 securesourcemanager.googleapis.com,securesourcemanager.googleapis.com/Instance,7,SecureSourceManagerInstance,5,,0,2,false,api=v1:projects.locations.instances; official-spec-fields-unmatched=3/7,7,5,0,2
 securesourcemanager.googleapis.com,securesourcemanager.googleapis.com/Repository,7,SecureSourceManagerRepository,6,,0,1,false,api=v1:projects.locations.repositories; official-spec-fields-unmatched=3/8,7,6,0,1
-securesourcemanager.googleapis.com,securesourcemanager.googleapis.com/RepositoryBranchRule,11,SecureSourceManagerBranchRule,11,,0,0,false,api=v1:projects.locations.repositories.branchRules; official-spec-fields-unmatched=2/12,11,11,0,0
+securesourcemanager.googleapis.com,securesourcemanager.googleapis.com/RepositoryBranchRule,11,SecureSourceManagerBranchRule,11,SecureSourceManagerBranchRule,0,0,false,api=v1:projects.locations.repositories.branchRules; official-spec-fields-unmatched=2/12; ours-spec-fields-unmatched=5/15,11,11,0,0
 securesourcemanager.googleapis.com,securesourcemanager.googleapis.com/RepositoryHook,6,SecureSourceManagerHook,6,,0,0,false,api=v1:projects.locations.repositories.hooks; official-spec-fields-unmatched=2/7,6,6,0,0
 securesourcemanager.googleapis.com,securesourcemanager.googleapis.com/RepositoryIssue,3,,0,,0,3,false,api=v1:projects.locations.repositories.issues,3,0,0,3
 securesourcemanager.googleapis.com,securesourcemanager.googleapis.com/RepositoryIssueIssueComment,2,,0,,0,2,false,api=v1:projects.locations.repositories.issues.issueComments,2,0,0,2
@@ -1258,7 +1258,7 @@ warehouse-visionai.googleapis.com,warehouse-visionai.googleapis.com/SearchHypern
 webrisk.googleapis.com,webrisk.googleapis.com/Submission,1,,0,,0,1,false,api=v1:projects.submissions,1,0,0,1
 websecurityscanner.googleapis.com,websecurityscanner.googleapis.com/ScanConfig,20,WebSecurityScannerScanConfig,18,,0,2,false,api=v1:projects.scanConfigs; official-spec-fields-unmatched=2/19,20,18,0,2
 workflowexecutions.googleapis.com,workflowexecutions.googleapis.com/WorkflowExecution,5,WorkflowsExecution,3,,0,2,false,api=v1:projects.locations.workflows.executions; official-spec-fields-unmatched=4/7,5,3,0,2
-workflows.googleapis.com,workflows.googleapis.com/Workflow,10,WorkflowsWorkflow,7,,0,3,false,api=v1:projects.locations.workflows; official-spec-fields-unmatched=4/10,10,7,0,3
+workflows.googleapis.com,workflows.googleapis.com/Workflow,10,WorkflowsWorkflow,7,WorkflowsWorkflow,3,0,false,api=v1:projects.locations.workflows; official-spec-fields-unmatched=4/10; ours-spec-fields-unmatched=5/14,10,7,3,0
 workloadmanager.googleapis.com,workloadmanager.googleapis.com/Deployment,97,,0,,0,97,false,api=v1:projects.locations.deployments,97,0,0,97
 workloadmanager.googleapis.com,workloadmanager.googleapis.com/DeploymentActuation,1,,0,,0,1,false,api=v1:projects.locations.deployments.actuations,1,0,0,1
 workloadmanager.googleapis.com,workloadmanager.googleapis.com/Evaluation,14,WorkloadManagerEvaluation,13,,0,1,false,api=v1:projects.locations.evaluations; official-spec-fields-unmatched=6/18,14,13,0,1

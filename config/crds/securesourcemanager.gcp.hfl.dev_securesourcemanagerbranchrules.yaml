@@ -1,0 +1,242 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: securesourcemanagerbranchrules.securesourcemanager.gcp.hfl.dev
+spec:
+  group: securesourcemanager.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: SecureSourceManagerBranchRule
+    listKind: SecureSourceManagerBranchRuleList
+    plural: securesourcemanagerbranchrules
+    shortNames:
+    - hflsecuresourcemanagerbranchrule
+    - hflsecuresourcemanagerbranchrules
+    singular: securesourcemanagerbranchrule
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1beta1
+    schema:
+      openAPIV3Schema:
+        description: SecureSourceManagerBranchRule is a securesourcemanager.v1 resource
+          (https://securesourcemanager.googleapis.com/v1/{parent}/locations/{location}/repositories/{repository}/branchRules/{id}),
+          from its Discovery document securesourcemanager.v1 (hack/discokind). Terraform's
+          google_secure_source_manager_branch_rule. What a Secure Source Manager repository
+          requires of a change to the matching branches. Config Connector's kind is
+          alpha only (decision 26).
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              allowStaleReviews:
+                description: Optional. Determines if allow stale reviews or approvals
+                  before merging to the branch.
+                type: boolean
+              annotations:
+                additionalProperties:
+                  type: string
+                description: Optional. User annotations. These attributes can only
+                  be set and used by the user. See https://google.aip.dev/128#annotations
+                  for more details such as format and size limitations.
+                type: object
+              disabled:
+                description: Optional. Determines if the branch rule is disabled or
+                  not.
+                type: boolean
+              etag:
+                description: Optional. This checksum is computed by the server based
+                  on the value of other fields, and may be sent on update and delete
+                  requests to ensure the client has an up-to-date value before proceeding.
+                type: string
+              includePattern:
+                description: 'Optional. The pattern of the branch that can match to
+                  this BranchRule. Specified as regex. .* for all branches. Examples:
+                  main, (main|release.*). Current MVP phase only support `.*` for
+                  wildcard.'
+                type: string
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/repositories/{repository}/branchRules/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              minimumApprovalsCount:
+                description: Optional. The minimum number of approvals required for
+                  the branch rule to be matched.
+                format: int32
+                type: integer
+              minimumReviewsCount:
+                description: Optional. The minimum number of reviews required for
+                  the branch rule to be matched.
+                format: int32
+                type: integer
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              repository:
+                description: Immutable. The repository, part of the resource's name
+                  ({parent}/locations/{location}/repositories/{repository}/branchRules/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: repository is immutable
+                  rule: self == oldSelf
+              requireCommentsResolved:
+                description: Optional. Determines if require comments resolved before
+                  merging to the branch.
+                type: boolean
+              requireLinearHistory:
+                description: Optional. Determines if require linear history before
+                  merging to the branch.
+                type: boolean
+              requirePullRequest:
+                description: Optional. Determines if the branch rule requires a pull
+                  request or not.
+                type: boolean
+              requiredStatusChecks:
+                description: Optional. List of required status checks before merging
+                  to the branch.
+                items:
+                  properties:
+                    context:
+                      description: Required. The context of the check.
+                      type: string
+                  required:
+                  - context
+                  type: object
+                type: array
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+            required:
+            - location
+            - projectRef
+            - repository
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/repositories/{repository}/branchRules/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. Create timestamp.
+                    type: string
+                  uid:
+                    description: Output only. Unique identifier of the repository.
+                    type: string
+                  updateTime:
+                    description: Output only. Update timestamp.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

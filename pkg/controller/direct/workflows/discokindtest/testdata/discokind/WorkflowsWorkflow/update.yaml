@@ -1,0 +1,14 @@
+apiVersion: workflows.gcp.hfl.dev/v1beta1
+kind: WorkflowsWorkflow
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  description: changed by a config-connector-extensions test
+  sourceContents: |
+    main:
+      steps:
+        - done:
+            return: ok

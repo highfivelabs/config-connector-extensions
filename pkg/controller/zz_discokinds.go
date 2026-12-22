@@ -51,7 +51,9 @@ import (
 	networkservicesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/networkservices/v1alpha1"
 	networkservicesv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/networkservices/v1beta1"
 	resourcemanagerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/resourcemanager/v1alpha1"
+	securesourcemanagerv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securesourcemanager/v1beta1"
 	securitycenterv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securitycenter/v1beta1"
+	workflowsv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/workflows/v1beta1"
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind"
 )
 
@@ -1103,6 +1105,32 @@ var discoKinds = []*discokind.Kind{
 			{Path: "authorizedNetworks", List: true, Target: "ComputeNetwork"},
 		},
 	},
+	{
+		GVK:       workflowsv1beta1.WorkflowsWorkflowGVK,
+		CRDName:   "workflowsworkflows.workflows.gcp.hfl.dev",
+		BaseURL:   "https://workflows.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/workflows/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "workflowId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"allKmsKeys", "allKmsKeysVersions", "createTime", "cryptoKeyVersion", "revisionCreateTime", "revisionId", "state", "stateError", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "cryptoKeyName", Target: "KMSCryptoKey"},
+			{Path: "serviceAccount", Target: "IAMServiceAccount"},
+		},
+	},
+	{
+		GVK:       securesourcemanagerv1beta1.SecureSourceManagerBranchRuleGVK,
+		CRDName:   "securesourcemanagerbranchrules.securesourcemanager.gcp.hfl.dev",
+		BaseURL:   "https://securesourcemanager.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/repositories/{repository}/branchRules/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "branchRuleId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "uid", "updateTime"},
+	},
 }
 
 var discoSchemes = []func(*runtime.Scheme) error{
@@ -1138,6 +1166,8 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	firebaserulesv1alpha1.AddToScheme,
 	dialogflowcxv1alpha1.AddToScheme,
 	managedidentitiesv1alpha1.AddToScheme,
+	workflowsv1beta1.AddToScheme,
+	securesourcemanagerv1beta1.AddToScheme,
 }
 
 func init() {

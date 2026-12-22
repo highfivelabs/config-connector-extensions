@@ -1,0 +1,16 @@
+apiVersion: securesourcemanager.gcp.hfl.dev/v1beta1
+kind: SecureSourceManagerBranchRule
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  repository: repo
+  includePattern: main
+  requirePullRequest: true
+  requireLinearHistory: false
+  minimumReviewsCount: 1
+  minimumApprovalsCount: 1
+  requiredStatusChecks:
+    - context: ci

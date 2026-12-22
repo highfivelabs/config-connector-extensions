@@ -38,7 +38,7 @@
 <g clip-path="url(#c2)">
 <rect x="10" y="133" width="620" height="14" fill="#d0d7de"/>
 <rect x="10" y="133" width="327.93" height="14" fill="#2f81f7"/>
-<rect x="337.93" y="133" width="24.14" height="14" fill="#2da44e"/>
+<rect x="337.93" y="133" width="24.33" height="14" fill="#2da44e"/>
 </g>
 <clipPath id="c3"><rect x="10" y="189" width="620" height="14" rx="3"/></clipPath>
 <text x="10" y="184" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#24292f">Other (125 services, 9375 attributes): <tspan fill="#0969da">36.1%</tspan> / <tspan fill="#1a7f37">0.1%</tspan> / <tspan fill="#57606a">63.7%</tspan>   <tspan fill="#7b42bc">Terraform 29.0% (L1 27.8%)</tspan></text>
