@@ -1249,9 +1249,10 @@ var discoKinds = []*discokind.Kind{
 		Parents:   []string{"project"},
 		IDParam:   "instanceId",
 		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
-		Updatable: true,
-		Output:    []string{"createTime", "creator", "healthInfo", "healthState", "id", "name", "proxyUri", "satisfiesPzi", "satisfiesPzs", "state", "thirdPartyProxyUrl", "updateTime", "upgradeHistory"},
-		InputOnly: []string{"instanceOwners", "gceSetup.vmImage.name"},
+		Updatable:  true,
+		Output:     []string{"createTime", "creator", "healthInfo", "healthState", "id", "name", "proxyUri", "satisfiesPzi", "satisfiesPzs", "state", "thirdPartyProxyUrl", "updateTime", "upgradeHistory"},
+		InputOnly:  []string{"instanceOwners", "gceSetup.vmImage.name"},
+		CreateOnly: []string{"instanceOwners", "gceSetup"},
 		Refs: []discokind.Ref{
 			{Path: "gceSetup.networkInterfaces[].network", Target: "ComputeNetwork"},
 			{Path: "gceSetup.networkInterfaces[].subnet", Target: "ComputeSubnetwork"},
