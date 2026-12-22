@@ -31,6 +31,7 @@ import (
 	cloudbuildv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudbuild/v1beta1"
 	clouddeployv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/clouddeploy/v1beta1"
 	cloudfunctions2v1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudfunctions2/v1beta1"
+	cloudtasksv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudtasks/v1beta1"
 	computev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1alpha1"
 	computev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1beta1"
 	dataplexv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/dataplex/v1beta1"
@@ -46,6 +47,7 @@ import (
 	loggingv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/logging/v1beta1"
 	lookerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/looker/v1alpha1"
 	managedidentitiesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/managedidentities/v1alpha1"
+	managedkafkav1beta1 "github.com/highfivelabs/config-connector-extensions/apis/managedkafka/v1beta1"
 	networkconnectivityv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/networkconnectivity/v1alpha1"
 	networksecurityv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/networksecurity/v1beta1"
 	networkservicesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/networkservices/v1alpha1"
@@ -53,6 +55,7 @@ import (
 	resourcemanagerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/resourcemanager/v1alpha1"
 	securesourcemanagerv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securesourcemanager/v1beta1"
 	securitycenterv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securitycenter/v1beta1"
+	vmwareenginev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/vmwareengine/v1beta1"
 	workflowsv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/workflows/v1beta1"
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind"
 )
@@ -387,9 +390,10 @@ var discoKinds = []*discokind.Kind{
 		InsertStyle: true, UpdatePUT: false,
 		Mockgcp:   true,
 		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
-		Updatable: true,
-		Output:    []string{"creationTimestamp", "fingerprint", "gatewayAddress", "id", "ipv6CidrRange", "ipv6GceEndpoint", "kind", "selfLink", "state", "systemReservedExternalIpv6Ranges", "systemReservedInternalIpv6Ranges", "utilizationDetails"},
-		InputOnly: []string{"params.resourceManagerTags"},
+		Updatable:  true,
+		Output:     []string{"creationTimestamp", "fingerprint", "gatewayAddress", "id", "ipv6CidrRange", "ipv6GceEndpoint", "kind", "selfLink", "state", "systemReservedExternalIpv6Ranges", "systemReservedInternalIpv6Ranges", "utilizationDetails"},
+		InputOnly:  []string{"params.resourceManagerTags"},
+		CreateOnly: []string{"params"},
 		Refs: []discokind.Ref{
 			{Path: "network", Target: "ComputeNetwork", Upjet: "google_compute_network"},
 		},
@@ -554,9 +558,10 @@ var discoKinds = []*discokind.Kind{
 		Parents:   []string{"project"},
 		IDParam:   "trustConfigId",
 		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
-		Updatable: true,
-		Output:    []string{"createTime", "updateTime"},
-		InputOnly: []string{"tags"},
+		Updatable:  true,
+		Output:     []string{"createTime", "updateTime"},
+		InputOnly:  []string{"tags"},
+		CreateOnly: []string{"tags"},
 	},
 	{
 		GVK:       binaryauthorizationv1beta1.BinaryAuthorizationPlatformPolicyGVK,
@@ -1113,9 +1118,10 @@ var discoKinds = []*discokind.Kind{
 		Parents:   []string{"project"},
 		IDParam:   "workflowId",
 		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
-		Updatable: true,
-		Output:    []string{"allKmsKeys", "allKmsKeysVersions", "createTime", "cryptoKeyVersion", "revisionCreateTime", "revisionId", "state", "stateError", "updateTime"},
-		InputOnly: []string{"tags"},
+		Updatable:  true,
+		Output:     []string{"allKmsKeys", "allKmsKeysVersions", "createTime", "cryptoKeyVersion", "revisionCreateTime", "revisionId", "state", "stateError", "updateTime"},
+		InputOnly:  []string{"tags"},
+		CreateOnly: []string{"tags"},
 		Refs: []discokind.Ref{
 			{Path: "cryptoKeyName", Target: "KMSCryptoKey"},
 			{Path: "serviceAccount", Target: "IAMServiceAccount", Format: "serviceAccountName"},
@@ -1131,6 +1137,108 @@ var discoKinds = []*discokind.Kind{
 		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
 		Updatable: true,
 		Output:    []string{"createTime", "uid", "updateTime"},
+	},
+	{
+		GVK:       vmwareenginev1beta1.VMwareEngineNetworkGVK,
+		CRDName:   "vmwareenginenetworks.vmwareengine.gcp.hfl.dev",
+		BaseURL:   "https://vmwareengine.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/vmwareEngineNetworks/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "vmwareEngineNetworkId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "name", "state", "uid", "updateTime", "vpcNetworks"},
+	},
+	{
+		GVK:       vmwareenginev1beta1.VMwareEngineNetworkPolicyGVK,
+		CRDName:   "vmwareenginenetworkpolicies.vmwareengine.gcp.hfl.dev",
+		BaseURL:   "https://vmwareengine.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/networkPolicies/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "networkPolicyId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "name", "uid", "updateTime", "vmwareEngineNetworkCanonical"},
+		Refs: []discokind.Ref{
+			{Path: "vmwareEngineNetwork", Target: "VMwareEngineNetwork"},
+		},
+	},
+	{
+		GVK:       vmwareenginev1beta1.VMwareEngineNetworkPeeringGVK,
+		CRDName:   "vmwareenginenetworkpeerings.vmwareengine.gcp.hfl.dev",
+		BaseURL:   "https://vmwareengine.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/networkPeerings/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "networkPeeringId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "name", "state", "stateDetails", "uid", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "peerNetwork", Target: "ComputeNetwork"},
+			{Path: "vmwareEngineNetwork", Target: "VMwareEngineNetwork"},
+		},
+	},
+	{
+		GVK:       vmwareenginev1beta1.VMwareEnginePrivateCloudGVK,
+		CRDName:   "vmwareengineprivateclouds.vmwareengine.gcp.hfl.dev",
+		BaseURL:   "https://vmwareengine.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/privateClouds/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "privateCloudId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable:  true,
+		Output:     []string{"createTime", "deleteTime", "expireTime", "hcx", "name", "nsx", "state", "uid", "updateTime", "vcenter"},
+		SoftDelete: &discokind.FieldValue{Field: "state", Value: "DELETED"},
+		InputOnly:  []string{"managementCluster"},
+		CreateOnly: []string{"managementCluster"},
+		Refs: []discokind.Ref{
+			{Path: "encryptionConfig.cryptoKeyName", Target: "KMSCryptoKey"},
+			{Path: "networkConfig.vmwareEngineNetwork", Target: "VMwareEngineNetwork"},
+		},
+	},
+	{
+		GVK:       vmwareenginev1beta1.VMwareEngineClusterGVK,
+		CRDName:   "vmwareengineclusters.vmwareengine.gcp.hfl.dev",
+		BaseURL:   "https://vmwareengine.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/privateClouds/{privateCloud}/clusters/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "clusterId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "datastoreMountConfig", "management", "name", "state", "uid", "updateTime"},
+	},
+	{
+		GVK:        cloudtasksv1beta1.TasksQueueGVK,
+		CRDName:    "tasksqueues.cloudtasks.gcp.hfl.dev",
+		BaseURL:    "https://cloudtasks.googleapis.com/v2/",
+		Name:       "{parent}/locations/{location}/queues/{id}",
+		Parents:    []string{"project"},
+		NameInBody: true,
+		CreateLRO:  false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"purgeTime", "state"},
+	},
+	{
+		GVK:       managedkafkav1beta1.ManagedKafkaConnectClusterGVK,
+		CRDName:   "managedkafkaconnectclusters.managedkafka.gcp.hfl.dev",
+		BaseURL:   "https://managedkafka.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/connectClusters/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "connectClusterId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "satisfiesPzi", "satisfiesPzs", "state", "updateTime"},
+	},
+	{
+		GVK:       managedkafkav1beta1.ManagedKafkaConnectorGVK,
+		CRDName:   "managedkafkaconnectors.managedkafka.gcp.hfl.dev",
+		BaseURL:   "https://managedkafka.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/connectClusters/{connectCluster}/connectors/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "connectorId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"state"},
 	},
 }
 
@@ -1169,6 +1277,9 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	managedidentitiesv1alpha1.AddToScheme,
 	workflowsv1beta1.AddToScheme,
 	securesourcemanagerv1beta1.AddToScheme,
+	vmwareenginev1beta1.AddToScheme,
+	cloudtasksv1beta1.AddToScheme,
+	managedkafkav1beta1.AddToScheme,
 }
 
 func init() {

@@ -47,6 +47,7 @@ GKEHubRolloutSequence	https://gkehub.googleapis.com/v1/	projects/{project}/locat
 IAMOauthClient	https://iam.googleapis.com/v1/	projects/{project}/locations/global/oauthClients	oauthClients	state=DELETED
 LoggingSavedQuery	https://logging.googleapis.com/v2/	projects/{project}/locations/global/savedQueries	savedQueries	-
 LookerInstance	https://looker.googleapis.com/v1/	projects/{project}/locations/global/instances	instances	-
+ManagedKafkaConnectCluster	https://managedkafka.googleapis.com/v1/	projects/{project}/locations/us-central1/connectClusters	connectClusters	-
 NetworkConnectivityAutomatedDnsRecord	https://networkconnectivity.googleapis.com/v1/	projects/{project}/locations/global/automatedDnsRecords	automatedDnsRecords	-
 NetworkConnectivityPscAuthorizationPolicy	https://networkconnectivity.googleapis.com/v1/	projects/{project}/locations/global/pscAuthorizationPolicies	pscAuthorizationPolicies	-
 NetworkSecurityAuthzPolicy	https://networksecurity.googleapis.com/v1/	projects/{project}/locations/us-central1/authzPolicies	authzPolicies	-
@@ -61,4 +62,9 @@ NetworkServicesGateway	https://networkservices.googleapis.com/v1/	projects/{proj
 ResourceManagerCapabilityConfig	https://cloudresourcemanager.googleapis.com/v3/	projects/{project}/capabilityConfigs	capabilityConfigs	-
 SecurityCenterBigQueryExport	https://securitycenter.googleapis.com/v1/	projects/{project}/bigQueryExports	bigQueryExports	-
 SecurityCenterNotificationConfig	https://securitycenter.googleapis.com/v1/	projects/{project}/notificationConfigs	notificationConfigs	-
+TasksQueue	https://cloudtasks.googleapis.com/v2/	projects/{project}/locations/us-central1/queues	queues	-
+VMwareEngineNetwork	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/global/vmwareEngineNetworks	vmwareEngineNetworks	-
+VMwareEngineNetworkPeering	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/global/networkPeerings	networkPeerings	-
+VMwareEngineNetworkPolicy	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/us-central1/networkPolicies	networkPolicies	-
+VMwareEnginePrivateCloud	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/us-central1-a/privateClouds	privateClouds	state=DELETED
 WorkflowsWorkflow	https://workflows.googleapis.com/v1/	projects/{project}/locations/us-central1/workflows	workflows	-

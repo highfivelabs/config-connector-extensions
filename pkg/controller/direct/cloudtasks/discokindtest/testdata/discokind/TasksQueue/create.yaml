@@ -1,0 +1,12 @@
+apiVersion: cloudtasks.gcp.hfl.dev/v1beta1
+kind: TasksQueue
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  retryConfig:
+    maxAttempts: 2
+  rateLimits:
+    maxDispatchesPerSecond: 2

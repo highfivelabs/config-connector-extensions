@@ -1,0 +1,13 @@
+apiVersion: managedkafka.gcp.hfl.dev/v1beta1
+kind: ManagedKafkaConnector
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  connectCluster: connect
+  configs:
+    connector.class: com.google.pubsub.kafka.sink.CloudPubSubSinkConnector
+    tasks.max: "2"
+    topics: events

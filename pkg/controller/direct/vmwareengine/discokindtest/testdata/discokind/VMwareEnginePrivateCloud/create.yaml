@@ -1,0 +1,17 @@
+apiVersion: vmwareengine.gcp.hfl.dev/v1beta1
+kind: VMwareEnginePrivateCloud
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1-a
+  description: made by a config-connector-extensions test
+  networkConfig:
+    managementCidr: 192.168.40.0/24
+    vmwareEngineNetwork: projects/${PROJECT}/locations/global/vmwareEngineNetworks/net
+  managementCluster:
+    clusterId: management
+    nodeTypeConfigs:
+      standard-72:
+        nodeCount: 3

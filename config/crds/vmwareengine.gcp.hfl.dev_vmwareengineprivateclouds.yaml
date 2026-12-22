@@ -1,0 +1,453 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: vmwareengineprivateclouds.vmwareengine.gcp.hfl.dev
+spec:
+  group: vmwareengine.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: VMwareEnginePrivateCloud
+    listKind: VMwareEnginePrivateCloudList
+    plural: vmwareengineprivateclouds
+    shortNames:
+    - hflvmwareengineprivatecloud
+    - hflvmwareengineprivateclouds
+    singular: vmwareengineprivatecloud
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1beta1
+    schema:
+      openAPIV3Schema:
+        description: VMwareEnginePrivateCloud is a vmwareengine.v1 resource (https://vmwareengine.googleapis.com/v1/{parent}/locations/{location}/privateClouds/{id}),
+          from its Discovery document vmwareengine.v1 (hack/discokind). Terraform's
+          google_vmwareengine_private_cloud. A VMware private cloud; location is a
+          zone. A deleted one is kept for some hours and can be restored. Config Connector's
+          kind is alpha only (decision 26).
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              description:
+                description: User-provided description for this private cloud.
+                type: string
+              encryptionConfig:
+                description: Optional. Encryption configuration for the private cloud.
+                  If this field is left unspecified, Google default encryption is
+                  used.
+                properties:
+                  cryptoKeyName:
+                    description: Optional. The resource name of the Cloud KMS key
+                      to be used for CMEK encryption. The format of this field is
+                      `projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`.
+                      The key must be in the same region as the private cloud. This
+                      key is used for wrapping the key-encrypting key of vSAN clusters.
+                      This field must be provided when `type` is `CMEK` or `LEGACY_CMEK`,
+                      and must not be set when `type` is `OTHER`.
+                    type: string
+                  cryptoKeyNameRef:
+                    description: 'A reference to the KMSCryptoKey that fills cryptoKeyName,
+                      in its place: external (the value cryptoKeyName takes), or the
+                      name (and namespace) of a KMSCryptoKey object, this repository''s
+                      kind of that name first, then Config Connector''s. Set cryptoKeyName
+                      or this, not both.'
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: 'The value itself, as the string field beside
+                          the reference takes it: the resource''s name, or for a service
+                          account its email.'
+                        type: string
+                      name:
+                        description: 'The name of an object of the referenced kind:
+                          this repository''s kind of that name first, then Config
+                          Connector''s. The controller takes the value from the object''s
+                          status.'
+                        type: string
+                      namespace:
+                        description: The object's namespace; the referencing object's
+                          when unset.
+                        type: string
+                    type: object
+                  type:
+                    description: |-
+                      Required. The encryption type of the private cloud.
+
+                      One of TYPE_UNSPECIFIED, CMEK, LEGACY_CMEK, OTHER.
+                    type: string
+                required:
+                - type
+                type: object
+                x-kubernetes-validations:
+                - message: set cryptoKeyName or cryptoKeyNameRef, not both
+                  rule: '!(has(self.cryptoKeyName) && has(self.cryptoKeyNameRef))'
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/privateClouds/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              managementCluster:
+                description: |-
+                  Required. Input only. The management cluster for this private cloud. This
+                  field is required during creation of the private cloud to provide details
+                  for the default cluster. The following fields can't be changed after
+                  private cloud creation: `ManagementCluster.clusterId`,
+                  `ManagementCluster.nodeTypeId`.
+
+                  The API never returns it: it is sent when the spec changes, and a
+                  change made in the cloud is not seen.
+                properties:
+                  clusterId:
+                    description: 'Required. The user-provided identifier of the new
+                      `Cluster`. The identifier must meet the following requirements:
+                      * Only contains 1-63 alphanumeric characters and hyphens * Begins
+                      with an alphabetical character * Ends with a non-hyphen character
+                      * Not formatted as a UUID * Complies with [RFC 1034](https://datatracker.ietf.org/doc/html/rfc1034)
+                      (section 3.5)'
+                    type: string
+                  nodeTypeConfigs:
+                    description: Required. The map of cluster node types in this cluster,
+                      where the key is canonical identifier of the node type (corresponds
+                      to the `NodeType`).
+                    x-kubernetes-preserve-unknown-fields: true
+                  placementGroup:
+                    description: Optional. The identifier of the placement group for
+                      management cluster nodes. A placement group is an internal Google
+                      identifier for a group of resources that are physically located
+                      within the same fault domain. If provided, nodes for this cluster
+                      are placed within the specified placement group. If this field
+                      is omitted, the system selects an appropriate placement group.
+                    type: string
+                  stretchedClusterConfig:
+                    description: Optional. Configuration of a stretched cluster. Required
+                      for STRETCHED private clouds.
+                    properties:
+                      preferredLocation:
+                        description: 'Required. Zone that will remain operational
+                          when connection between the two zones is lost. Specify the
+                          resource name or ID of a zone that belongs to the region
+                          of the private cloud. For example: `projects/{project}/locations/europe-west3-a`
+                          or `europe-west3-a`, where `{project}` can either be a project
+                          number or a project ID.'
+                        type: string
+                      preferredLocationPlacementGroup:
+                        description: Optional. The identifier of the placement group
+                          for preferred location cluster nodes. A placement group
+                          is an internal Google identifier for a group of resources
+                          that are physically located within the same fault domain.
+                          If provided, nodes for this cluster are placed within the
+                          specified placement group. If this field is omitted, the
+                          system selects an appropriate placement group.
+                        type: string
+                      secondaryLocation:
+                        description: 'Required. Additional zone for a higher level
+                          of availability and load balancing. Specify the resource
+                          name or ID of a zone that belongs to the region of the private
+                          cloud. For example: `projects/{project}/locations/europe-west3-b`
+                          or `europe-west3-b`, where `{project}` can either be a project
+                          number or a project ID.'
+                        type: string
+                      secondaryLocationPlacementGroup:
+                        description: Optional. The identifier of the placement group
+                          for secondary location cluster nodes. A placement group
+                          is an internal Google identifier for a group of resources
+                          that are physically located within the same fault domain.
+                          If provided, nodes for this cluster are placed within the
+                          specified placement group. If this field is omitted, the
+                          system selects an appropriate placement group.
+                        type: string
+                    required:
+                    - preferredLocation
+                    - secondaryLocation
+                    type: object
+                required:
+                - clusterId
+                - nodeTypeConfigs
+                type: object
+                x-kubernetes-validations:
+                - message: managementCluster is immutable
+                  rule: self == oldSelf
+              networkConfig:
+                description: Required. Network configuration of the private cloud.
+                properties:
+                  managementCidr:
+                    description: Required. Management CIDR used by VMware management
+                      appliances.
+                    type: string
+                  vmwareEngineNetwork:
+                    description: 'Optional. The relative resource name of the VMware
+                      Engine network attached to the private cloud. Specify the name
+                      in the following form: `projects/{project}/locations/{location}/vmwareEngineNetworks/{vmware_engine_network_id}`
+                      where `{project}` can either be a project number or a project
+                      ID.'
+                    type: string
+                  vmwareEngineNetworkRef:
+                    description: 'A reference to the VMwareEngineNetwork that fills
+                      vmwareEngineNetwork, in its place: external (the value vmwareEngineNetwork
+                      takes), or the name (and namespace) of a VMwareEngineNetwork
+                      object, this repository''s kind of that name first, then Config
+                      Connector''s. Set vmwareEngineNetwork or this, not both.'
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: 'The value itself, as the string field beside
+                          the reference takes it: the resource''s name, or for a service
+                          account its email.'
+                        type: string
+                      name:
+                        description: 'The name of an object of the referenced kind:
+                          this repository''s kind of that name first, then Config
+                          Connector''s. The controller takes the value from the object''s
+                          status.'
+                        type: string
+                      namespace:
+                        description: The object's namespace; the referencing object's
+                          when unset.
+                        type: string
+                    type: object
+                required:
+                - managementCidr
+                type: object
+                x-kubernetes-validations:
+                - message: set vmwareEngineNetwork or vmwareEngineNetworkRef, not
+                    both
+                  rule: '!(has(self.vmwareEngineNetwork) && has(self.vmwareEngineNetworkRef))'
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              type:
+                description: |-
+                  Optional. Type of the private cloud. Defaults to STANDARD.
+
+                  One of STANDARD, TIME_LIMITED, STRETCHED.
+                type: string
+            required:
+            - location
+            - managementCluster
+            - networkConfig
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/privateClouds/{id}.
+                type: string
+              inputVersion:
+                description: 'A digest of the input-only fields last sent (managementCluster):
+                  their values, and each Secret''s name, key and resourceVersion,
+                  never its value. The API never returns these fields, so they are
+                  sent again when it changes.'
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. Creation time of this resource.
+                    type: string
+                  deleteTime:
+                    description: Output only. Time when the resource was scheduled
+                      for deletion.
+                    type: string
+                  expireTime:
+                    description: Output only. Time when the resource will be irreversibly
+                      deleted.
+                    type: string
+                  hcx:
+                    description: Output only. HCX appliance.
+                    properties:
+                      fqdn:
+                        description: Fully qualified domain name of the appliance.
+                        type: string
+                      internalIp:
+                        description: Internal IP address of the appliance.
+                        type: string
+                      state:
+                        description: Output only. The state of the appliance.
+                        type: string
+                      version:
+                        description: Version of the appliance.
+                        type: string
+                    type: object
+                  nsx:
+                    description: Output only. NSX appliance.
+                    properties:
+                      fqdn:
+                        description: Fully qualified domain name of the appliance.
+                        type: string
+                      internalIp:
+                        description: Internal IP address of the appliance.
+                        type: string
+                      state:
+                        description: Output only. The state of the appliance.
+                        type: string
+                      version:
+                        description: Version of the appliance.
+                        type: string
+                    type: object
+                  state:
+                    description: Output only. State of the resource. New values may
+                      be added to this enum when appropriate.
+                    type: string
+                  uid:
+                    description: Output only. System-generated unique identifier for
+                      the resource.
+                    type: string
+                  updateTime:
+                    description: Output only. Last update time of this resource.
+                    type: string
+                  vcenter:
+                    description: Output only. Vcenter appliance.
+                    properties:
+                      fqdn:
+                        description: Fully qualified domain name of the appliance.
+                        type: string
+                      internalIp:
+                        description: Internal IP address of the appliance.
+                        type: string
+                      state:
+                        description: Output only. The state of the appliance.
+                        type: string
+                      version:
+                        description: Version of the appliance.
+                        type: string
+                    type: object
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

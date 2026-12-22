@@ -1097,3 +1097,96 @@
   terraform: google_secure_source_manager_branch_rule
   skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
   note: "What a Secure Source Manager repository requires of a change to the matching branches. Config Connector's kind is alpha only (decision 26)."
+
+- kind: VMwareEngineNetwork
+  group: vmwareengine.gcp.hfl.dev
+  version: v1beta1
+  discovery: vmwareengine.v1
+  resource: projects.locations.vmwareEngineNetworks
+  parents: [project]
+  terraform: google_vmwareengine_network
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  note: "A VMware Engine network. Config Connector's kind is alpha only (decision 26)."
+  sweepLocation: global
+
+- kind: VMwareEngineNetworkPolicy
+  group: vmwareengine.gcp.hfl.dev
+  version: v1beta1
+  discovery: vmwareengine.v1
+  resource: projects.locations.networkPolicies
+  parents: [project]
+  terraform: google_vmwareengine_network_policy
+  sweepLocation: us-central1
+  note: "Internet and public IP access for the private clouds of a network, per region. Config Connector's kind is alpha only (decision 26)."
+  refs:
+    vmwareEngineNetwork: {target: VMwareEngineNetwork}
+
+- kind: VMwareEngineNetworkPeering
+  group: vmwareengine.gcp.hfl.dev
+  version: v1beta1
+  discovery: vmwareengine.v1
+  resource: projects.locations.networkPeerings
+  parents: [project]
+  terraform: google_vmwareengine_network_peering
+  note: "A peering of a VMware Engine network with another network; location is global. Config Connector's kind is alpha only (decision 26)."
+  sweepLocation: global
+  refs:
+    vmwareEngineNetwork: {target: VMwareEngineNetwork}
+    peerNetwork: {target: ComputeNetwork}
+
+- kind: VMwareEnginePrivateCloud
+  group: vmwareengine.gcp.hfl.dev
+  version: v1beta1
+  discovery: vmwareengine.v1
+  resource: projects.locations.privateClouds
+  parents: [project]
+  terraform: google_vmwareengine_private_cloud
+  sweepLocation: us-central1-a
+  immutable: [managementCluster]
+  inputOnly: [managementCluster]
+  note: "A VMware private cloud; location is a zone. A deleted one is kept for some hours and can be restored. Config Connector's kind is alpha only (decision 26)."
+  softDelete: {field: state, value: DELETED}
+  refs:
+    networkConfig.vmwareEngineNetwork: {target: VMwareEngineNetwork}
+    encryptionConfig.cryptoKeyName: {target: KMSCryptoKey}
+
+- kind: VMwareEngineCluster
+  group: vmwareengine.gcp.hfl.dev
+  version: v1beta1
+  discovery: vmwareengine.v1
+  resource: projects.locations.privateClouds.clusters
+  parents: [project]
+  terraform: google_vmwareengine_cluster
+  skip: {autoscalingSettings: "the autoscaler changes the node count, which this controller would set back"}
+  note: "A workload cluster of a private cloud; privateCloud is its ID. Config Connector's kind is alpha only (decision 26)."
+
+- kind: TasksQueue
+  group: cloudtasks.gcp.hfl.dev
+  version: v1beta1
+  discovery: cloudtasks.v2
+  resource: projects.locations.queues
+  parents: [project]
+  terraform: google_cloud_tasks_queue
+  sweepLocation: us-central1
+  note: "A Cloud Tasks queue. A deleted queue name cannot be used again for some days. Config Connector's kind is alpha only (decision 26)."
+  nameInBody: true
+
+- kind: ManagedKafkaConnectCluster
+  group: managedkafka.gcp.hfl.dev
+  version: v1beta1
+  discovery: managedkafka.v1
+  resource: projects.locations.connectClusters
+  parents: [project]
+  terraform: google_managed_kafka_connect_cluster
+  sweepLocation: us-central1
+  note: "A Kafka Connect cluster attached to a Managed Service for Apache Kafka cluster. Config Connector's kind is alpha only (decision 26)."
+
+- kind: ManagedKafkaConnector
+  group: managedkafka.gcp.hfl.dev
+  version: v1beta1
+  discovery: managedkafka.v1
+  resource: projects.locations.connectClusters.connectors
+  parents: [project]
+  terraform: google_managed_kafka_connector
+  sweepLocation: us-central1
+  note: "A connector on a Connect cluster; connectCluster is its ID. Config Connector's kind is alpha only (decision 26)."

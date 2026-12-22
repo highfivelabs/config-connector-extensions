@@ -1,0 +1,12 @@
+apiVersion: vmwareengine.gcp.hfl.dev/v1beta1
+kind: VMwareEngineCluster
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1-a
+  privateCloud: cloud
+  nodeTypeConfigs:
+    standard-72:
+      nodeCount: 4

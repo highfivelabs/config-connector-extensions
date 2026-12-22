@@ -1,0 +1,316 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: vmwareengineclusters.vmwareengine.gcp.hfl.dev
+spec:
+  group: vmwareengine.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: VMwareEngineCluster
+    listKind: VMwareEngineClusterList
+    plural: vmwareengineclusters
+    shortNames:
+    - hflvmwareenginecluster
+    - hflvmwareengineclusters
+    singular: vmwareenginecluster
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1beta1
+    schema:
+      openAPIV3Schema:
+        description: VMwareEngineCluster is a vmwareengine.v1 resource (https://vmwareengine.googleapis.com/v1/{parent}/locations/{location}/privateClouds/{privateCloud}/clusters/{id}),
+          from its Discovery document vmwareengine.v1 (hack/discokind). Terraform's
+          google_vmwareengine_cluster. A workload cluster of a private cloud; privateCloud
+          is its ID. Config Connector's kind is alpha only (decision 26).
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/privateClouds/{privateCloud}/clusters/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              nodeTypeConfigs:
+                description: Required. The map of cluster node types in this cluster,
+                  where the key is canonical identifier of the node type (corresponds
+                  to the `NodeType`).
+                x-kubernetes-preserve-unknown-fields: true
+              placementGroup:
+                description: Optional. The identifier of the placement group for cluster
+                  nodes. A placement group is an internal Google identifier for a
+                  group of resources that are physically located within the same fault
+                  domain. If provided, nodes for this cluster are placed within the
+                  specified placement group. If this field is omitted, the system
+                  selects an appropriate placement group.
+                type: string
+              privateCloud:
+                description: Immutable. The privateCloud, part of the resource's name
+                  ({parent}/locations/{location}/privateClouds/{privateCloud}/clusters/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: privateCloud is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              stretchedClusterConfig:
+                description: Optional. Configuration of a stretched cluster. Required
+                  for clusters that belong to a STRETCHED private cloud.
+                properties:
+                  preferredLocation:
+                    description: 'Required. Zone that will remain operational when
+                      connection between the two zones is lost. Specify the resource
+                      name or ID of a zone that belongs to the region of the private
+                      cloud. For example: `projects/{project}/locations/europe-west3-a`
+                      or `europe-west3-a`, where `{project}` can either be a project
+                      number or a project ID.'
+                    type: string
+                  preferredLocationPlacementGroup:
+                    description: Optional. The identifier of the placement group for
+                      preferred location cluster nodes. A placement group is an internal
+                      Google identifier for a group of resources that are physically
+                      located within the same fault domain. If provided, nodes for
+                      this cluster are placed within the specified placement group.
+                      If this field is omitted, the system selects an appropriate
+                      placement group.
+                    type: string
+                  secondaryLocation:
+                    description: 'Required. Additional zone for a higher level of
+                      availability and load balancing. Specify the resource name or
+                      ID of a zone that belongs to the region of the private cloud.
+                      For example: `projects/{project}/locations/europe-west3-b` or
+                      `europe-west3-b`, where `{project}` can either be a project
+                      number or a project ID.'
+                    type: string
+                  secondaryLocationPlacementGroup:
+                    description: Optional. The identifier of the placement group for
+                      secondary location cluster nodes. A placement group is an internal
+                      Google identifier for a group of resources that are physically
+                      located within the same fault domain. If provided, nodes for
+                      this cluster are placed within the specified placement group.
+                      If this field is omitted, the system selects an appropriate
+                      placement group.
+                    type: string
+                required:
+                - preferredLocation
+                - secondaryLocation
+                type: object
+            required:
+            - location
+            - nodeTypeConfigs
+            - privateCloud
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/privateClouds/{privateCloud}/clusters/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. Creation time of this resource.
+                    type: string
+                  datastoreMountConfig:
+                    description: Output only. Configuration of a mounted datastore.
+                    items:
+                      properties:
+                        accessMode:
+                          description: Optional. The access mode of the NFS volume.
+                            Optional. Default value used will be READ_WRITE
+                          type: string
+                        datastore:
+                          description: 'Required. The resource name of the datastore
+                            to mount. Resource names are schemeless URIs that follow
+                            the conventions in https://cloud.google.com/apis/design/resource_names.
+                            For example: `projects/my-project/locations/us-central1/datastores/my-datastore`'
+                          type: string
+                        datastoreNetwork:
+                          description: Required. The network configuration for the
+                            datastore.
+                          properties:
+                            connectionCount:
+                              description: Optional. connection_count is used to set
+                                multiple connections from NFS client on ESXi host
+                                to NFS server. A higher number of connections results
+                                in better performance on datastores. In MountDatastore
+                                API by default max 4 connections are configured. User
+                                can set value of connection_count between 1 to 4.
+                                Connection_count is supported from vsphere 8.0u1 for
+                                earlier version 1 connection count is set on the ESXi
+                                hosts.
+                              format: int32
+                              type: integer
+                            mtu:
+                              description: Optional. MTU value is set on the VMKernel
+                                adapter for the NFS traffic. By default standard 1500
+                                MTU size is set in MountDatastore API which is good
+                                for typical setups. However google VPC networks supports
+                                jumbo MTU 8896. We recommend to tune this value based
+                                on the NFS traffic performance. Performance can be
+                                determined using benchmarking I/O tools like fio (Flexible
+                                I/O Tester) utility.
+                              format: int32
+                              type: integer
+                            networkPeering:
+                              description: Output only. The resource name of the network
+                                peering, used to access the file share by clients
+                                on private cloud. Resource names are schemeless URIs
+                                that follow the conventions in https://cloud.google.com/apis/design/resource_names.
+                                e.g. projects/my-project/locations/us-central1/networkPeerings/my-network-peering
+                              type: string
+                            subnet:
+                              description: Required. The resource name of the subnet
+                                Resource names are schemeless URIs that follow the
+                                conventions in https://cloud.google.com/apis/design/resource_names.
+                                e.g. projects/my-project/locations/us-central1/subnets/my-subnet
+                              type: string
+                          type: object
+                        fileShare:
+                          description: Output only. File share name.
+                          type: string
+                        nfsVersion:
+                          description: Optional. The NFS protocol supported by the
+                            NFS volume. Default value used will be NFS_V3
+                          type: string
+                        servers:
+                          description: Output only. Server IP addresses of the NFS
+                            volume. For NFS 3, you can only provide a single server
+                            IP address or DNS names.
+                          items:
+                            type: string
+                          type: array
+                      type: object
+                    type: array
+                  management:
+                    description: Output only. True if the cluster is a management
+                      cluster; false otherwise. There can only be one management cluster
+                      in a private cloud and it has to be the first one.
+                    type: boolean
+                  state:
+                    description: Output only. State of the resource.
+                    type: string
+                  uid:
+                    description: Output only. System-generated unique identifier for
+                      the resource.
+                    type: string
+                  updateTime:
+                    description: Output only. Last update time of this resource.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
