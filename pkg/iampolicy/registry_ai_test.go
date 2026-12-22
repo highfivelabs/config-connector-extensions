@@ -67,3 +67,27 @@ func TestLocationPrefixedEndpoint(t *testing.T) {
 		}
 	}
 }
+
+// A location in an external name must never choose the API's host.
+func TestAILocationCannotNameAHost(t *testing.T) {
+	rt, _ := Lookup("VertexAIDataset")
+	for _, loc := range []string{"example.com?", "example.com#", "a.example.com", "u@x"} {
+		name := "projects/p/locations/" + loc + "/datasets/1"
+		if got, err := rt.ResolveExternal(name); err == nil {
+			t.Errorf("%q was accepted as %q", name, got)
+		}
+	}
+}
+
+func TestAINumberedByAPI(t *testing.T) {
+	rt, _ := Lookup("AIPlatformReasoningEngine")
+	o := ObjectParts{Project: "p", Location: "us-central1", ID: "support-agent"}
+	if got, err := rt.FromObject(o); err == nil {
+		t.Errorf("an engine with no ID gave %q", got)
+	}
+	o.ID = "123"
+	want := "projects/p/locations/us-central1/reasoningEngines/123"
+	if got, err := rt.FromObject(o); err != nil || got != want {
+		t.Errorf("got %q, %v; want %q", got, err, want)
+	}
+}

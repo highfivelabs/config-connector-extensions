@@ -19,9 +19,50 @@ package iampolicy
 // Checked for names and URLs (registry_ai_test.go); not yet run against the
 // real API.
 
-import "k8s.io/apimachinery/pkg/runtime/schema"
+import (
+	"fmt"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
 
-func init() { register(aiTypes()) }
+	"k8s.io/apimachinery/pkg/runtime/schema"
+)
+
+func init() {
+	register(restrictLocations(numberedByAPI(aiTypes(), "VertexAIDataset", "AIPlatformReasoningEngine")))
+}
+
+// restrictLocations lets only a location's name into a row whose location
+// becomes part of the host: anything else could send the manager's
+// credentials to another host.
+func restrictLocations(types []*ResourceType) []*ResourceType {
+	for _, t := range types {
+		if strings.Contains(t.Host, "{location}") {
+			t.Name = regexp.MustCompile(strings.Replace(t.Name.String(),
+				"(?P<location>[^/]+)", "(?P<location>[a-z][a-z0-9-]*)", 1))
+		}
+	}
+	return types
+}
+
+// numberedByAPI marks the kinds whose ID the API assigns: an object's name
+// is never it, so it resolves by name only once its ID is known.
+func numberedByAPI(types []*ResourceType, kinds ...string) []*ResourceType {
+	for _, t := range types {
+		if !slices.Contains(kinds, t.Kind) {
+			continue
+		}
+		from, kind := t.FromObject, t.Kind
+		t.FromObject = func(o ObjectParts) (string, error) {
+			if _, err := strconv.ParseUint(o.ID, 10, 64); err != nil {
+				return "", fmt.Errorf("the %s has no ID yet", kind)
+			}
+			return from(o)
+		}
+	}
+	return types
+}
 
 func aiTypes() []*ResourceType {
 	return []*ResourceType{
