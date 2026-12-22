@@ -1167,6 +1167,7 @@
   resource: projects.locations.queues
   parents: [project]
   terraform: google_cloud_tasks_queue
+  sweepLocation: us-central1
   note: "A Cloud Tasks queue. A deleted queue name cannot be used again for some days. Config Connector's kind is alpha only (decision 26)."
   nameInBody: true
 
@@ -1177,6 +1178,7 @@
   resource: projects.locations.connectClusters
   parents: [project]
   terraform: google_managed_kafka_connect_cluster
+  sweepLocation: us-central1
   note: "A Kafka Connect cluster attached to a Managed Service for Apache Kafka cluster. Config Connector's kind is alpha only (decision 26)."
 
 - kind: ManagedKafkaConnector
@@ -1186,4 +1188,5 @@
   resource: projects.locations.connectClusters.connectors
   parents: [project]
   terraform: google_managed_kafka_connector
+  sweepLocation: us-central1
   note: "A connector on a Connect cluster; connectCluster is its ID. Config Connector's kind is alpha only (decision 26)."
