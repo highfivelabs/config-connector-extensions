@@ -193,6 +193,14 @@ has been released yet; each release moves its entries out of
   `RunService` takes `binaryAuthorization.policy` too. Application queue
   row 6.
 
+- **`IAMMember` and `IAMBinding` reach platform service resources**
+  (HFL-1549): Pub/Sub schemas and snapshots, Cloud Tasks queues, Eventarc,
+  Fleet (GKE Hub), Backup for GKE, Network Connectivity and Network
+  Security, KMS EKM connections and import jobs, certificate templates,
+  Cloud Deploy, Container Analysis notes, Security Command Center sources,
+  Service Directory, DNS zones, tag keys and values, Cloud Run jobs and
+  workforce and workload identity pools. Not yet run against the real API.
+
 - **`RunJob`** (`run.gcp.hfl.dev/v1alpha1`): a Cloud Run job that owns the
   whole job, with what Config Connector's `RunJob` cannot express: the
   job's labels (`metadata.labels`) and its executions'

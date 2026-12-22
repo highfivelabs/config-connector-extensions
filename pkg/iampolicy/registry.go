@@ -44,8 +44,8 @@ const (
 )
 
 // ResourceType is a kind of Google Cloud resource whose IAM policy can be
-// bound. The table below is the only place that names a kind: both IAM
-// kinds take their resourceRef.kind from it.
+// bound. The registry_*.go rows are the only place that names a kind: both
+// IAM kinds take their resourceRef.kind from them.
 type ResourceType struct {
 	// Kind is the Config Connector kind a resourceRef names, as
 	// IAMPolicyMember's resourceRef.kind does. The kinds IAMPolicyMember

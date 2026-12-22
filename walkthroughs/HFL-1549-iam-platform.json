@@ -1,0 +1,38 @@
+{
+  "summary": "IAMMember and IAMBinding accept 41 more platform service resource types. Each is a table row: the name pattern, the policy URL and how a reference by name resolves. No new kind, no CRD change and no change to what the manager's service account may do.",
+  "primer": {
+    "question": "Which platform service resources can a user grant IAM roles on with a Kubernetes object? Principles: (1) One table is the only place that names a resource type, and both IAM kinds read it. (2) A role is granted only where the manager's own service account is already allowed to set that resource's policy. (3) An unsupported kind is refused by name, never guessed.",
+    "use_cases": [
+      {
+        "name": "A team grants a role on one of its platform service resources",
+        "teams": [
+          "A platform team"
+        ],
+        "resources": [
+          "TasksQueue",
+          "EventarcTrigger",
+          "GKEHubScope",
+          "PubSubSchema"
+        ],
+        "decided": [
+          "The binding names the resource by kind, with a Kubernetes object name or an external name."
+        ],
+        "open_rows": []
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "title": "Add rows for platform service resources",
+      "rationale": "Neither Config Connector's IAMPolicyMember nor our IAM kinds could reach most of them, or could not own a role's whole member list on them.",
+      "example": "An IAMMember with resourceRef {kind: TasksQueue, name: mail} and role roles/cloudtasks.enqueuer lets one service account add tasks to that queue.",
+      "eli5": "Before, you could not ask Kubernetes to give someone access to these things. Now you can."
+    }
+  ],
+  "questions": [],
+  "risks": [
+    "Secrets: none read or written.",
+    "The new rows are checked for names and URLs against Google's Discovery documents and unit tests, not against the real API. A wrong path shows as the API's error on the object's Ready condition.",
+    "Permissions: the manager ClusterRole gains read access (get, list, watch) to the Config Connector API groups these rows name, so it can resolve a reference by name."
+  ]
+}
