@@ -27,6 +27,7 @@ package discokind
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -159,6 +160,11 @@ type Kind struct {
 	// (never a Secret's value), kept in status.inputVersion, as
 	// ComputeRouter keeps md5AuthenticationKeysVersion.
 	InputOnly []string
+	// CreateOnly are top-level fields that hold input-only fields and that
+	// the API cannot patch. They are sent on create only: never again when
+	// status.inputVersion was not recorded (an adopted resource, or an
+	// interrupted create).
+	CreateOnly []string
 	// SecretOutputs are top-level read-only string fields that hold a
 	// secret the API returns (an OAuth client credential's clientSecret, a
 	// SCIM token's securityToken). They never go to status: the controller
@@ -185,6 +191,18 @@ type Kind struct {
 // SecretOutputSpec is the spec field that names the Secret a kind with
 // SecretOutputs writes to.
 const SecretOutputSpec = "secretOutput"
+
+// Resend are the top-level fields Update sends again because the spec's
+// input-only fields may have changed: WriteOnlySet without CreateOnly.
+func (k *Kind) Resend(body map[string]any) []string {
+	var out []string
+	for _, f := range k.WriteOnlySet(body) {
+		if !slices.Contains(k.CreateOnly, f) {
+			out = append(out, f)
+		}
+	}
+	return out
+}
 
 // writeOnly are InputOnly and Secrets.
 func (k *Kind) writeOnly() []string {
