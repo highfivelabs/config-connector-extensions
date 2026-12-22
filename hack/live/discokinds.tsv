@@ -61,4 +61,8 @@ NetworkServicesGateway	https://networkservices.googleapis.com/v1/	projects/{proj
 ResourceManagerCapabilityConfig	https://cloudresourcemanager.googleapis.com/v3/	projects/{project}/capabilityConfigs	capabilityConfigs	-
 SecurityCenterBigQueryExport	https://securitycenter.googleapis.com/v1/	projects/{project}/bigQueryExports	bigQueryExports	-
 SecurityCenterNotificationConfig	https://securitycenter.googleapis.com/v1/	projects/{project}/notificationConfigs	notificationConfigs	-
+VMwareEngineNetwork	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/global/vmwareEngineNetworks	vmwareEngineNetworks	-
+VMwareEngineNetworkPeering	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/global/networkPeerings	networkPeerings	-
+VMwareEngineNetworkPolicy	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/global/networkPolicies	networkPolicies	-
+VMwareEnginePrivateCloud	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/global/privateClouds	privateClouds	state=DELETED
 WorkflowsWorkflow	https://workflows.googleapis.com/v1/	projects/{project}/locations/global/workflows	workflows	-

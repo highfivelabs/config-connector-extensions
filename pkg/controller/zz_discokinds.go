@@ -53,6 +53,7 @@ import (
 	resourcemanagerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/resourcemanager/v1alpha1"
 	securesourcemanagerv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securesourcemanager/v1beta1"
 	securitycenterv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securitycenter/v1beta1"
+	vmwareenginev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/vmwareengine/v1beta1"
 	workflowsv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/workflows/v1beta1"
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind"
 )
@@ -1131,6 +1132,73 @@ var discoKinds = []*discokind.Kind{
 		Updatable: true,
 		Output:    []string{"createTime", "uid", "updateTime"},
 	},
+	{
+		GVK:       vmwareenginev1beta1.VMwareEngineNetworkGVK,
+		CRDName:   "vmwareenginenetworks.vmwareengine.gcp.hfl.dev",
+		BaseURL:   "https://vmwareengine.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/vmwareEngineNetworks/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "vmwareEngineNetworkId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "name", "state", "uid", "updateTime", "vpcNetworks"},
+	},
+	{
+		GVK:       vmwareenginev1beta1.VMwareEngineNetworkPolicyGVK,
+		CRDName:   "vmwareenginenetworkpolicies.vmwareengine.gcp.hfl.dev",
+		BaseURL:   "https://vmwareengine.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/networkPolicies/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "networkPolicyId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "name", "uid", "updateTime", "vmwareEngineNetworkCanonical"},
+		Refs: []discokind.Ref{
+			{Path: "vmwareEngineNetwork", Target: "VMwareEngineNetwork"},
+		},
+	},
+	{
+		GVK:       vmwareenginev1beta1.VMwareEngineNetworkPeeringGVK,
+		CRDName:   "vmwareenginenetworkpeerings.vmwareengine.gcp.hfl.dev",
+		BaseURL:   "https://vmwareengine.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/networkPeerings/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "networkPeeringId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "name", "state", "stateDetails", "uid", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "peerNetwork", Target: "ComputeNetwork"},
+			{Path: "vmwareEngineNetwork", Target: "VMwareEngineNetwork"},
+		},
+	},
+	{
+		GVK:       vmwareenginev1beta1.VMwareEnginePrivateCloudGVK,
+		CRDName:   "vmwareengineprivateclouds.vmwareengine.gcp.hfl.dev",
+		BaseURL:   "https://vmwareengine.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/privateClouds/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "privateCloudId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable:  true,
+		Output:     []string{"createTime", "deleteTime", "expireTime", "hcx", "name", "nsx", "state", "uid", "updateTime", "vcenter"},
+		SoftDelete: &discokind.FieldValue{Field: "state", Value: "DELETED"},
+		Refs: []discokind.Ref{
+			{Path: "encryptionConfig.cryptoKeyName", Target: "KMSCryptoKey"},
+			{Path: "networkConfig.vmwareEngineNetwork", Target: "VMwareEngineNetwork"},
+		},
+	},
+	{
+		GVK:       vmwareenginev1beta1.VMwareEngineClusterGVK,
+		CRDName:   "vmwareengineclusters.vmwareengine.gcp.hfl.dev",
+		BaseURL:   "https://vmwareengine.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/privateClouds/{privateCloud}/clusters/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "clusterId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "datastoreMountConfig", "management", "name", "state", "uid", "updateTime"},
+	},
 }
 
 var discoSchemes = []func(*runtime.Scheme) error{
@@ -1168,6 +1236,7 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	managedidentitiesv1alpha1.AddToScheme,
 	workflowsv1beta1.AddToScheme,
 	securesourcemanagerv1beta1.AddToScheme,
+	vmwareenginev1beta1.AddToScheme,
 }
 
 func init() {

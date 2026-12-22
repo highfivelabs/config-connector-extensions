@@ -1,0 +1,320 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: vmwareenginenetworkpeerings.vmwareengine.gcp.hfl.dev
+spec:
+  group: vmwareengine.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: VMwareEngineNetworkPeering
+    listKind: VMwareEngineNetworkPeeringList
+    plural: vmwareenginenetworkpeerings
+    shortNames:
+    - hflvmwareenginenetworkpeering
+    - hflvmwareenginenetworkpeerings
+    singular: vmwareenginenetworkpeering
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1beta1
+    schema:
+      openAPIV3Schema:
+        description: VMwareEngineNetworkPeering is a vmwareengine.v1 resource (https://vmwareengine.googleapis.com/v1/{parent}/locations/{location}/networkPeerings/{id}),
+          from its Discovery document vmwareengine.v1 (hack/discokind). Terraform's
+          google_vmwareengine_network_peering. A peering of a VMware Engine network
+          with another network; location is global. Config Connector's kind is alpha
+          only (decision 26).
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              description:
+                description: Optional. User-provided description for this network
+                  peering.
+                type: string
+              exchangeSubnetRoutes:
+                description: Optional. True if full mesh connectivity is created and
+                  managed automatically between peered networks; false otherwise.
+                  Currently this field is always true because Google Compute Engine
+                  automatically creates and manages subnetwork routes between two
+                  VPC networks when peering state is 'ACTIVE'.
+                type: boolean
+              exportCustomRoutes:
+                description: Optional. True if custom routes are exported to the peered
+                  network; false otherwise. The default value is true.
+                type: boolean
+              exportCustomRoutesWithPublicIp:
+                description: Optional. True if all subnet routes with a public IP
+                  address range are exported; false otherwise. The default value is
+                  true. IPv4 special-use ranges (https://en.wikipedia.org/wiki/IPv4#Special_addresses)
+                  are always exported to peers and are not controlled by this field.
+                type: boolean
+              importCustomRoutes:
+                description: Optional. True if custom routes are imported from the
+                  peered network; false otherwise. The default value is true.
+                type: boolean
+              importCustomRoutesWithPublicIp:
+                description: Optional. True if all subnet routes with public IP address
+                  range are imported; false otherwise. The default value is true.
+                  IPv4 special-use ranges (https://en.wikipedia.org/wiki/IPv4#Special_addresses)
+                  are always imported to peers and are not controlled by this field.
+                type: boolean
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/networkPeerings/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              peerMtu:
+                description: Optional. Maximum transmission unit (MTU) in bytes. The
+                  default value is `1500`. If a value of `0` is provided for this
+                  field, VMware Engine uses the default value instead.
+                format: int32
+                type: integer
+              peerNetwork:
+                description: 'Required. The relative resource name of the network
+                  to peer with a standard VMware Engine network. The provided network
+                  can be a consumer VPC network or another standard VMware Engine
+                  network. If the `peer_network_type` is VMWARE_ENGINE_NETWORK, specify
+                  the name in the form: `projects/{project}/locations/global/vmwareEngineNetworks/{vmware_engine_network_id}`.
+                  Otherwise specify the name in the form: `projects/{project}/global/networks/{network_id}`,
+                  where `{project}` can either be a project number or a project ID.'
+                type: string
+              peerNetworkRef:
+                description: 'A reference to the ComputeNetwork that fills peerNetwork,
+                  in its place: external (the value peerNetwork takes), or the name
+                  (and namespace) of a ComputeNetwork object, this repository''s kind
+                  of that name first, then Config Connector''s. Set peerNetwork or
+                  this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+              peerNetworkType:
+                description: |-
+                  Required. The type of the network to peer with the VMware Engine network.
+
+                  One of PEER_NETWORK_TYPE_UNSPECIFIED, STANDARD, VMWARE_ENGINE_NETWORK, PRIVATE_SERVICES_ACCESS, NETAPP_CLOUD_VOLUMES, THIRD_PARTY_SERVICE, DELL_POWERSCALE, GOOGLE_CLOUD_NETAPP_VOLUMES, GOOGLE_CLOUD_FILESTORE_INSTANCES.
+                type: string
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              vmwareEngineNetwork:
+                description: 'Required. The relative resource name of the VMware Engine
+                  network. Specify the name in the following form: `projects/{project}/locations/{location}/vmwareEngineNetworks/{vmware_engine_network_id}`
+                  where `{project}` can either be a project number or a project ID.'
+                type: string
+              vmwareEngineNetworkRef:
+                description: 'A reference to the VMwareEngineNetwork that fills vmwareEngineNetwork,
+                  in its place: external (the value vmwareEngineNetwork takes), or
+                  the name (and namespace) of a VMwareEngineNetwork object, this repository''s
+                  kind of that name first, then Config Connector''s. Set vmwareEngineNetwork
+                  or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+            required:
+            - location
+            - peerNetworkType
+            - projectRef
+            type: object
+            x-kubernetes-validations:
+            - message: exactly one of peerNetwork and peerNetworkRef is required
+              rule: has(self.peerNetwork) != has(self.peerNetworkRef)
+            - message: exactly one of vmwareEngineNetwork and vmwareEngineNetworkRef
+                is required
+              rule: has(self.vmwareEngineNetwork) != has(self.vmwareEngineNetworkRef)
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/networkPeerings/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. Creation time of this resource.
+                    type: string
+                  state:
+                    description: Output only. State of the network peering. This field
+                      has a value of 'ACTIVE' when there's a matching configuration
+                      in the peer network. New values may be added to this enum when
+                      appropriate.
+                    type: string
+                  stateDetails:
+                    description: Output only. Output Only. Details about the current
+                      state of the network peering.
+                    type: string
+                  uid:
+                    description: Output only. System-generated unique identifier for
+                      the resource.
+                    type: string
+                  updateTime:
+                    description: Output only. Last update time of this resource.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

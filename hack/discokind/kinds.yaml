@@ -1093,3 +1093,59 @@
   parents: [project]
   terraform: google_secure_source_manager_branch_rule
   note: "What a Secure Source Manager repository requires of a change to the matching branches. Config Connector's kind is alpha only (decision 26)."
+
+- kind: VMwareEngineNetwork
+  group: vmwareengine.gcp.hfl.dev
+  version: v1beta1
+  discovery: vmwareengine.v1
+  resource: projects.locations.vmwareEngineNetworks
+  parents: [project]
+  terraform: google_vmwareengine_network
+  note: "A VMware Engine network. Config Connector's kind is alpha only (decision 26)."
+  sweepLocation: global
+
+- kind: VMwareEngineNetworkPolicy
+  group: vmwareengine.gcp.hfl.dev
+  version: v1beta1
+  discovery: vmwareengine.v1
+  resource: projects.locations.networkPolicies
+  parents: [project]
+  terraform: google_vmwareengine_network_policy
+  note: "Internet and public IP access for the private clouds of a network, per region. Config Connector's kind is alpha only (decision 26)."
+  refs:
+    vmwareEngineNetwork: {target: VMwareEngineNetwork}
+
+- kind: VMwareEngineNetworkPeering
+  group: vmwareengine.gcp.hfl.dev
+  version: v1beta1
+  discovery: vmwareengine.v1
+  resource: projects.locations.networkPeerings
+  parents: [project]
+  terraform: google_vmwareengine_network_peering
+  note: "A peering of a VMware Engine network with another network; location is global. Config Connector's kind is alpha only (decision 26)."
+  sweepLocation: global
+  refs:
+    vmwareEngineNetwork: {target: VMwareEngineNetwork}
+    peerNetwork: {target: ComputeNetwork}
+
+- kind: VMwareEnginePrivateCloud
+  group: vmwareengine.gcp.hfl.dev
+  version: v1beta1
+  discovery: vmwareengine.v1
+  resource: projects.locations.privateClouds
+  parents: [project]
+  terraform: google_vmwareengine_private_cloud
+  note: "A VMware private cloud; location is a zone. A deleted one is kept for some hours and can be restored. Config Connector's kind is alpha only (decision 26)."
+  softDelete: {field: state, value: DELETED}
+  refs:
+    networkConfig.vmwareEngineNetwork: {target: VMwareEngineNetwork}
+    encryptionConfig.cryptoKeyName: {target: KMSCryptoKey}
+
+- kind: VMwareEngineCluster
+  group: vmwareengine.gcp.hfl.dev
+  version: v1beta1
+  discovery: vmwareengine.v1
+  resource: projects.locations.privateClouds.clusters
+  parents: [project]
+  terraform: google_vmwareengine_cluster
+  note: "A workload cluster of a private cloud; privateCloud is its ID. Config Connector's kind is alpha only (decision 26)."

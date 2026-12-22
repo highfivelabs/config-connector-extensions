@@ -175,4 +175,9 @@ resources:
 - storage.gcp.hfl.dev_storagebucketfields.yaml
 - storage.gcp.hfl.dev_storagebucketobjects.yaml
 - storage.gcp.hfl.dev_storageobjectaccesscontrols.yaml
+- vmwareengine.gcp.hfl.dev_vmwareengineclusters.yaml
+- vmwareengine.gcp.hfl.dev_vmwareenginenetworkpeerings.yaml
+- vmwareengine.gcp.hfl.dev_vmwareenginenetworkpolicies.yaml
+- vmwareengine.gcp.hfl.dev_vmwareenginenetworks.yaml
+- vmwareengine.gcp.hfl.dev_vmwareengineprivateclouds.yaml
 - workflows.gcp.hfl.dev_workflowsworkflows.yaml

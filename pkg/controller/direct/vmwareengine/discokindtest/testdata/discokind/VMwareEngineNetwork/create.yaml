@@ -1,0 +1,10 @@
+apiVersion: vmwareengine.gcp.hfl.dev/v1beta1
+kind: VMwareEngineNetwork
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: global
+  type: STANDARD
+  description: made by a config-connector-extensions test

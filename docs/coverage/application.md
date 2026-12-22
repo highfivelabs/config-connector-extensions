@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 373 | 9888 | 52.9% | 3.9% | 43.2% |
+| Application | 549 | 373 | 9888 | 52.9% | 4.0% | 43.1% |
 
 By service:
 
@@ -43,7 +43,7 @@ By service:
 | application | `bigtableadmin.googleapis.com` | 9 | 95 | 42.1% | 0.0% | 57.9% |
 | application | `workstations.googleapis.com` | 3 | 88 | 52.3% | 0.0% | 47.7% |
 | application | `composer.googleapis.com` | 3 | 86 | 95.3% | 0.0% | 4.7% |
-| application | `vmwareengine.googleapis.com` | 12 | 80 | 83.8% | 0.0% | 16.2% |
+| application | `vmwareengine.googleapis.com` | 12 | 80 | 83.8% | 7.5% | 8.8% |
 | application | `eventarc.googleapis.com` | 7 | 78 | 88.5% | 0.0% | 11.5% |
 | application | `redis.googleapis.com` | 3 | 74 | 68.9% | 0.0% | 31.1% |
 | application | `backupdr.googleapis.com` | 9 | 70 | 57.1% | 0.0% | 42.9% |
@@ -274,6 +274,11 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | StorageBucketFields | storage.googleapis.com/Bucket | 4 | true |
 | StorageBucketObject | storage.googleapis.com/Object | 8 | false |
 | StorageObjectAccessControl | storage.googleapis.com/ObjectAccessControl | 4 | false |
+| VMwareEngineCluster | vmwareengine.googleapis.com/PrivateCloudCluster | 3 | false |
+| VMwareEngineNetwork | vmwareengine.googleapis.com/VmwareEngineNetwork | 0 | false |
+| VMwareEngineNetworkPeering | vmwareengine.googleapis.com/NetworkPeering | 0 | false |
+| VMwareEngineNetworkPolicy | vmwareengine.googleapis.com/NetworkPolicy | 0 | false |
+| VMwareEnginePrivateCloud | vmwareengine.googleapis.com/PrivateCloud | 7 | false |
 | WorkflowsWorkflow | workflows.googleapis.com/Workflow | 3 | false |
 
 ## Official but alpha-only
@@ -1053,17 +1058,17 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `tpu.googleapis.com/Node` | TPUNode (alpha), TPUVirtualMachine (alpha) | - | 29 | 25 | 0 | 4 | - |
 | application | `tpu.googleapis.com/QueuedResource` | TPUQueuedResource (alpha) | - | 42 | 40 | 0 | 2 | - |
 | application | `vmwareengine.googleapis.com/Datastore` | - | - | 7 | 0 | 0 | 7 | - |
-| application | `vmwareengine.googleapis.com/NetworkPeering` | VMwareEngineNetworkPeering (alpha) | - | 10 | 10 | 0 | 0 | - |
-| application | `vmwareengine.googleapis.com/NetworkPolicy` | VMwareEngineNetworkPolicy (alpha) | - | 5 | 5 | 0 | 0 | - |
+| application | `vmwareengine.googleapis.com/NetworkPeering` | VMwareEngineNetworkPeering (alpha) | VMwareEngineNetworkPeering | 10 | 10 | 0 | 0 | - |
+| application | `vmwareengine.googleapis.com/NetworkPolicy` | VMwareEngineNetworkPolicy (alpha) | VMwareEngineNetworkPolicy | 5 | 5 | 0 | 0 | - |
 | application | `vmwareengine.googleapis.com/NetworkPolicyExternalAccessRule` | VMwareEngineExternalAccessRule (alpha) | - | 12 | 12 | 0 | 0 | - |
-| application | `vmwareengine.googleapis.com/PrivateCloud` | VMwareEnginePrivateCloud (alpha) | - | 14 | 7 | 0 | 7 | - |
-| application | `vmwareengine.googleapis.com/PrivateCloudCluster` | VMwareEngineCluster (alpha) | - | 20 | 17 | 0 | 3 | - |
+| application | `vmwareengine.googleapis.com/PrivateCloud` | VMwareEnginePrivateCloud (alpha) | VMwareEnginePrivateCloud | 14 | 7 | 7 | 0 | - |
+| application | `vmwareengine.googleapis.com/PrivateCloudCluster` | VMwareEngineCluster (alpha) | VMwareEngineCluster | 20 | 17 | 3 | 0 | - |
 | application | `vmwareengine.googleapis.com/PrivateCloudExternalAddress` | VMwareEngineExternalAddress | - | 2 | 2 | 0 | 0 | - |
 | application | `vmwareengine.googleapis.com/PrivateCloudHcxActivationKey` | - | - | 0 | 0 | 0 | 0 | - |
 | application | `vmwareengine.googleapis.com/PrivateCloudLoggingServer` | VMwareEngineLoggingServer (alpha) | - | 4 | 4 | 0 | 0 | - |
 | application | `vmwareengine.googleapis.com/PrivateCloudManagementDnsZoneBinding` | VMwareEngineManagementDNSZoneBinding (alpha) | - | 3 | 3 | 0 | 0 | - |
 | application | `vmwareengine.googleapis.com/PrivateConnection` | VMwareEnginePrivateConnection (alpha) | - | 5 | 5 | 0 | 0 | - |
-| application | `vmwareengine.googleapis.com/VmwareEngineNetwork` | VMwareEngineNetwork (alpha) | - | 2 | 2 | 0 | 0 | - |
+| application | `vmwareengine.googleapis.com/VmwareEngineNetwork` | VMwareEngineNetwork (alpha) | VMwareEngineNetwork | 2 | 2 | 0 | 0 | - |
 | application | `workflows.googleapis.com/Workflow` | WorkflowsWorkflow (alpha) | WorkflowsWorkflow | 10 | 7 | 3 | 0 | - |
 | application | `workstations.googleapis.com/WorkstationCluster` | WorkstationCluster | - | 13 | 8 | 0 | 5 | - |
 | application | `workstations.googleapis.com/WorkstationClusterWorkstationConfig` | WorkstationConfig | - | 67 | 34 | 0 | 33 | - |

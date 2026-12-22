@@ -1,0 +1,11 @@
+apiVersion: vmwareengine.gcp.hfl.dev/v1beta1
+kind: VMwareEngineNetworkPolicy
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  edgeServicesCidr: 192.168.30.0/26
+  vmwareEngineNetwork: projects/${PROJECT}/locations/global/vmwareEngineNetworks/net
+  description: changed by a config-connector-extensions test

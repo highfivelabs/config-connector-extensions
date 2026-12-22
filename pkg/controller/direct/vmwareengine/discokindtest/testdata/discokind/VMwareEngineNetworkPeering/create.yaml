@@ -1,0 +1,12 @@
+apiVersion: vmwareengine.gcp.hfl.dev/v1beta1
+kind: VMwareEngineNetworkPeering
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: global
+  vmwareEngineNetwork: projects/${PROJECT}/locations/global/vmwareEngineNetworks/net
+  peerNetwork: projects/${PROJECT}/global/networks/default
+  peerNetworkType: STANDARD
+  description: made by a config-connector-extensions test
