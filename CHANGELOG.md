@@ -134,6 +134,14 @@ has been released yet; each release moves its entries out of
 
 ### Added
 
+- **`IAMMember` and `IAMBinding` reach platform service resources**
+  (HFL-1549): Pub/Sub schemas and snapshots, Cloud Tasks queues, Eventarc,
+  Fleet (GKE Hub), Backup for GKE, Network Connectivity and Network
+  Security, KMS EKM connections and import jobs, certificate templates,
+  Cloud Deploy, Container Analysis notes, Security Command Center sources,
+  Service Directory, DNS zones, tag keys and values, Cloud Run jobs and
+  workforce and workload identity pools. Not yet run against the real API.
+
 - **`StorageObjectAccessControl`** (`storage.gcp.hfl.dev/v1alpha1`;
   HFL-909): one entity's entry in a Cloud Storage object's ACL
   (`google_storage_object_access_control`), on an object named by
