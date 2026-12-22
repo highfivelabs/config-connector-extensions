@@ -11,3 +11,5 @@ spec:
     disablePublicIp: true
   labels:
     round: two
+  instanceOwners:
+    - owner@example.com

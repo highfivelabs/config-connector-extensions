@@ -72,7 +72,11 @@ type NotebookInstanceV2Spec struct {
 	// `alias@example.com` Currently supports one owner only. If not specified,
 	// all of the service account users of your VM instance's service account can
 	// use the instance.
+	//
+	// The API never returns it: it is sent when the spec changes, and a
+	// change made in the cloud is not seen.
 	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="instanceOwners is immutable"
 	InstanceOwners []string `json:"instanceOwners,omitempty"`
 
 	// Optional. Labels to apply to this instance. These can be later modified by
@@ -302,6 +306,9 @@ type NotebookInstanceV2VmImage struct {
 	Family *string `json:"family,omitempty"`
 
 	// Optional. Use VM image name to find the image.
+	//
+	// The API never returns it: it is sent when the spec changes, and a
+	// change made in the cloud is not seen.
 	// +optional
 	Name *string `json:"name,omitempty"`
 
@@ -480,6 +487,13 @@ type NotebookInstanceV2Status struct {
 	// The API's read-only fields.
 	// +optional
 	ObservedState *NotebookInstanceV2ObservedState `json:"observedState,omitempty"`
+
+	// A digest of the input-only fields last sent (instanceOwners,
+	// gceSetup.vmImage.name): their values, and each Secret's name, key and
+	// resourceVersion, never its value. The API never returns these fields, so
+	// they are sent again when it changes.
+	// +optional
+	InputVersion *string `json:"inputVersion,omitempty"`
 }
 
 // +genclient

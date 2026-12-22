@@ -428,7 +428,11 @@ spec:
                           image; the newest image in this family will be used.
                         type: string
                       name:
-                        description: Optional. Use VM image name to find the image.
+                        description: |-
+                          Optional. Use VM image name to find the image.
+
+                          The API never returns it: it is sent when the spec changes, and a
+                          change made in the cloud is not seen.
                         type: string
                       project:
                         description: 'Required. The name of the Google Cloud project
@@ -442,13 +446,20 @@ spec:
                 - message: gceSetup is immutable
                   rule: self == oldSelf
               instanceOwners:
-                description: 'Optional. The owner of this instance after creation.
-                  Format: `alias@example.com` Currently supports one owner only. If
-                  not specified, all of the service account users of your VM instance''s
-                  service account can use the instance.'
+                description: |-
+                  Optional. The owner of this instance after creation. Format:
+                  `alias@example.com` Currently supports one owner only. If not specified,
+                  all of the service account users of your VM instance's service account can
+                  use the instance.
+
+                  The API never returns it: it is sent when the spec changes, and a
+                  change made in the cloud is not seen.
                 items:
                   type: string
                 type: array
+                x-kubernetes-validations:
+                - message: instanceOwners is immutable
+                  rule: self == oldSelf
               labels:
                 additionalProperties:
                   type: string
@@ -538,6 +549,12 @@ spec:
                 type: array
               externalRef:
                 description: The resource's name, {parent}/locations/{location}/instances/{id}.
+                type: string
+              inputVersion:
+                description: 'A digest of the input-only fields last sent (instanceOwners,
+                  gceSetup.vmImage.name): their values, and each Secret''s name, key
+                  and resourceVersion, never its value. The API never returns these
+                  fields, so they are sent again when it changes.'
                 type: string
               observedGeneration:
                 description: ObservedGeneration is the generation of the resource
