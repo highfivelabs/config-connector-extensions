@@ -134,14 +134,6 @@ has been released yet; each release moves its entries out of
 
 ### Added
 
-- **`IAMMember` and `IAMBinding` reach platform service resources**
-  (HFL-1549): Pub/Sub schemas and snapshots, Cloud Tasks queues, Eventarc,
-  Fleet (GKE Hub), Backup for GKE, Network Connectivity and Network
-  Security, KMS EKM connections and import jobs, certificate templates,
-  Cloud Deploy, Container Analysis notes, Security Command Center sources,
-  Service Directory, DNS zones, tag keys and values, Cloud Run jobs and
-  workforce and workload identity pools. Not yet run against the real API.
-
 - **`StorageObjectAccessControl`** (`storage.gcp.hfl.dev/v1alpha1`;
   HFL-909): one entity's entry in a Cloud Storage object's ACL
   (`google_storage_object_access_control`), on an object named by
@@ -184,6 +176,14 @@ has been released yet; each release moves its entries out of
   (`docs/kinds/RunWorkerPool.md` says how to move a worker pool to it).
   `RunService` takes `binaryAuthorization.policy` too. Application queue
   row 6.
+
+- **`IAMMember` and `IAMBinding` reach platform service resources**
+  (HFL-1549): Pub/Sub schemas and snapshots, Cloud Tasks queues, Eventarc,
+  Fleet (GKE Hub), Backup for GKE, Network Connectivity and Network
+  Security, KMS EKM connections and import jobs, certificate templates,
+  Cloud Deploy, Container Analysis notes, Security Command Center sources,
+  Service Directory, DNS zones, tag keys and values, Cloud Run jobs and
+  workforce and workload identity pools. Not yet run against the real API.
 
 - **`RunJob`** (`run.gcp.hfl.dev/v1alpha1`): a Cloud Run job that owns the
   whole job, with what Config Connector's `RunJob` cannot express: the
@@ -501,6 +501,7 @@ has been released yet; each release moves its entries out of
   by `external` (`projects/{project}/locations/{region}/functions/{id}`),
   through the Cloud Functions v1 API's policy verbs. Asked for by the
   catalog's `cloud-function-v1` chart.
+
 - **`logging.gcp.hfl.dev/v1beta1` `LoggingLogSink`**, our own log sink of
   a project, folder or organization, owning the whole sink, with what
   Config Connector's `LoggingLogSink` lacks: `interceptChildren` (a
@@ -512,6 +513,7 @@ has been released yet; each release moves its entries out of
   back to the namespace's project). A workload moves a sink to ours by
   acquiring it (`resourceID`) and abandoning Config Connector's object
   (`docs/design.md` section 6.4).
+
 - **`biglake.gcp.hfl.dev/v1beta1` `BigLakeTable`**, generated from
   Discovery: a table in a BigLake Metastore database
   (`google_biglake_table`). Config Connector's own `BigLakeTable`
@@ -520,6 +522,7 @@ has been released yet; each release moves its entries out of
   takes that 403 before its create as not found (`missingIs403`). A
   workload moves a table to ours by acquiring it (`resourceID`) and
   abandoning Config Connector's object.
+
 - **`discoveryengine.gcp.hfl.dev/v1alpha1` `DiscoveryEngineCmekConfig`**,
   generated from Discovery: the Cloud KMS key Vertex AI Search encrypts a
   location's data with (`google_discovery_engine_cmek_config`). Config
@@ -529,12 +532,14 @@ has been released yet; each release moves its entries out of
   at its own host) and `query` (`setDefault`, a query parameter). Unlike
   Terraform's `set_default`, `setDefault` has no default. Live pending a KMS
   key the Discovery Engine service agent may use.
+
 - **`firestore.gcp.hfl.dev/v1beta1` `FirestoreBackupSchedule`**, a stable
   copy of Config Connector's alpha Firestore backup schedule (decision 26),
   with upstream's fields. The API assigns the schedule's ID at create;
   `status.externalRef` keeps it. Live pending a Firestore database in the
   live-test project (`E2E_FIRESTORE_DATABASE`). The operator's role gains
   `firestore.gcp.hfl.dev`.
+
 - **`networksecurity.gcp.hfl.dev/v1beta1` `NetworkSecurityAuthzPolicy`**,
   generated from Discovery: an authorization policy
   (`google_network_security_authz_policy`) whose `target.resources` may
@@ -543,6 +548,7 @@ has been released yet; each release moves its entries out of
   delegate to a `NetworkServicesAuthzExtension` (IAP, Model Armor) with
   `action: CUSTOM`. Config Connector's alpha kind takes only forwarding
   rules as targets; ours keeps the name at `v1beta1` (decision 26).
+
 - **`networkservices.gcp.hfl.dev/v1beta1` `NetworkServicesAuthzExtension`**,
   generated from Discovery: an authorization extension that a load
   balancer or an agent gateway calls before it allows a request
@@ -550,6 +556,7 @@ has been released yet; each release moves its entries out of
   can delegate to IAP (`iap.googleapis.com`) or Model Armor. Config
   Connector's alpha kind requires a backend service and has no `service`
   field; ours keeps the name at `v1beta1` (decision 26).
+
 - **`compute.gcp.hfl.dev/v1beta1` `ComputeInterconnectAttachment`**,
   generated from Discovery: a VLAN attachment
   (`google_compute_interconnect_attachment`) with the API's whole field
@@ -557,12 +564,14 @@ has been released yet; each release moves its entries out of
   `candidateCustomerRouterIpAddress` (and their IPv6 forms), which Config
   Connector's `v1beta1` kind lacks. Same name (decisions 19 and 26). Live
   pending a Dedicated Interconnect.
+
 - **`IAMPolicyBinding` binds an access policy to a resource**:
   `spec.target.resource` (the organization, folder, project or a resource
   in it, such as an agent gateway), beside `principalSet` (exactly one);
   with `policyKind: ACCESS`, `policyRef.name` names an `IAMAccessPolicy`.
   A binding's delete no longer waits on a policy or parent object deleted
   with it.
+
 - **`iam.gcp.hfl.dev/v1beta1` `IAMAccessPolicy`**, an IAM v3 access policy
   of an organization, folder or project
   (`google_iam_projects_access_policy` and its organization and folder
@@ -570,6 +579,7 @@ has been released yet; each release moves its entries out of
   alpha kind takes an organization only and has no controller; ours keeps
   the name at `v1beta1`. Live pending an access policy role for the
   live-test account.
+
 - **`networkservices.gcp.hfl.dev/v1beta1` `NetworkServicesGateway`**,
   generated from Discovery: a gateway of either type, `OPEN_MESH` or
   `SECURE_WEB_GATEWAY` (a Secure Web Proxy), with the API's whole field
@@ -579,6 +589,7 @@ has been released yet; each release moves its entries out of
   and `scope` required), so ours is a stable equivalent with the same
   name (decision 26). The Cloud Router a Secure Web Proxy makes is left
   for whoever deletes the network, as Terraform leaves it by default.
+
 - **`iam.gcp.hfl.dev/v1alpha1` `IAMPolicyBinding`**: an IAM v3 policy
   binding, a principal access boundary policy bound to the principals of
   an organization, folder or project (`google_iam_projects_policy_binding`,
@@ -587,6 +598,7 @@ has been released yet; each release moves its entries out of
   policy's resource name. Config Connector has no released kind, so it
   starts at `v1alpha1`. Live pending an organization's principal access
   boundary policy the live-test account may bind.
+
 - **`servicemanagement.gcp.hfl.dev/v1alpha1` `EndpointsService`**, a Cloud
   Endpoints service (`google_endpoints_service`): the managed service, its
   OpenAPI or gRPC configuration, and the rollout of that configuration to
@@ -594,6 +606,7 @@ has been released yet; each release moves its entries out of
   Config Connector has no kind for it, so it starts at `v1alpha1`.
   `IAMBinding` and `IAMMember` name it by `name`. The operator's role gains
   `servicemanagement.gcp.hfl.dev`.
+
 - **`chronicle.gcp.hfl.dev/v1beta1` `ChronicleReferenceList`**, a Google
   SecOps (Chronicle) reference list in an instance
   (`google_chronicle_reference_list`): its description, entries, syntax
@@ -604,6 +617,7 @@ has been released yet; each release moves its entries out of
   underscores only. The API cannot delete a reference list, so deleting
   the object leaves it, as Terraform does; a new object with the same ID
   takes it back. Live pending a SecOps instance.
+
 - **`chronicle.gcp.hfl.dev/v1beta1` `ChronicleRule`**, a Google SecOps
   (Chronicle) detection rule in an instance (`google_chronicle_rule`).
   Config Connector 1.160.0's `ChronicleRule` is alpha and has no instance
@@ -614,6 +628,7 @@ has been released yet; each release moves its entries out of
   detections with it. `ChronicleRuleDeployment`'s `ruleRef` by `name` now
   finds ours first, and its delete no longer waits on a rule deleted with
   it. Live pending a SecOps instance.
+
 - **`chronicle.gcp.hfl.dev/v1alpha1` `ChronicleRuleDeployment`**, the
   deployment of a Google SecOps (Chronicle) rule
   (`google_chronicle_rule_deployment`): whether the rule runs, alerts or is
@@ -623,6 +638,7 @@ has been released yet; each release moves its entries out of
   external rule name. Config Connector has no kind for it, so it starts at
   `v1alpha1`. Live pending a SecOps instance. The operator's role gains
   `chronicle.gcp.hfl.dev`.
+
 - **`networksecurity.gcp.hfl.dev/v1beta1` `NetworkSecurityGatewaySecurityPolicy`,
   `NetworkSecurityGatewaySecurityPolicyRule`, `NetworkSecurityURLList` and
   `NetworkSecurityTLSInspectionPolicy`**, generated from Discovery: a Secure
@@ -633,6 +649,7 @@ has been released yet; each release moves its entries out of
   alpha only, so ours are stable equivalents (decision 26). Other resources
   are named by their paths (a TLS inspection policy, a CA pool), not by
   references.
+
 - **`firebaserules.gcp.hfl.dev/v1alpha1` `FirebaseRulesRuleset` and
   `FirebaseRulesRelease`, and `dialogflowcx.gcp.hfl.dev/v1alpha1`
   `DialogflowCXVersion`**, generated from Discovery
@@ -648,6 +665,7 @@ has been released yet; each release moves its entries out of
   (`google_active_directory_domain`; HFL-909). Its ID is the domain's
   fully qualified name; `admin` and `reservedIpRange` cannot change.
   Live pending a run that budgets for a domain (about an hour, billed).
+
 - **`apigee.gcp.hfl.dev/v1alpha1` `ApigeeEnvKeystore`,
   `ApigeeEnvReference` and `ApigeeTargetServer`**, generated from
   Discovery: an Apigee environment's keystores, references and target
@@ -656,67 +674,82 @@ has been released yet; each release moves its entries out of
   for them, so they start at `v1alpha1`. `environmentRef` names an
   `ApigeeEnvironment`. A keystore cannot be changed. Live pending an
   Apigee organization.
+
 - **`apigee.gcp.hfl.dev/v1alpha1` `ApigeeDnsZone`**, generated from
   Discovery: a private DNS zone an Apigee organization peers with
   (`google_apigee_dns_zone`). Config Connector has no kind for it, so it
   starts at `v1alpha1`. The API cannot change a zone: every field is
   immutable. Live pending an Apigee organization.
+
 - **`compute.gcp.hfl.dev/v1beta1` `ComputeRegionAutoscaler`**, a stable
   kind for Config Connector's alpha regional autoscaler, which has types
   but no controller upstream (decision 26), with upstream's fields.
+
 - **`compute.gcp.hfl.dev/v1beta1` `ComputeRegionDiskResourcePolicyAttachment`**,
   a resource policy (a snapshot schedule) attached to a regional disk, with
   the fields of Config Connector's Terraform-based alpha kind (decision
   26); the controller is our zonal attachment's, for `regionDisks`.
+
 - **`compute.gcp.hfl.dev/v1beta1` `ComputePerInstanceConfig`**, a stable
   per-instance config of a zonal managed instance group (decision 26), with
   the fields of Config Connector's Terraform-based alpha kind; adapted from
   our `ComputeRegionPerInstanceConfig`.
+
 - **`apigee.gcp.hfl.dev/v1beta1` `ApigeeNATAddress`**, a stable copy of
   Config Connector's alpha Apigee NAT address (decision 26), with
   upstream's fields (`instanceId`, `resourceID`, both immutable) and
   `status.externalRef`. Live pending a provisioned Apigee instance
   (`E2E_APIGEE_INSTANCE`). The operator's role gains `apigee.gcp.hfl.dev`.
+
 - **`compute.gcp.hfl.dev/v1beta1` `ComputeAutoscaler`**, a stable copy of
   Config Connector's alpha zonal autoscaler (decision 26), with upstream's
   fields.
+
 - **`compute.gcp.hfl.dev/v1beta1` `ComputeDiskResourcePolicyAttachment`**, a
   stable copy of Config Connector's alpha attachment of a resource policy
   to a zonal disk (decision 26), with upstream's fields.
+
 - **`compute.gcp.hfl.dev/v1beta1` `ComputeRegionPerInstanceConfig`**, a
   stable copy of Config Connector's alpha per-instance config of a
   regional managed instance group (decision 26), with upstream's fields.
+
 - **`spanner.gcp.hfl.dev/v1beta1` `SpannerInstanceConfig`**, a stable copy
   of Config Connector's alpha user-managed Spanner instance configuration
   (decision 26), with upstream's fields; the fields the API cannot update
   are immutable. Live pending Spanner in the live-test project
   (`E2E_SPANNER=true`).
+
 - **`datacatalog.gcp.hfl.dev/v1beta1` `DataCatalogTag`**, a stable copy of
   Config Connector's alpha Data Catalog tag (decision 26), with upstream's
   fields. The API assigns the tag's ID at create; `status.externalRef`
   keeps it, also across updates, and `resourceID` acquires an existing
   tag. Live pending Data Catalog in the live-test project
   (`E2E_DATA_CATALOG=true`).
+
 - **`dns.gcp.hfl.dev/v1beta1` `DNSResponsePolicyRule`**, a stable copy of
   Config Connector's alpha, Terraform-based response policy rule (decision
   13), with upstream's fields and a controller written here. Live pending
   `roles/dns.admin` for the live-test account (`E2E_DNS_ADMIN=true`).
+
 - **`aiplatform.gcp.hfl.dev/v1beta1` `AIPlatformReasoningEngine`**, a
   stable copy of Config Connector's alpha Vertex AI Agent Engine (decision
   26), with upstream's fields. The API assigns the engine's ID at create;
   `status.externalRef` keeps it, and `resourceID` acquires an existing
   engine. Live pending Vertex AI in the live-test project
   (`E2E_VERTEX_AI=true`).
+
 - **`cloudbuild.gcp.hfl.dev/v1alpha1` `CloudBuildRepository`**, generated
   from Discovery: a repository of a Cloud Build connection
   (`google_cloudbuildv2_repository`), named as Config Connector's
   reference type names it. Config Connector has no kind for it, so it
   starts at `v1alpha1`.
+
 - **`IAMBinding` and `IAMMember` on a Cloud Functions 2nd gen function**
   (`google_cloudfunctions2_function_iam_binding`, `_iam_member`): a
   resource row for `CloudFunctions2Function`, ours
   (`cloudfunctions2.gcp.hfl.dev/v1beta1`) found by name before Config
   Connector's alpha kind, through Cloud Functions' v2 IAM methods.
+
 - **Six more stable kinds for Config Connector alpha-only kinds**
   (decision 26): `cloudfunctions2.gcp.hfl.dev/v1beta1`
   `CloudFunctions2Function`, and `dataplex.gcp.hfl.dev/v1beta1`
@@ -724,6 +757,7 @@ has been released yet; each release moves its entries out of
   and `DataplexDataScan`. `IAMMember` and `IAMBinding` find ours by name
   before Config Connector's alpha kinds for Dataplex, Cloud Deploy
   targets, API Gateway and Cloud Build connections.
+
 - **Eight more stable kinds for Config Connector alpha-only kinds**
   (decision 26), generated from Discovery:
   `apigateway.gcp.hfl.dev/v1beta1` `APIGatewayAPIConfig` and
@@ -732,6 +766,7 @@ has been released yet; each release moves its entries out of
   `CloudBuildConnection`, and `clouddeploy.gcp.hfl.dev/v1beta1`
   `CloudDeployTarget`, `CloudDeployDeployPolicy` and
   `CloudDeployAutomation`. The operator's role gains their four groups.
+
 - **Eight stable kinds for Config Connector alpha-only kinds**
   (`docs/design.md` decision 26), generated from Discovery:
   `certificatemanager.gcp.hfl.dev/v1beta1`
@@ -743,10 +778,12 @@ has been released yet; each release moves its entries out of
   `GKEBackupRestoreChannel`, and `compute.gcp.hfl.dev/v1beta1`
   `ComputeGlobalNetworkEndpointGroup`. The operator's role gains the
   `certificatemanager`, `backupdr` and `gkebackup` groups.
+
 - **`compute.gcp.hfl.dev/v1beta1` `ComputeNetworkEndpoint`**, a stable
   copy of Config Connector's alpha zonal network endpoint (decision 26),
   with upstream's fields: `networkEndpointGroupRef`, `zone`,
   `ipAddress`, `instanceRef` and the port as `resourceID`.
+
 - **Five kinds generated from Discovery** (`docs/design.md` section 2.4):
   `compute.gcp.hfl.dev/v1beta1` `ComputeNetworkAttachment`,
   `compute.gcp.hfl.dev/v1alpha1` `ComputeRegionInstanceTemplate`,
@@ -756,12 +793,14 @@ has been released yet; each release moves its entries out of
   the two new groups. A generated Compute Engine kind now takes a
   resource's path and its full URL as the same value, so a spec that
   names a subnet by path no longer differs from what the API returns.
+
 - **`IAMMember` and `IAMBinding` on a BigQuery dataset**
   (`resourceRef.kind: BigQueryDataset`). A dataset has no IAM policy
   calls; its access list is read and patched as one, as Terraform's
   `google_bigquery_dataset_iam_*` do. Authorized views, routines and
   datasets and the project special groups in the list are left as they
   are.
+
 - **Five foundation kinds generated from Discovery** (`docs/design.md`
   section 2.4): `resourcemanager.gcp.hfl.dev/v1alpha1`
   `ResourceManagerCapabilityConfig` and `ResourceManagerBoundary`, and
@@ -770,6 +809,7 @@ has been released yet; each release moves its entries out of
   `NetworkConnectivityAutomatedDnsRecord` and
   `NetworkConnectivitySpokeGatewayAdvertisedRoute`. The operator's role
   gains the `networkconnectivity.gcp.hfl.dev` group.
+
 - **The slot guard, opt-in** (`docs/design.md` section 2.5). A manager
   given `--slot=<name>` (or `HFL_SLOT`; through the operator,
   `--manager-arg=--slot=<name>`) labels its objects `hfl.dev/slot`, labels
