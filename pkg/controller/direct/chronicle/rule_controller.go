@@ -100,6 +100,9 @@ func (m *ruleModel) AdapterForObject(ctx context.Context, op *directbase.Adapter
 	if err != nil {
 		return nil, err
 	}
+	if err := discokind.CheckLocation(id.Location); err != nil {
+		return nil, err
+	}
 	return &ruleAdapter{
 		api:     &discokind.API{HTTP: httpClient, BaseURL: BaseURL(id.Location)},
 		id:      id,

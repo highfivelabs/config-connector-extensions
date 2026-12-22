@@ -95,7 +95,14 @@ func (m *ruleDeploymentModel) AdapterForObject(ctx context.Context, op *directba
 		// deleted with this one (everything deleted at once) does not hold
 		// it. With no status.externalRef, Find finds nothing.
 		location := ""
-		if id := (&kccchroniclev1alpha1.ChronicleRuleIdentity{}); ext != "" && id.FromExternal(strings.TrimSuffix(ext, "/deployment")) == nil {
+		if ext != "" {
+			id := &kccchroniclev1alpha1.ChronicleRuleIdentity{}
+			if err := id.FromExternal(strings.TrimSuffix(ext, "/deployment")); err != nil {
+				return nil, fmt.Errorf("status.externalRef is not a rule deployment's name: %w", err)
+			}
+			if err := discokind.CheckLocation(id.Location); err != nil {
+				return nil, err
+			}
 			location = id.Location
 		}
 		return &ruleDeploymentAdapter{api: &discokind.API{HTTP: httpClient, BaseURL: BaseURL(location)}, name: ext, desired: &obj.Spec}, nil
@@ -110,6 +117,9 @@ func (m *ruleDeploymentModel) AdapterForObject(ctx context.Context, op *directba
 	}
 	if strings.Contains(rule.Rule, "@") {
 		return nil, fmt.Errorf("spec.ruleRef %q names a revision; a deployment belongs to the rule (%s)", external, strings.SplitN(rule.Rule, "@", 2)[0])
+	}
+	if err := discokind.CheckLocation(rule.Location); err != nil {
+		return nil, err
 	}
 	name := rule.String() + "/deployment"
 	if ext != "" && ext != name {

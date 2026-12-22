@@ -62,6 +62,12 @@ func (a *API) Do(ctx context.Context, method, path string, query map[string]stri
 	}
 	u := base + path
 	if strings.HasPrefix(path, "https://") || strings.HasPrefix(path, "http://") {
+		// An operation's selfLink is a whole URL. A path can also come from
+		// an object's status, so only Google's hosts and the API's own get
+		// the credentials.
+		if err := checkURL(path, base); err != nil {
+			return nil, err
+		}
 		u = path
 	}
 	if len(query) > 0 {
@@ -249,4 +255,19 @@ func grpcToHTTP(code int) int {
 	default:
 		return http.StatusInternalServerError
 	}
+}
+
+// checkURL refuses a whole URL at any host but Google's APIs or base's.
+func checkURL(raw, base string) error {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return err
+	}
+	if b, err := url.Parse(base); err == nil && u.Scheme == b.Scheme && u.Host == b.Host {
+		return nil
+	}
+	if u.Scheme == "https" && u.User == nil && strings.HasSuffix(u.Host, ".googleapis.com") {
+		return nil
+	}
+	return fmt.Errorf("refusing to send a request to %q: not a Google API host", u.Host)
 }

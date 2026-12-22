@@ -23,17 +23,15 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strings"
 	"time"
 
 	"cloud.google.com/go/iam/apiv1/iampb"
 	"google.golang.org/api/googleapi"
 	"google.golang.org/protobuf/encoding/protojson"
-)
 
-// locationRE is a location's name: us, us-central1, europe-west4-a.
-var locationRE = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+	"github.com/highfivelabs/config-connector-extensions/pkg/discokind"
+)
 
 // Client reads and writes IAM policies over HTTP, with whatever
 // authentication its http.Client carries (Application Default Credentials
@@ -52,8 +50,10 @@ func (c *Client) url(t *ResourceType, name string, verb string) (string, error) 
 		return "", fmt.Errorf("the %s name %q may not hold ?, #, %%, a backslash or a space", t.Kind, name)
 	}
 	if m := t.Name.FindStringSubmatch(name); m != nil && strings.Contains(t.Host, "{location}") {
-		if i := t.Name.SubexpIndex("location"); i >= 0 && m[i] != "" && !locationRE.MatchString(m[i]) {
-			return "", fmt.Errorf("%s: location %q is not a location's name", t.Kind, m[i])
+		if i := t.Name.SubexpIndex("location"); i >= 0 && m[i] != "" {
+			if err := discokind.CheckLocation(m[i]); err != nil {
+				return "", fmt.Errorf("%s: %w", t.Kind, err)
+			}
 		}
 	}
 	host := t.Endpoint(name)

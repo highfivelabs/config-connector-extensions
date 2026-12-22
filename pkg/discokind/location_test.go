@@ -17,3 +17,17 @@ func TestCheckLocation(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckURL(t *testing.T) {
+	const base = "https://compute.googleapis.com/compute/v1/"
+	for _, ok := range []string{base + "x", "https://www.googleapis.com/compute/v1/x"} {
+		if err := checkURL(ok, base); err != nil {
+			t.Error(err)
+		}
+	}
+	for _, bad := range []string{"https://example.com/x", "http://compute.googleapis.com:80/x", "https://u@a.googleapis.com/x", "https://googleapis.com.example.com/x"} {
+		if checkURL(bad, base) == nil {
+			t.Errorf("%q was accepted", bad)
+		}
+	}
+}
