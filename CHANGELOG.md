@@ -215,6 +215,15 @@ has been released yet; each release moves its entries out of
   the next reconcile puts them back. Application queue row 3, its alert
   policy half.
 
+- **`IAMMember` and `IAMBinding` reach AI and application service
+  resources** (HFL-1549): Vertex AI datasets, models, reasoning engines,
+  feature stores and groups and notebook runtime templates, Vertex AI Search
+  data stores and engines, notebook runtimes, VMware Engine, BeyondCorp,
+  Backup and DR, Managed Microsoft AD, App Hub, Infrastructure Manager,
+  Integration Connectors, Dataform folders and workspaces, Identity Platform
+  tenants, Analytics Hub subscriptions and Apigee environments. Not yet run
+  against the real API.
+
 - **`MonitoringUptimeCheckConfigFields`** (`monitoring.gcp.hfl.dev/v1alpha1`,
   a field kind, in a new API group): sets `userLabels` and an HTTP check's
   `customContentType`, `acceptedResponseStatusCodes`, `pingConfig` and

@@ -154,6 +154,11 @@ func (t *ResourceType) Endpoint(name string) string {
 				loc = m[i]
 			}
 		}
+		// Vertex AI and Discovery Engine serve a regional host named
+		// {location}-{host}, and the plain host for global.
+		if loc == "global" && strings.HasPrefix(host, "{location}-") {
+			return strings.TrimPrefix(host, "{location}-")
+		}
 		if loc == "" {
 			// A global resource of a service that also has regional hosts.
 			host = strings.Replace(host, "{location}.rep.", "", 1)
