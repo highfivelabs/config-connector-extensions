@@ -170,6 +170,12 @@ has been released yet; each release moves its entries out of
   `resourceTags` and an access entry's `condition`
   (`docs/kinds/BigQueryDataset.md`). The application queue's row 5.
 
+- **`IAMMember` and `IAMBinding` reach data service resources**
+  (HFL-1549): BigQuery tables, routines, data policies and reservations,
+  Bigtable, Spanner, Dataproc, Dataplex, Data Catalog taxonomies and policy
+  tags, Data Fusion, Dataproc Metastore, Cloud Healthcare and BigLake.
+  Not yet run against the real API.
+
 - **`PubSubSubscriptionFields` takes a BigQuery export's
   `useTableSchema`**, which Config Connector's `PubSubSubscription` gains
   only in open pull request #13712 (sent with the export as read, like
