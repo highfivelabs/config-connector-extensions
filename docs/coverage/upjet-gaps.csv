@@ -1,5 +1,4 @@
 rank,service,resource,tier,category,terraform,upjet_kind,upjet_tested,external_name,references,references_to_served,hand_examples,manual_intervention,terraform_served_by,check_mapping
-1,dlp.googleapis.com,dlp.googleapis.com/OrganizationLocationJobTrigger,2,application,google_data_loss_prevention_job_trigger,datalossprevention.gcp.upbound.io/JobTrigger,yes,provider,2,2,1,The resource requires a real Project ID,DLPJobTrigger,false
-2,dialogflow.googleapis.com,dialogflow.googleapis.com/AgentEnvironmentSessionEntityType,2,application,google_dialogflow_entity_type,,no,provider,0,0,0,,DialogflowCXEntityType DialogflowEntityType,false
-3,dialogflow.googleapis.com,dialogflow.googleapis.com/AgentSessionEntityType,2,application,google_dialogflow_entity_type,,no,provider,0,0,0,,DialogflowCXEntityType DialogflowEntityType,false
-4,containeranalysis.googleapis.com,containeranalysis.googleapis.com/LocationNote,3,other,google_container_analysis_note,containeranalysis.gcp.upbound.io/Note,yes,template,0,0,1,,ContainerAnalysisNote GrafeasNote,false
+1,dialogflow.googleapis.com,dialogflow.googleapis.com/AgentEnvironmentSessionEntityType,2,application,google_dialogflow_entity_type,,no,provider,0,0,0,,DialogflowCXEntityType DialogflowEntityType,false
+2,dialogflow.googleapis.com,dialogflow.googleapis.com/AgentSessionEntityType,2,application,google_dialogflow_entity_type,,no,provider,0,0,0,,DialogflowCXEntityType DialogflowEntityType,false
+3,containeranalysis.googleapis.com,containeranalysis.googleapis.com/LocationNote,3,other,google_container_analysis_note,containeranalysis.gcp.upbound.io/Note,yes,template,0,0,1,,ContainerAnalysisNote GrafeasNote,false

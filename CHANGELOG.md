@@ -264,6 +264,19 @@ has been released yet; each release moves its entries out of
   (`docs/kinds/PubSubSubscriptionFields.md`). Application queue row 1's
   second half.
 
+- **Organization data protection, Cloud Run instance, Document AI schema and
+  other kinds** (`v1alpha1`; HFL-1710), generated from Discovery. Config
+  Connector has none of them: `DLPOrganizationDiscoveryConfig`,
+  `DLPOrganizationJobTrigger` and `DLPOrganizationConnection` (its own are a
+  project's); `RunInstance`; `ConnectorsCustomConnector` and
+  `ConnectorsEventSubscription`; `IntegrationsCertificate`,
+  `IntegrationsSfdcInstance` and `IntegrationsSfdcChannel`;
+  `DocumentAISchema` and `DocumentAISchemaVersion`;
+  `FirebaseAppDistributionGroup`; and `ActiveDirectoryDomainBackup`. A
+  running `RunInstance` is billed until it is deleted. The operator's
+  ClusterRoles gain the `dlp`, `integrations`, `documentai` and
+  `firebaseappdistribution` API groups. Not yet run against the real API.
+
 - **Apigee, on-premises GKE, Data Pipelines and Workload Manager kinds**
   (`v1alpha1`; HFL-1710), generated from Discovery. Config Connector has none
   of them: `ApigeeDeveloper`, `ApigeeAppGroup`, `ApigeeRatePlan` and

@@ -1,0 +1,28 @@
+apiVersion: dlp.gcp.hfl.dev/v1alpha1
+kind: DLPOrganizationJobTrigger
+metadata:
+  name: ${NAME}
+spec:
+  organizationRef:
+    external: organizations/${ORGANIZATION}
+  location: us-central1
+  displayName: cce test
+  description: scans a bucket every week
+  status: PAUSED
+  triggers:
+  - schedule:
+      recurrencePeriodDuration: 604800s
+  inspectJob:
+    inspectTemplateName: projects/${PROJECT}/locations/us-central1/inspectTemplates/pii
+    storageConfig:
+      cloudStorageOptions:
+        fileSet:
+          url: gs://${PROJECT}-cce-test/**
+        bytesLimitPerFile: 1048576
+    actions:
+    - saveFindings:
+        outputConfig:
+          table:
+            projectId: ${PROJECT}
+            datasetId: dlp_findings
+            tableId: findings

@@ -1,0 +1,11 @@
+apiVersion: managedidentities.gcp.hfl.dev/v1alpha1
+kind: ActiveDirectoryDomainBackup
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  domainRef:
+    external: projects/${PROJECT}/locations/global/domains/ad.example.com
+  labels:
+    purpose: test

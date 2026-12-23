@@ -1,0 +1,40 @@
+apiVersion: dlp.gcp.hfl.dev/v1alpha1
+kind: DLPOrganizationDiscoveryConfig
+metadata:
+  name: ${NAME}
+spec:
+  organizationRef:
+    external: organizations/${ORGANIZATION}
+  location: us-central1
+  displayName: cce test
+  status: PAUSED
+  orgConfig:
+    projectId: ${PROJECT}
+    location:
+      organizationId: ${ORGANIZATION}
+  inspectTemplates:
+  - projects/${PROJECT}/locations/us-central1/inspectTemplates/pii
+  actions:
+  - exportData:
+      profileTable:
+        projectId: ${PROJECT}
+        datasetId: dlp_profiles
+        tableId: profiles
+  - publishToScc: {}
+  targets:
+  - bigQueryTarget:
+      filter:
+        tables:
+          includeRegexes:
+            patterns:
+            - projectIdRegex: prod-.*
+              datasetIdRegex: .*
+              tableIdRegex: .*
+      cadence:
+        schemaModifiedCadence:
+          types: [SCHEMA_NEW_COLUMNS]
+          frequency: UPDATE_FREQUENCY_MONTHLY
+  - bigQueryTarget:
+      filter:
+        otherTables: {}
+      disabled: {}

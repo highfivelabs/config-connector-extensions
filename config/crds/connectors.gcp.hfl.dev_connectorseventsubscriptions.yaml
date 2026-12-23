@@ -1,0 +1,353 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: connectorseventsubscriptions.connectors.gcp.hfl.dev
+spec:
+  group: connectors.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: ConnectorsEventSubscription
+    listKind: ConnectorsEventSubscriptionList
+    plural: connectorseventsubscriptions
+    shortNames:
+    - hflconnectorseventsubscription
+    - hflconnectorseventsubscriptions
+    singular: connectorseventsubscription
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: 'ConnectorsEventSubscription is a connectors.v1 resource (https://connectors.googleapis.com/v1/{parent}/locations/{location}/connections/{connection}/eventSubscriptions/{id}),
+          from its Discovery document connectors.v1 (hack/discokind). Sends a connection''s
+          events to an endpoint or a Pub/Sub topic. The API can change only the destination''s
+          service account, so every field here is immutable: replace the object to
+          change one.'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              connection:
+                description: Immutable. The connection, part of the resource's name
+                  ({parent}/locations/{location}/connections/{connection}/eventSubscriptions/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: connection is immutable
+                  rule: self == oldSelf
+              destinations:
+                description: Optional. The destination to hit when we receive an event
+                properties:
+                  endpoint:
+                    description: 'OPTION 1: Hit an endpoint when we receive an event.'
+                    properties:
+                      endpointUri:
+                        description: Optional. The URI of the Endpoint.
+                        type: string
+                    type: object
+                  pubsub:
+                    description: 'OPTION 3: Write the event to Pub/Sub topic.'
+                    properties:
+                      attributes:
+                        additionalProperties:
+                          type: string
+                        description: Optional. Pub/Sub message attributes to be added
+                          to the Pub/Sub message.
+                        type: object
+                      configVariables:
+                        description: Optional. Configuration for configuring the trigger
+                        items:
+                          properties:
+                            boolValue:
+                              description: Optional. Value is a bool.
+                              type: boolean
+                            encryptionKeyValue:
+                              description: Optional. Value is a Encryption Key.
+                              properties:
+                                kmsKeyName:
+                                  description: 'Optional. The [KMS key name] with
+                                    which the content of the Operation is encrypted.
+                                    The expected format: `projects/*/locations/*/keyRings/*/cryptoKeys/*`.
+                                    Will be empty string if google managed.'
+                                  type: string
+                                type:
+                                  description: |-
+                                    Optional. Specifies the type of the encryption key.
+
+                                    One of TYPE_UNSPECIFIED, GOOGLE_MANAGED, CUSTOMER_MANAGED.
+                                  type: string
+                              type: object
+                            intValue:
+                              description: Optional. Value is an integer
+                              format: int64
+                              type: integer
+                            key:
+                              description: Optional. Key of the config variable.
+                              type: string
+                            secretValue:
+                              description: Optional. Value is a secret.
+                              properties:
+                                secretVersion:
+                                  description: 'Optional. The resource name of the
+                                    secret version in the format, format as: `projects/*/secrets/*/versions/*`.'
+                                  type: string
+                              type: object
+                            stringValue:
+                              description: Optional. Value is a string.
+                              type: string
+                          type: object
+                        type: array
+                      projectId:
+                        description: Required. The project id which has the Pub/Sub
+                          topic.
+                        type: string
+                      topicId:
+                        description: Required. The topic id of the Pub/Sub topic.
+                        type: string
+                    required:
+                    - projectId
+                    - topicId
+                    type: object
+                  serviceAccount:
+                    description: Optional. Service account needed for runtime plane
+                      to trigger IP workflow.
+                    type: string
+                  type:
+                    description: |-
+                      Optional. type of the destination
+
+                      One of TYPE_UNSPECIFIED, ENDPOINT, GCS, PUBSUB.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: destinations is immutable
+                  rule: self == oldSelf
+              eventTypeId:
+                description: Optional. Event type id of the event of current EventSubscription.
+                type: string
+                x-kubernetes-validations:
+                - message: eventTypeId is immutable
+                  rule: self == oldSelf
+              filter:
+                description: Optional. Filter for the event subscription. Incoming
+                  events are filtered based on the filter expression.
+                type: string
+                x-kubernetes-validations:
+                - message: filter is immutable
+                  rule: self == oldSelf
+              jms:
+                description: Optional. JMS is the source for the event listener.
+                properties:
+                  name:
+                    description: Optional. Name of the JMS source. i.e. queueName
+                      or topicName
+                    type: string
+                  type:
+                    description: |-
+                      Optional. Type of the JMS Source. i.e. Queue or Topic
+
+                      One of TYPE_UNSPECIFIED, QUEUE, TOPIC.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: jms is immutable
+                  rule: self == oldSelf
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/connections/{connection}/eventSubscriptions/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              subscriber:
+                description: Optional. name of the Subscriber for the current EventSubscription.
+                type: string
+                x-kubernetes-validations:
+                - message: subscriber is immutable
+                  rule: self == oldSelf
+              subscriberLink:
+                description: Optional. Link for Subscriber of the current EventSubscription.
+                type: string
+                x-kubernetes-validations:
+                - message: subscriberLink is immutable
+                  rule: self == oldSelf
+              triggerConfigVariables:
+                description: Optional. Configuration for configuring the trigger
+                items:
+                  properties:
+                    boolValue:
+                      description: Optional. Value is a bool.
+                      type: boolean
+                    encryptionKeyValue:
+                      description: Optional. Value is a Encryption Key.
+                      properties:
+                        kmsKeyName:
+                          description: 'Optional. The [KMS key name] with which the
+                            content of the Operation is encrypted. The expected format:
+                            `projects/*/locations/*/keyRings/*/cryptoKeys/*`. Will
+                            be empty string if google managed.'
+                          type: string
+                        type:
+                          description: |-
+                            Optional. Specifies the type of the encryption key.
+
+                            One of TYPE_UNSPECIFIED, GOOGLE_MANAGED, CUSTOMER_MANAGED.
+                          type: string
+                      type: object
+                    intValue:
+                      description: Optional. Value is an integer
+                      format: int64
+                      type: integer
+                    key:
+                      description: Optional. Key of the config variable.
+                      type: string
+                    secretValue:
+                      description: Optional. Value is a secret.
+                      properties:
+                        secretVersion:
+                          description: 'Optional. The resource name of the secret
+                            version in the format, format as: `projects/*/secrets/*/versions/*`.'
+                          type: string
+                      type: object
+                    stringValue:
+                      description: Optional. Value is a string.
+                      type: string
+                  type: object
+                type: array
+                x-kubernetes-validations:
+                - message: triggerConfigVariables is immutable
+                  rule: self == oldSelf
+            required:
+            - connection
+            - location
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/connections/{connection}/eventSubscriptions/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. Created time.
+                    type: string
+                  updateTime:
+                    description: Output only. Updated time.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
