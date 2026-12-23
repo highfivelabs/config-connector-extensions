@@ -2131,6 +2131,7 @@
     client: "names the tool that made the last change"
     clientVersion: "as client"
     etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"
+    containers[].sourceCode.inlinedSource: "for a Cloud Run service only, and never returned"
   refs:
     encryptionKey: {target: KMSCryptoKey}
   notCompared:
@@ -2282,6 +2283,7 @@
   softDelete: {field: state, value: STATE_TERMINATED}
   fakeDefaults: {state: STATE_DEPLOYED}
   presence: ["*"]
+  immutable: [instanceConfig]
   note: "A Contact Center AI Platform instance. It is a paid service that Google has to enable for the project; deleting the object deletes the contact center. The API keeps a deleted one until its purge time, and until then its ID may not be free for another."
 
 - kind: ContainerAnalysisLocationNote
@@ -2373,6 +2375,8 @@
   parents: [project]
   sweepLocation: us-central1
   locationHost: true
+  refs:
+    cmekConfig.encryptionSpec.kmsKeyName: {target: KMSCryptoKey}
   note: "Settings, such as the encryption key, that a Vertex AI API uses for the requests it serves."
 
 - kind: AIPlatformEvaluationMetric
@@ -2775,9 +2779,12 @@
   resource: instanceGroupManagerResizeRequests
   parents: [project]
   terraform: google_compute_resize_request
+  fakeDefaults: {state: ACCEPTED}
+  cancelBeforeDelete: {method: cancel, field: state, value: ACCEPTED}
+  madeOnce: true
   refs:
     instanceGroupManager: {target: ComputeInstanceGroupManager}
-  note: "A request to add resizeBy virtual machines to a managed instance group at once, when the capacity for all of them is there (GPUs and other scarce machines). The API cannot change one, so every field is immutable. A request that has been carried out stays as a record: deleting the object then removes the record and leaves the machines."
+  note: "A request to add resizeBy virtual machines to a managed instance group at once, when the capacity for all of them is there (GPUs and other scarce machines). The API cannot change one, so every field is immutable. Deleting the object takes back a request that still waits. One that has been carried out stays as a record: deleting the object then removes the record and leaves the machines. If the record is removed some other way, the request is not made again."
 
 - kind: ComputeRegionResizeRequest
   group: compute.gcp.hfl.dev
@@ -2786,7 +2793,10 @@
   resource: regionInstanceGroupManagerResizeRequests
   parents: [project]
   terraform: google_compute_region_resize_request
-  note: "A request to add resizeBy virtual machines to a managed instance group at once, when the capacity for all of them is there (GPUs and other scarce machines). The API cannot change one, so every field is immutable. A request that has been carried out stays as a record: deleting the object then removes the record and leaves the machines. This one is for a regional group."
+  fakeDefaults: {state: ACCEPTED}
+  cancelBeforeDelete: {method: cancel, field: state, value: ACCEPTED}
+  madeOnce: true
+  note: "A request to add resizeBy virtual machines to a managed instance group at once, when the capacity for all of them is there (GPUs and other scarce machines). The API cannot change one, so every field is immutable. Deleting the object takes back a request that still waits. One that has been carried out stays as a record: deleting the object then removes the record and leaves the machines. If the record is removed some other way, the request is not made again. This one is for a regional group."
 
 - kind: BareMetalSolutionVolumeSnapshot
   group: baremetalsolution.gcp.hfl.dev
@@ -2869,6 +2879,7 @@
   discovery: agentregistry.v1
   resource: projects.locations.skills.revisions
   parents: [project]
+  inputOnly: [archiveUploadSource]
   refs:
     skill: {target: AgentRegistrySkill}
   note: "One version of an Agent Registry skill's content, from an archive in Cloud Storage or in the object itself. The API cannot change one, so every field is immutable; skill is the skill's ID."
@@ -2890,7 +2901,9 @@
   discovery: apim.v1alpha
   resource: projects.locations.observationJobs
   parents: [project]
-  note: "Watches the traffic of its observation sources for APIs. The API cannot change one, so sources, the sources' full names, is immutable; turning the job on and off is an action, which this kind does not take."
+  refs:
+    sources: {target: APIMObservationSource}
+  note: "Watches the traffic of its observation sources for APIs. The API cannot change one, so its sources are immutable; turning the job on and off is an action, which this kind does not take."
 
 - kind: DiscoveryEngineDocument
   group: discoveryengine.gcp.hfl.dev

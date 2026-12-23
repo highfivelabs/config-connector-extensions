@@ -59,6 +59,9 @@ type AgentRegistrySkillRevisionSpec struct {
 	ResourceID *string `json:"resourceID,omitempty"`
 
 	// Optional. Immutable. Direct write-only raw archive upload source.
+	//
+	// The API never returns it: it is sent when the spec changes, and a
+	// change made in the cloud is not seen.
 	// +optional
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="archiveUploadSource is immutable"
 	ArchiveUploadSource *AgentRegistrySkillRevisionArchiveUploadSource `json:"archiveUploadSource,omitempty"`
@@ -163,6 +166,15 @@ type AgentRegistrySkillRevisionStatus struct {
 	// The API's read-only fields.
 	// +optional
 	ObservedState *AgentRegistrySkillRevisionObservedState `json:"observedState,omitempty"`
+
+	// A digest of the input-only fields last sent (archiveUploadSource): their
+	// values, and each Secret's name, key and resourceVersion, never its value.
+	// The API never returns these fields, so they are sent again when it changes,
+	// except archiveUploadSource: the API takes those on create only, so a later
+	// change to them, or to a Secret they come from, is not applied, though this
+	// digest changes.
+	// +optional
+	InputVersion *string `json:"inputVersion,omitempty"`
 }
 
 // +genclient

@@ -72,9 +72,47 @@ spec:
                           in the same region as the resource. It must have the format
                           `projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`.
                         type: string
-                    required:
-                    - kmsKeyName
+                      kmsKeyNameRef:
+                        description: 'A reference to the KMSCryptoKey that fills kmsKeyName,
+                          in its place: external (the value kmsKeyName takes), or
+                          the name (and namespace) of a KMSCryptoKey object, this
+                          repository''s kind of that name first, then Config Connector''s.
+                          Set kmsKeyName or this, not both.'
+                        oneOf:
+                        - not:
+                            required:
+                            - external
+                          required:
+                          - name
+                        - not:
+                            anyOf:
+                            - required:
+                              - name
+                            - required:
+                              - namespace
+                          required:
+                          - external
+                        properties:
+                          external:
+                            description: 'The value itself, as the string field beside
+                              the reference takes it: the resource''s name, or for
+                              a service account its email.'
+                            type: string
+                          name:
+                            description: 'The name of an object of the referenced
+                              kind: this repository''s kind of that name first, then
+                              Config Connector''s. The controller takes the value
+                              from the object''s status.'
+                            type: string
+                          namespace:
+                            description: The object's namespace; the referencing object's
+                              when unset.
+                            type: string
+                        type: object
                     type: object
+                    x-kubernetes-validations:
+                    - message: exactly one of kmsKeyName and kmsKeyNameRef is required
+                      rule: has(self.kmsKeyName) != has(self.kmsKeyNameRef)
                 required:
                 - encryptionSpec
                 type: object

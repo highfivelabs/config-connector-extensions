@@ -218,6 +218,17 @@ type Config struct {
 	// DisableBeforeDelete is a top-level writable boolean field the API
 	// wants true before a delete (Kind.DisableBeforeDelete).
 	DisableBeforeDelete string `json:"disableBeforeDelete,omitempty"`
+	// CancelBeforeDelete is the method that takes back a resource the API
+	// will not delete while its output field has the value
+	// (Kind.CancelBeforeDelete).
+	CancelBeforeDelete *struct {
+		Method string `json:"method"`
+		Field  string `json:"field"`
+		Value  string `json:"value"`
+	} `json:"cancelBeforeDelete,omitempty"`
+	// MadeOnce: creating it does something once, so one that is gone is not
+	// made again (Kind.MadeOnce).
+	MadeOnce bool `json:"madeOnce,omitempty"`
 	// UpdateMethod names a method that replaces the resource with a PUT to
 	// its name, for an API with no patch whose update is not called
 	// update (Binary Authorization's replacePlatformPolicy): the kind
@@ -535,6 +546,52 @@ func optionalObjects(c *Config, d *Discovery, s *Schema) []string {
 	walk(s, "", nil)
 	sort.Strings(out)
 	return out
+}
+
+// undeclaredInputOnly are the writable fields the API says it never returns
+// ("Input only.") that the kind does not list: compared with a read, each
+// would differ for good.
+func undeclaredInputOnly(c *Config, d *Discovery, s *Schema) []string {
+	var out []string
+	var walk func(s *Schema, path string, seen []string)
+	walk = func(s *Schema, path string, seen []string) {
+		for f, p := range s.Properties {
+			at := path + f
+			if isOutput(p) || c.Skip[at] != "" || c.NotCompared[at] != "" || contains(c.Secrets, at) || contains(c.InputOnly, at) {
+				continue
+			}
+			if inputOnlyText.MatchString(p.Description) {
+				out = append(out, at)
+				continue
+			}
+			ref := p.Ref
+			if p.Type == "array" && p.Items != nil {
+				ref, at = p.Items.Ref, at+"[]"
+			}
+			if m := d.Schemas[ref]; ref != "" && m != nil && !contains(seen, ref) {
+				walk(m, at+".", append(append([]string(nil), seen...), ref))
+			}
+		}
+	}
+	walk(s, "", nil)
+	sort.Strings(out)
+	return out
+}
+
+// inputOnlyText is how Discovery marks one: a sentence of its own, not
+// Compute Engine's "[Input Only]", which it also writes on fields it returns.
+var inputOnlyText = regexp.MustCompile(`(^|\. )Input only\.`)
+
+// knownInputOnly are the kinds that had such a field before this check, and
+// the fields: an object that sets one never settles (HFL-1737). Nothing is
+// added here; a kind leaves when its fields are declared.
+var knownInputOnly = map[string][]string{
+	"APIGatewayAPIConfig":                         {"grpcServices[].fileDescriptorSet"},
+	"CertificateManagerCertificateIssuanceConfig": {"tags"},
+	"ComputeInterconnectAttachment":               {"candidateSubnets", "edgeAvailabilityDomain", "params", "subnetLength"},
+	"ComputeRegionBackendBucket":                  {"params"},
+	"ComputeRegionInstanceTemplate":               {"properties.disks[].initializeParams.resourceManagerTags", "properties.resourceManagerTags"},
+	"ComputeSubnetwork":                           {"params"},
 }
 
 // isLRO reports whether a method answers a long-running operation: the
@@ -864,6 +921,19 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 		f := k.schema.Properties[p]
 		if f == nil || isOutput(f) || f.Type != "boolean" || !k.updatable {
 			return nil, fmt.Errorf("disableBeforeDelete: %s is not a top-level writable boolean field of %s that patch can set", p, create.Request.Ref)
+		}
+	}
+	if fs := undeclaredInputOnly(c, d, k.schema); strings.Join(fs, " ") != strings.Join(knownInputOnly[c.Kind], " ") {
+		return nil, fmt.Errorf("the API never returns [%s] (\"Input only.\"; knownInputOnly has [%s]): list each in inputOnly, secrets, notCompared or skip",
+			strings.Join(fs, ", "), strings.Join(knownInputOnly[c.Kind], ", "))
+	}
+	if cb := c.CancelBeforeDelete; cb != nil {
+		f := k.schema.Properties[cb.Field]
+		if f == nil || !isOutput(f) || !contains(f.Enum, cb.Value) {
+			return nil, fmt.Errorf("cancelBeforeDelete: %s is not a top-level read-only field of %s that can be %s", cb.Field, create.Request.Ref, cb.Value)
+		}
+		if r.Methods[cb.Method] == nil {
+			return nil, fmt.Errorf("cancelBeforeDelete: %s has no %s", c.Resource, cb.Method)
 		}
 	}
 	for f, s := range k.schema.Properties {

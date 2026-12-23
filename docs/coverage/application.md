@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 384 | 9888 | 53.1% | 10.0% | 36.8% |
+| Application | 549 | 384 | 9888 | 53.1% | 10.0% | 36.9% |
 
 By service:
 
@@ -28,7 +28,7 @@ By service:
 | application | `networkservices.googleapis.com` | 21 | 314 | 54.5% | 35.0% | 10.5% |
 | application | `dataplex.googleapis.com` | 22 | 295 | 83.1% | 11.2% | 5.8% |
 | application | `discoveryengine.googleapis.com` | 27 | 270 | 51.5% | 4.4% | 44.1% |
-| application | `run.googleapis.com` | 6 | 258 | 46.1% | 29.1% | 24.8% |
+| application | `run.googleapis.com` | 6 | 258 | 46.1% | 28.3% | 25.6% |
 | application | `cloudbuild.googleapis.com` | 10 | 246 | 57.3% | 11.4% | 31.3% |
 | application | `servicemanagement.googleapis.com` | 3 | 245 | 0.0% | 0.0% | 100.0% |
 | application | `sqladmin.googleapis.com` | 6 | 245 | 41.6% | 0.4% | 58.0% |
@@ -323,7 +323,7 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | PubSubTopicFields | pubsub.googleapis.com/Topic | 34 | false |
 | RunDomainMapping | run.googleapis.com/NamespaceDomainmapping | 4 | false |
 | RunDomainMapping | run.googleapis.com/Domainmapping | 4 | false |
-| RunInstance | run.googleapis.com/Instance | 119 | false |
+| RunInstance | run.googleapis.com/Instance | 117 | false |
 | RunJob | run.googleapis.com/Job | 12 | false |
 | RunService | run.googleapis.com/Service | 21 | false |
 | RunWorkerPool | run.googleapis.com/WorkerPool | 2 | false |
@@ -1083,7 +1083,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `redis.googleapis.com/Cluster` | RedisCluster | - | 48 | 32 | 0 | 16 | - |
 | application | `redis.googleapis.com/Instance` | RedisInstance | - | 31 | 27 | 0 | 4 | - |
 | application | `run.googleapis.com/Domainmapping` | - | RunDomainMapping | 32 | 0 | 4 | 28 | 8 |
-| application | `run.googleapis.com/Instance` | - | RunInstance | 121 | 0 | 119 | 2 | - |
+| application | `run.googleapis.com/Instance` | - | RunInstance | 121 | 0 | 117 | 4 | - |
 | application | `run.googleapis.com/Job` | RunJob | RunJob | 128 | 68 | 12 | 48 | 6 |
 | application | `run.googleapis.com/NamespaceDomainmapping` | - | RunDomainMapping | 32 | 0 | 4 | 28 | - |
 | application | `run.googleapis.com/Service` | RunService | RunService | 160 | 78 | 21 | 61 | - |

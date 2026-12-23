@@ -6,4 +6,5 @@ spec:
   projectRef:
     external: ${PROJECT}
   location: us-central1
-  sources: ['projects/${PROJECT}/locations/us-central1/observationSources/load-balancers']
+  sourceRefs:
+  - external: projects/${PROJECT}/locations/us-central1/observationSources/load-balancers

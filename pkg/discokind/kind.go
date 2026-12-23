@@ -37,6 +37,12 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
+// CancelBeforeDelete is Kind.CancelBeforeDelete: a POST to the resource's
+// Method while its output Field has Value.
+type CancelBeforeDelete struct {
+	Method, Field, Value string
+}
+
 // Kind describes one kind and the API collection behind it.
 type Kind struct {
 	GVK     schema.GroupVersionKind
@@ -209,6 +215,14 @@ type Kind struct {
 	// disabled: "Before deleting an OauthClientCredential, it should first
 	// be disabled"); the controller patches it to true first.
 	DisableBeforeDelete string
+	// CancelBeforeDelete, when set, is the method that takes back a resource
+	// the API will not delete while it waits (a queued Compute Engine resize
+	// request). The controller calls it first when Field has Value.
+	CancelBeforeDelete *CancelBeforeDelete
+	// MadeOnce: creating the resource does something once (a resize request
+	// adds machines), so one this object made that is then gone is not made
+	// again: the object says so instead.
+	MadeOnce bool
 	// NotCompared are the InputOnly fields that the API does return, but can
 	// answer with another value than it was sent (a Cloud Run launch stage it
 	// lowers). An update of any other field sends them too, since what they

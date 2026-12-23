@@ -177,6 +177,15 @@ func run(t *testing.T, kindName, caseName string) {
 						return err
 					}
 				}
+				if k.CancelBeforeDelete != nil {
+					got, err := api.Get(env.Ctx, name)
+					if err == nil {
+						err = api.Cancel(env.Ctx, k, name, got)
+					}
+					if err != nil {
+						return err
+					}
+				}
 				op, err := api.Delete(env.Ctx, name)
 				if err == nil && k.DeleteLRO {
 					_, err = api.Wait(env.Ctx, op)

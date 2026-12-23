@@ -20,6 +20,7 @@ package v1alpha1
 import (
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	commonv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
@@ -62,13 +63,21 @@ type AIPlatformServingProfileSpec struct {
 	Scope *string `json:"scope,omitempty"`
 }
 
+// +kubebuilder:validation:XValidation:rule="has(self.kmsKeyName) != has(self.kmsKeyNameRef)",message="exactly one of kmsKeyName and kmsKeyNameRef is required"
 type AIPlatformServingProfileGoogleCloudAiplatformV1EncryptionSpec struct {
 	// Required. Resource name of the Cloud KMS key used to protect the resource.
 	// The Cloud KMS key must be in the same region as the resource. It must have
 	// the format
 	// `projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`.
-	// +kubebuilder:validation:Required
+	// +optional
 	KmsKeyName *string `json:"kmsKeyName,omitempty"`
+
+	// A reference to the KMSCryptoKey that fills kmsKeyName, in its place:
+	// external (the value kmsKeyName takes), or the name (and namespace) of a
+	// KMSCryptoKey object, this repository's kind of that name first, then Config
+	// Connector's. Set kmsKeyName or this, not both.
+	// +optional
+	KmsKeyNameRef *commonv1alpha1.ResourceRef `json:"kmsKeyNameRef,omitempty"`
 }
 
 type AIPlatformServingProfileGoogleCloudAiplatformV1ServingProfileCmekConfig struct {

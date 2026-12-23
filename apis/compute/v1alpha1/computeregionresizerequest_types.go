@@ -389,9 +389,11 @@ type ComputeRegionResizeRequestStatus struct {
 // google_compute_region_resize_request. A request to add resizeBy virtual
 // machines to a managed instance group at once, when the capacity for all of
 // them is there (GPUs and other scarce machines). The API cannot change one,
-// so every field is immutable. A request that has been carried out stays as a
-// record: deleting the object then removes the record and leaves the
-// machines. This one is for a regional group.
+// so every field is immutable. Deleting the object takes back a request that
+// still waits. One that has been carried out stays as a record: deleting the
+// object then removes the record and leaves the machines. If the record is
+// removed some other way, the request is not made again. This one is for a
+// regional group.
 // +k8s:openapi-gen=true
 type ComputeRegionResizeRequest struct {
 	metav1.TypeMeta   `json:",inline"`

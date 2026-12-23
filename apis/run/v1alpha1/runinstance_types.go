@@ -419,40 +419,10 @@ type RunInstanceGoogleCloudRunV2CloudStorageSource struct {
 	Object *string `json:"object,omitempty"`
 }
 
-type RunInstanceGoogleCloudRunV2SourceFile struct {
-	// Required. Input only. Represents the exact, literal, and complete source
-	// code of the file. Placeholders like `...` or comments such as `# [rest of
-	// code]` should NEVER be used as omission. Every character in this field will
-	// be built into the final container. Any omission will result in a broken
-	// application.
-	// +kubebuilder:validation:Required
-	Content *string `json:"content,omitempty"`
-
-	// Required. Input only. The file name for the source code. e.g., `"index.js"`
-	// or `"node_modules/dependency.js"`. The filename must be less than 255
-	// characters and cannot contain `..`, `./`, `//`, or end with a `/`. Cloud
-	// Run will place the files in the container subdirectories, please use
-	// relative path to access the file.
-	// +kubebuilder:validation:Required
-	Filename *string `json:"filename,omitempty"`
-}
-
-type RunInstanceGoogleCloudRunV2InlinedSource struct {
-	// Required. Input only. The source code.
-	// +kubebuilder:validation:Required
-	Sources []RunInstanceGoogleCloudRunV2SourceFile `json:"sources,omitempty"`
-}
-
 type RunInstanceGoogleCloudRunV2SourceCode struct {
 	// The source is a Cloud Storage bucket.
 	// +optional
 	CloudStorageSource *RunInstanceGoogleCloudRunV2CloudStorageSource `json:"cloudStorageSource,omitempty"`
-
-	// Optional. Input only. Source code inlined in the request. Cloud Run will
-	// store the inlined_source to Cloud Storage and replace the field with
-	// cloud_storage_source. This field is only supported in Cloud Run Service.
-	// +optional
-	InlinedSource *RunInstanceGoogleCloudRunV2InlinedSource `json:"inlinedSource,omitempty"`
 }
 
 type RunInstanceGoogleCloudRunV2VolumeMount struct {

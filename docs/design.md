@@ -780,6 +780,11 @@ the API hub operation, the API observation source and job, and the first
 version of Apigee's security profile; the Dialogflow CX experiment; a Vertex
 AI Search document, a commerce catalog's product and a job posting; and the
 Bare Metal Solution volume snapshot. An experiment is declared, not started. A
+resize request adds machines once: while it still waits, deleting the object
+cancels it first (`cancelBeforeDelete`), and one that is gone is not made
+again (`madeOnce`). The generator refuses a kind that does not say how it
+treats a field the API calls "Input only."; six kinds from before the check
+are listed there (`knownInputOnly`, HFL-1737). A
 managed agent leaves out its tools' request headers, which hold credentials in
 a list that no Secret can fill, and its base environment, which the API does
 not describe. Held back: the Bare Metal Solution NFS share, a billed order

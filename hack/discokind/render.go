@@ -778,6 +778,12 @@ func registryFile(kinds []*built) []byte {
 		if c.DisableBeforeDelete != "" {
 			fmt.Fprintf(&b, "DisableBeforeDelete: %q,\n", c.DisableBeforeDelete)
 		}
+		if cb := c.CancelBeforeDelete; cb != nil {
+			fmt.Fprintf(&b, "CancelBeforeDelete: &discokind.CancelBeforeDelete{Method: %q, Field: %q, Value: %q},\n", cb.Method, cb.Field, cb.Value)
+		}
+		if c.MadeOnce {
+			b.WriteString("MadeOnce: true,\n")
+		}
 		if len(k.refs) > 0 {
 			b.WriteString("Refs: []discokind.Ref{\n")
 			for _, r := range k.refs {

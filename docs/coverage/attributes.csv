@@ -6831,7 +6831,7 @@ apikeys.googleapis.com,apikeys.googleapis.com/Key,restrictions.iosKeyRestriction
 apikeys.googleapis.com,apikeys.googleapis.com/Key,restrictions.serverKeyRestrictions.allowedIps[],string,false,official,spec.restrictions.serverKeyRestrictions.allowedIps[],,v2:V2Restrictions.serverKeyRestrictions.allowedIps[],true
 apikeys.googleapis.com,apikeys.googleapis.com/Key,serviceAccountEmail,string,false,none,,,v2:V2Key.serviceAccountEmail,true
 apim.googleapis.com,apim.googleapis.com/ObservationJob,name,string,false,ours,,metadata.name,v1alpha:ObservationJob.name,true
-apim.googleapis.com,apim.googleapis.com/ObservationJob,sources[],string,false,ours,,spec.sources[],v1alpha:ObservationJob.sources[],true
+apim.googleapis.com,apim.googleapis.com/ObservationJob,sources[],string,false,ours,,spec.sourceRefs[],v1alpha:ObservationJob.sources[],true
 apim.googleapis.com,apim.googleapis.com/ObservationSource,gclbObservationSource.pscNetworkConfigs[].network,string,true,ours,,spec.gclbObservationSource.pscNetworkConfigs[].network,v1alpha:ObservationSource.gclbObservationSource.pscNetworkConfigs[].network,true
 apim.googleapis.com,apim.googleapis.com/ObservationSource,gclbObservationSource.pscNetworkConfigs[].subnetwork,string,true,ours,,spec.gclbObservationSource.pscNetworkConfigs[].subnetwork,v1alpha:ObservationSource.gclbObservationSource.pscNetworkConfigs[].subnetwork,true
 apim.googleapis.com,apim.googleapis.com/ObservationSource,name,string,false,ours,,metadata.name,v1alpha:ObservationSource.name,true
@@ -39617,8 +39617,8 @@ run.googleapis.com,run.googleapis.com/Instance,containers[].resources.startupCpu
 run.googleapis.com,run.googleapis.com/Instance,containers[].sandboxLauncher,boolean,false,ours,,spec.containers[].sandboxLauncher,v2:GoogleCloudRunV2Container.sandboxLauncher,true
 run.googleapis.com,run.googleapis.com/Instance,containers[].sourceCode.cloudStorageSource.bucket,string,true,ours,,spec.containers[].sourceCode.cloudStorageSource.bucket,v2:GoogleCloudRunV2SourceCode.cloudStorageSource.bucket,true
 run.googleapis.com,run.googleapis.com/Instance,containers[].sourceCode.cloudStorageSource.object,string,true,ours,,spec.containers[].sourceCode.cloudStorageSource.object,v2:GoogleCloudRunV2SourceCode.cloudStorageSource.object,true
-run.googleapis.com,run.googleapis.com/Instance,containers[].sourceCode.inlinedSource.sources[].content,string,true,ours,,spec.containers[].sourceCode.inlinedSource.sources[].content,v2:GoogleCloudRunV2SourceCode.inlinedSource.sources[].content,true
-run.googleapis.com,run.googleapis.com/Instance,containers[].sourceCode.inlinedSource.sources[].filename,string,true,ours,,spec.containers[].sourceCode.inlinedSource.sources[].filename,v2:GoogleCloudRunV2SourceCode.inlinedSource.sources[].filename,true
+run.googleapis.com,run.googleapis.com/Instance,containers[].sourceCode.inlinedSource.sources[].content,string,true,none,,,v2:GoogleCloudRunV2SourceCode.inlinedSource.sources[].content,true
+run.googleapis.com,run.googleapis.com/Instance,containers[].sourceCode.inlinedSource.sources[].filename,string,true,none,,,v2:GoogleCloudRunV2SourceCode.inlinedSource.sources[].filename,true
 run.googleapis.com,run.googleapis.com/Instance,containers[].startupProbe.failureThreshold,integer,false,ours,,spec.containers[].startupProbe.failureThreshold,v2:GoogleCloudRunV2Container.startupProbe.failureThreshold,true
 run.googleapis.com,run.googleapis.com/Instance,containers[].startupProbe.grpc.port,integer,false,ours,,spec.containers[].startupProbe.grpc.port,v2:GoogleCloudRunV2Container.startupProbe.grpc.port,true
 run.googleapis.com,run.googleapis.com/Instance,containers[].startupProbe.grpc.service,string,false,ours,,spec.containers[].startupProbe.grpc.service,v2:GoogleCloudRunV2Container.startupProbe.grpc.service,true

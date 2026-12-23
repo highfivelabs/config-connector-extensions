@@ -259,6 +259,9 @@ func (c *Cloud) RoundTrip(req *http.Request) (*http.Response, error) {
 	// (patch 0018). Without this, a kind's name pattern matched
 	// ".../lakes/l:getIamPolicy" as an object called "l:getIamPolicy" and
 	// answered 404.
+	if resp, ok, err := c.cancel(req, full); ok {
+		return resp, err
+	}
 	if last := full[strings.LastIndex(full, "/")+1:]; strings.Contains(last, ":") {
 		if resp, ok, err := c.deleteByVerb(req, full); ok {
 			return resp, err
@@ -293,6 +296,48 @@ func (c *Cloud) RoundTrip(req *http.Request) (*http.Response, error) {
 		}
 	}
 	return c.Next.RoundTrip(req)
+}
+
+// cancel serves the method that takes back a waiting resource
+// (Kind.CancelBeforeDelete); ok is false for any other request.
+func (c *Cloud) cancel(req *http.Request, full string) (resp *http.Response, ok bool, err error) {
+	for _, k := range c.Kinds {
+		cb := k.CancelBeforeDelete
+		if cb == nil || req.Method != http.MethodPost {
+			continue
+		}
+		sep := ":"
+		if k.InsertStyle {
+			sep = "/"
+		}
+		target, found := strings.CutSuffix(full, sep+cb.Method)
+		if !found {
+			continue
+		}
+		path, match, wrongHost := kindPath(k, target)
+		if !match || wrongHost || !k.NameRegexp().MatchString(path) {
+			continue
+		}
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		obj := c.objects[k.BaseURL+path]
+		if obj == nil {
+			resp, err := errorResponse(req, http.StatusNotFound, "NOT_FOUND", fmt.Sprintf("%s was not found", path))
+			return resp, true, err
+		}
+		if obj[cb.Field] != cb.Value {
+			resp, err := errorResponse(req, http.StatusBadRequest, "FAILED_PRECONDITION", fmt.Sprintf("%s is not waiting", path))
+			return resp, true, err
+		}
+		obj[cb.Field] = "CANCELLED"
+		if k.DeleteLRO {
+			resp, err := c.doneOp(req, k, path, readable(k, obj))
+			return resp, true, err
+		}
+		resp, err := jsonResponse(req, http.StatusOK, readable(k, obj))
+		return resp, true, err
+	}
+	return nil, false, nil
 }
 
 // deleteByVerb serves the custom method that deletes a DeleteVerb kind's
@@ -667,6 +712,10 @@ func (c *Cloud) serveObject(req *http.Request, k *discokind.Kind, name string) (
 			// As the API's description asks ("Before deleting an
 			// OauthClientCredential, it should first be disabled").
 			return errorResponse(req, http.StatusBadRequest, "FAILED_PRECONDITION", fmt.Sprintf("%s must be disabled (%s: true) before it is deleted", name, f))
+		}
+		if cb := k.CancelBeforeDelete; cb != nil && obj[cb.Field] == cb.Value {
+			// "Requests that are still active cannot be deleted."
+			return errorResponse(req, http.StatusBadRequest, "FAILED_PRECONDITION", fmt.Sprintf("%s is still active (%s: %s) and cannot be deleted", name, cb.Field, cb.Value))
 		}
 		refused := ""
 		if c.refuseInUse {

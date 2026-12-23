@@ -43,9 +43,9 @@ spec:
       openAPIV3Schema:
         description: APIMObservationJob is a apim.v1alpha resource (https://apim.googleapis.com/v1alpha/{parent}/locations/{location}/observationJobs/{id}),
           from its Discovery document apim.v1alpha (hack/discokind). Watches the traffic
-          of its observation sources for APIs. The API cannot change one, so sources,
-          the sources' full names, is immutable; turning the job on and off is an
-          action, which this kind does not take.
+          of its observation sources for APIs. The API cannot change one, so its sources
+          are immutable; turning the job on and off is an action, which this kind
+          does not take.
         properties:
           apiVersion:
             description: 'APIVersion defines the versioned schema of this representation
@@ -110,6 +110,53 @@ spec:
                 x-kubernetes-validations:
                 - message: resourceID is immutable
                   rule: self == oldSelf
+              sourceRefs:
+                description: 'References to the APIMObservationSources that fill sources,
+                  in its place: external (the value sources takes), or the name (and
+                  namespace) of an APIMObservationSource object, this repository''s
+                  kind of that name first, then Config Connector''s. Set sources or
+                  this, not both.'
+                items:
+                  description: 'ResourceRef is a reference a generated kind''s spec
+                    takes beside a string field the API fills from another resource
+                    (hack/discokind kinds.yaml refs, docs/design.md section 2.4):
+                    Config Connector''s shape, either external, or the name (and namespace)
+                    of an object in the cluster. The controller resolves it to the
+                    string before every write.'
+                  oneOf:
+                  - not:
+                      required:
+                      - external
+                    required:
+                    - name
+                  - not:
+                      anyOf:
+                      - required:
+                        - name
+                      - required:
+                        - namespace
+                    required:
+                    - external
+                  properties:
+                    external:
+                      description: 'The value itself, as the string field beside the
+                        reference takes it: the resource''s name, or for a service
+                        account its email.'
+                      type: string
+                    name:
+                      description: 'The name of an object of the referenced kind:
+                        this repository''s kind of that name first, then Config Connector''s.
+                        The controller takes the value from the object''s status.'
+                      type: string
+                    namespace:
+                      description: The object's namespace; the referencing object's
+                        when unset.
+                      type: string
+                  type: object
+                type: array
+                x-kubernetes-validations:
+                - message: sourceRefs is immutable
+                  rule: self == oldSelf
               sources:
                 description: Optional. These should be of the same kind of source.
                 items:
@@ -122,6 +169,9 @@ spec:
             - location
             - projectRef
             type: object
+            x-kubernetes-validations:
+            - message: set sources or sourceRefs, not both
+              rule: '!(has(self.sources) && has(self.sourceRefs))'
           status:
             properties:
               conditions:

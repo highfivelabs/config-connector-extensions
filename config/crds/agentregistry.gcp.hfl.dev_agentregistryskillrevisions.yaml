@@ -62,8 +62,11 @@ spec:
           spec:
             properties:
               archiveUploadSource:
-                description: Optional. Immutable. Direct write-only raw archive upload
-                  source.
+                description: |-
+                  Optional. Immutable. Direct write-only raw archive upload source.
+
+                  The API never returns it: it is sent when the spec changes, and a
+                  change made in the cloud is not seen.
                 properties:
                   archiveContent:
                     description: Required. Input only. Write-only raw ZIP/TAR archive
@@ -225,6 +228,14 @@ spec:
                 type: array
               externalRef:
                 description: The resource's name, {parent}/locations/{location}/skills/{skill}/revisions/{id}.
+                type: string
+              inputVersion:
+                description: 'A digest of the input-only fields last sent (archiveUploadSource):
+                  their values, and each Secret''s name, key and resourceVersion,
+                  never its value. The API never returns these fields, so they are
+                  sent again when it changes, except archiveUploadSource: the API
+                  takes those on create only, so a later change to them, or to a Secret
+                  they come from, is not applied, though this digest changes.'
                 type: string
               observedGeneration:
                 description: ObservedGeneration is the generation of the resource

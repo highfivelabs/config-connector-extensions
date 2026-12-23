@@ -61,7 +61,7 @@ aiplatform.googleapis.com,aiplatform.googleapis.com/ReasoningEngineSandboxEnviro
 aiplatform.googleapis.com,aiplatform.googleapis.com/ReasoningEngineSession,7,,0,,0,7,false,api=v1:projects.locations.reasoningEngines.sessions,7,0,0,7
 aiplatform.googleapis.com,aiplatform.googleapis.com/Schedule,68,AIPlatformSchedule,59,,0,9,false,api=v1:projects.locations.schedules; official-spec-fields-unmatched=8/62,13,12,0,1
 aiplatform.googleapis.com,aiplatform.googleapis.com/SemanticGovernancePolicy,9,,0,AIPlatformSemanticGovernancePolicy,9,0,false,api=v1:projects.locations.semanticGovernancePolicies; ours-spec-fields-unmatched=3/11,9,0,9,0
-aiplatform.googleapis.com,aiplatform.googleapis.com/ServingProfile,5,,0,AIPlatformServingProfile,5,0,false,api=v1:projects.locations.servingProfiles; ours-spec-fields-unmatched=3/7,5,0,5,0
+aiplatform.googleapis.com,aiplatform.googleapis.com/ServingProfile,5,,0,AIPlatformServingProfile,5,0,false,api=v1:projects.locations.servingProfiles; ours-spec-fields-unmatched=4/8,5,0,5,0
 aiplatform.googleapis.com,aiplatform.googleapis.com/SpecialistPool,4,AIPlatformSpecialistPool,4,,0,0,false,api=v1:projects.locations.specialistPools; official-spec-fields-unmatched=3/6,4,4,0,0
 aiplatform.googleapis.com,aiplatform.googleapis.com/Study,41,VertexAIStudy,40,,0,1,false,api=v1:projects.locations.studies; recursive-cut=1; official-spec-fields-unmatched=3/43,1,1,0,0
 aiplatform.googleapis.com,aiplatform.googleapis.com/StudyTrial,0,,0,,0,0,false,api=v1:projects.locations.studies.trials,0,0,0,0
@@ -154,7 +154,7 @@ apihub.googleapis.com,apihub.googleapis.com/Plugin,31,APIHubPlugin,10,,0,21,fals
 apihub.googleapis.com,apihub.googleapis.com/PluginInstance,34,APIHubInstance;APIHubPluginInstance,30,,0,4,false,api=v1:projects.locations.plugins.instances,34,30,0,4
 apihub.googleapis.com,apihub.googleapis.com/RuntimeProjectAttachment,2,APIHubRuntimeProjectAttachment,2,,0,0,false,api=v1:projects.locations.runtimeProjectAttachments; official-spec-fields-unmatched=3/4,2,2,0,0
 apikeys.googleapis.com,apikeys.googleapis.com/Key,11,APIKeysKey,9,,0,2,false,api=v2:projects.locations.keys; official-spec-fields-unmatched=2/10,11,9,0,2
-apim.googleapis.com,apim.googleapis.com/ObservationJob,2,,0,APIMObservationJob,2,0,false,api=v1alpha:projects.locations.observationJobs; ours-spec-fields-unmatched=3/4,2,0,2,0
+apim.googleapis.com,apim.googleapis.com/ObservationJob,2,,0,APIMObservationJob,2,0,false,api=v1alpha:projects.locations.observationJobs; ours-spec-fields-unmatched=4/5,2,0,2,0
 apim.googleapis.com,apim.googleapis.com/ObservationSource,3,,0,APIMObservationSource,3,0,false,api=v1alpha:projects.locations.observationSources; ours-spec-fields-unmatched=5/7,3,0,3,0
 appengine.googleapis.com,appengine.googleapis.com/App,17,,0,AppEngineApplicationURLDispatchRules,3,14,false,api=v1:apps; ours-spec-fields-unmatched=1/4,17,0,3,14
 appengine.googleapis.com,appengine.googleapis.com/AppAuthorizedCertificate,7,AppEngineAuthorizedCertificate,3,,0,4,false,api=v1:apps.authorizedCertificates; official-spec-fields-unmatched=2/5,7,3,0,4
@@ -1091,7 +1091,7 @@ retail.googleapis.com,retail.googleapis.com/CatalogControl,28,RetailControl,28,,
 retail.googleapis.com,retail.googleapis.com/CatalogModel,8,RetailModel,8,,0,0,false,api=v2:projects.locations.catalogs.models; official-spec-fields-unmatched=3/10,8,8,0,0
 retail.googleapis.com,retail.googleapis.com/CatalogServingConfig,20,RetailServingConfig,20,,0,0,false,api=v2:projects.locations.catalogs.servingConfigs; official-spec-fields-unmatched=3/22,20,20,0,0
 run.googleapis.com,run.googleapis.com/Domainmapping,32,,0,RunDomainMapping,4,28,false,api=v1:projects.locations.domainmappings; ours-spec-fields-unmatched=5/9,32,0,4,28
-run.googleapis.com,run.googleapis.com/Instance,121,,0,RunInstance,119,2,false,api=v2:projects.locations.instances; ours-spec-fields-unmatched=5/123,109,56,51,2
+run.googleapis.com,run.googleapis.com/Instance,121,,0,RunInstance,117,4,false,api=v2:projects.locations.instances; ours-spec-fields-unmatched=5/121,109,56,49,4
 run.googleapis.com,run.googleapis.com/Job,128,RunJob,68,RunJob,12,48,false,api=v2:projects.locations.jobs; official-spec-fields-unmatched=3/70; ours-spec-fields-unmatched=3/81,29,15,5,9
 run.googleapis.com,run.googleapis.com/NamespaceDomainmapping,32,,0,RunDomainMapping,4,28,false,api=v1:namespaces.domainmappings; ours-spec-fields-unmatched=5/9,0,0,0,0
 run.googleapis.com,run.googleapis.com/Service,160,RunService,78,RunService,21,61,false,api=v2:projects.locations.services; official-spec-fields-unmatched=3/79; ours-spec-fields-unmatched=3/96,61,26,13,22

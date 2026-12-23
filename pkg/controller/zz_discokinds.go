@@ -2523,6 +2523,9 @@ var discoKinds = []*discokind.Kind{
 		CreateLRO:    true, UpdateLRO: false, DeleteLRO: false,
 		Updatable: true,
 		Output:    []string{"createTime", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "cmekConfig.encryptionSpec.kmsKeyName", Target: "KMSCryptoKey"},
+		},
 	},
 	{
 		GVK:          aiplatformv1alpha1.AIPlatformEvaluationMetricGVK,
@@ -2834,11 +2837,14 @@ var discoKinds = []*discokind.Kind{
 		Parents:     []string{"project"},
 		InsertStyle: true, UpdatePUT: false,
 		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
-		Updatable: false,
-		Output:    []string{"creationTimestamp", "id", "kind", "region", "selfLink", "selfLinkWithId", "state", "status", "zone"},
+		Updatable:          false,
+		Output:             []string{"creationTimestamp", "id", "kind", "region", "selfLink", "selfLinkWithId", "state", "status", "zone"},
+		CancelBeforeDelete: &discokind.CancelBeforeDelete{Method: "cancel", Field: "state", Value: "ACCEPTED"},
+		MadeOnce:           true,
 		Refs: []discokind.Ref{
 			{Path: "instanceGroupManager", NamePart: true, Target: "ComputeInstanceGroupManager"},
 		},
+		FakeDefaults: map[string]any{"state": "ACCEPTED"},
 	},
 	{
 		GVK:         computev1alpha1.ComputeRegionResizeRequestGVK,
@@ -2848,8 +2854,11 @@ var discoKinds = []*discokind.Kind{
 		Parents:     []string{"project"},
 		InsertStyle: true, UpdatePUT: false,
 		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
-		Updatable: false,
-		Output:    []string{"creationTimestamp", "id", "kind", "region", "selfLink", "selfLinkWithId", "state", "status", "zone"},
+		Updatable:          false,
+		Output:             []string{"creationTimestamp", "id", "kind", "region", "selfLink", "selfLinkWithId", "state", "status", "zone"},
+		CancelBeforeDelete: &discokind.CancelBeforeDelete{Method: "cancel", Field: "state", Value: "ACCEPTED"},
+		MadeOnce:           true,
+		FakeDefaults:       map[string]any{"state": "ACCEPTED"},
 	},
 	{
 		GVK:              baremetalsolutionv1alpha1.BareMetalSolutionVolumeSnapshotGVK,
@@ -2930,8 +2939,10 @@ var discoKinds = []*discokind.Kind{
 		Parents:   []string{"project"},
 		IDParam:   "skillRevisionId",
 		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
-		Updatable: false,
-		Output:    []string{"createTime", "frontmatter", "scanResult", "sha256Hash", "sizeBytes", "state", "uid"},
+		Updatable:  false,
+		Output:     []string{"createTime", "frontmatter", "scanResult", "sha256Hash", "sizeBytes", "state", "uid"},
+		InputOnly:  []string{"archiveUploadSource"},
+		CreateOnly: []string{"archiveUploadSource"},
 		Refs: []discokind.Ref{
 			{Path: "skill", NamePart: true, Target: "AgentRegistrySkill"},
 		},
@@ -2961,6 +2972,9 @@ var discoKinds = []*discokind.Kind{
 		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
 		Updatable: false,
 		Output:    []string{"createTime", "state", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "sources", List: true, Target: "APIMObservationSource"},
+		},
 	},
 	{
 		GVK:          discoveryenginev1alpha1.DiscoveryEngineDocumentGVK,

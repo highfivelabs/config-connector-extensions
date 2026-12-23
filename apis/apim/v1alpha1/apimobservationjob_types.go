@@ -20,11 +20,13 @@ package v1alpha1
 import (
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	commonv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 var APIMObservationJobGVK = GroupVersion.WithKind("APIMObservationJob")
 
+// +kubebuilder:validation:XValidation:rule="!(has(self.sources) && has(self.sourceRefs))",message="set sources or sourceRefs, not both"
 type APIMObservationJobSpec struct {
 	// Immutable. The project the resource belongs to.
 	// +kubebuilder:validation:Required
@@ -46,6 +48,14 @@ type APIMObservationJobSpec struct {
 	// +optional
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="sources is immutable"
 	Sources []string `json:"sources,omitempty"`
+
+	// References to the APIMObservationSources that fill sources, in its place:
+	// external (the value sources takes), or the name (and namespace) of an
+	// APIMObservationSource object, this repository's kind of that name first,
+	// then Config Connector's. Set sources or this, not both.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="sourceRefs is immutable"
+	SourceRefs []commonv1alpha1.ResourceRef `json:"sourceRefs,omitempty"`
 }
 
 // APIMObservationJobObservedState is the API's read-only fields.
@@ -93,8 +103,8 @@ type APIMObservationJobStatus struct {
 // (https://apim.googleapis.com/v1alpha/{parent}/locations/{location}/observationJobs/{id}),
 // from its Discovery document apim.v1alpha (hack/discokind). Watches the
 // traffic of its observation sources for APIs. The API cannot change one, so
-// sources, the sources' full names, is immutable; turning the job on and off
-// is an action, which this kind does not take.
+// its sources are immutable; turning the job on and off is an action, which
+// this kind does not take.
 // +k8s:openapi-gen=true
 type APIMObservationJob struct {
 	metav1.TypeMeta   `json:",inline"`

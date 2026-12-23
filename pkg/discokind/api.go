@@ -63,6 +63,25 @@ func NewAPI(client *http.Client, k *Kind) *API {
 		ListField: k.ListField, DeleteVerb: k.DeleteVerb, DeleteBatch: k.DeleteBatch}
 }
 
+// Cancel takes back a resource that waits (Kind.CancelBeforeDelete), and
+// waits for the operation; got is what a read answered. It does nothing when
+// the resource is not waiting.
+func (a *API) Cancel(ctx context.Context, k *Kind, name string, got map[string]any) error {
+	c := k.CancelBeforeDelete
+	if c == nil || got == nil || got[c.Field] != c.Value {
+		return nil
+	}
+	sep := ":"
+	if k.InsertStyle {
+		sep = "/" // Compute Engine's custom methods
+	}
+	op, err := a.Do(ctx, http.MethodPost, name+sep+c.Method, nil, nil)
+	if err == nil && k.DeleteLRO {
+		_, err = a.Wait(ctx, op)
+	}
+	return err
+}
+
 // Get reads a resource, from a list of its collection where the API has no
 // get (ListField): not found, as a get answers, when no page has it.
 func (a *API) Get(ctx context.Context, name string) (map[string]any, error) {

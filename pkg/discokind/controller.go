@@ -437,6 +437,9 @@ func (k *Kind) softDeleted(obj map[string]any) bool {
 
 func (a *adapter) Create(ctx context.Context, op *directbase.CreateOperation) error {
 	log := klog.FromContext(ctx)
+	if a.kind.MadeOnce && a.recorded {
+		return fmt.Errorf("%s %s is gone, and making it again would repeat what it did: delete the object, and apply a new one if it should happen again", a.kind.GVK.Kind, a.name)
+	}
 	log.V(2).Info("creating", "kind", a.kind.GVK.Kind, "name", a.name)
 	if a.kind.PatchCreates {
 		// No create method: patch makes the resource.
@@ -956,6 +959,11 @@ func (a *adapter) Delete(ctx context.Context, op *directbase.DeleteOperation) (b
 		if err != nil && !direct.IsNotFound(err) {
 			return false, fmt.Errorf("disabling %s %s before deleting it: %w", a.kind.GVK.Kind, a.name, err)
 		}
+	}
+	if err := a.api.Cancel(ctx, a.kind, a.name, a.actual); err != nil && !direct.IsNotFound(err) {
+		// It may have stopped waiting since the read: the next reconcile
+		// reads it again.
+		return false, fmt.Errorf("cancelling %s %s before deleting it: %w", a.kind.GVK.Kind, a.name, err)
 	}
 	for {
 		err := a.deleteOnce(ctx)
