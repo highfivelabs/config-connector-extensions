@@ -19,7 +19,7 @@ By service:
 | application | `aiplatform.googleapis.com` | 62 | 1433 | 53.5% | 0.0% | 46.5% |
 | application | `compute.googleapis.com` | 63 | 1093 | 62.4% | 7.9% | 29.7% |
 | application | `dialogflow.googleapis.com` | 44 | 599 | 47.1% | 1.3% | 51.6% |
-| application | `apigee.googleapis.com` | 55 | 419 | 19.3% | 9.3% | 71.4% |
+| application | `apigee.googleapis.com` | 55 | 419 | 19.3% | 10.0% | 70.6% |
 | application | `dlp.googleapis.com` | 22 | 417 | 71.5% | 0.0% | 28.5% |
 | application | `monitoring.googleapis.com` | 12 | 412 | 56.3% | 2.4% | 41.3% |
 | application | `chronicle.googleapis.com` | 10 | 409 | 18.1% | 0.0% | 81.9% |
@@ -211,6 +211,7 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | ApigeeEnvReference | apigee.googleapis.com/EnvironmentReference | 4 | false |
 | ApigeeNATAddress | apigee.googleapis.com/InstanceNatAddress | 0 | false |
 | ApigeeSecurityMonitoringCondition | apigee.googleapis.com/SecurityMonitoringCondition | 8 | false |
+| ApigeeSecurityProfileV2 | apigee.googleapis.com/SecurityProfilesV2 | 3 | false |
 | ApigeeSpace | apigee.googleapis.com/Space | 1 | false |
 | ApigeeTargetServer | apigee.googleapis.com/EnvironmentTargetserver | 17 | false |
 | AppEngineApplicationURLDispatchRules | appengine.googleapis.com/App | 3 | false |
@@ -659,7 +660,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `apigee.googleapis.com/SecurityMonitoringCondition` | - | ApigeeSecurityMonitoringCondition | 8 | 0 | 8 | 0 | - |
 | application | `apigee.googleapis.com/SecurityProfile` | - | - | 12 | 0 | 0 | 12 | - |
 | application | `apigee.googleapis.com/SecurityProfileEnvironment` | - | - | 2 | 0 | 0 | 2 | - |
-| application | `apigee.googleapis.com/SecurityProfilesV2` | - | - | 5 | 0 | 0 | 5 | - |
+| application | `apigee.googleapis.com/SecurityProfilesV2` | - | ApigeeSecurityProfileV2 | 5 | 0 | 3 | 2 | - |
 | application | `apigee.googleapis.com/Sharedflow` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `apigee.googleapis.com/SiteApicategory` | - | - | 4 | 0 | 0 | 4 | - |
 | application | `apigee.googleapis.com/SiteApidoc` | - | - | 14 | 0 | 0 | 14 | - |

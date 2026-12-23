@@ -6450,11 +6450,11 @@ apigee.googleapis.com,apigee.googleapis.com/SecurityProfile,scoringConfigs[].sco
 apigee.googleapis.com,apigee.googleapis.com/SecurityProfile,scoringConfigs[].title,string,false,none,,,v1:GoogleCloudApigeeV1SecurityProfile.scoringConfigs[].title,true
 apigee.googleapis.com,apigee.googleapis.com/SecurityProfileEnvironment,name,string,false,none,,,v1:GoogleCloudApigeeV1SecurityProfileEnvironmentAssociation.name,true
 apigee.googleapis.com,apigee.googleapis.com/SecurityProfileEnvironment,securityProfileRevisionId,string,false,none,,,v1:GoogleCloudApigeeV1SecurityProfileEnvironmentAssociation.securityProfileRevisionId,true
-apigee.googleapis.com,apigee.googleapis.com/SecurityProfilesV2,description,string,false,none,,,v1:GoogleCloudApigeeV1SecurityProfileV2.description,true
-apigee.googleapis.com,apigee.googleapis.com/SecurityProfilesV2,name,string,false,none,,,v1:GoogleCloudApigeeV1SecurityProfileV2.name,true
+apigee.googleapis.com,apigee.googleapis.com/SecurityProfilesV2,description,string,false,ours,,spec.description,v1:GoogleCloudApigeeV1SecurityProfileV2.description,true
+apigee.googleapis.com,apigee.googleapis.com/SecurityProfilesV2,name,string,false,ours,,metadata.name,v1:GoogleCloudApigeeV1SecurityProfileV2.name,true
 apigee.googleapis.com,apigee.googleapis.com/SecurityProfilesV2,profileAssessmentConfigs{}.include.gatewayTypes[],string,true,none,,,v1:GoogleCloudApigeeV1SecurityProfileV2.profileAssessmentConfigs{}.include.gatewayTypes[],true
 apigee.googleapis.com,apigee.googleapis.com/SecurityProfilesV2,profileAssessmentConfigs{}.weight,string,false,none,,,v1:GoogleCloudApigeeV1SecurityProfileV2.profileAssessmentConfigs{}.weight,true
-apigee.googleapis.com,apigee.googleapis.com/SecurityProfilesV2,riskAssessmentType,string,false,none,,,v1:GoogleCloudApigeeV1SecurityProfileV2.riskAssessmentType,true
+apigee.googleapis.com,apigee.googleapis.com/SecurityProfilesV2,riskAssessmentType,string,false,ours,,spec.riskAssessmentType,v1:GoogleCloudApigeeV1SecurityProfileV2.riskAssessmentType,true
 apigee.googleapis.com,apigee.googleapis.com/Sharedflow,contentType,string,false,none,,,v1:GoogleApiHttpBody.contentType,false
 apigee.googleapis.com,apigee.googleapis.com/Sharedflow,data,string,false,none,,,v1:GoogleApiHttpBody.data,false
 apigee.googleapis.com,apigee.googleapis.com/Sharedflow,extensions[]{},any,false,none,,,v1:GoogleApiHttpBody.extensions[]{},false

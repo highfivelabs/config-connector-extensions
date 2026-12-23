@@ -88,7 +88,6 @@ apigee.googleapis.com,apigee.googleapis.com/AnalyticDatastore,7,,0,,0,7,false,ap
 apigee.googleapis.com,apigee.googleapis.com/Api,3,,0,,0,3,false,api=v1:organizations.apis,3,0,0,3
 apigee.googleapis.com,apigee.googleapis.com/ApiKeyvaluemap,3,,0,,0,3,false,api=v1:organizations.apis.keyvaluemaps,3,0,0,3
 apigee.googleapis.com,apigee.googleapis.com/ApiKeyvaluemapEntry,2,,0,,0,2,false,api=v1:organizations.apis.keyvaluemaps.entries,2,0,0,2
-apigee.googleapis.com,apigee.googleapis.com/ApigeeSecurityProfileV2,0,,0,ApigeeSecurityProfileV2,0,0,false,outside-denominator; no API resource named like securityprofilev2/apigeesecurityprofilev2 in apigee.googleapis.com,0,0,0,0
 apigee.googleapis.com,apigee.googleapis.com/ApimServiceExtension,11,,0,,0,11,false,api=v1:organizations.apimServiceExtensions,11,0,0,11
 apigee.googleapis.com,apigee.googleapis.com/Apiproduct,62,ApigeeAPIProduct,52,,0,10,false,api=v1:organizations.apiproducts; official-spec-fields-unmatched=2/53,62,52,0,10
 apigee.googleapis.com,apigee.googleapis.com/ApiproductRateplan,26,,0,,0,26,false,api=v1:organizations.apiproducts.rateplans,26,0,0,26
@@ -135,7 +134,7 @@ apigee.googleapis.com,apigee.googleapis.com/SecurityFeedback,6,,0,,0,6,false,api
 apigee.googleapis.com,apigee.googleapis.com/SecurityMonitoringCondition,8,,0,ApigeeSecurityMonitoringCondition,8,0,false,api=v1:organizations.securityMonitoringConditions; ours-spec-fields-unmatched=2/9,8,0,8,0
 apigee.googleapis.com,apigee.googleapis.com/SecurityProfile,12,,0,,0,12,false,api=v1:organizations.securityProfiles,12,0,0,12
 apigee.googleapis.com,apigee.googleapis.com/SecurityProfileEnvironment,2,,0,,0,2,false,api=v1:organizations.securityProfiles.environments,2,0,0,2
-apigee.googleapis.com,apigee.googleapis.com/SecurityProfilesV2,5,,0,,0,5,false,api=v1:organizations.securityProfilesV2,5,0,0,5
+apigee.googleapis.com,apigee.googleapis.com/SecurityProfilesV2,5,,0,ApigeeSecurityProfileV2,3,2,false,api=v1:organizations.securityProfilesV2; ours-spec-fields-unmatched=3/5,5,0,3,2
 apigee.googleapis.com,apigee.googleapis.com/Sharedflow,3,,0,,0,3,false,api=v1:organizations.sharedflows,0,0,0,0
 apigee.googleapis.com,apigee.googleapis.com/SiteApicategory,4,,0,,0,4,false,api=v1:organizations.sites.apicategories,4,0,0,4
 apigee.googleapis.com,apigee.googleapis.com/SiteApidoc,14,,0,,0,14,false,api=v1:organizations.sites.apidocs,14,0,0,14
