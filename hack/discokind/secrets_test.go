@@ -257,6 +257,11 @@ func loadSpecs(t *testing.T, root string) map[string]map[string]any {
 	if err != nil || len(files) == 0 {
 		t.Fatalf("no CRDs in config/crds: %v", err)
 	}
+	return loadPart(t, files, "spec")
+}
+
+// loadPart is loadSpecs for the spec or the status.
+func loadPart(t *testing.T, files []string, part string) map[string]map[string]any {
 	out := map[string]map[string]any{}
 	for _, f := range files {
 		b, err := os.ReadFile(f)
@@ -277,7 +282,7 @@ func loadSpecs(t *testing.T, root string) map[string]map[string]any {
 			continue
 		}
 		schema := asObj(asObj(asObj(vs[0])["schema"])["openAPIV3Schema"])
-		out[kind] = asObj(asObj(schema["properties"])["spec"])
+		out[kind] = asObj(asObj(schema["properties"])[part])
 	}
 	return out
 }
@@ -438,5 +443,38 @@ func TestGuardKind(t *testing.T) {
 	}
 	if normPath("sharedSecret") != normPath("shared_secret") || normPath("disks[].rawKey") != normPath("disk.raw_key") {
 		t.Error("normPath does not match a CRD path to its Terraform one")
+	}
+}
+
+// statusWaivers are the status fields named like a secret that are not one.
+var statusWaivers = map[string]string{
+	"ComputePublicAdvertisedPrefix observedState.sharedSecret": "the owner publishes it in the prefix's reverse DNS record, which is how Google verifies the prefix",
+}
+
+// TestNoSecretInStatus: no kind of ours writes a secret to status, which
+// anyone who may read the object can read. A secret the API returns is in
+// kinds.yaml's secretOutputs (it goes to a Kubernetes Secret), or the output
+// that holds it is in skipOutputs.
+func TestNoSecretInStatus(t *testing.T) {
+	files, err := filepath.Glob(filepath.Join(repoRoot(t), "config/crds/*.yaml"))
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no CRDs in config/crds: %v", err)
+	}
+	found := map[string]bool{}
+	for kind, status := range loadPart(t, files, "status") {
+		for _, f := range specFields(status) {
+			if f.node["type"] != "string" || !secretNames[strings.ToLower(leaf(f.path))] {
+				continue
+			}
+			found[kind+" "+f.path] = true
+			if statusWaivers[kind+" "+f.path] == "" {
+				t.Errorf("%s: status.%s is named like a secret: list the output in kinds.yaml's secretOutputs or skipOutputs, or waive it here with why", kind, f.path)
+			}
+		}
+	}
+	for w := range statusWaivers {
+		if !found[w] {
+			t.Errorf("statusWaivers names %s, which no CRD has", w)
+		}
 	}
 }

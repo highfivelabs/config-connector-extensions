@@ -1,0 +1,19 @@
+apiVersion: firebaseapphosting.gcp.hfl.dev/v1alpha1
+kind: FirebaseAppHostingBackend
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  servingLocality: REGIONAL_STRICT
+  serviceAccountRef:
+    external: hosting@${PROJECT}.iam.gserviceaccount.com
+  appId: 1:123456789012:web:0123456789abcdef
+  displayName: cce test
+  environment: staging
+  codebase:
+    repository: projects/${PROJECT}/locations/us-central1/connections/github/gitRepositoryLinks/app
+    rootDirectory: web
+  labels:
+    purpose: test

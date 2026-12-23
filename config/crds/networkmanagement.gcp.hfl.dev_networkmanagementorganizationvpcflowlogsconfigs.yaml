@@ -1,0 +1,218 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: networkmanagementorganizationvpcflowlogsconfigs.networkmanagement.gcp.hfl.dev
+spec:
+  group: networkmanagement.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: NetworkManagementOrganizationVPCFlowLogsConfig
+    listKind: NetworkManagementOrganizationVPCFlowLogsConfigList
+    plural: networkmanagementorganizationvpcflowlogsconfigs
+    shortNames:
+    - hflnetworkmanagementorganizationvpcflowlogsconfig
+    - hflnetworkmanagementorganizationvpcflowlogsconfigs
+    singular: networkmanagementorganizationvpcflowlogsconfig
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: NetworkManagementOrganizationVPCFlowLogsConfig is a networkmanagement.v1
+          resource (https://networkmanagement.googleapis.com/v1/{parent}/locations/{location}/vpcFlowLogsConfigs/{id}),
+          from its Discovery document networkmanagement.v1 (hack/discokind). Terraform's
+          google_network_management_organization_vpc_flow_logs_config. VPC Flow Logs
+          for every network of an organization. Config Connector's NetworkManagementVPCFlowLogsConfig
+          is a project's.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              aggregationInterval:
+                description: |-
+                  Optional. The aggregation interval for the logs. Default value is
+                  INTERVAL_5_SEC.
+
+                  One of AGGREGATION_INTERVAL_UNSPECIFIED, INTERVAL_5_SEC, INTERVAL_30_SEC, INTERVAL_1_MIN, INTERVAL_5_MIN, INTERVAL_10_MIN, INTERVAL_15_MIN.
+                type: string
+              connectionLogging:
+                description: |-
+                  Optional. Configures whether connection logging is enabled for VPC Flow
+                  Logs.
+
+                  One of CONNECTION_LOGGING_UNSPECIFIED, CONNECTION_LOGGING_ENABLED, CONNECTION_LOGGING_DISABLED.
+                type: string
+              crossProjectMetadata:
+                description: |-
+                  Optional. Determines whether to include cross project annotations in the
+                  logs. This field is available only for organization configurations. If not
+                  specified in org configs will be set to CROSS_PROJECT_METADATA_ENABLED.
+
+                  One of CROSS_PROJECT_METADATA_UNSPECIFIED, CROSS_PROJECT_METADATA_ENABLED, CROSS_PROJECT_METADATA_DISABLED.
+                type: string
+              description:
+                description: Optional. The user-supplied description of the VPC Flow
+                  Logs configuration. Maximum of 512 characters.
+                type: string
+              filterExpr:
+                description: Optional. Export filter used to define which VPC Flow
+                  Logs should be logged.
+                type: string
+              flowSampling:
+                description: Optional. The value of the field must be in (0, 1]. The
+                  sampling rate of VPC Flow Logs where 1.0 means all collected logs
+                  are reported. Setting the sampling rate to 0.0 is not allowed. If
+                  you want to disable VPC Flow Logs, use the state field instead.
+                  Default value is 1.0.
+                type: number
+              labels:
+                additionalProperties:
+                  type: string
+                description: Optional. Resource labels to represent user-provided
+                  metadata.
+                type: object
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/vpcFlowLogsConfigs/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              metadata:
+                description: |-
+                  Optional. Configures whether all, none or a subset of metadata fields
+                  should be added to the reported VPC flow logs. Default value is
+                  INCLUDE_ALL_METADATA.
+
+                  One of METADATA_UNSPECIFIED, INCLUDE_ALL_METADATA, EXCLUDE_ALL_METADATA, CUSTOM_METADATA.
+                type: string
+              metadataFields:
+                description: Optional. Custom metadata fields to include in the reported
+                  VPC flow logs. Can only be specified if "metadata" was set to CUSTOM_METADATA.
+                items:
+                  type: string
+                type: array
+              organizationRef:
+                description: Immutable. The organization the resource belongs to.
+                properties:
+                  external:
+                    description: The 'name' field of an organization, when not managed
+                      by Config Connector.
+                    type: string
+                required:
+                - external
+                type: object
+                x-kubernetes-validations:
+                - message: organizationRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              state:
+                description: |-
+                  Optional. The state of the VPC Flow Log configuration. Default value is
+                  ENABLED. When creating a new configuration, it must be enabled. Setting
+                  state=DISABLED will pause the log generation for this config.
+
+                  One of STATE_UNSPECIFIED, ENABLED, DISABLED.
+                type: string
+            required:
+            - location
+            - organizationRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/vpcFlowLogsConfigs/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. The time the config was created.
+                    type: string
+                  targetResourceState:
+                    description: Output only. Describes the state of the configured
+                      target resource for diagnostic purposes.
+                    type: string
+                  updateTime:
+                    description: Output only. The time the config was updated.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

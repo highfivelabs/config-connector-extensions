@@ -1,0 +1,26 @@
+apiVersion: firebasedataconnect.gcp.hfl.dev/v1alpha1
+kind: FirebaseDataConnectSchema
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  resourceID: main
+  serviceRef:
+    external: projects/${PROJECT}/locations/us-central1/services/movies
+  datasources:
+  - postgresql:
+      database: movies
+      cloudSql:
+        instance: projects/${PROJECT}/locations/us-central1/instances/movies
+      schemaValidation: COMPATIBLE
+  source:
+    files:
+    - path: schema.gql
+      content: |
+        type Movie @table {
+          title: String!
+        }
+  labels:
+    purpose: test

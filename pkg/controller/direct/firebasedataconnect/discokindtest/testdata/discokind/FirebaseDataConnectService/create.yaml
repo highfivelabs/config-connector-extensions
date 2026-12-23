@@ -1,0 +1,13 @@
+apiVersion: firebasedataconnect.gcp.hfl.dev/v1alpha1
+kind: FirebaseDataConnectService
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  displayName: cce test
+  labels:
+    purpose: test
+  annotations:
+    owner: platform

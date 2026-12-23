@@ -1,0 +1,15 @@
+apiVersion: networkmanagement.gcp.hfl.dev/v1alpha1
+kind: NetworkManagementOrganizationVPCFlowLogsConfig
+metadata:
+  name: ${NAME}
+spec:
+  organizationRef:
+    external: organizations/${ORGANIZATION}
+  location: global
+  description: cce test
+  aggregationInterval: INTERVAL_5_MIN
+  flowSampling: 0.5
+  metadata: INCLUDE_ALL_METADATA
+  crossProjectMetadata: CROSS_PROJECT_METADATA_ENABLED
+  labels:
+    purpose: test

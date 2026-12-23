@@ -1,0 +1,17 @@
+apiVersion: aiplatform.gcp.hfl.dev/v1alpha1
+kind: AIPlatformSemanticGovernancePolicy
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  agent: projects/${PROJECT}/locations/us-central1/agents/support
+  naturalLanguageConstraint: Refunds over 50 dollars need a person to approve them.
+  displayName: cce test 2
+  dryRun: true
+  agentResponseCustomization:
+    denialMessage: A person has to approve this refund.
+  mcpTools:
+  - mcpServer: projects/${PROJECT}/locations/us-central1/mcpServers/payments
+    tools: [projects/${PROJECT}/locations/us-central1/mcpServers/payments/tools/refund]

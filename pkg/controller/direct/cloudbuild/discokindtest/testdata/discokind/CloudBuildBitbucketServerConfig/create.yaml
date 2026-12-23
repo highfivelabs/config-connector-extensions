@@ -1,0 +1,19 @@
+apiVersion: cloudbuild.gcp.hfl.dev/v1alpha1
+kind: CloudBuildBitbucketServerConfig
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  hostUri: https://bitbucket.example.com
+  apiKey:
+    value: cce-test-not-a-key
+  username: cloud-build
+  peeredNetworkRef:
+    external: projects/${PROJECT}/global/networks/default
+  peeredNetworkIpRange: 192.168.0.0/29
+  secrets:
+    adminAccessTokenVersionName: projects/${PROJECT}/secrets/bitbucket-admin/versions/1
+    readAccessTokenVersionName: projects/${PROJECT}/secrets/bitbucket-read/versions/1
+    webhookSecretVersionName: projects/${PROJECT}/secrets/bitbucket-webhook/versions/1

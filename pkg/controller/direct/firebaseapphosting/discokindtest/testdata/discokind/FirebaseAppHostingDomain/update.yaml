@@ -1,0 +1,18 @@
+apiVersion: firebaseapphosting.gcp.hfl.dev/v1alpha1
+kind: FirebaseAppHostingDomain
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  resourceID: ${NAME}.example.com
+  backendRef:
+    external: projects/${PROJECT}/locations/us-central1/backends/app
+  displayName: cce test 2
+  serve:
+    redirect:
+      uri: https://www.example.com
+      status: 301
+  labels:
+    purpose: test

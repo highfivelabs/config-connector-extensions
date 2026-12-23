@@ -1,0 +1,314 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: firebaseapphostingbackends.firebaseapphosting.gcp.hfl.dev
+spec:
+  group: firebaseapphosting.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: FirebaseAppHostingBackend
+    listKind: FirebaseAppHostingBackendList
+    plural: firebaseapphostingbackends
+    shortNames:
+    - hflfirebaseapphostingbackend
+    - hflfirebaseapphostingbackends
+    singular: firebaseapphostingbackend
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: FirebaseAppHostingBackend is a firebaseapphosting.v1 resource
+          (https://firebaseapphosting.googleapis.com/v1/{parent}/locations/{location}/backends/{id}),
+          from its Discovery document firebaseapphosting.v1 (hack/discokind). Terraform's
+          google_firebase_app_hosting_backend. A web app's hosting on Firebase App
+          Hosting. The API refuses to delete a backend that still has builds or domains.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              annotations:
+                additionalProperties:
+                  type: string
+                description: Optional. Unstructured key value map that may be set
+                  by external tools to store and arbitrary metadata. They are not
+                  queryable and should be preserved when modifying objects.
+                type: object
+              appId:
+                description: Optional. The [ID of a Web App](https://firebase.google.com/docs/reference/firebase-management/rest/v1beta1/projects.webApps#WebApp.FIELDS.app_id)
+                  associated with the backend.
+                type: string
+              codebase:
+                description: Optional. If specified, the connection to an external
+                  source repository to watch for event-driven updates to the backend.
+                properties:
+                  repository:
+                    description: 'Required. The resource name for the Developer Connect
+                      [`gitRepositoryLink`](https://cloud.google.com/developer-connect/docs/api/reference/rest/v1/projects.locations.connections.gitRepositoryLinks)
+                      connected to this backend, in the format: `projects/{project}/locations/{location}/connections/{connection}/gitRepositoryLinks/{repositoryLink}`
+                      The connection for the `gitRepositoryLink` must made be using
+                      the Firebase App Hosting GitHub App via the Firebase Console.'
+                    type: string
+                  rootDirectory:
+                    description: Optional. If `repository` is provided, the directory
+                      relative to the root of the repository to use as the root for
+                      the deployed web app. Defaults to use the root of the repository
+                      if not provided. If deploying a [monorepo](https://firebase.google.com/docs/app-hosting/monorepos),
+                      this should be the directory that contains the `package.json`
+                      or `apphosting.yaml` file.
+                    type: string
+                required:
+                - repository
+                type: object
+              displayName:
+                description: Optional. Human-readable name. 63 character limit.
+                type: string
+              environment:
+                description: Optional. The environment name of the backend, used to
+                  load environment variables from environment specific configuration.
+                type: string
+              labels:
+                additionalProperties:
+                  type: string
+                description: Optional. Unstructured key value map that can be used
+                  to organize and categorize objects.
+                type: object
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/backends/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              requestLogsDisabled:
+                description: Optional. A field that, if true, indicates that incoming
+                  request logs are disabled for this backend. Incoming request logs
+                  are enabled by default.
+                type: boolean
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              serviceAccount:
+                description: Required. The name of the service account used for Cloud
+                  Build and Cloud Run. Should have the role roles/firebaseapphosting.computeRunner
+                  or equivalent permissions.
+                type: string
+              serviceAccountRef:
+                description: 'A reference to the IAMServiceAccount that fills serviceAccount,
+                  in its place: external (the service account''s email), or the name
+                  (and namespace) of an IAMServiceAccount object, this repository''s
+                  kind of that name first, then Config Connector''s. Set serviceAccount
+                  or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+              servingLocality:
+                description: |-
+                  Required. Immutable. Specifies how App Hosting will serve the content for
+                  this backend. It will either be contained to a single region
+                  (REGIONAL_STRICT) or allowed to use App Hosting's global-replicated serving
+                  infrastructure (GLOBAL_ACCESS).
+
+                  One of SERVING_LOCALITY_UNSPECIFIED, REGIONAL_STRICT, GLOBAL_ACCESS.
+                type: string
+                x-kubernetes-validations:
+                - message: servingLocality is immutable
+                  rule: self == oldSelf
+            required:
+            - location
+            - projectRef
+            - servingLocality
+            type: object
+            x-kubernetes-validations:
+            - message: exactly one of serviceAccount and serviceAccountRef is required
+              rule: has(self.serviceAccount) != has(self.serviceAccountRef)
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/backends/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. Time at which the backend was created.
+                    type: string
+                  deleteTime:
+                    description: Output only. Time at which the backend was deleted.
+                    type: string
+                  etag:
+                    description: Output only. Server-computed checksum based on other
+                      values; may be sent on update or delete to ensure operation
+                      is done on expected resource.
+                    type: string
+                  managedResources:
+                    description: Output only. A list of the resources managed by this
+                      backend.
+                    items:
+                      properties:
+                        runService:
+                          description: A Cloud Run [`service`](https://cloud.google.com/run/docs/reference/rest/v2/projects.locations.services#resource:-service),
+                            managed by App Hosting.
+                          properties:
+                            service:
+                              description: 'Optional. The name of the Cloud Run [`service`](https://cloud.google.com/run/docs/reference/rest/v2/projects.locations.services#resource:-service),
+                                in the format: `projects/{project}/locations/{location}/services/{serviceId}`'
+                              type: string
+                          type: object
+                      type: object
+                    type: array
+                  reconciling:
+                    description: Output only. A field that, if true, indicates that
+                      the system is working to make adjustments to the backend during
+                      a LRO.
+                    type: boolean
+                  uid:
+                    description: Output only. System-assigned, unique identifier.
+                    type: string
+                  updateTime:
+                    description: Output only. Time at which the backend was last updated.
+                    type: string
+                  uri:
+                    description: Output only. The primary URI to communicate with
+                      the backend.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

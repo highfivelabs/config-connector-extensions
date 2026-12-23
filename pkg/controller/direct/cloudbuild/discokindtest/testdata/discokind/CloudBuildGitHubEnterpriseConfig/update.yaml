@@ -1,0 +1,20 @@
+apiVersion: cloudbuild.gcp.hfl.dev/v1alpha1
+kind: CloudBuildGitHubEnterpriseConfig
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  appId: 12345
+  hostUrl: https://github.example.com
+  displayName: cce test 2
+  peeredNetworkRef:
+    external: projects/${PROJECT}/global/networks/default
+  webhookKey:
+    value: cce-test-not-a-key
+  secrets:
+    privateKeyVersionName: projects/${PROJECT}/secrets/ghe-key/versions/2
+    webhookSecretVersionName: projects/${PROJECT}/secrets/ghe-webhook/versions/1
+    oauthClientIdVersionName: projects/${PROJECT}/secrets/ghe-client/versions/1
+    oauthSecretVersionName: projects/${PROJECT}/secrets/ghe-oauth/versions/1

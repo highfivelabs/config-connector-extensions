@@ -27,3 +27,8 @@ import (
 func TestNetworkManagementNetworkMonitoringProvider(t *testing.T) {
 	kindtest.Run(t, "NetworkManagementNetworkMonitoringProvider")
 }
+
+// TestNetworkManagementOrganizationVPCFlowLogsConfig runs testdata/discokind/NetworkManagementOrganizationVPCFlowLogsConfig/ on the fake cloud, or live.
+func TestNetworkManagementOrganizationVPCFlowLogsConfig(t *testing.T) {
+	kindtest.Run(t, "NetworkManagementOrganizationVPCFlowLogsConfig")
+}

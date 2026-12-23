@@ -176,6 +176,8 @@ kinds:
   DiscoveryEngineSchema: [discoveryengine.googleapis.com/DataStoreSchema, discoveryengine.googleapis.com/CollectionDataStoreSchema]
   DiscoveryEngineSitemap: [discoveryengine.googleapis.com/DataStoreSiteSearchEngineSitemap, discoveryengine.googleapis.com/CollectionDataStoreSiteSearchEngineSitemap]
   DiscoveryEngineDataStoreTargetSite: [discoveryengine.googleapis.com/DataStoreSiteSearchEngineTargetSite, discoveryengine.googleapis.com/CollectionDataStoreSiteSearchEngineTargetSite]
+  # One kind for a project's, a folder's or an organization's (HFL-1710).
+  OSConfigPolicyOrchestrator: [osconfig.googleapis.com/PolicyOrchestrator, osconfig.googleapis.com/projects.locations.global.policyOrchestrators, osconfig.googleapis.com/organizations.locations.global.policyOrchestrators]
   # Field kinds (decision 37): each owns fields of the resource Config
   # Connector's kind owns, so its spec counts against that resource; its
   # resourceRef matches no attribute.

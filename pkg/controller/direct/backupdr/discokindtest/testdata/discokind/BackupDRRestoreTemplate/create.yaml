@@ -1,0 +1,20 @@
+apiVersion: backupdr.gcp.hfl.dev/v1alpha1
+kind: BackupDRRestoreTemplate
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  resourceType: compute.googleapis.com/Instance
+  description: cce test
+  backupSelectionConfig:
+    dataSource: projects/${PROJECT}/locations/us-central1/backupVaults/vault/dataSources/vm
+  restoreProperties:
+    computeInstanceRestoreProperties:
+      name: restored-{EXECUTION_ID}
+  postRestoreConfig:
+    cloudRunJob: projects/${PROJECT}/locations/us-central1/jobs/smoke-test
+    timeout: 600s
+  labels:
+    purpose: test

@@ -1,0 +1,1 @@
+its schema needs a Cloud SQL for PostgreSQL instance and a Firebase project, which the test project does not have

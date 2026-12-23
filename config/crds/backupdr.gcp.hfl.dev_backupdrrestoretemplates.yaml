@@ -1,0 +1,260 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: backupdrrestoretemplates.backupdr.gcp.hfl.dev
+spec:
+  group: backupdr.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: BackupDRRestoreTemplate
+    listKind: BackupDRRestoreTemplateList
+    plural: backupdrrestoretemplates
+    shortNames:
+    - hflbackupdrrestoretemplate
+    - hflbackupdrrestoretemplates
+    singular: backupdrrestoretemplate
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: BackupDRRestoreTemplate is a backupdr.v1 resource (https://backupdr.googleapis.com/v1/{parent}/locations/{location}/restoreTemplates/{id}),
+          from its Discovery document backupdr.v1 (hack/discokind). How Backup and
+          DR restores a workload, with the jobs to run before, after and to check
+          it. Making the template restores nothing.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              backupSelectionConfig:
+                description: Required. Backup selection configuration.
+                properties:
+                  dataSource:
+                    description: Required. Immutable. The fully qualified URI of the
+                      backupdr data source.
+                    type: string
+                required:
+                - dataSource
+                type: object
+              description:
+                description: Optional. User-provided description of the restore template.
+                type: string
+              labels:
+                additionalProperties:
+                  type: string
+                description: Optional. User-defined labels.
+                type: object
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/restoreTemplates/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              postRestoreConfig:
+                description: Optional. Post-restore configuration.
+                properties:
+                  cloudRunJob:
+                    description: 'Cloud Run job action to execute. Format: `projects/{project}/locations/{location}/jobs/{job}`'
+                    type: string
+                  timeout:
+                    description: Optional. The `timeout` for this phase. If set, the
+                      `timeout` must be positive and less than or equal to 24 hours
+                      (86400s).
+                    type: string
+                type: object
+              preRestoreConfig:
+                description: Optional. Pre-restore configuration.
+                properties:
+                  cloudRunJob:
+                    description: 'Cloud Run job action to execute. Format: `projects/{project}/locations/{location}/jobs/{job}`'
+                    type: string
+                  timeout:
+                    description: Optional. The `timeout` for this phase. If set, the
+                      `timeout` must be positive and less than or equal to 24 hours
+                      (86400s).
+                    type: string
+                type: object
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              resourceType:
+                description: Required. Immutable. The specific type of the workload
+                  being restored. The format is "{service_name}/{resource_kind}",
+                  for example, "compute.googleapis.com/Instance".
+                type: string
+                x-kubernetes-validations:
+                - message: resourceType is immutable
+                  rule: self == oldSelf
+              restoreProperties:
+                description: Required. Defines target environments where the resource
+                  will be restored. The target resource name in `restore_properties`
+                  supports the `{EXECUTION_ID}` token to dynamically generate unique
+                  resource names for each execution. During restore execution, every
+                  occurrence of `{EXECUTION_ID}` in the target resource name is replaced
+                  with the 8-character `RestoreTemplateExecution` ID (for example,
+                  `"restored-resource-{EXECUTION_ID}"` or `"restored-{EXECUTION_ID}-resource"`
+                  resolves to `"restored-resource-5d437b06"` or `"restored-5d437b06-resource"`).
+                x-kubernetes-preserve-unknown-fields: true
+              verificationConfig:
+                description: Optional. Verification configuration.
+                properties:
+                  cloudRunJob:
+                    description: 'Cloud Run job action to execute. Format: `projects/{project}/locations/{location}/jobs/{job}`'
+                    type: string
+                  timeout:
+                    description: Optional. The `timeout` for this phase. If set, the
+                      `timeout` must be positive and less than or equal to 24 hours
+                      (86400s).
+                    type: string
+                type: object
+            required:
+            - backupSelectionConfig
+            - location
+            - projectRef
+            - resourceType
+            - restoreProperties
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/restoreTemplates/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. The time when the restore template was
+                      created.
+                    type: string
+                  executionSummary:
+                    description: Output only. Summary of the last execution.
+                    properties:
+                      lastExecution:
+                        description: 'Output only. The resource name of the last execution.
+                          Format: `projects/{project}/locations/{location}/restoreTemplates/{restore_template}/executions/{execution}`'
+                        type: string
+                      lastExecutionState:
+                        description: Output only. The state of the last execution.
+                        type: string
+                    type: object
+                  state:
+                    description: Output only. The state of the restore template.
+                    type: string
+                  updateTime:
+                    description: Output only. The time when the restore template was
+                      last updated.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

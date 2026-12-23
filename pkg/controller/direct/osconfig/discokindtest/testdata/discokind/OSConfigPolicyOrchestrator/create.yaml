@@ -1,0 +1,40 @@
+apiVersion: osconfig.gcp.hfl.dev/v1alpha1
+kind: OSConfigPolicyOrchestrator
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  action: UPSERT
+  state: STOPPED
+  description: cce test
+  orchestratedResource:
+    id: ${NAME}
+    osPolicyAssignmentV1Payload:
+      description: keep the agent installed
+      instanceFilter:
+        inclusionLabels:
+        - labels:
+            purpose: cce-test
+      osPolicies:
+      - id: agent
+        mode: ENFORCEMENT
+        resourceGroups:
+        - inventoryFilters:
+          - osShortName: debian
+          resources:
+          - id: install
+            pkg:
+              desiredState: INSTALLED
+              apt:
+                name: google-cloud-ops-agent
+      rollout:
+        disruptionBudget:
+          percent: 10
+        minWaitDuration: 60s
+  orchestrationScope:
+    selectors:
+    - locationSelector:
+        includedLocations: [us-central1-a]
+  labels:
+    purpose: test

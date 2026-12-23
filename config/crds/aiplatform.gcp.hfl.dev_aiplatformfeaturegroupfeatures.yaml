@@ -1,0 +1,271 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: aiplatformfeaturegroupfeatures.aiplatform.gcp.hfl.dev
+spec:
+  group: aiplatform.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: AIPlatformFeatureGroupFeature
+    listKind: AIPlatformFeatureGroupFeatureList
+    plural: aiplatformfeaturegroupfeatures
+    shortNames:
+    - hflaiplatformfeaturegroupfeature
+    - hflaiplatformfeaturegroupfeatures
+    singular: aiplatformfeaturegroupfeature
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: AIPlatformFeatureGroupFeature is a aiplatform.v1 resource (https://aiplatform.googleapis.com/v1/{parent}/locations/{location}/featureGroups/{featureGroup}/features/{id}),
+          from its Discovery document aiplatform.v1 (hack/discokind). Terraform's
+          google_vertex_ai_feature_group_feature. One feature (a BigQuery column)
+          of a Vertex AI feature group; featureGroup is the group's ID. A feature's
+          ID takes underscores and no hyphens, so set resourceID when the object's
+          name has one.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              description:
+                description: Description of the Feature.
+                type: string
+              featureGroup:
+                description: Immutable. The featureGroup, part of the resource's name
+                  ({parent}/locations/{location}/featureGroups/{featureGroup}/features/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: featureGroup is immutable
+                  rule: self == oldSelf
+              labels:
+                additionalProperties:
+                  type: string
+                description: Optional. The labels with user-defined metadata to organize
+                  your Features. Label keys and values can be no longer than 64 characters
+                  (Unicode codepoints), can only contain lowercase letters, numeric
+                  characters, underscores and dashes. International characters are
+                  allowed. See https://goo.gl/xmQnxf for more information on and examples
+                  of labels. No more than 64 user labels can be associated with one
+                  Feature (System labels are excluded)." System reserved label keys
+                  are prefixed with "aiplatform.googleapis.com/" and are immutable.
+                type: object
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/featureGroups/{featureGroup}/features/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              pointOfContact:
+                description: Entity responsible for maintaining this feature. Can
+                  be comma separated list of email addresses or URIs.
+                type: string
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              versionColumnName:
+                description: Only applicable for Vertex AI Feature Store. The name
+                  of the BigQuery Table/View column hosting data for this version.
+                  If no value is provided, will use feature_id.
+                type: string
+            required:
+            - featureGroup
+            - location
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/featureGroups/{featureGroup}/features/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. Only applicable for Vertex AI Feature
+                      Store (Legacy). Timestamp when this EntityType was created.
+                    type: string
+                  monitoringStatsAnomalies:
+                    description: Output only. Only applicable for Vertex AI Feature
+                      Store (Legacy). The list of historical stats and anomalies with
+                      specified objectives.
+                    items:
+                      properties:
+                        featureStatsAnomaly:
+                          description: Output only. The stats and anomalies generated
+                            at specific timestamp.
+                          properties:
+                            anomalyDetectionThreshold:
+                              description: This is the threshold used when detecting
+                                anomalies. The threshold can be changed by user, so
+                                this one might be different from ThresholdConfig.value.
+                              type: number
+                            anomalyUri:
+                              description: 'Path of the anomaly file for current feature
+                                values in Cloud Storage bucket. Format: gs:////anomalies.
+                                Example: gs://monitoring_bucket/feature_name/anomalies.
+                                Stats are stored as binary format with Protobuf message
+                                Anoamlies are stored as binary format with Protobuf
+                                message [tensorflow.metadata.v0.AnomalyInfo] (https://github.com/tensorflow/metadata/blob/master/tensorflow_metadata/proto/v0/anomalies.proto).'
+                              type: string
+                            distributionDeviation:
+                              description: Deviation from the current stats to baseline
+                                stats. 1. For categorical feature, the distribution
+                                distance is calculated by L-inifinity norm. 2. For
+                                numerical feature, the distribution distance is calculated
+                                by Jensen–Shannon divergence.
+                              type: number
+                            endTime:
+                              description: The end timestamp of window where stats
+                                were generated. For objectives where time window doesn't
+                                make sense (e.g. Featurestore Snapshot Monitoring),
+                                end_time indicates the timestamp of the data used
+                                to generate stats (e.g. timestamp we take snapshots
+                                for feature values).
+                              type: string
+                            score:
+                              description: Feature importance score, only populated
+                                when cross-feature monitoring is enabled. For now
+                                only used to represent feature attribution score within
+                                range [0, 1] for ModelDeploymentMonitoringObjectiveType.FEATURE_ATTRIBUTION_SKEW
+                                and ModelDeploymentMonitoringObjectiveType.FEATURE_ATTRIBUTION_DRIFT.
+                              type: number
+                            startTime:
+                              description: The start timestamp of window where stats
+                                were generated. For objectives where time window doesn't
+                                make sense (e.g. Featurestore Snapshot Monitoring),
+                                start_time is only used to indicate the monitoring
+                                intervals, so it always equals to (end_time - monitoring_interval).
+                              type: string
+                            statsUri:
+                              description: 'Path of the stats file for current feature
+                                values in Cloud Storage bucket. Format: gs:////stats.
+                                Example: gs://monitoring_bucket/feature_name/stats.
+                                Stats are stored as binary format with Protobuf message
+                                [tensorflow.metadata.v0.FeatureNameStatistics](https://github.com/tensorflow/metadata/blob/master/tensorflow_metadata/proto/v0/statistics.proto).'
+                              type: string
+                          type: object
+                        objective:
+                          description: Output only. The objective for each stats.
+                          type: string
+                      type: object
+                    type: array
+                  updateTime:
+                    description: Output only. Only applicable for Vertex AI Feature
+                      Store (Legacy). Timestamp when this EntityType was most recently
+                      updated.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

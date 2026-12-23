@@ -72,12 +72,23 @@ func TestSecretOutputs(t *testing.T) {
 		}
 	}
 
+	c = base()
+	c.SkipOutputs = map[string]string{"state": "why"}
+	if k, err = build(c, secretDiscovery(), nil); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(k.typesFile()), "State *string") || contains(k.output, "state") {
+		t.Error("a skipped output is still in observedState or in the kind's outputs")
+	}
+
 	for name, tc := range map[string]struct {
 		set  func(*Config)
 		want string
 	}{
 		"a writable field":          {func(c *Config) { c.SecretOutputs = []string{"displayName"} }, "secretOutputs: displayName"},
 		"a missing field":           {func(c *Config) { c.SecretOutputs = []string{"nope"} }, "secretOutputs: nope"},
+		"skipping a writable field": {func(c *Config) { c.SkipOutputs = map[string]string{"displayName": "why"} }, "skipOutputs: displayName"},
+		"skipping a missing field":  {func(c *Config) { c.SkipOutputs = map[string]string{"nope": "why"} }, "skipOutputs: nope"},
 		"create-only, not a secret": {func(c *Config) { c.CreateOnlyOutputs = []string{"state"} }, "createOnlyOutputs: state"},
 		"disable on a string":       {func(c *Config) { c.DisableBeforeDelete = "displayName" }, "disableBeforeDelete: displayName"},
 		"disable on an output":      {func(c *Config) { c.DisableBeforeDelete = "state" }, "disableBeforeDelete: state"},
