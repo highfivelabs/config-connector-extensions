@@ -680,8 +680,10 @@ type NetAppVolumeStatus struct {
 // storagePool is the pool's ID. restoreParameters and
 // hybridReplicationParameters say how the volume is made: they are sent on
 // create only and never compared. Deleting the object deletes the volume and
-// its data unless its deletion policy is abandon, and the API refuses while
-// the volume has snapshots.
+// its data unless its deletion policy is abandon. The API refuses while the
+// volume has snapshots, including those its snapshotPolicy made, which no
+// object here holds: turn the policy off and delete them in Google Cloud
+// first.
 // +k8s:openapi-gen=true
 type NetAppVolume struct {
 	metav1.TypeMeta   `json:",inline"`

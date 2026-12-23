@@ -43,10 +43,10 @@ Tier 1, 16 services, most covered attributes first:
 | 1 | foundation | `dns.googleapis.com` | ![dns.googleapis.com](docs/coverage/bars/dns.googleapis.com.svg) | 53.3% | 11.1% | 35.6% | 90 | 258 | 33.3% | 32.6% |
 | 1 | foundation | `gkehub.googleapis.com` | ![gkehub.googleapis.com](docs/coverage/bars/gkehub.googleapis.com.svg) | 17.1% | 4.7% | 78.2% | 170 | 176 | 54.0% | 54.0% |
 | 1 | foundation | `cloudresourcemanager.googleapis.com` | ![cloudresourcemanager.googleapis.com](docs/coverage/bars/cloudresourcemanager.googleapis.com.svg) | 61.0% | 22.0% | 17.1% | 41 | 55 | 65.5% | 65.5% |
-| 1 | foundation | `cloudidentity.googleapis.com` | ![cloudidentity.googleapis.com](docs/coverage/bars/cloudidentity.googleapis.com.svg) | 21.3% | 42.6% | 36.2% | 47 | 47 | 31.9% | 21.3% |
 | 1 | foundation | `billingbudgets.googleapis.com` | ![billingbudgets.googleapis.com](docs/coverage/bars/billingbudgets.googleapis.com.svg) | 85.7% | 0.0% | 14.3% | 28 | 28 | 78.6% | 78.6% |
 | 1 | foundation | `orgpolicy.googleapis.com` | ![orgpolicy.googleapis.com](docs/coverage/bars/orgpolicy.googleapis.com.svg) | 88.0% | 0.0% | 12.0% | 25 | 121 | 92.6% | 92.6% |
 | 1 | foundation | `cloudkms.googleapis.com` | ![cloudkms.googleapis.com](docs/coverage/bars/cloudkms.googleapis.com.svg) | 42.9% | 2.4% | 54.8% | 42 | 42 | 52.4% | 50.0% |
+| 1 | foundation | `cloudidentity.googleapis.com` | ![cloudidentity.googleapis.com](docs/coverage/bars/cloudidentity.googleapis.com.svg) | 21.3% | 0.0% | 78.7% | 47 | 47 | 31.9% | 21.3% |
 | 1 | foundation | `vpcaccess.googleapis.com` | ![vpcaccess.googleapis.com](docs/coverage/bars/vpcaccess.googleapis.com.svg) | 100.0% | 0.0% | 0.0% | 10 | 10 | 100.0% | 100.0% |
 | 1 | foundation | `servicenetworking.googleapis.com` | ![servicenetworking.googleapis.com](docs/coverage/bars/servicenetworking.googleapis.com.svg) | 100.0% | 0.0% | 0.0% | 4 | 4 | 100.0% | 100.0% |
 | 1 | foundation | `essentialcontacts.googleapis.com` | ![essentialcontacts.googleapis.com](docs/coverage/bars/essentialcontacts.googleapis.com.svg) | 100.0% | 0.0% | 0.0% | 3 | 9 | 100.0% | 100.0% |

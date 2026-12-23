@@ -273,6 +273,9 @@ func (g *typeGen) structDef(name string, s *Schema, top bool, path string) strin
 			if n := maxLength(p); n != "" {
 				fmt.Fprintf(&b, "// +kubebuilder:validation:MaxLength=%s\n", n)
 			}
+			if pat := g.k.c.Patterns[f]; top && pat != "" {
+				fmt.Fprintf(&b, "// +kubebuilder:validation:Pattern=`%s`\n", pat)
+			}
 			if immutable {
 				fmt.Fprintf(&b, "// +kubebuilder:validation:XValidation:rule=\"self == oldSelf\",message=\"%s is immutable\"\n", f)
 			}

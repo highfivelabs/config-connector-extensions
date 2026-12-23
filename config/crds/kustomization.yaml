@@ -40,9 +40,6 @@ resources:
 - clouddeploy.gcp.hfl.dev_clouddeploydeploypolicies.yaml
 - clouddeploy.gcp.hfl.dev_clouddeploytargets.yaml
 - cloudfunctions2.gcp.hfl.dev_cloudfunctions2functions.yaml
-- cloudidentity.gcp.hfl.dev_cloudidentityinboundoidcssoprofiles.yaml
-- cloudidentity.gcp.hfl.dev_cloudidentityinboundsamlssoprofiles.yaml
-- cloudidentity.gcp.hfl.dev_cloudidentityinboundssoassignments.yaml
 - cloudtasks.gcp.hfl.dev_tasksqueues.yaml
 - compute.gcp.hfl.dev_computeautoscalers.yaml
 - compute.gcp.hfl.dev_computecrosssitenetworks.yaml

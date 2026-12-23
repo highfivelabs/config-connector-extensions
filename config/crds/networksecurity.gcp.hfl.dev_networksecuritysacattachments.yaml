@@ -41,13 +41,14 @@ spec:
     name: v1alpha1
     schema:
       openAPIV3Schema:
-        description: NetworkSecuritySACAttachment is a networksecurity.v1 resource
+        description: 'NetworkSecuritySACAttachment is a networksecurity.v1 resource
           (https://networksecurity.googleapis.com/v1/{parent}/locations/{location}/sacAttachments/{id}),
-          from its Discovery document networksecurity.v1 (hack/discokind). Terraform's
+          from its Discovery document networksecurity.v1 (hack/discokind). Terraform''s
           google_network_security_sac_attachment. Attaches a Secure Access Connect
           realm to a Network Connectivity Center gateway. The API cannot change one,
-          so every field is immutable. Give nccGateway and sacRealm as the full names
-          the API returns (projects/{project number}/...).
+          so every field is immutable. nccGateway and sacRealm take the full names
+          the API returns, with the project''s number: any other form would differ
+          from the cloud for good.'
         properties:
           apiVersion:
             description: 'APIVersion defines the versioned schema of this representation
@@ -82,6 +83,7 @@ spec:
                 description: Required. NCC Gateway associated with the attachment.
                   This can be input as an ID or a full resource name. The output always
                   has the form `projects/{project_number}/locations/{location}/spokes/{ncc_gateway}`.
+                pattern: ^projects/[0-9]+/locations/[^/]+/spokes/[^/]+$
                 type: string
                 x-kubernetes-validations:
                 - message: nccGateway is immutable
@@ -132,6 +134,7 @@ spec:
                 description: Required. SAC Realm which owns the attachment. This can
                   be input as an ID or a full resource name. The output always has
                   the form `projects/{project_number}/locations/{location}/sacRealms/{sac_realm}`.
+                pattern: ^projects/[0-9]+/locations/[^/]+/sacRealms/[^/]+$
                 type: string
                 x-kubernetes-validations:
                 - message: sacRealm is immutable

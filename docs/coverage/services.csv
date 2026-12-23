@@ -45,7 +45,7 @@ cloudchannel.googleapis.com,6,4,0,85,45,0,40,52.9,0.0,47.1,52,35,0,17,67.3,0.0,3
 cloudcontrolspartner.googleapis.com,1,1,0,2,2,0,0,100.0,0.0,0.0,2,2,0,0,100.0,0.0,0.0
 clouddeploy.googleapis.com,7,6,0,240,145,6,89,60.4,2.5,37.1,168,137,6,25,81.5,3.6,14.9
 cloudfunctions.googleapis.com,1,1,0,61,49,12,0,80.3,19.7,0.0,61,49,12,0,80.3,19.7,0.0
-cloudidentity.googleapis.com,8,2,3,47,10,20,17,21.3,42.6,36.2,47,10,20,17,21.3,42.6,36.2
+cloudidentity.googleapis.com,8,2,0,47,10,0,37,21.3,0.0,78.7,47,10,0,37,21.3,0.0,78.7
 cloudiot.googleapis.com,2,2,0,44,26,0,18,59.1,0.0,40.9,44,26,0,18,59.1,0.0,40.9
 cloudkms.googleapis.com,8,6,0,42,18,1,23,42.9,2.4,54.8,42,18,1,23,42.9,2.4,54.8
 cloudnumberregistry.googleapis.com,5,2,0,26,7,0,19,26.9,0.0,73.1,26,7,0,19,26.9,0.0,73.1
