@@ -30,10 +30,7 @@ spec:
             - projectIdRegex: prod-.*
               datasetIdRegex: .*
               tableIdRegex: .*
-      cadence:
-        schemaModifiedCadence:
-          types: [SCHEMA_NEW_COLUMNS]
-          frequency: UPDATE_FREQUENCY_DAILY
+      disabled: {}
   - bigQueryTarget:
       filter:
         otherTables: {}

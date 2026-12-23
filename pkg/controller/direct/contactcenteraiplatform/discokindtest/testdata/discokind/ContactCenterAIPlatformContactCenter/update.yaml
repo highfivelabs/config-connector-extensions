@@ -15,6 +15,7 @@ spec:
   instanceConfig:
     instanceSize: STANDARD_SMALL
   advancedReportingEnabled: true
+  early: {}
   critical:
     peakHours:
     - days: [MONDAY, TUESDAY]

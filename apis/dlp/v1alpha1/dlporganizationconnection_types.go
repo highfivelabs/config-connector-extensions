@@ -50,6 +50,10 @@ type DLPOrganizationConnectionSpec struct {
 
 	// Required. The connection's state in its lifecycle.
 	//
+	// Sent when the spec changes, and not compared with the cloud: the API sets
+	// it to ERROR when it cannot connect, and status.observedState.errors then
+	// says why.
+	//
 	// One of CONNECTION_STATE_UNSPECIFIED, MISSING_CREDENTIALS, AVAILABLE, ERROR.
 	// +kubebuilder:validation:Required
 	State *string `json:"state,omitempty"`
@@ -151,6 +155,13 @@ type DLPOrganizationConnectionStatus struct {
 	// The API's read-only fields.
 	// +optional
 	ObservedState *DLPOrganizationConnectionObservedState `json:"observedState,omitempty"`
+
+	// A digest of the input-only fields last sent (state): their values, and each
+	// Secret's name, key and resourceVersion, never its value. The API never
+	// returns these fields, or can answer them with another value, so they are
+	// sent again when it changes.
+	// +optional
+	InputVersion *string `json:"inputVersion,omitempty"`
 }
 
 // +genclient
@@ -168,9 +179,10 @@ type DLPOrganizationConnectionStatus struct {
 // from its Discovery document dlp.v2 (hack/discokind). How Sensitive Data
 // Protection signs in to a Cloud SQL instance that an organization's
 // discovery profiles. Config Connector's DLPConnection is a project's. The
-// password is a Secret Manager version's name, not a value. The API sets
-// state to ERROR when it cannot connect, and the controller then sets it back
-// to what the spec says.
+// password is a Secret Manager version's name, not a value. When the API
+// cannot connect it sets the state to ERROR; the object stays Ready, and
+// status.observedState.errors says why. A change to the spec sends the state
+// again.
 // +k8s:openapi-gen=true
 type DLPOrganizationConnection struct {
 	metav1.TypeMeta   `json:",inline"`

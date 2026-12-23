@@ -128,3 +128,44 @@ func TestCreateWrapperAndPathNames(t *testing.T) {
 		}
 	}
 }
+
+// TestPresenceEverywhere: "*" finds each object field that has no fields of
+// its own, at any depth, and no other.
+func TestPresenceEverywhere(t *testing.T) {
+	d := &Discovery{Schemas: map[string]*Schema{
+		"Empty":  {},
+		"Output": {Properties: map[string]*Schema{"at": {Type: "string", ReadOnly: true}}},
+		"Target": {Properties: map[string]*Schema{
+			"disabled": {Ref: "Empty"}, "skipped": {Ref: "Empty"}, "filter": {Type: "string"}, "again": {Ref: "Target"}}},
+	}}
+	s := &Schema{Properties: map[string]*Schema{
+		"targets": {Type: "array", Items: &Schema{Ref: "Target"}},
+		"marks":   {Type: "array", Items: &Schema{Ref: "Empty"}},
+		"scope":   {Ref: "Output"},
+		"done":    {Ref: "Empty", ReadOnly: true},
+	}}
+	c := &Config{Skip: map[string]string{"targets.skipped": "x"}}
+	if got, want := strings.Join(emptyObjects(c, d, s), " "), "scope targets[].disabled"; got != want {
+		t.Errorf("emptyObjects = %q, want %q", got, want)
+	}
+}
+
+// TestNotCompared: the controller holds such a field as input-only, and it
+// needs a reason and to be writable.
+func TestNotCompared(t *testing.T) {
+	c := wrapConfig()
+	c.NotCompared = map[string]string{"displayName": "the API trims it"}
+	if _, err := build(c, wrapDiscovery(), nil); err != nil || !contains(c.InputOnly, "displayName") {
+		t.Errorf("err = %v, inputOnly = %v", err, c.InputOnly)
+	}
+	for name, nc := range map[string]map[string]string{
+		"no reason":     {"displayName": ""},
+		"no such field": {"gone": "x"},
+	} {
+		c := wrapConfig()
+		c.NotCompared = nc
+		if _, err := build(c, wrapDiscovery(), nil); err == nil {
+			t.Errorf("%s: want an error", name)
+		}
+	}
+}

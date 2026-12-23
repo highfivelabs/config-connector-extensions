@@ -73,6 +73,46 @@ spec:
                 x-kubernetes-validations:
                 - message: keyvaluemap is immutable
                   rule: self == oldSelf
+              keyvaluemapRef:
+                description: 'Immutable. A reference to the ApigeeAPIKeyValueMap whose
+                  ID is keyvaluemap, in its place: external (its full name), or the
+                  name (and namespace) of an ApigeeAPIKeyValueMap object, this repository''s
+                  kind of that name first, then Config Connector''s. Its name must
+                  be the start of this resource''s: the same project and location.
+                  Set keyvaluemap or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: keyvaluemapRef is immutable
+                  rule: self == oldSelf
               organization:
                 description: Immutable. The organization, part of the resource's name
                   (organizations/{organization}/apis/{api}/keyvaluemaps/{keyvaluemap}/entries/{id}).
@@ -122,10 +162,12 @@ spec:
                 type: object
             required:
             - api
-            - keyvaluemap
             - organization
             - value
             type: object
+            x-kubernetes-validations:
+            - message: exactly one of keyvaluemap and keyvaluemapRef is required
+              rule: has(self.keyvaluemap) != has(self.keyvaluemapRef)
           status:
             properties:
               conditions:

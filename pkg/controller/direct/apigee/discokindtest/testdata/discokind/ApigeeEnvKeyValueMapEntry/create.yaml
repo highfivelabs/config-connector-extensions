@@ -4,8 +4,10 @@ metadata:
   name: ${NAME}
 spec:
   organization: cce-test
-  environment: test
-  keyvaluemap: settings
+  environmentRef:
+    external: organizations/cce-test/environments/test
+  keyvaluemapRef:
+    external: organizations/cce-test/environments/test/keyvaluemaps/settings
   resourceID: api.url
   value:
     value: https://one.example.com

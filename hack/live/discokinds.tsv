@@ -3,10 +3,10 @@
 # kind, base URL, collection (location global or the kind's sweepLocation,
 # region us-central1, zone us-central1-a), the list answer's field,
 # soft-delete field=value.
-AIPlatformEvaluationMetric	https://aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationMetrics	evaluationMetrics	-
-AIPlatformEvaluationSet	https://aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationSets	evaluationSets	-
+AIPlatformEvaluationMetric	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationMetrics	evaluationMetrics	-
+AIPlatformEvaluationSet	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationSets	evaluationSets	-
 AIPlatformSemanticGovernancePolicy	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/semanticGovernancePolicies	semanticGovernancePolicies	-
-AIPlatformServingProfile	https://aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/servingProfiles	servingProfiles	-
+AIPlatformServingProfile	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/servingProfiles	servingProfiles	-
 APIGatewayGateway	https://apigateway.googleapis.com/v1/	projects/{project}/locations/us-central1/gateways	gateways	-
 ActiveDirectoryDomain	https://managedidentities.googleapis.com/v1/	projects/{project}/locations/global/domains	domains	-
 ActiveDirectoryPeering	https://managedidentities.googleapis.com/v1/	projects/{project}/locations/global/peerings	peerings	-
@@ -62,7 +62,7 @@ DataplexDataDomain	https://dataplex.googleapis.com/v1/	projects/{project}/locati
 DataplexDataScan	https://dataplex.googleapis.com/v1/	projects/{project}/locations/global/dataScans	dataScans	-
 DataplexLake	https://dataplex.googleapis.com/v1/	projects/{project}/locations/us-central1/lakes	lakes	-
 DiscoveryEngineCmekConfig	https://us-discoveryengine.googleapis.com/v1/	projects/{project}/locations/us/cmekConfigs	cmekConfigs	-
-DocumentAISchema	https://documentai.googleapis.com/v1/	projects/{project}/locations/us/schemas	schemas	-
+DocumentAISchema	https://us-documentai.googleapis.com/v1/	projects/{project}/locations/us/schemas	schemas	-
 FirebaseAppDistributionGroup	https://firebaseappdistribution.googleapis.com/v1/	projects/{project}/groups	groups	-
 FirebaseAppHostingBackend	https://firebaseapphosting.googleapis.com/v1/	projects/{project}/locations/us-central1/backends	backends	-
 FirebaseDataConnectService	https://firebasedataconnect.googleapis.com/v1/	projects/{project}/locations/us-central1/services	services	-
