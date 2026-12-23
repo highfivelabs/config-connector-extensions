@@ -25,6 +25,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"strings"
 	"testing"
@@ -38,6 +39,9 @@ func repoRoot(*testing.T) string {
 	_, file, _, _ := runtime.Caller(0)
 	return filepath.Join(filepath.Dir(file), "..", "..", "..")
 }
+
+// placeholders fills in what the end-to-end and live tests do.
+var placeholders = strings.NewReplacer("${PROJECT}", "mock-project", "${NAME}", "cce-11111111-abcd-kind", "${ID}", "cce11111111abcdkind", "${RUN_ID}", "cce-11111111-abcd", "${ORGANIZATION}", "123456789", "${KIND_NAME}", "cce-11111111-abcd-kind")
 
 func TestFixturesMatchTheirCRDs(t *testing.T) {
 	root := repoRoot(t)
@@ -68,9 +72,8 @@ func TestFixturesMatchTheirCRDs(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			s := strings.NewReplacer("${PROJECT}", "mock-project", "${NAME}", "cce-11111111-abcd-kind", "${ID}", "cce11111111abcdkind", "${RUN_ID}", "cce-11111111-abcd", "${ORGANIZATION}", "123456789", "${KIND_NAME}", "cce-11111111-abcd-kind").Replace(string(b))
 			obj := map[string]any{}
-			if err := yaml.Unmarshal([]byte(s), &obj); err != nil {
+			if err := yaml.Unmarshal([]byte(placeholders.Replace(string(b))), &obj); err != nil {
 				t.Fatal(err)
 			}
 			kind, _ := obj["kind"].(string)
@@ -82,6 +85,32 @@ func TestFixturesMatchTheirCRDs(t *testing.T) {
 				t.Errorf("%s does not match its CRD: %s", rel, e)
 			}
 		})
+	}
+}
+
+// TestUpdatesChangeTheSpec: update.yaml's spec differs from create.yaml's.
+// The end-to-end test sends it and expects a changed resource, or a refusal
+// where the API cannot change one; the same spec again proves neither.
+func TestUpdatesChangeTheSpec(t *testing.T) {
+	updates, _ := filepath.Glob(filepath.Join(repoRoot(t), "pkg/controller/direct/*/discokindtest/testdata/discokind/*/update.yaml"))
+	if len(updates) == 0 {
+		t.Fatal("no update fixtures found")
+	}
+	spec := func(f string) any {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		obj := map[string]any{}
+		if err := yaml.Unmarshal([]byte(placeholders.Replace(string(b))), &obj); err != nil {
+			t.Fatal(err)
+		}
+		return obj["spec"]
+	}
+	for _, u := range updates {
+		if reflect.DeepEqual(spec(u), spec(filepath.Join(filepath.Dir(u), "create.yaml"))) {
+			t.Errorf("%s: update.yaml has create.yaml's spec", filepath.Base(filepath.Dir(u)))
+		}
 	}
 }
 

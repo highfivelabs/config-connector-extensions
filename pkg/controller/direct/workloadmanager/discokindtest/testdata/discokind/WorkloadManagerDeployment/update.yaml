@@ -6,7 +6,7 @@ spec:
   projectRef:
     external: ${PROJECT}
   location: us-central1
-  description: cce test
+  description: cce test 2
   workloadType: SQL_SERVER
   sqlServerWorkload:
     deploymentModel: SINGLE_INSTANCE
