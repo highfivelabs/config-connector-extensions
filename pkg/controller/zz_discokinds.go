@@ -1690,9 +1690,10 @@ var discoKinds = []*discokind.Kind{
 		Parents:   []string{"project"},
 		IDParam:   "bitbucketServerConfigId",
 		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
-		Updatable: true,
-		Output:    []string{"connectedRepositories", "webhookKey"},
-		Secrets:   []string{"apiKey"},
+		Updatable:  true,
+		Output:     []string{"connectedRepositories", "webhookKey"},
+		Secrets:    []string{"apiKey"},
+		CreateOnly: []string{"apiKey"},
 		Refs: []discokind.Ref{
 			{Path: "peeredNetwork", Target: "ComputeNetwork"},
 		},

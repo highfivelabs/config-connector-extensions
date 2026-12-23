@@ -52,6 +52,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -703,6 +704,15 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 	for _, p := range c.CreateOnlyOutputs {
 		if !contains(c.SecretOutputs, p) {
 			return nil, fmt.Errorf("createOnlyOutputs: %s is not in secretOutputs", p)
+		}
+	}
+	// A write-only field the API calls Immutable is sent on create only
+	// (createOnly), as if kinds.yaml's immutable listed it: sending it again
+	// when its Secret changes would fail every update after that.
+	for _, p := range append(slices.Clone(c.InputOnly), c.Secrets...) {
+		top, _, _ := strings.Cut(p, ".")
+		if f := k.schema.Properties[top]; f != nil && strings.Contains(f.Description, "Immutable.") && !contains(c.Immutable, top) {
+			c.Immutable = append(c.Immutable, top)
 		}
 	}
 	for p, why := range c.SkipOutputs {

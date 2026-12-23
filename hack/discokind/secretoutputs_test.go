@@ -38,6 +38,7 @@ func secretDiscovery() *Discovery {
 			"state":       {Type: "string", Description: "Output only. The state."},
 			"disabled":    {Type: "boolean"},
 			"displayName": {Type: "string"},
+			"apiKey":      {Type: "string", Description: "Required. Immutable. The key."},
 		}}},
 	}
 }
@@ -79,6 +80,16 @@ func TestSecretOutputs(t *testing.T) {
 	}
 	if strings.Contains(string(k.typesFile()), "State *string") || contains(k.output, "state") {
 		t.Error("a skipped output is still in observedState or in the kind's outputs")
+	}
+
+	// A secret the API calls Immutable is sent on create only.
+	c = base()
+	c.Secrets = []string{"apiKey"}
+	if k, err = build(c, secretDiscovery(), nil); err != nil {
+		t.Fatal(err)
+	}
+	if reg := string(registryFile([]*built{k})); !strings.Contains(reg, `CreateOnly: []string{"apiKey"}`) {
+		t.Errorf("an immutable secret is not create-only: %s", reg)
 	}
 
 	for name, tc := range map[string]struct {
