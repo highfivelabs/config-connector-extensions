@@ -1,0 +1,25 @@
+apiVersion: netapp.gcp.hfl.dev/v1alpha1
+kind: NetAppVolume
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  storagePool: pool
+  shareName: data
+  capacityGib: 100
+  protocols:
+  - NFSV3
+  unixPermissions: "0755"
+  exportPolicy:
+    rules:
+    - allowedClients: 10.0.0.0/8
+      accessType: READ_WRITE
+      nfsv3: true
+  snapshotPolicy:
+    enabled: true
+    dailySchedule:
+      snapshotsToKeep: 7
+      hour: 2
+      minute: 0

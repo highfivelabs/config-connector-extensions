@@ -286,9 +286,9 @@ cloudidentity.googleapis.com,cloudidentity.googleapis.com/AllowlistedDomain,1,,0
 cloudidentity.googleapis.com,cloudidentity.googleapis.com/Device,6,,0,,0,6,false,api=v1:devices,6,0,0,6
 cloudidentity.googleapis.com,cloudidentity.googleapis.com/Group,10,CloudIdentityGroup,6,,0,4,false,api=v1:groups; official-spec-fields-unmatched=2/8,10,6,0,4
 cloudidentity.googleapis.com,cloudidentity.googleapis.com/GroupMembership,4,CloudIdentityMembership,4,,0,0,false,api=v1:groups.memberships; official-spec-fields-unmatched=5/9,4,4,0,0
-cloudidentity.googleapis.com,cloudidentity.googleapis.com/InboundOidcSsoProfile,6,,0,,0,6,false,api=v1:inboundOidcSsoProfiles,6,0,0,6
-cloudidentity.googleapis.com,cloudidentity.googleapis.com/InboundSamlSsoProfile,6,,0,,0,6,false,api=v1:inboundSamlSsoProfiles,6,0,0,6
-cloudidentity.googleapis.com,cloudidentity.googleapis.com/InboundSsoAssignment,8,,0,,0,8,false,api=v1:inboundSsoAssignments,8,0,0,8
+cloudidentity.googleapis.com,cloudidentity.googleapis.com/InboundOidcSsoProfile,6,,0,CloudIdentityInboundOidcSsoProfile,6,0,false,api=v1:inboundOidcSsoProfiles; ours-spec-fields-unmatched=1/7,6,0,6,0
+cloudidentity.googleapis.com,cloudidentity.googleapis.com/InboundSamlSsoProfile,6,,0,CloudIdentityInboundSamlSsoProfile,6,0,false,api=v1:inboundSamlSsoProfiles; ours-spec-fields-unmatched=2/8,6,0,6,0
+cloudidentity.googleapis.com,cloudidentity.googleapis.com/InboundSsoAssignment,8,,0,CloudIdentityInboundSsoAssignment,8,0,false,api=v1:inboundSsoAssignments; ours-spec-fields-unmatched=3/11,8,0,8,0
 cloudidentity.googleapis.com,cloudidentity.googleapis.com/Policy,6,,0,,0,6,false,api=v1:policies,6,0,0,6
 cloudiot.googleapis.com,cloudiot.googleapis.com/Device,28,CloudIOTDevice,11,,0,17,false,api=v1:google.cloud.iot.v1.DeviceManager.CreateDevice; official-spec-fields-unmatched=2/12,28,11,0,17
 cloudiot.googleapis.com,cloudiot.googleapis.com/DeviceRegistry,16,CloudIOTDeviceRegistry,15,,0,1,false,api=v1:google.cloud.iot.v1.DeviceManager.CreateDeviceRegistry; official-spec-fields-unmatched=3/10,16,15,0,1
@@ -937,14 +937,14 @@ monitoring.googleapis.com,monitoring.googleapis.com/UptimeCheckConfig,43,Monitor
 netapp.googleapis.com,netapp.googleapis.com/ActiveDirectory,19,NetAppActiveDirectory,19,,0,0,false,api=v1:projects.locations.activeDirectories; official-spec-fields-unmatched=3/21,19,19,0,0
 netapp.googleapis.com,netapp.googleapis.com/BackupPolicy,7,NetAppBackupPolicy,6,,0,1,false,api=v1:projects.locations.backupPolicies; official-spec-fields-unmatched=3/8,7,6,0,1
 netapp.googleapis.com,netapp.googleapis.com/BackupVault,12,NetAppBackupVault,2,,0,10,false,api=v1:projects.locations.backupVaults; official-spec-fields-unmatched=3/4,12,2,0,10
-netapp.googleapis.com,netapp.googleapis.com/BackupVaultBackup,8,,0,,0,8,false,api=v1:projects.locations.backupVaults.backups,8,0,0,8
+netapp.googleapis.com,netapp.googleapis.com/BackupVaultBackup,8,,0,NetAppBackup,8,0,false,api=v1:projects.locations.backupVaults.backups; ours-spec-fields-unmatched=6/13,8,0,8,0
 netapp.googleapis.com,netapp.googleapis.com/HostGroup,6,NetAppHostGroup,6,,0,0,false,api=v1:projects.locations.hostGroups; official-spec-fields-unmatched=3/8,6,6,0,0
 netapp.googleapis.com,netapp.googleapis.com/KmsConfig,4,NetAppKMSConfig,3,,0,1,false,api=v1:projects.locations.kmsConfigs; official-spec-fields-unmatched=3/5,4,3,0,1
-netapp.googleapis.com,netapp.googleapis.com/StoragePool,23,,0,,0,23,false,api=v1:projects.locations.storagePools,23,0,0,23
-netapp.googleapis.com,netapp.googleapis.com/Volume,79,,0,,0,79,false,api=v1:projects.locations.volumes,79,0,0,79
+netapp.googleapis.com,netapp.googleapis.com/StoragePool,23,,0,NetAppStoragePool,22,1,false,api=v1:projects.locations.storagePools; ours-spec-fields-unmatched=4/25,23,0,22,1
+netapp.googleapis.com,netapp.googleapis.com/Volume,79,,0,NetAppVolume,78,1,false,api=v1:projects.locations.volumes; ours-spec-fields-unmatched=3/80,79,0,78,1
 netapp.googleapis.com,netapp.googleapis.com/VolumeQuotaRule,6,NetappQuotaRule,6,,0,0,false,api=v1:projects.locations.volumes.quotaRules; official-spec-fields-unmatched=3/8,6,6,0,0
 netapp.googleapis.com,netapp.googleapis.com/VolumeReplication,12,NetappReplication,12,,0,0,false,api=v1:projects.locations.volumes.replications; official-spec-fields-unmatched=3/14,12,12,0,0
-netapp.googleapis.com,netapp.googleapis.com/VolumeSnapshot,3,,0,,0,3,false,api=v1:projects.locations.volumes.snapshots,3,0,0,3
+netapp.googleapis.com,netapp.googleapis.com/VolumeSnapshot,3,,0,NetAppVolumeSnapshot,3,0,false,api=v1:projects.locations.volumes.snapshots; ours-spec-fields-unmatched=4/6,3,0,3,0
 networkconnectivity.googleapis.com,networkconnectivity.googleapis.com/AutomatedDnsRecord,11,,0,NetworkConnectivityAutomatedDnsRecord,11,0,false,api=v1:projects.locations.automatedDnsRecords; ours-spec-fields-unmatched=4/14,11,0,11,0
 networkconnectivity.googleapis.com,networkconnectivity.googleapis.com/Hub,8,NetworkConnectivityHub,2,,0,6,false,api=v1:projects.locations.global.hubs; official-spec-fields-unmatched=2/3,8,2,0,6
 networkconnectivity.googleapis.com,networkconnectivity.googleapis.com/InternalRange,17,NetworkConnectivityInternalRange,14,,0,3,false,api=v1:projects.locations.internalRanges; official-spec-fields-unmatched=3/16,17,14,0,3
@@ -960,7 +960,7 @@ networkconnectivity.googleapis.com,networkconnectivity.googleapis.com/Spoke,33,N
 networkconnectivity.googleapis.com,networkconnectivity.googleapis.com/SpokeGatewayAdvertisedRoute,6,,0,NetworkConnectivitySpokeGatewayAdvertisedRoute,6,0,false,api=v1:projects.locations.spokes.gatewayAdvertisedRoutes; ours-spec-fields-unmatched=4/9,6,0,6,0
 networkconnectivity.googleapis.com,networkconnectivity.googleapis.com/Transport,13,NetworkConnectivityTransport,10,,0,3,false,api=v1:projects.locations.transports; official-spec-fields-unmatched=3/12,13,10,0,3
 networkmanagement.googleapis.com,networkmanagement.googleapis.com/ConnectivityTest,45,NetworkManagementConnectivityTest,31,,0,14,false,api=v1:projects.locations.global.connectivityTests; official-spec-fields-unmatched=9/39,45,31,0,14
-networkmanagement.googleapis.com,networkmanagement.googleapis.com/NetworkMonitoringProvider,1,,0,,0,1,false,api=v1:projects.locations.networkMonitoringProviders,1,0,0,1
+networkmanagement.googleapis.com,networkmanagement.googleapis.com/NetworkMonitoringProvider,1,,0,NetworkManagementNetworkMonitoringProvider,1,0,false,api=v1:projects.locations.networkMonitoringProviders; ours-spec-fields-unmatched=3/4,1,0,1,0
 networkmanagement.googleapis.com,networkmanagement.googleapis.com/VpcFlowLogsConfig,15,,0,,0,15,false,api=v1:organizations.locations.vpcFlowLogsConfigs,15,11,0,4
 networkmanagement.googleapis.com,networkmanagement.googleapis.com/projects.locations.vpcFlowLogsConfigs,15,NetworkManagementVPCFlowLogsConfig,11,,0,4,false,api=v1:projects.locations.vpcFlowLogsConfigs; official-spec-fields-unmatched=3/13,0,0,0,0
 networksecurity.googleapis.com,networksecurity.googleapis.com/AddressGroup,7,,0,NetworkSecurityAddressGroup,7,0,false,api=v1:organizations.locations.addressGroups; ours-spec-fields-unmatched=4/10,7,7,0,0
@@ -982,7 +982,7 @@ networksecurity.googleapis.com,networksecurity.googleapis.com/MirroringDeploymen
 networksecurity.googleapis.com,networksecurity.googleapis.com/MirroringDeploymentGroup,4,NetworkSecurityMirroringDeploymentGroup,4,,0,0,false,api=v1:projects.locations.mirroringDeploymentGroups; official-spec-fields-unmatched=3/6,4,4,0,0
 networksecurity.googleapis.com,networksecurity.googleapis.com/MirroringEndpointGroup,5,NetworkSecurityMirroringEndpointGroup,5,,0,0,false,api=v1:projects.locations.mirroringEndpointGroups; official-spec-fields-unmatched=3/7,5,5,0,0
 networksecurity.googleapis.com,networksecurity.googleapis.com/MirroringEndpointGroupAssociation,4,NetworkSecurityMirroringEndpointGroupAssociation,4,,0,0,false,api=v1:projects.locations.mirroringEndpointGroupAssociations; official-spec-fields-unmatched=3/6,4,4,0,0
-networksecurity.googleapis.com,networksecurity.googleapis.com/SacAttachment,4,,0,,0,4,false,api=v1:projects.locations.sacAttachments,4,0,0,4
+networksecurity.googleapis.com,networksecurity.googleapis.com/SacAttachment,4,,0,NetworkSecuritySACAttachment,4,0,false,api=v1:projects.locations.sacAttachments; ours-spec-fields-unmatched=3/6,4,0,4,0
 networksecurity.googleapis.com,networksecurity.googleapis.com/SacRealm,3,NetworkSecuritySACRealm,3,,0,0,false,api=v1:projects.locations.sacRealms; official-spec-fields-unmatched=3/5,3,3,0,0
 networksecurity.googleapis.com,networksecurity.googleapis.com/SecurityProfile,37,,0,NetworkSecuritySecurityProfile,15,22,false,api=v1:organizations.locations.securityProfiles; ours-spec-fields-unmatched=4/18,37,15,0,22
 networksecurity.googleapis.com,networksecurity.googleapis.com/SecurityProfileGroup,8,,0,NetworkSecuritySecurityProfileGroup,7,1,false,api=v1:organizations.locations.securityProfileGroups; ours-spec-fields-unmatched=4/10,8,7,0,1
@@ -998,7 +998,7 @@ networkservices.googleapis.com,networkservices.googleapis.com/AgentConnectivityT
 networkservices.googleapis.com,networkservices.googleapis.com/AgentGateway,13,,0,NetworkServicesAgentGateway,13,0,false,api=v1:projects.locations.agentGateways; ours-spec-fields-unmatched=4/16,13,0,13,0
 networkservices.googleapis.com,networkservices.googleapis.com/AuthzExtension,12,NetworkServicesAuthzExtension,10,NetworkServicesAuthzExtension,2,0,false,api=v1:projects.locations.authzExtensions; official-spec-fields-unmatched=4/13; ours-spec-fields-unmatched=3/14,12,10,2,0
 networkservices.googleapis.com,networkservices.googleapis.com/EndpointPolicy,11,NetworkServicesEndpointPolicy,10,,0,1,false,api=v1:projects.locations.endpointPolicies; official-spec-fields-unmatched=3/12,11,10,0,1
-networkservices.googleapis.com,networkservices.googleapis.com/ExtensionBinding,52,,0,,0,52,false,api=v1:projects.locations.extensionBindings,46,0,0,46
+networkservices.googleapis.com,networkservices.googleapis.com/ExtensionBinding,52,,0,NetworkServicesExtensionBinding,51,1,false,api=v1:projects.locations.extensionBindings; ours-spec-fields-unmatched=3/53,46,0,45,1
 networkservices.googleapis.com,networkservices.googleapis.com/Gateway,17,NetworkServicesGateway,7,NetworkServicesGateway,10,0,false,api=v1:projects.locations.gateways; official-spec-fields-unmatched=3/9; ours-spec-fields-unmatched=7/23,17,7,10,0
 networkservices.googleapis.com,networkservices.googleapis.com/GrpcRoute,24,NetworkServicesGRPCRoute,21,,0,3,false,api=v1:projects.locations.grpcRoutes; official-spec-fields-unmatched=3/23,24,21,0,3
 networkservices.googleapis.com,networkservices.googleapis.com/HttpRoute,76,NetworkServicesHTTPRoute,57,,0,19,false,api=v1:projects.locations.httpRoutes; official-spec-fields-unmatched=3/59,68,55,0,13
@@ -1006,15 +1006,15 @@ networkservices.googleapis.com,networkservices.googleapis.com/LbEdgeExtension,19
 networkservices.googleapis.com,networkservices.googleapis.com/LbRouteExtension,20,NetworkServicesLBRouteExtension,15,,0,5,false,api=v1:projects.locations.lbRouteExtensions; official-spec-fields-unmatched=4/18,6,5,0,1
 networkservices.googleapis.com,networkservices.googleapis.com/LbTrafficExtension,20,NetworkServicesLBTrafficExtension,16,,0,4,false,api=v1:projects.locations.lbTrafficExtensions; official-spec-fields-unmatched=4/19,6,6,0,0
 networkservices.googleapis.com,networkservices.googleapis.com/Mesh,5,NetworkServicesMesh,3,,0,2,false,api=v1:projects.locations.meshes; official-spec-fields-unmatched=3/5,5,3,0,2
-networkservices.googleapis.com,networkservices.googleapis.com/MulticastConsumerAssociation,5,,0,,0,5,false,api=v1:projects.locations.multicastConsumerAssociations,5,0,0,5
-networkservices.googleapis.com,networkservices.googleapis.com/MulticastGroupConsumerActivation,7,,0,,0,7,false,api=v1:projects.locations.multicastGroupConsumerActivations,7,0,0,7
-networkservices.googleapis.com,networkservices.googleapis.com/ProducerExtension,8,,0,,0,8,false,api=v1:projects.locations.producerExtensions,8,0,0,8
+networkservices.googleapis.com,networkservices.googleapis.com/MulticastConsumerAssociation,5,,0,NetworkServicesMulticastConsumerAssociation,5,0,false,api=v1:projects.locations.multicastConsumerAssociations; ours-spec-fields-unmatched=3/7,5,0,5,0
+networkservices.googleapis.com,networkservices.googleapis.com/MulticastGroupConsumerActivation,7,,0,NetworkServicesMulticastGroupConsumerActivation,7,0,false,api=v1:projects.locations.multicastGroupConsumerActivations; ours-spec-fields-unmatched=4/10,7,0,7,0
+networkservices.googleapis.com,networkservices.googleapis.com/ProducerExtension,8,,0,NetworkServicesProducerExtension,7,1,false,api=v1:projects.locations.producerExtensions; ours-spec-fields-unmatched=3/9,8,0,7,1
 networkservices.googleapis.com,networkservices.googleapis.com/ServiceBinding,4,NetworkServicesServiceBinding,4,,0,0,false,api=v1:projects.locations.serviceBindings; official-spec-fields-unmatched=3/6,4,4,0,0
 networkservices.googleapis.com,networkservices.googleapis.com/ServiceLbPolicy,8,NetworkServicesServiceLBPolicy,8,,0,0,false,api=v1:projects.locations.serviceLbPolicies; official-spec-fields-unmatched=3/10,8,8,0,0
 networkservices.googleapis.com,networkservices.googleapis.com/TcpRoute,11,NetworkServicesTCPRoute,9,,0,2,false,api=v1:projects.locations.tcpRoutes; official-spec-fields-unmatched=3/11,11,9,0,2
 networkservices.googleapis.com,networkservices.googleapis.com/TlsRoute,11,NetworkServicesTLSRoute,8,,0,3,false,api=v1:projects.locations.tlsRoutes; official-spec-fields-unmatched=3/10,11,8,0,3
 networkservices.googleapis.com,networkservices.googleapis.com/WasmPlugin,12,NetworkServicesWasmPlugin,11,,0,1,false,api=v1:projects.locations.wasmPlugins; official-spec-fields-unmatched=3/13,12,11,0,1
-networkservices.googleapis.com,networkservices.googleapis.com/WasmPluginVersion,6,,0,,0,6,false,api=v1:projects.locations.wasmPlugins.versions,6,0,0,6
+networkservices.googleapis.com,networkservices.googleapis.com/WasmPluginVersion,6,,0,NetworkServicesWasmPluginVersion,6,0,false,api=v1:projects.locations.wasmPlugins.versions; ours-spec-fields-unmatched=4/9,6,0,6,0
 notebooks.googleapis.com,notebooks.googleapis.com/Environment,8,NotebooksEnvironment,8,,0,0,false,api=v1:projects.locations.environments; official-spec-fields-unmatched=3/11,8,8,0,0
 notebooks.googleapis.com,notebooks.googleapis.com/Execution,19,NotebooksExecution,19,,0,0,false,api=v1:projects.locations.executions; official-spec-fields-unmatched=3/22,19,19,0,0
 notebooks.googleapis.com,notebooks.googleapis.com/Instance,43,NotebookInstance;NotebookInstanceV2,34,,0,9,false,api=v2:projects.locations.instances,43,34,0,9
@@ -1233,7 +1233,7 @@ vmmigration.googleapis.com,vmmigration.googleapis.com/SourceMigratingVmCloneJob,
 vmmigration.googleapis.com,vmmigration.googleapis.com/SourceMigratingVmCutoverJob,0,,0,,0,0,false,api=v1:projects.locations.sources.migratingVms.cutoverJobs,0,0,0,0
 vmmigration.googleapis.com,vmmigration.googleapis.com/SourceUtilizationReport,22,,0,,0,22,false,api=v1:projects.locations.sources.utilizationReports,22,0,0,22
 vmmigration.googleapis.com,vmmigration.googleapis.com/TargetProject,2,VMMigrationTargetProject,2,,0,0,false,api=v1:projects.locations.targetProjects; official-spec-fields-unmatched=3/5,2,2,0,0
-vmwareengine.googleapis.com,vmwareengine.googleapis.com/Datastore,7,,0,,0,7,false,api=v1:projects.locations.datastores,7,0,0,7
+vmwareengine.googleapis.com,vmwareengine.googleapis.com/Datastore,7,,0,VMwareEngineDatastore,7,0,false,api=v1:projects.locations.datastores; ours-spec-fields-unmatched=4/11,7,0,7,0
 vmwareengine.googleapis.com,vmwareengine.googleapis.com/NetworkPeering,10,VMwareEngineNetworkPeering,10,VMwareEngineNetworkPeering,0,0,false,api=v1:projects.locations.networkPeerings; official-spec-fields-unmatched=4/14; ours-spec-fields-unmatched=5/15,10,10,0,0
 vmwareengine.googleapis.com,vmwareengine.googleapis.com/NetworkPolicy,5,VMwareEngineNetworkPolicy,5,VMwareEngineNetworkPolicy,0,0,false,api=v1:projects.locations.networkPolicies; official-spec-fields-unmatched=3/8; ours-spec-fields-unmatched=4/9,5,5,0,0
 vmwareengine.googleapis.com,vmwareengine.googleapis.com/NetworkPolicyExternalAccessRule,12,VMwareEngineExternalAccessRule,12,,0,0,false,api=v1:projects.locations.networkPolicies.externalAccessRules; official-spec-fields-unmatched=2/14,12,12,0,0

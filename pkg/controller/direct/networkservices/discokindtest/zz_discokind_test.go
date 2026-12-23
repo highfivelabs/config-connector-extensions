@@ -36,5 +36,30 @@ func TestNetworkServicesAuthzExtension(t *testing.T) {
 	kindtest.Run(t, "NetworkServicesAuthzExtension")
 }
 
+// TestNetworkServicesExtensionBinding runs testdata/discokind/NetworkServicesExtensionBinding/ on the fake cloud, or live.
+func TestNetworkServicesExtensionBinding(t *testing.T) {
+	kindtest.Run(t, "NetworkServicesExtensionBinding")
+}
+
 // TestNetworkServicesGateway runs testdata/discokind/NetworkServicesGateway/ on the fake cloud, or live.
 func TestNetworkServicesGateway(t *testing.T) { kindtest.Run(t, "NetworkServicesGateway") }
+
+// TestNetworkServicesMulticastConsumerAssociation runs testdata/discokind/NetworkServicesMulticastConsumerAssociation/ on the fake cloud, or live.
+func TestNetworkServicesMulticastConsumerAssociation(t *testing.T) {
+	kindtest.Run(t, "NetworkServicesMulticastConsumerAssociation")
+}
+
+// TestNetworkServicesMulticastGroupConsumerActivation runs testdata/discokind/NetworkServicesMulticastGroupConsumerActivation/ on the fake cloud, or live.
+func TestNetworkServicesMulticastGroupConsumerActivation(t *testing.T) {
+	kindtest.Run(t, "NetworkServicesMulticastGroupConsumerActivation")
+}
+
+// TestNetworkServicesProducerExtension runs testdata/discokind/NetworkServicesProducerExtension/ on the fake cloud, or live.
+func TestNetworkServicesProducerExtension(t *testing.T) {
+	kindtest.Run(t, "NetworkServicesProducerExtension")
+}
+
+// TestNetworkServicesWasmPluginVersion runs testdata/discokind/NetworkServicesWasmPluginVersion/ on the fake cloud, or live.
+func TestNetworkServicesWasmPluginVersion(t *testing.T) {
+	kindtest.Run(t, "NetworkServicesWasmPluginVersion")
+}

@@ -26,6 +26,9 @@ import (
 // TestVMwareEngineCluster runs testdata/discokind/VMwareEngineCluster/ on the fake cloud, or live.
 func TestVMwareEngineCluster(t *testing.T) { kindtest.Run(t, "VMwareEngineCluster") }
 
+// TestVMwareEngineDatastore runs testdata/discokind/VMwareEngineDatastore/ on the fake cloud, or live.
+func TestVMwareEngineDatastore(t *testing.T) { kindtest.Run(t, "VMwareEngineDatastore") }
+
 // TestVMwareEngineNetwork runs testdata/discokind/VMwareEngineNetwork/ on the fake cloud, or live.
 func TestVMwareEngineNetwork(t *testing.T) { kindtest.Run(t, "VMwareEngineNetwork") }
 

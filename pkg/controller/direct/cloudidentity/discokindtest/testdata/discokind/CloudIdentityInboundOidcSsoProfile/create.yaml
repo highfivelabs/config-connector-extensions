@@ -1,0 +1,13 @@
+apiVersion: cloudidentity.gcp.hfl.dev/v1alpha1
+kind: CloudIdentityInboundOidcSsoProfile
+metadata:
+  name: ${NAME}
+spec:
+  customer: customers/C0123abc
+  displayName: Example IdP
+  idpConfig:
+    issuerUri: https://idp.example.com
+  rpConfig:
+    clientId: example-client
+    clientSecret:
+      value: not-a-real-secret

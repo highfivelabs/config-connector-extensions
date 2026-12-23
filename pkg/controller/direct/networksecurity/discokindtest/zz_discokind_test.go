@@ -41,6 +41,9 @@ func TestNetworkSecurityGatewaySecurityPolicyRule(t *testing.T) {
 	kindtest.Run(t, "NetworkSecurityGatewaySecurityPolicyRule")
 }
 
+// TestNetworkSecuritySACAttachment runs testdata/discokind/NetworkSecuritySACAttachment/ on the fake cloud, or live.
+func TestNetworkSecuritySACAttachment(t *testing.T) { kindtest.Run(t, "NetworkSecuritySACAttachment") }
+
 // TestNetworkSecurityTLSInspectionPolicy runs testdata/discokind/NetworkSecurityTLSInspectionPolicy/ on the fake cloud, or live.
 func TestNetworkSecurityTLSInspectionPolicy(t *testing.T) {
 	kindtest.Run(t, "NetworkSecurityTLSInspectionPolicy")

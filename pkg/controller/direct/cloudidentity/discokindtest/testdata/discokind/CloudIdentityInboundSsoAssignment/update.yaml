@@ -1,0 +1,12 @@
+apiVersion: cloudidentity.gcp.hfl.dev/v1alpha1
+kind: CloudIdentityInboundSsoAssignment
+metadata:
+  name: ${NAME}
+spec:
+  customer: customers/C0123abc
+  targetGroup: groups/example
+  rank: 2
+  ssoMode: SAML_SSO
+  samlSsoInfo:
+    inboundSamlSsoProfileRef:
+      external: inboundSamlSsoProfiles/example

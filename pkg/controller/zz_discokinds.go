@@ -31,6 +31,7 @@ import (
 	cloudbuildv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudbuild/v1beta1"
 	clouddeployv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/clouddeploy/v1beta1"
 	cloudfunctions2v1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudfunctions2/v1beta1"
+	cloudidentityv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/cloudidentity/v1alpha1"
 	cloudtasksv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudtasks/v1beta1"
 	computev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1alpha1"
 	computev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1beta1"
@@ -48,13 +49,17 @@ import (
 	lookerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/looker/v1alpha1"
 	managedidentitiesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/managedidentities/v1alpha1"
 	managedkafkav1beta1 "github.com/highfivelabs/config-connector-extensions/apis/managedkafka/v1beta1"
+	netappv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/netapp/v1alpha1"
 	networkconnectivityv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/networkconnectivity/v1alpha1"
+	networkmanagementv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/networkmanagement/v1alpha1"
+	networksecurityv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/networksecurity/v1alpha1"
 	networksecurityv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/networksecurity/v1beta1"
 	networkservicesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/networkservices/v1alpha1"
 	networkservicesv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/networkservices/v1beta1"
 	resourcemanagerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/resourcemanager/v1alpha1"
 	securesourcemanagerv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securesourcemanager/v1beta1"
 	securitycenterv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securitycenter/v1beta1"
+	vmwareenginev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/vmwareengine/v1alpha1"
 	vmwareenginev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/vmwareengine/v1beta1"
 	workflowsv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/workflows/v1beta1"
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind"
@@ -1240,6 +1245,188 @@ var discoKinds = []*discokind.Kind{
 		Updatable: true,
 		Output:    []string{"state"},
 	},
+	{
+		GVK:              cloudidentityv1alpha1.CloudIdentityInboundSamlSsoProfileGVK,
+		CRDName:          "cloudidentityinboundsamlssoprofiles.cloudidentity.gcp.hfl.dev",
+		BaseURL:          "https://cloudidentity.googleapis.com/v1/",
+		Name:             "inboundSamlSsoProfiles/{id}",
+		ServerAssignedID: true,
+		CreateLRO:        true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"name"},
+	},
+	{
+		GVK:              cloudidentityv1alpha1.CloudIdentityInboundOidcSsoProfileGVK,
+		CRDName:          "cloudidentityinboundoidcssoprofiles.cloudidentity.gcp.hfl.dev",
+		BaseURL:          "https://cloudidentity.googleapis.com/v1/",
+		Name:             "inboundOidcSsoProfiles/{id}",
+		ServerAssignedID: true,
+		CreateLRO:        true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"name"},
+		Secrets:   []string{"rpConfig.clientSecret"},
+	},
+	{
+		GVK:              cloudidentityv1alpha1.CloudIdentityInboundSsoAssignmentGVK,
+		CRDName:          "cloudidentityinboundssoassignments.cloudidentity.gcp.hfl.dev",
+		BaseURL:          "https://cloudidentity.googleapis.com/v1/",
+		Name:             "inboundSsoAssignments/{id}",
+		ServerAssignedID: true,
+		CreateLRO:        true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"name"},
+		Refs: []discokind.Ref{
+			{Path: "oidcSsoInfo.inboundOidcSsoProfile", Target: "CloudIdentityInboundOidcSsoProfile"},
+			{Path: "samlSsoInfo.inboundSamlSsoProfile", Target: "CloudIdentityInboundSamlSsoProfile"},
+		},
+	},
+	{
+		GVK:       netappv1alpha1.NetAppStoragePoolGVK,
+		CRDName:   "netappstoragepools.netapp.gcp.hfl.dev",
+		BaseURL:   "https://netapp.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/storagePools/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "storagePoolId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"availableThroughputMibps", "coldTierSizeUsedGib", "createTime", "encryptionType", "hotTierSizeUsedGib", "satisfiesPzi", "satisfiesPzs", "state", "stateDetails", "volumeCapacityGib", "volumeCount"},
+		Refs: []discokind.Ref{
+			{Path: "network", Target: "ComputeNetwork"},
+		},
+	},
+	{
+		GVK:       netappv1alpha1.NetAppVolumeGVK,
+		CRDName:   "netappvolumes.netapp.gcp.hfl.dev",
+		BaseURL:   "https://netapp.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/volumes/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "volumeId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable:  true,
+		Output:     []string{"activeDirectory", "cloneDetails", "coldTierSizeGib", "createTime", "encryptionType", "hasReplication", "hotTierSizeUsedGib", "kmsConfig", "ldapEnabled", "mountOptions", "network", "psaRange", "replicaZone", "serviceLevel", "state", "stateDetails", "usedGib", "zone"},
+		InputOnly:  []string{"restoreParameters", "hybridReplicationParameters"},
+		CreateOnly: []string{"restoreParameters", "hybridReplicationParameters"},
+	},
+	{
+		GVK:       netappv1alpha1.NetAppVolumeSnapshotGVK,
+		CRDName:   "netappvolumesnapshots.netapp.gcp.hfl.dev",
+		BaseURL:   "https://netapp.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/volumes/{volume}/snapshots/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "snapshotId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "state", "stateDetails", "usedBytes"},
+	},
+	{
+		GVK:       netappv1alpha1.NetAppBackupGVK,
+		CRDName:   "netappbackups.netapp.gcp.hfl.dev",
+		BaseURL:   "https://netapp.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/backupVaults/{backupVault}/backups/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "backupId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"backupRegion", "backupType", "chainStorageBytes", "createTime", "enforcedRetentionEndTime", "satisfiesPzi", "satisfiesPzs", "state", "volumeRegion", "volumeUsageBytes"},
+		Refs: []discokind.Ref{
+			{Path: "sourceSnapshot", Target: "NetAppVolumeSnapshot"},
+			{Path: "sourceVolume", Target: "NetAppVolume"},
+		},
+	},
+	{
+		GVK:       networksecurityv1alpha1.NetworkSecuritySACAttachmentGVK,
+		CRDName:   "networksecuritysacattachments.networksecurity.gcp.hfl.dev",
+		BaseURL:   "https://networksecurity.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/sacAttachments/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "sacAttachmentId",
+		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"createTime", "state", "updateTime"},
+	},
+	{
+		GVK:       networkservicesv1alpha1.NetworkServicesMulticastConsumerAssociationGVK,
+		CRDName:   "networkservicesmulticastconsumerassociations.networkservices.gcp.hfl.dev",
+		BaseURL:   "https://networkservices.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/multicastConsumerAssociations/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "multicastConsumerAssociationId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "placementPolicy", "resourceState", "state", "uniqueId", "updateTime"},
+	},
+	{
+		GVK:       networkservicesv1alpha1.NetworkServicesMulticastGroupConsumerActivationGVK,
+		CRDName:   "networkservicesmulticastgroupconsumeractivations.networkservices.gcp.hfl.dev",
+		BaseURL:   "https://networkservices.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/multicastGroupConsumerActivations/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "multicastGroupConsumerActivationId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "resourceState", "state", "uniqueId", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "multicastConsumerAssociation", Target: "NetworkServicesMulticastConsumerAssociation"},
+		},
+	},
+	{
+		GVK:       networkservicesv1alpha1.NetworkServicesWasmPluginVersionGVK,
+		CRDName:   "networkserviceswasmpluginversions.networkservices.gcp.hfl.dev",
+		BaseURL:   "https://networkservices.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/wasmPlugins/{wasmPlugin}/versions/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "wasmPluginVersionId",
+		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"createTime", "imageDigest", "pluginConfigDigest", "updateTime"},
+	},
+	{
+		GVK:       networkservicesv1alpha1.NetworkServicesProducerExtensionGVK,
+		CRDName:   "networkservicesproducerextensions.networkservices.gcp.hfl.dev",
+		BaseURL:   "https://networkservices.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/producerExtensions/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "producerExtensionId",
+		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"createTime", "updateTime"},
+	},
+	{
+		GVK:       networkservicesv1alpha1.NetworkServicesExtensionBindingGVK,
+		CRDName:   "networkservicesextensionbindings.networkservices.gcp.hfl.dev",
+		BaseURL:   "https://networkservices.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/extensionBindings/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "extensionBindingId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "updateTime"},
+	},
+	{
+		GVK:       networkmanagementv1alpha1.NetworkManagementNetworkMonitoringProviderGVK,
+		CRDName:   "networkmanagementnetworkmonitoringproviders.networkmanagement.gcp.hfl.dev",
+		BaseURL:   "https://networkmanagement.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/networkMonitoringProviders/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "networkMonitoringProviderId",
+		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"createTime", "errors", "name", "providerUri", "state", "updateTime"},
+	},
+	{
+		GVK:       vmwareenginev1alpha1.VMwareEngineDatastoreGVK,
+		CRDName:   "vmwareenginedatastores.vmwareengine.gcp.hfl.dev",
+		BaseURL:   "https://vmwareengine.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/datastores/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "datastoreId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"clusters", "createTime", "name", "state", "uid", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "nfsDatastore.googleFileService.netappVolume", Target: "NetAppVolume"},
+		},
+	},
 }
 
 var discoSchemes = []func(*runtime.Scheme) error{
@@ -1280,6 +1467,11 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	vmwareenginev1beta1.AddToScheme,
 	cloudtasksv1beta1.AddToScheme,
 	managedkafkav1beta1.AddToScheme,
+	cloudidentityv1alpha1.AddToScheme,
+	netappv1alpha1.AddToScheme,
+	networksecurityv1alpha1.AddToScheme,
+	networkmanagementv1alpha1.AddToScheme,
+	vmwareenginev1alpha1.AddToScheme,
 }
 
 func init() {

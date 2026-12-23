@@ -1,0 +1,348 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: netappstoragepools.netapp.gcp.hfl.dev
+spec:
+  group: netapp.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: NetAppStoragePool
+    listKind: NetAppStoragePoolList
+    plural: netappstoragepools
+    shortNames:
+    - hflnetappstoragepool
+    - hflnetappstoragepools
+    singular: netappstoragepool
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: NetAppStoragePool is a netapp.v1 resource (https://netapp.googleapis.com/v1/{parent}/locations/{location}/storagePools/{id}),
+          from its Discovery document netapp.v1 (hack/discokind). Terraform's google_netapp_storage_pool.
+          A pool of NetApp storage capacity that volumes are made in. The whole pool
+          is billed, whether or not volumes use it.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              activeDirectory:
+                description: Optional. Specifies the Active Directory to be used for
+                  creating a SMB volume.
+                type: string
+              allowAutoTiering:
+                description: Optional. True if the storage pool supports Auto Tiering
+                  enabled volumes. Default is false. Auto-tiering can be enabled after
+                  storage pool creation but it can't be disabled once enabled.
+                type: boolean
+              capacityGib:
+                description: Required. Capacity in GIB of the pool
+                format: int64
+                type: integer
+              customPerformanceEnabled:
+                description: Optional. True if using Independent Scaling of capacity
+                  and performance (Hyperdisk) By default set to false
+                type: boolean
+              description:
+                description: Optional. Description of the storage pool
+                type: string
+              enableHotTierAutoResize:
+                description: Optional. Flag indicating that the hot-tier threshold
+                  will be auto-increased by 10% of the hot-tier when it hits 100%.
+                  Default is true. The increment will kick in only if the new size
+                  after increment is still less than or equal to storage pool size.
+                type: boolean
+              globalAccessAllowed:
+                description: Deprecated. Used to allow SO pool to access AD or DNS
+                  server from other regions.
+                type: boolean
+              hotTierSizeGib:
+                description: Optional. Total hot tier capacity for the Storage Pool.
+                  It is applicable only to Flex service level. It should be less than
+                  the minimum storage pool size and cannot be more than the current
+                  storage pool size. It cannot be decreased once set.
+                format: int64
+                type: integer
+              kmsConfig:
+                description: Optional. Specifies the KMS config to be used for volume
+                  encryption.
+                type: string
+              labels:
+                additionalProperties:
+                  type: string
+                description: Optional. Labels as key value pairs
+                type: object
+              ldapEnabled:
+                description: Optional. Flag indicating if the pool is NFS LDAP enabled
+                  or not.
+                type: boolean
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/storagePools/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              mode:
+                description: |-
+                  Optional. Mode of the storage pool. This field is used to control whether
+                  the user can perform ONTAP operations on the storage pool using the GCNV
+                  ONTAP Mode APIs. If not specified during creation, it defaults to
+                  `DEFAULT`.
+
+                  One of MODE_UNSPECIFIED, DEFAULT, ONTAP.
+                type: string
+              network:
+                description: 'Required. VPC Network name. Format: projects/{project}/global/networks/{network}'
+                type: string
+              networkRef:
+                description: 'A reference to the ComputeNetwork that fills network,
+                  in its place: external (the value network takes), or the name (and
+                  namespace) of a ComputeNetwork object, this repository''s kind of
+                  that name first, then Config Connector''s. Set network or this,
+                  not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              qosType:
+                description: |-
+                  Optional. QoS (Quality of Service) Type of the storage pool
+
+                  One of QOS_TYPE_UNSPECIFIED, AUTO, MANUAL.
+                type: string
+              replicaZone:
+                description: Optional. Specifies the replica zone for regional storagePool.
+                type: string
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              scaleType:
+                description: |-
+                  Optional. The scale type of the storage pool. Defaults to
+                  `SCALE_TYPE_DEFAULT` if not specified.
+
+                  One of SCALE_TYPE_UNSPECIFIED, SCALE_TYPE_DEFAULT, SCALE_TYPE_SCALEOUT.
+                type: string
+              serviceLevel:
+                description: |-
+                  Required. Service level of the storage pool
+
+                  One of SERVICE_LEVEL_UNSPECIFIED, PREMIUM, EXTREME, STANDARD, FLEX.
+                type: string
+              totalIops:
+                description: Optional. Custom Performance Total IOPS of the pool if
+                  not provided, it will be calculated based on the total_throughput_mibps
+                format: int64
+                type: integer
+              totalThroughputMibps:
+                description: Optional. Custom Performance Total Throughput of the
+                  pool (in MiBps)
+                format: int64
+                type: integer
+              type:
+                description: |-
+                  Optional. Type of the storage pool. This field is used to control whether
+                  the pool supports `FILE` based volumes only or `UNIFIED` (both `FILE` and
+                  `BLOCK`) volumes. If not specified during creation, it defaults to `FILE`.
+
+                  One of STORAGE_POOL_TYPE_UNSPECIFIED, FILE, UNIFIED.
+                type: string
+              zone:
+                description: Optional. Specifies the active zone for regional storagePool.
+                type: string
+            required:
+            - capacityGib
+            - location
+            - projectRef
+            - serviceLevel
+            type: object
+            x-kubernetes-validations:
+            - message: exactly one of network and networkRef is required
+              rule: has(self.network) != has(self.networkRef)
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/storagePools/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  availableThroughputMibps:
+                    description: Output only. Available throughput of the storage
+                      pool (in MiB/s).
+                    type: number
+                  coldTierSizeUsedGib:
+                    description: Output only. Total cold tier data rounded down to
+                      the nearest GiB used by the storage pool.
+                    type: string
+                  createTime:
+                    description: Output only. Create time of the storage pool
+                    type: string
+                  encryptionType:
+                    description: Output only. Specifies the current pool encryption
+                      key source.
+                    type: string
+                  hotTierSizeUsedGib:
+                    description: Output only. Total hot tier data rounded down to
+                      the nearest GiB used by the storage pool.
+                    type: string
+                  satisfiesPzi:
+                    description: Output only. Reserved for future use
+                    type: boolean
+                  satisfiesPzs:
+                    description: Output only. Reserved for future use
+                    type: boolean
+                  state:
+                    description: Output only. State of the storage pool
+                    type: string
+                  stateDetails:
+                    description: Output only. State details of the storage pool
+                    type: string
+                  volumeCapacityGib:
+                    description: Output only. Allocated size of all volumes in GIB
+                      in the storage pool
+                    type: string
+                  volumeCount:
+                    description: Output only. Volume count of the storage pool
+                    format: int32
+                    type: integer
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

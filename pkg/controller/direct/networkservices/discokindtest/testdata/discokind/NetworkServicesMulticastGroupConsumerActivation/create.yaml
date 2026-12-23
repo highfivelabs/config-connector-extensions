@@ -1,0 +1,13 @@
+apiVersion: networkservices.gcp.hfl.dev/v1alpha1
+kind: NetworkServicesMulticastGroupConsumerActivation
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1-a
+  multicastGroupRangeActivation: projects/${PROJECT}/locations/us-central1-a/multicastGroupRangeActivations/range
+  multicastConsumerAssociationRef:
+    external: projects/${PROJECT}/locations/us-central1-a/multicastConsumerAssociations/receivers
+  logConfig:
+    enabled: false

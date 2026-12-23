@@ -1,0 +1,11 @@
+apiVersion: networkservices.gcp.hfl.dev/v1alpha1
+kind: NetworkServicesMulticastConsumerAssociation
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1-a
+  network: projects/${PROJECT}/locations/global/networks/default
+  multicastDomainActivation: projects/${PROJECT}/locations/us-central1-a/multicastDomainActivations/domain
+  description: receivers

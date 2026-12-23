@@ -1,0 +1,14 @@
+apiVersion: networkservices.gcp.hfl.dev/v1alpha1
+kind: NetworkServicesProducerExtension
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  phase: TRAFFIC
+  extensionSettings:
+    authority: ext.example.com
+    service: projects/${PROJECT}/regions/us-central1/serviceAttachments/extension
+    supportedEvents:
+    - REQUEST_HEADERS
