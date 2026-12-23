@@ -1,0 +1,19 @@
+apiVersion: dialogflowcx.gcp.hfl.dev/v1alpha1
+kind: DialogflowCXPlaybookExample
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: global
+  agent: ${NAME}-agent
+  playbook: 00000000-0000-0000-0000-000000000000
+  displayName: ${NAME}
+  description: changed by a config-connector-extensions test
+  languageCode: en
+  conversationState: OUTPUT_STATE_OK
+  actions:
+  - userUtterance:
+      text: Where is my order?
+  - agentUtterance:
+      text: Can you give me its number?

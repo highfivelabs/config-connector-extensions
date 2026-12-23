@@ -1,0 +1,423 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: ccinsightsdashboards.contactcenterinsights.gcp.hfl.dev
+spec:
+  group: contactcenterinsights.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: CCInsightsDashboard
+    listKind: CCInsightsDashboardList
+    plural: ccinsightsdashboards
+    shortNames:
+    - hflccinsightsdashboard
+    - hflccinsightsdashboards
+    singular: ccinsightsdashboard
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: CCInsightsDashboard is a contactcenterinsights.v1 resource (https://contactcenterinsights.googleapis.com/v1/{parent}/locations/{location}/dashboards/{id}),
+          from its Discovery document contactcenterinsights.v1 (hack/discokind). A
+          dashboard of conversation charts.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              dateRangeConfig:
+                description: Date range config applied to all charts in the dashboard.
+                properties:
+                  absoluteDateRange:
+                    description: An absolute date range.
+                    properties:
+                      endTime:
+                        description: Required. The end time of the time window.
+                        type: string
+                      startTime:
+                        description: Required. The start time of the time window.
+                        type: string
+                    required:
+                    - endTime
+                    - startTime
+                    type: object
+                  relativeDateRange:
+                    description: A relative date range.
+                    properties:
+                      quantity:
+                        description: Required. The quantity of units in the past.
+                        format: int64
+                        type: integer
+                      unit:
+                        description: |-
+                          Required. The unit of time.
+
+                          One of TIME_UNIT_UNSPECIFIED, DAY, WEEK, MONTH, QUARTER, YEAR.
+                        type: string
+                    required:
+                    - quantity
+                    - unit
+                    type: object
+                type: object
+              description:
+                description: Dashboard description
+                type: string
+              displayName:
+                description: User provided display name of the dashboard.
+                type: string
+              filter:
+                description: Filter applied to all charts in the dashboard. Should
+                  support scope later.
+                type: string
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/dashboards/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              rootContainer:
+                description: The dashboard's root widget container. We want to display
+                  the dashboard layout in a tree-like structure, where the root container
+                  contains other widgets (containers or charts) as children.
+                properties:
+                  dateRangeConfig:
+                    description: Date range config applied to all charts in the container.
+                    properties:
+                      absoluteDateRange:
+                        description: An absolute date range.
+                        properties:
+                          endTime:
+                            description: Required. The end time of the time window.
+                            type: string
+                          startTime:
+                            description: Required. The start time of the time window.
+                            type: string
+                        required:
+                        - endTime
+                        - startTime
+                        type: object
+                      relativeDateRange:
+                        description: A relative date range.
+                        properties:
+                          quantity:
+                            description: Required. The quantity of units in the past.
+                            format: int64
+                            type: integer
+                          unit:
+                            description: |-
+                              Required. The unit of time.
+
+                              One of TIME_UNIT_UNSPECIFIED, DAY, WEEK, MONTH, QUARTER, YEAR.
+                            type: string
+                        required:
+                        - quantity
+                        - unit
+                        type: object
+                    type: object
+                  description:
+                    description: Container description
+                    type: string
+                  displayName:
+                    description: User provided display name of the Container.
+                    type: string
+                  filter:
+                    description: Filter applied to all charts in the container. Should
+                      support scope later.
+                    type: string
+                  height:
+                    description: The height of the container in grid units.
+                    format: int32
+                    type: integer
+                  widgets:
+                    description: Widgets in the Container.
+                    items:
+                      properties:
+                        chart:
+                          description: A chart widget.
+                          properties:
+                            action:
+                              description: Optional action to be taken when the chart
+                                is clicked.
+                              properties:
+                                conversationFilter:
+                                  description: The conversation filter string.
+                                  type: string
+                                redirectAction:
+                                  description: Redirect action.
+                                  properties:
+                                    queryParams:
+                                      additionalProperties:
+                                        type: string
+                                      description: The query params to be added to
+                                        the redirect path.
+                                      type: object
+                                    relativePath:
+                                      description: The relative path to redirect to.
+                                      type: string
+                                  type: object
+                              type: object
+                            chartVisualizationType:
+                              description: |-
+                                Chart visualization type.
+
+                                One of CHART_VISUALIZATION_TYPE_UNSPECIFIED, BAR, LINE, AREA, PIE, SCATTER, TABLE, SCORE_CARD, SUNBURST, GAUGE, SANKEY.
+                              type: string
+                            dataSource:
+                              properties:
+                                generativeInsights:
+                                  description: Use natural language query to generate
+                                    the chart.
+                                  properties:
+                                    chartCheckpoint:
+                                      description: The chart checkpoint used to generate
+                                        the chart.
+                                      properties:
+                                        revisionId:
+                                          description: The revision id of the chart.
+                                          type: string
+                                        sessionId:
+                                          description: The session id of the chart.
+                                          type: string
+                                      type: object
+                                    chartSpec:
+                                      description: Chart spec for the chart.
+                                      x-kubernetes-preserve-unknown-fields: true
+                                    request:
+                                      x-kubernetes-preserve-unknown-fields: true
+                                    sqlComparisonKey:
+                                      description: Optional. For charts with comparison,
+                                        this key will determine the metric that will
+                                        be compared between the current and another
+                                        dataset.
+                                      type: string
+                                    sqlQuery:
+                                      description: SQL query used to generate the
+                                        chart.
+                                      type: string
+                                  type: object
+                                queryMetrics:
+                                  description: Use the existing QueryMetrics to generate
+                                    the chart.
+                                  properties:
+                                    request:
+                                      x-kubernetes-preserve-unknown-fields: true
+                                  type: object
+                              type: object
+                            dateRangeConfig:
+                              description: Date range config applied to the chart.
+                              properties:
+                                absoluteDateRange:
+                                  description: An absolute date range.
+                                  properties:
+                                    endTime:
+                                      description: Required. The end time of the time
+                                        window.
+                                      type: string
+                                    startTime:
+                                      description: Required. The start time of the
+                                        time window.
+                                      type: string
+                                  required:
+                                  - endTime
+                                  - startTime
+                                  type: object
+                                relativeDateRange:
+                                  description: A relative date range.
+                                  properties:
+                                    quantity:
+                                      description: Required. The quantity of units
+                                        in the past.
+                                      format: int64
+                                      type: integer
+                                    unit:
+                                      description: |-
+                                        Required. The unit of time.
+
+                                        One of TIME_UNIT_UNSPECIFIED, DAY, WEEK, MONTH, QUARTER, YEAR.
+                                      type: string
+                                  required:
+                                  - quantity
+                                  - unit
+                                  type: object
+                              type: object
+                            description:
+                              description: Chart description
+                              type: string
+                            displayName:
+                              description: User provided display name of the chart.
+                              type: string
+                            filter:
+                              description: Filter applied to all charts in the container.
+                                Should support scope later.
+                              type: string
+                            height:
+                              description: The height of the chart in grid units.
+                              format: int32
+                              type: integer
+                            name:
+                              description: 'Identifier. Chart resource name. Format:
+                                projects/{project}/locations/{location}/dashboards/{dashboard}/charts/{chart}'
+                              type: string
+                            width:
+                              description: The width of the chart in grid units.
+                              format: int32
+                              type: integer
+                          type: object
+                        chartReference:
+                          description: 'A reference to a chart widget. Format: projects/{project}/locations/{location}/dashboards/{dashboard}/charts/{chart}'
+                          type: string
+                        container:
+                          description: A container widget.
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                        filter:
+                          description: Filter applied to all charts in the container.
+                            Should support scope later.
+                          type: string
+                      type: object
+                    type: array
+                  width:
+                    description: The width of the container in grid units.
+                    format: int32
+                    type: integer
+                type: object
+            required:
+            - location
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/dashboards/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. Dashboard creation time.
+                    type: string
+                  readOnly:
+                    description: Output only. Whether the dashboard is read-only.
+                      All predefined dashboards are read-only and cannot be modified
+                      by the user.
+                    type: boolean
+                  updateTime:
+                    description: Output only. Dashboard last update time.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

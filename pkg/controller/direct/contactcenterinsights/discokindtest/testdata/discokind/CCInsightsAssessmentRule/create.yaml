@@ -1,0 +1,16 @@
+apiVersion: contactcenterinsights.gcp.hfl.dev/v1alpha1
+kind: CCInsightsAssessmentRule
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  displayName: cce test
+  active: false
+  sampleRule:
+    conversationFilter: medium="PHONE_CALL"
+    samplePercentage: 5
+  scheduleInfo:
+    schedule: every 24 hours
+    timeZone: Etc/UTC

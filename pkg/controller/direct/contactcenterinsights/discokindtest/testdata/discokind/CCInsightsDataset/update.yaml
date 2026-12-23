@@ -1,0 +1,11 @@
+apiVersion: contactcenterinsights.gcp.hfl.dev/v1alpha1
+kind: CCInsightsDataset
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  displayName: cce test 2
+  description: calls to test answers with
+  type: EVAL

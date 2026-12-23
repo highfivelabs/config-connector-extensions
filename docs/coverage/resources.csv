@@ -457,25 +457,25 @@ connectors.googleapis.com,connectors.googleapis.com/EndpointAttachment,4,,0,Conn
 connectors.googleapis.com,connectors.googleapis.com/ManagedZone,5,,0,ConnectorsManagedZone,5,0,false,api=v1:projects.locations.global.managedZones; ours-spec-fields-unmatched=2/7,5,0,5,0
 contactcenteraiplatform.googleapis.com,contactcenteraiplatform.googleapis.com/ContactCenter,35,,0,,0,35,false,api=v1alpha1:projects.locations.contactCenters,35,0,0,35
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/AnalysisRule,21,CCInsightsAnalysisRule,19,,0,2,false,api=v1:projects.locations.analysisRules; official-spec-fields-unmatched=3/21,21,19,0,2
-contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/AssessmentRule,11,,0,,0,11,false,api=v1:projects.locations.assessmentRules,11,0,0,11
-contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/AuthorizedViewSet,2,,0,,0,2,false,api=v1:projects.locations.authorizedViewSets,2,0,0,2
-contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/AuthorizedViewSetAuthorizedView,3,,0,,0,3,false,api=v1:projects.locations.authorizedViewSets.authorizedViews,3,0,0,3
+contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/AssessmentRule,11,,0,CCInsightsAssessmentRule,11,0,false,api=v1:projects.locations.assessmentRules; ours-spec-fields-unmatched=3/13,11,0,11,0
+contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/AuthorizedViewSet,2,,0,CCInsightsAuthorizedViewSet,2,0,false,api=v1:projects.locations.authorizedViewSets; ours-spec-fields-unmatched=3/4,2,0,2,0
+contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/AuthorizedViewSetAuthorizedView,3,,0,CCInsightsAuthorizedView,3,0,false,api=v1:projects.locations.authorizedViewSets.authorizedViews; ours-spec-fields-unmatched=5/7,3,0,3,0
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/AuthorizedViewSetAuthorizedViewConversationAssessment,16,,0,,0,16,false,api=v1:projects.locations.authorizedViewSets.authorizedViews.conversations.assessments,16,7,0,9
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/AuthorizedViewSetAuthorizedViewConversationAssessmentNote,5,,0,,0,5,false,api=v1:projects.locations.authorizedViewSets.authorizedViews.conversations.assessments.notes,5,0,0,5
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/AuthorizedViewSetAuthorizedViewConversationFeedbackLabel,8,,0,,0,8,false,api=v1:projects.locations.authorizedViewSets.authorizedViews.conversations.feedbackLabels,8,0,0,8
-contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/AutoLabelingRule,8,,0,,0,8,false,api=v1:projects.locations.autoLabelingRules,8,0,0,8
+contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/AutoLabelingRule,8,,0,CCInsightsAutoLabelingRule,8,0,false,api=v1:projects.locations.autoLabelingRules; ours-spec-fields-unmatched=3/10,8,0,8,0
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/Conversation,45,CCInsightsConversation,25,,0,20,false,api=v1:projects.locations.conversations; embedded-child=contactcenterinsights.googleapis.com/AuthorizedViewSetAuthorizedViewConversationFeedbackLabel:8; official-spec-fields-unmatched=2/25,22,18,0,4
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/ConversationAnalyse,17,,0,,0,17,false,"api=v1:projects.locations.conversations.analyses; no-kind: One run, like the ones above, whose record the API can also delete: deleting it forgets the run and undoes nothing",1,0,0,1
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/ConversationAssessment,16,,0,,0,16,false,api=v1:projects.locations.conversations.assessments,0,0,0,0
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/ConversationAssessmentNote,5,,0,,0,5,false,api=v1:projects.locations.conversations.assessments.notes,0,0,0,0
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/ConversationFeedbackLabel,8,,0,,0,8,false,api=v1:projects.locations.conversations.feedbackLabels,0,0,0,0
-contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/Dashboard,41,,0,,0,41,false,api=v1:projects.locations.dashboards; recursive-cut=1,33,0,0,33
-contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/Dataset,5,,0,,0,5,false,api=v1:projects.locations.datasets,5,0,0,5
+contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/Dashboard,41,,0,CCInsightsDashboard,41,0,false,api=v1:projects.locations.dashboards; recursive-cut=1; ours-spec-fields-unmatched=3/43,33,0,33,0
+contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/Dataset,5,,0,CCInsightsDataset,5,0,false,api=v1:projects.locations.datasets; ours-spec-fields-unmatched=3/7,5,0,5,0
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/DatasetConversationFeedbackLabel,8,,0,,0,8,false,api=v1:projects.locations.datasets.conversations.feedbackLabels,0,0,0,0
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/IssueModel,6,CCInsightsIssueModel,6,,0,0,false,api=v1:projects.locations.issueModels; official-spec-fields-unmatched=3/8,6,6,0,0
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/IssueModelIssue,3,,0,,0,3,false,api=v1:projects.locations.issueModels.issues,3,0,0,3
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/PhraseMatcher,11,CCInsightsPhraseMatcher,10,,0,1,false,api=v1:projects.locations.phraseMatchers; official-spec-fields-unmatched=3/12,11,10,0,1
-contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/QaQuestionTag,3,,0,,0,3,false,api=v1:projects.locations.qaQuestionTags,3,0,0,3
+contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/QaQuestionTag,3,,0,CCInsightsQAQuestionTag,3,0,false,api=v1:projects.locations.qaQuestionTags; ours-spec-fields-unmatched=3/5,3,0,3,0
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/QaScorecard,4,CCInsightsQAScorecard,3,,0,1,false,api=v1:projects.locations.qaScorecards; official-spec-fields-unmatched=3/5,4,3,0,1
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/QaScorecardRevision,5,CCInsightsQAScorecardRevision,3,,0,2,false,api=v1:projects.locations.qaScorecards.revisions; official-spec-fields-unmatched=2/4,1,1,0,0
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/QaScorecardRevisionQaQuestion,18,CCInsightsQaQuestion,15,,0,3,false,api=v1:projects.locations.qaScorecards.revisions.qaQuestions; official-spec-fields-unmatched=3/17,18,15,0,3
@@ -590,14 +590,14 @@ dialogflow.googleapis.com,dialogflow.googleapis.com/AgentFlowVersion,3,,0,Dialog
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentGenerator,11,DialogflowGenerator,2,,0,9,false,api=v3:projects.locations.agents.generators; official-spec-fields-unmatched=26/27,11,2,0,9
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentIntent,14,DialogflowCXIntent;DialogflowIntent,12,,0,2,false,api=v3:projects.locations.agents.intents,14,12,0,2
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentKnowledgeBase,3,DialogflowKnowledgeBase,3,,0,0,false,api=v2:projects.agent.knowledgeBases; official-spec-fields-unmatched=3/5,3,3,0,0
-dialogflow.googleapis.com,dialogflow.googleapis.com/AgentKnowledgeBaseDocument,8,,0,,0,8,false,api=v2:projects.agent.knowledgeBases.documents,8,0,0,8
+dialogflow.googleapis.com,dialogflow.googleapis.com/AgentKnowledgeBaseDocument,8,,0,DialogflowKnowledgeBaseDocument,8,0,false,api=v2:projects.agent.knowledgeBases.documents; ours-spec-fields-unmatched=4/11,8,0,8,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentPlaybook,135,DialogflowPlaybook,135,,0,0,false,api=v3:projects.locations.agents.playbooks; recursive-cut=5; official-spec-fields-unmatched=12/146,21,21,0,0
-dialogflow.googleapis.com,dialogflow.googleapis.com/AgentPlaybookExample,21,,0,,0,21,false,api=v3:projects.locations.agents.playbooks.examples,21,0,0,21
+dialogflow.googleapis.com,dialogflow.googleapis.com/AgentPlaybookExample,21,,0,DialogflowCXPlaybookExample,21,0,false,api=v3:projects.locations.agents.playbooks.examples; ours-spec-fields-unmatched=5/25,21,0,21,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentPlaybookVersion,2,,0,DialogflowCXVersion,2,0,false,api=v3:projects.locations.agents.playbooks.versions; ours-spec-fields-unmatched=6/7,2,0,2,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentSessionContext,3,,0,,0,3,false,"api=v2:projects.agent.sessions.contexts; no-kind: A session, or something that lives only inside one: a client opens it while it works, and the service ends it",0,0,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentSessionEntityType,4,,0,,0,4,false,"api=v3:projects.locations.agents.sessions.entityTypes; no-kind: A session, or something that lives only inside one: a client opens it while it works, and the service ends it",0,0,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentTestCase,845,,0,,0,845,false,api=v3:projects.locations.agents.testCases; recursive-cut=12,41,0,0,41
-dialogflow.googleapis.com,dialogflow.googleapis.com/AgentTool,27,,0,,0,27,false,api=v3:projects.locations.agents.tools,27,0,1,26
+dialogflow.googleapis.com,dialogflow.googleapis.com/AgentTool,27,,0,DialogflowCXTool,27,0,false,api=v3:projects.locations.agents.tools; ours-spec-fields-unmatched=4/30,27,0,27,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentToolVersion,29,,0,DialogflowCXVersion,3,26,false,api=v3:projects.locations.agents.tools.versions; ours-spec-fields-unmatched=5/7,2,0,2,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentTransitionRouteGroup,60,DialogflowTransitionRouteGroup,60,,0,0,false,api=v3:projects.locations.agents.transitionRouteGroups; recursive-cut=1; official-spec-fields-unmatched=8/67,0,0,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/AgentWebhook,41,DialogflowCXWebhook;DialogflowWebhook,33,,0,8,false,api=v3:projects.locations.agents.webhooks,23,23,0,0
@@ -610,15 +610,15 @@ dialogflow.googleapis.com,dialogflow.googleapis.com/ConversationParticipant,6,,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/ConversationProfile,124,DialogflowConversationProfile,87,,0,37,false,api=v2:projects.conversationProfiles; official-spec-fields-unmatched=2/88,97,65,0,32
 dialogflow.googleapis.com,dialogflow.googleapis.com/GeneratorEvaluation,98,,0,,0,98,false,"api=v2:projects.locations.generators.evaluations; no-kind: One run, like the ones above, whose record the API can also delete: deleting it forgets the run and undoes nothing",77,0,0,77
 dialogflow.googleapis.com,dialogflow.googleapis.com/KnowledgeBase,3,DialogflowKnowledgeBase,3,,0,0,false,api=v2:projects.knowledgeBases; official-spec-fields-unmatched=3/5,0,0,0,0
-dialogflow.googleapis.com,dialogflow.googleapis.com/KnowledgeBaseDocument,8,,0,,0,8,false,api=v2:projects.knowledgeBases.documents,0,0,0,0
+dialogflow.googleapis.com,dialogflow.googleapis.com/KnowledgeBaseDocument,8,,0,DialogflowKnowledgeBaseDocument,8,0,false,api=v2:projects.knowledgeBases.documents; ours-spec-fields-unmatched=4/11,0,0,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/LocationAgentEnvironmentUserSessionContext,3,,0,,0,3,false,"api=v2:projects.locations.agent.environments.users.sessions.contexts; no-kind: A session, or something that lives only inside one: a client opens it while it works, and the service ends it",0,0,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/LocationAgentSessionContext,3,,0,,0,3,false,"api=v2:projects.locations.agent.sessions.contexts; no-kind: A session, or something that lives only inside one: a client opens it while it works, and the service ends it",0,0,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/LocationConversation,2,,0,,0,2,false,"api=v2:projects.locations.conversations; no-kind: One conversation or model call with an end user, and who took part in it: an application makes it as it runs",0,0,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/LocationConversationModel,6,DialogflowConversationModel,6,,0,0,false,api=v2:projects.locations.conversationModels; official-spec-fields-unmatched=3/8,0,0,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/LocationConversationParticipant,6,,0,,0,6,false,"api=v2:projects.locations.conversations.participants; no-kind: One conversation or model call with an end user, and who took part in it: an application makes it as it runs",0,0,0,0
-dialogflow.googleapis.com,dialogflow.googleapis.com/LocationConversationProfile,124,,0,,0,124,false,api=v2:projects.locations.conversationProfiles,0,0,0,0
+dialogflow.googleapis.com,dialogflow.googleapis.com/LocationConversationProfile,124,DialogflowConversationProfile,87,,0,37,false,api=v2:projects.locations.conversationProfiles; official-spec-fields-unmatched=2/88,0,0,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/LocationKnowledgeBase,3,DialogflowKnowledgeBase,3,,0,0,false,api=v2:projects.locations.knowledgeBases; official-spec-fields-unmatched=3/5,0,0,0,0
-dialogflow.googleapis.com,dialogflow.googleapis.com/LocationKnowledgeBaseDocument,8,,0,,0,8,false,api=v2:projects.locations.knowledgeBases.documents,0,0,0,0
+dialogflow.googleapis.com,dialogflow.googleapis.com/LocationKnowledgeBaseDocument,8,,0,DialogflowKnowledgeBaseDocument,8,0,false,api=v2:projects.locations.knowledgeBases.documents; ours-spec-fields-unmatched=4/11,0,0,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/SecuritySetting,15,DialogflowSecuritySettings,15,,0,0,false,api=v3:projects.locations.securitySettings; official-spec-fields-unmatched=3/17,15,15,0,0
 dialogflow.googleapis.com,dialogflow.googleapis.com/SipTrunk,5,DialogflowSipTrunk,3,,0,2,false,api=v2:projects.locations.sipTrunks; official-spec-fields-unmatched=3/5,5,3,0,2
 discoveryengine.googleapis.com,discoveryengine.googleapis.com/CollectionDataStore,61,DiscoveryEngineDataStore,8,,0,53,false,api=v1:projects.locations.collections.dataStores; official-spec-fields-unmatched=6/13,53,8,0,45
@@ -713,8 +713,8 @@ firebase.googleapis.com,firebase.googleapis.com/AndroidApp,6,FirebaseAndroidApp,
 firebase.googleapis.com,firebase.googleapis.com/AndroidAppSha,3,,0,,0,3,false,api=v1beta1:projects.androidApps.sha,3,0,0,3
 firebase.googleapis.com,firebase.googleapis.com/IosApp,6,,0,,0,6,false,api=v1beta1:projects.iosApps,6,0,0,6
 firebase.googleapis.com,firebase.googleapis.com/WebApp,4,FirebaseWebApp,3,,0,1,false,api=v1beta1:projects.webApps; official-spec-fields-unmatched=3/5,4,3,0,1
-firebaseappcheck.googleapis.com,firebaseappcheck.googleapis.com/AppDebugToken,3,,0,,0,3,false,api=v1:projects.apps.debugTokens,3,0,0,3
-firebaseappcheck.googleapis.com,firebaseappcheck.googleapis.com/ServiceResourcePolicy,3,,0,,0,3,false,api=v1:projects.services.resourcePolicies,3,0,0,3
+firebaseappcheck.googleapis.com,firebaseappcheck.googleapis.com/AppDebugToken,3,,0,FirebaseAppCheckDebugToken,3,0,false,api=v1:projects.apps.debugTokens; ours-spec-fields-unmatched=3/5,3,0,3,0
+firebaseappcheck.googleapis.com,firebaseappcheck.googleapis.com/ServiceResourcePolicy,3,,0,FirebaseAppCheckResourcePolicy,3,0,false,api=v1:projects.services.resourcePolicies; ours-spec-fields-unmatched=3/5,3,0,3,0
 firebaseappdistribution.googleapis.com,firebaseappdistribution.googleapis.com/Group,2,,0,,0,2,false,api=v1:projects.groups,2,0,0,2
 firebaseapphosting.googleapis.com,firebaseapphosting.googleapis.com/Backend,12,,0,FirebaseAppHostingBackend,11,1,false,api=v1:projects.locations.backends; ours-spec-fields-unmatched=4/14,12,0,11,1
 firebaseapphosting.googleapis.com,firebaseapphosting.googleapis.com/BackendBuild,20,,0,FirebaseAppHostingBuild,19,1,false,api=v1:projects.locations.backends.builds; ours-spec-fields-unmatched=5/23,20,0,19,1
@@ -779,7 +779,7 @@ health.googleapis.com,health.googleapis.com/SubscriberSubscription,2,,0,,0,2,fal
 health.googleapis.com,health.googleapis.com/UserDataTypeDataPoint,354,,0,,0,354,false,"api=v4:users.dataTypes.dataPoints; no-kind: Measurements, events and findings a program writes as it runs, many a minute; they describe what happened and are not a desired state",248,0,0,248
 healthcare.googleapis.com,healthcare.googleapis.com/Dataset,3,HealthcareDataset,2,,0,1,false,api=v1:projects.locations.datasets; official-spec-fields-unmatched=3/4,3,2,0,1
 healthcare.googleapis.com,healthcare.googleapis.com/DatasetConsentStore,4,HealthcareConsentStore,3,,0,1,false,api=v1:projects.locations.datasets.consentStores; official-spec-fields-unmatched=2/4,4,3,0,1
-healthcare.googleapis.com,healthcare.googleapis.com/DatasetConsentStoreAttributeDefinition,6,,0,,0,6,false,api=v1:projects.locations.datasets.consentStores.attributeDefinitions,6,0,0,6
+healthcare.googleapis.com,healthcare.googleapis.com/DatasetConsentStoreAttributeDefinition,6,,0,HealthcareConsentStoreAttributeDefinition,6,0,false,api=v1:projects.locations.datasets.consentStores.attributeDefinitions; ours-spec-fields-unmatched=5/10,6,0,6,0
 healthcare.googleapis.com,healthcare.googleapis.com/DatasetConsentStoreConsent,13,,0,,0,13,false,api=v1:projects.locations.datasets.consentStores.consents,13,0,0,13
 healthcare.googleapis.com,healthcare.googleapis.com/DatasetConsentStoreConsentArtifact,21,,0,,0,21,false,api=v1:projects.locations.datasets.consentStores.consentArtifacts,21,0,0,21
 healthcare.googleapis.com,healthcare.googleapis.com/DatasetConsentStoreUserDataMapping,5,,0,,0,5,false,api=v1:projects.locations.datasets.consentStores.userDataMappings,5,0,0,5
@@ -1032,9 +1032,9 @@ oracledatabase.googleapis.com,oracledatabase.googleapis.com/ExadbVmCluster,24,Or
 oracledatabase.googleapis.com,oracledatabase.googleapis.com/ExascaleDbStorageVault,8,,0,OracleDatabaseExascaleDBStorageVault,8,0,false,api=v1:projects.locations.exascaleDbStorageVaults; ours-spec-fields-unmatched=3/10,8,0,8,0
 oracledatabase.googleapis.com,oracledatabase.googleapis.com/GoldengateConnection,283,,0,,0,283,false,api=v1:projects.locations.goldengateConnections,283,0,0,283
 oracledatabase.googleapis.com,oracledatabase.googleapis.com/GoldengateConnectionAssignment,5,,0,,0,5,false,api=v1:projects.locations.goldengateConnectionAssignments,5,0,0,5
-oracledatabase.googleapis.com,oracledatabase.googleapis.com/GoldengateDeployment,24,,0,,0,24,false,api=v1:projects.locations.goldengateDeployments,24,0,0,24
+oracledatabase.googleapis.com,oracledatabase.googleapis.com/GoldengateDeployment,24,,0,OracleDatabaseGoldengateDeployment,24,0,false,api=v1:projects.locations.goldengateDeployments; ours-spec-fields-unmatched=5/28,24,0,24,0
 oracledatabase.googleapis.com,oracledatabase.googleapis.com/OdbNetwork,5,,0,OracleDatabaseODBNetwork,5,0,false,api=v1:projects.locations.odbNetworks; ours-spec-fields-unmatched=4/8,5,0,5,0
-oracledatabase.googleapis.com,oracledatabase.googleapis.com/OdbNetworkOdbDnsZone,3,,0,,0,3,false,api=v1:projects.locations.odbNetworks.odbDnsZones,3,0,0,3
+oracledatabase.googleapis.com,oracledatabase.googleapis.com/OdbNetworkOdbDnsZone,3,,0,OracleDatabaseODBDNSZone,3,0,false,api=v1:projects.locations.odbNetworks.odbDnsZones; ours-spec-fields-unmatched=5/7,3,0,3,0
 oracledatabase.googleapis.com,oracledatabase.googleapis.com/OdbNetworkOdbSubnet,4,,0,OracleDatabaseODBSubnet,4,0,false,api=v1:projects.locations.odbNetworks.odbSubnets; ours-spec-fields-unmatched=5/8,4,0,4,0
 orgpolicy.googleapis.com,orgpolicy.googleapis.com/CustomConstraint,7,OrgPolicyCustomConstraint,7,,0,0,false,api=v2:organizations.customConstraints; official-spec-fields-unmatched=2/8,7,7,0,0
 orgpolicy.googleapis.com,orgpolicy.googleapis.com/Policy,38,OrgPolicyPolicy,25,,0,13,false,api=v2:folders.policies; official-spec-fields-unmatched=48/72,18,15,0,3

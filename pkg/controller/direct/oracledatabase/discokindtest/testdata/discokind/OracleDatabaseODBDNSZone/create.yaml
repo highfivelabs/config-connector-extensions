@@ -1,0 +1,13 @@
+apiVersion: oracledatabase.gcp.hfl.dev/v1alpha1
+kind: OracleDatabaseODBDNSZone
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-east4
+  odbNetworkRef:
+    external: projects/${PROJECT}/locations/us-east4/odbNetworks/main
+  domain: db.example.com
+  labels:
+    purpose: test

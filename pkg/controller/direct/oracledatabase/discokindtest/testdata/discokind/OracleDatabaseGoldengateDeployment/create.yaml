@@ -1,0 +1,25 @@
+apiVersion: oracledatabase.gcp.hfl.dev/v1alpha1
+kind: OracleDatabaseGoldengateDeployment
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-east4
+  displayName: cce test
+  odbNetworkRef:
+    external: projects/${PROJECT}/locations/us-east4/odbNetworks/main
+  odbSubnetRef:
+    external: projects/${PROJECT}/locations/us-east4/odbNetworks/main/odbSubnets/client
+  properties:
+    deploymentType: DATABASE_ORACLE
+    environmentType: DEVELOPMENT_OR_TESTING
+    cpuCoreCount: 1
+    licenseModel: LICENSE_INCLUDED
+    oggData:
+      deployment: ccetest
+      adminUsername: oggadmin
+      adminPassword:
+        value: cce-test-not-a-password
+  labels:
+    purpose: test

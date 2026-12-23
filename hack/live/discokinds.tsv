@@ -11,6 +11,12 @@ BackupDRManagementServer	https://backupdr.googleapis.com/v1/	projects/{project}/
 BackupDRRestoreTemplate	https://backupdr.googleapis.com/v1/	projects/{project}/locations/us-central1/restoreTemplates	restoreTemplates	-
 BeyondCorpSecurityGateway	https://beyondcorp.googleapis.com/v1/	projects/{project}/locations/global/securityGateways	securityGateways	-
 BigLakeCatalog	https://biglake.googleapis.com/v1/	projects/{project}/locations/us/catalogs	catalogs	-
+CCInsightsAssessmentRule	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/assessmentRules	assessmentRules	-
+CCInsightsAuthorizedViewSet	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/authorizedViewSets	authorizedViewSets	-
+CCInsightsAutoLabelingRule	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/autoLabelingRules	autoLabelingRules	-
+CCInsightsDashboard	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/dashboards	dashboards	-
+CCInsightsDataset	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/datasets	datasets	-
+CCInsightsQAQuestionTag	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/qaQuestionTags	qaQuestionTags	-
 CertificateManagerCertificateIssuanceConfig	https://certificatemanager.googleapis.com/v1/	projects/{project}/locations/global/certificateIssuanceConfigs	certificateIssuanceConfigs	-
 CertificateManagerTrustConfig	https://certificatemanager.googleapis.com/v1/	projects/{project}/locations/global/trustConfigs	trustConfigs	-
 CloudBuildBitbucketServerConfig	https://cloudbuild.googleapis.com/v1/	projects/{project}/locations/us-central1/bitbucketServerConfigs	bitbucketServerConfigs	-
@@ -81,6 +87,7 @@ NetworkServicesProducerExtension	https://networkservices.googleapis.com/v1/	proj
 OSConfigPolicyOrchestrator	https://osconfig.googleapis.com/v2/	projects/{project}/locations/global/policyOrchestrators	policyOrchestrators	-
 OracleDatabaseDBSystem	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/dbSystems	dbSystems	-
 OracleDatabaseExascaleDBStorageVault	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/exascaleDbStorageVaults	exascaleDbStorageVaults	-
+OracleDatabaseGoldengateDeployment	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/goldengateDeployments	goldengateDeployments	-
 OracleDatabaseODBNetwork	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/odbNetworks	odbNetworks	-
 ResourceManagerCapabilityConfig	https://cloudresourcemanager.googleapis.com/v3/	projects/{project}/capabilityConfigs	capabilityConfigs	-
 SecurityCenterBigQueryExport	https://securitycenter.googleapis.com/v1/	projects/{project}/bigQueryExports	bigQueryExports	-

@@ -1699,3 +1699,167 @@
   sweepLocation: us-central1
   skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
   note: "How Backup and DR restores a workload, with the jobs to run before, after and to check it. Making the template restores nothing."
+
+# Contact Center, Dialogflow, healthcare consent, Oracle GoldenGate and
+# Firebase App Check (HFL-1710): Config Connector has no kind for them on
+# master (read 2026-12-23). CCInsights and DialogflowCX are the prefixes of
+# its kinds for the same services.
+
+- kind: CCInsightsQAQuestionTag
+  group: contactcenterinsights.gcp.hfl.dev
+  version: v1alpha1
+  discovery: contactcenterinsights.v1
+  resource: projects.locations.qaQuestionTags
+  parents: [project]
+  sweepLocation: us-central1
+  note: "A tag that groups questions of quality scorecards."
+
+- kind: CCInsightsAuthorizedViewSet
+  group: contactcenterinsights.gcp.hfl.dev
+  version: v1alpha1
+  discovery: contactcenterinsights.v1
+  resource: projects.locations.authorizedViewSets
+  parents: [project]
+  sweepLocation: us-central1
+  note: "A set of authorized views. The API refuses to delete one that still has views."
+
+- kind: CCInsightsAuthorizedView
+  group: contactcenterinsights.gcp.hfl.dev
+  version: v1alpha1
+  discovery: contactcenterinsights.v1
+  resource: projects.locations.authorizedViewSets.authorizedViews
+  parents: [project]
+  sweepLocation: us-central1
+  note: "The part of a project's conversations that access can be granted on. An empty conversationFilter shares every conversation."
+  refs:
+    authorizedViewSet: {target: CCInsightsAuthorizedViewSet}
+
+- kind: CCInsightsAutoLabelingRule
+  group: contactcenterinsights.gcp.hfl.dev
+  version: v1alpha1
+  discovery: contactcenterinsights.v1
+  resource: projects.locations.autoLabelingRules
+  parents: [project]
+  sweepLocation: us-central1
+  note: "Labels conversations by conditions. The rule's ID is the label's key."
+
+- kind: CCInsightsAssessmentRule
+  group: contactcenterinsights.gcp.hfl.dev
+  version: v1alpha1
+  discovery: contactcenterinsights.v1
+  resource: projects.locations.assessmentRules
+  parents: [project]
+  sweepLocation: us-central1
+  note: "Picks a sample of conversations to assess, on a schedule."
+
+- kind: CCInsightsDashboard
+  group: contactcenterinsights.gcp.hfl.dev
+  version: v1alpha1
+  discovery: contactcenterinsights.v1
+  resource: projects.locations.dashboards
+  parents: [project]
+  sweepLocation: us-central1
+  note: "A dashboard of conversation charts."
+
+- kind: CCInsightsDataset
+  group: contactcenterinsights.gcp.hfl.dev
+  version: v1alpha1
+  discovery: contactcenterinsights.v1
+  resource: projects.locations.datasets
+  parents: [project]
+  sweepLocation: us-central1
+  note: "A set of conversations, live or for evaluation."
+
+- kind: DialogflowCXTool
+  group: dialogflowcx.gcp.hfl.dev
+  version: v1alpha1
+  discovery: dialogflow.v3
+  resource: projects.locations.agents.tools
+  parents: [project]
+  terraform: google_dialogflow_cx_tool
+  serverAssignedID: true
+  locationHost: true
+  secrets:
+    - openApiSpec.authentication.apiKeyConfig.apiKey
+    - openApiSpec.authentication.bearerTokenConfig.token
+    - openApiSpec.authentication.oauthConfig.clientSecret
+  note: "A tool a Dialogflow CX playbook can call: an OpenAPI service, a data store or a function. The API makes its ID; agent is the agent's ID. The secretVersionFor fields name a Secret Manager secret instead of holding the credential."
+
+- kind: DialogflowCXPlaybookExample
+  group: dialogflowcx.gcp.hfl.dev
+  version: v1alpha1
+  discovery: dialogflow.v3
+  resource: projects.locations.agents.playbooks.examples
+  parents: [project]
+  serverAssignedID: true
+  locationHost: true
+  note: "A sample conversation that shows a Dialogflow CX playbook what to do. The API makes its ID; agent and playbook are the agent's and the playbook's IDs."
+
+- kind: DialogflowKnowledgeBaseDocument
+  group: dialogflow.gcp.hfl.dev
+  version: v1alpha1
+  discovery: dialogflow.v2
+  resource: projects.locations.knowledgeBases.documents
+  parents: [project]
+  serverAssignedID: true
+  locationHost: true
+  immutable: [contentUri, rawContent, mimeType, knowledgeTypes, enableAutoReload, metadata]
+  note: "A document in a Dialogflow knowledge base; knowledgeBase is the knowledge base's ID. The API makes the document's ID and can change only its display name."
+
+- kind: HealthcareConsentStoreAttributeDefinition
+  group: healthcare.gcp.hfl.dev
+  version: v1alpha1
+  discovery: healthcare.v1
+  resource: projects.locations.datasets.consentStores.attributeDefinitions
+  parents: [project]
+  immutable: [category]
+  sweepLocation: us-central1
+  note: "An attribute that consents and user data in a Cloud Healthcare consent store are described with. Values can be added to allowedValues, never removed. dataset and consentStore are the dataset's and the store's IDs. The attribute's ID cannot have a hyphen, so set resourceID."
+
+- kind: OracleDatabaseGoldengateDeployment
+  group: oracledatabase.gcp.hfl.dev
+  version: v1alpha1
+  discovery: oracledatabase.v1
+  resource: projects.locations.goldengateDeployments
+  parents: [project]
+  terraform: google_oracle_database_goldengate_deployment
+  sweepLocation: us-east4
+  secrets: [properties.oggData.adminPassword]
+  inputOnly: [properties.oggData.adminPasswordSecretVersion]
+  note: "An Oracle GoldenGate deployment, which replicates data between databases. Everything but its labels is fixed when it is made, and it is billed while it exists."
+  refs:
+    odbNetwork: {target: OracleDatabaseODBNetwork}
+    odbSubnet: {target: OracleDatabaseODBSubnet}
+
+- kind: OracleDatabaseODBDNSZone
+  group: oracledatabase.gcp.hfl.dev
+  version: v1alpha1
+  discovery: oracledatabase.v1
+  resource: projects.locations.odbNetworks.odbDnsZones
+  parents: [project]
+  sweepLocation: us-east4
+  note: "A DNS zone an Oracle database network resolves; odbNetwork is the network's ID."
+  refs:
+    odbNetwork: {target: OracleDatabaseODBNetwork}
+
+- kind: FirebaseAppCheckDebugToken
+  group: firebaseappcheck.gcp.hfl.dev
+  version: v1alpha1
+  discovery: firebaseappcheck.v1
+  resource: projects.apps.debugTokens
+  parents: [project]
+  terraform: google_firebase_app_check_debug_token
+  serverAssignedID: true
+  secrets: [token]
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  note: "Lets a debug build of an app pass Firebase App Check; app is the app's ID. The token is a random UUID you make, and whoever holds it passes the check. Deleting the object revokes it."
+
+- kind: FirebaseAppCheckResourcePolicy
+  group: firebaseappcheck.gcp.hfl.dev
+  version: v1alpha1
+  discovery: firebaseappcheck.v1
+  resource: projects.services.resourcePolicies
+  parents: [project]
+  serverAssignedID: true
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  note: "Whether App Check is enforced for one resource of a service, over the service's own setting; service is the service's ID, such as oauth2.googleapis.com."

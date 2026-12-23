@@ -39,11 +39,14 @@ import (
 	computev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1alpha1"
 	computev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1beta1"
 	connectorsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/connectors/v1alpha1"
+	contactcenterinsightsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/contactcenterinsights/v1alpha1"
 	dataplexv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dataplex/v1alpha1"
 	dataplexv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/dataplex/v1beta1"
+	dialogflowv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dialogflow/v1alpha1"
 	dialogflowcxv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dialogflowcx/v1alpha1"
 	discoveryenginev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/discoveryengine/v1alpha1"
 	dnsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dns/v1alpha1"
+	firebaseappcheckv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebaseappcheck/v1alpha1"
 	firebaseapphostingv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebaseapphosting/v1alpha1"
 	firebasedataconnectv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebasedataconnect/v1alpha1"
 	firebaserulesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebaserules/v1alpha1"
@@ -51,6 +54,7 @@ import (
 	gkebackupv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/gkebackup/v1beta1"
 	gkehubv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/gkehub/v1alpha1"
 	gkehubv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/gkehub/v1beta1"
+	healthcarev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/healthcare/v1alpha1"
 	iamv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/iam/v1alpha1"
 	iamv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/iam/v1beta1"
 	loggingv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/logging/v1beta1"
@@ -1795,6 +1799,189 @@ var discoKinds = []*discokind.Kind{
 		Updatable: true,
 		Output:    []string{"createTime", "executionSummary", "state", "updateTime"},
 	},
+	{
+		GVK:       contactcenterinsightsv1alpha1.CCInsightsQAQuestionTagGVK,
+		CRDName:   "ccinsightsqaquestiontags.contactcenterinsights.gcp.hfl.dev",
+		BaseURL:   "https://contactcenterinsights.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/qaQuestionTags/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "qaQuestionTagId",
+		CreateLRO: false, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "satisfiesPzi", "satisfiesPzs", "updateTime"},
+	},
+	{
+		GVK:       contactcenterinsightsv1alpha1.CCInsightsAuthorizedViewSetGVK,
+		CRDName:   "ccinsightsauthorizedviewsets.contactcenterinsights.gcp.hfl.dev",
+		BaseURL:   "https://contactcenterinsights.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/authorizedViewSets/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "authorizedViewSetId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "satisfiesPzi", "satisfiesPzs", "updateTime"},
+	},
+	{
+		GVK:       contactcenterinsightsv1alpha1.CCInsightsAuthorizedViewGVK,
+		CRDName:   "ccinsightsauthorizedviews.contactcenterinsights.gcp.hfl.dev",
+		BaseURL:   "https://contactcenterinsights.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/authorizedViewSets/{authorizedViewSet}/authorizedViews/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "authorizedViewId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "satisfiesPzi", "satisfiesPzs", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "authorizedViewSet", NamePart: true, Target: "CCInsightsAuthorizedViewSet"},
+		},
+	},
+	{
+		GVK:       contactcenterinsightsv1alpha1.CCInsightsAutoLabelingRuleGVK,
+		CRDName:   "ccinsightsautolabelingrules.contactcenterinsights.gcp.hfl.dev",
+		BaseURL:   "https://contactcenterinsights.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/autoLabelingRules/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "autoLabelingRuleId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "updateTime"},
+	},
+	{
+		GVK:       contactcenterinsightsv1alpha1.CCInsightsAssessmentRuleGVK,
+		CRDName:   "ccinsightsassessmentrules.contactcenterinsights.gcp.hfl.dev",
+		BaseURL:   "https://contactcenterinsights.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/assessmentRules/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "assessmentRuleId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "satisfiesPzi", "satisfiesPzs", "updateTime"},
+	},
+	{
+		GVK:       contactcenterinsightsv1alpha1.CCInsightsDashboardGVK,
+		CRDName:   "ccinsightsdashboards.contactcenterinsights.gcp.hfl.dev",
+		BaseURL:   "https://contactcenterinsights.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/dashboards/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "dashboardId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "readOnly", "updateTime"},
+	},
+	{
+		GVK:       contactcenterinsightsv1alpha1.CCInsightsDatasetGVK,
+		CRDName:   "ccinsightsdatasets.contactcenterinsights.gcp.hfl.dev",
+		BaseURL:   "https://contactcenterinsights.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/datasets/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "datasetId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "satisfiesPzi", "satisfiesPzs", "updateTime"},
+	},
+	{
+		GVK:              dialogflowcxv1alpha1.DialogflowCXToolGVK,
+		CRDName:          "dialogflowcxtools.dialogflowcx.gcp.hfl.dev",
+		BaseURL:          "https://dialogflow.googleapis.com/v3/",
+		Name:             "{parent}/locations/{location}/agents/{agent}/tools/{id}",
+		Parents:          []string{"project"},
+		LocationHost:     true,
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"toolType"},
+		Secrets:   []string{"openApiSpec.authentication.apiKeyConfig.apiKey", "openApiSpec.authentication.bearerTokenConfig.token", "openApiSpec.authentication.oauthConfig.clientSecret"},
+	},
+	{
+		GVK:              dialogflowcxv1alpha1.DialogflowCXPlaybookExampleGVK,
+		CRDName:          "dialogflowcxplaybookexamples.dialogflowcx.gcp.hfl.dev",
+		BaseURL:          "https://dialogflow.googleapis.com/v3/",
+		Name:             "{parent}/locations/{location}/agents/{agent}/playbooks/{playbook}/examples/{id}",
+		Parents:          []string{"project"},
+		LocationHost:     true,
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "tokenCount", "updateTime"},
+	},
+	{
+		GVK:              dialogflowv1alpha1.DialogflowKnowledgeBaseDocumentGVK,
+		CRDName:          "dialogflowknowledgebasedocuments.dialogflow.gcp.hfl.dev",
+		BaseURL:          "https://dialogflow.googleapis.com/v2/",
+		Name:             "{parent}/locations/{location}/knowledgeBases/{knowledgeBase}/documents/{id}",
+		Parents:          []string{"project"},
+		LocationHost:     true,
+		ServerAssignedID: true,
+		CreateLRO:        true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"latestReloadStatus", "state"},
+	},
+	{
+		GVK:       healthcarev1alpha1.HealthcareConsentStoreAttributeDefinitionGVK,
+		CRDName:   "healthcareconsentstoreattributedefinitions.healthcare.gcp.hfl.dev",
+		BaseURL:   "https://healthcare.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/datasets/{dataset}/consentStores/{consentStore}/attributeDefinitions/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "attributeDefinitionId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+	},
+	{
+		GVK:       oracledatabasev1alpha1.OracleDatabaseGoldengateDeploymentGVK,
+		CRDName:   "oracledatabasegoldengatedeployments.oracledatabase.gcp.hfl.dev",
+		BaseURL:   "https://oracledatabase.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/goldengateDeployments/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "goldengateDeploymentId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable:  true,
+		Output:     []string{"createTime", "entitlementId", "ociUrl"},
+		Secrets:    []string{"properties.oggData.adminPassword"},
+		InputOnly:  []string{"properties.oggData.adminPasswordSecretVersion"},
+		CreateOnly: []string{"properties"},
+		Refs: []discokind.Ref{
+			{Path: "odbNetwork", Target: "OracleDatabaseODBNetwork"},
+			{Path: "odbSubnet", Target: "OracleDatabaseODBSubnet"},
+		},
+	},
+	{
+		GVK:       oracledatabasev1alpha1.OracleDatabaseODBDNSZoneGVK,
+		CRDName:   "oracledatabaseodbdnszones.oracledatabase.gcp.hfl.dev",
+		BaseURL:   "https://oracledatabase.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/odbNetworks/{odbNetwork}/odbDnsZones/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "odbDnsZoneId",
+		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"createTime", "state"},
+		Refs: []discokind.Ref{
+			{Path: "odbNetwork", NamePart: true, Target: "OracleDatabaseODBNetwork"},
+		},
+	},
+	{
+		GVK:              firebaseappcheckv1alpha1.FirebaseAppCheckDebugTokenGVK,
+		CRDName:          "firebaseappcheckdebugtokens.firebaseappcheck.gcp.hfl.dev",
+		BaseURL:          "https://firebaseappcheck.googleapis.com/v1/",
+		Name:             "{parent}/apps/{app}/debugTokens/{id}",
+		Parents:          []string{"project"},
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable:  true,
+		Output:     []string{"updateTime"},
+		Secrets:    []string{"token"},
+		CreateOnly: []string{"token"},
+	},
+	{
+		GVK:              firebaseappcheckv1alpha1.FirebaseAppCheckResourcePolicyGVK,
+		CRDName:          "firebaseappcheckresourcepolicies.firebaseappcheck.gcp.hfl.dev",
+		BaseURL:          "https://firebaseappcheck.googleapis.com/v1/",
+		Name:             "{parent}/services/{service}/resourcePolicies/{id}",
+		Parents:          []string{"project"},
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"updateTime"},
+	},
 }
 
 var discoSchemes = []func(*runtime.Scheme) error{
@@ -1851,6 +2038,10 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	aiplatformv1alpha1.AddToScheme,
 	dataplexv1alpha1.AddToScheme,
 	backupdrv1alpha1.AddToScheme,
+	contactcenterinsightsv1alpha1.AddToScheme,
+	dialogflowv1alpha1.AddToScheme,
+	healthcarev1alpha1.AddToScheme,
+	firebaseappcheckv1alpha1.AddToScheme,
 }
 
 func init() {

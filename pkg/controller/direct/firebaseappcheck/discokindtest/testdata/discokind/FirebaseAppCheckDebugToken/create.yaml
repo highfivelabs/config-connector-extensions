@@ -1,0 +1,11 @@
+apiVersion: firebaseappcheck.gcp.hfl.dev/v1alpha1
+kind: FirebaseAppCheckDebugToken
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  app: 1:123456789012:web:0123456789abcdef
+  displayName: cce test
+  token:
+    value: 6f1c2f0e-0000-4000-8000-000000000000

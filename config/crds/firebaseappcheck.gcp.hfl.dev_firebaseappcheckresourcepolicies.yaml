@@ -1,0 +1,187 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: firebaseappcheckresourcepolicies.firebaseappcheck.gcp.hfl.dev
+spec:
+  group: firebaseappcheck.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: FirebaseAppCheckResourcePolicy
+    listKind: FirebaseAppCheckResourcePolicyList
+    plural: firebaseappcheckresourcepolicies
+    shortNames:
+    - hflfirebaseappcheckresourcepolicy
+    - hflfirebaseappcheckresourcepolicys
+    singular: firebaseappcheckresourcepolicy
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: FirebaseAppCheckResourcePolicy is a firebaseappcheck.v1 resource
+          (https://firebaseappcheck.googleapis.com/v1/{parent}/services/{service}/resourcePolicies/{id}),
+          from its Discovery document firebaseappcheck.v1 (hack/discokind). Whether
+          App Check is enforced for one resource of a service, over the service's
+          own setting; service is the service's ID, such as oauth2.googleapis.com.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              enforcementMode:
+                description: |-
+                  Required. The baseline protection EnforcementMode for this resource. This
+                  will override the service-level baseline protection EnforcementMode.
+
+                  One of OFF, UNENFORCED, ENFORCED.
+                type: string
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The ID of an existing resource to acquire,
+                  the last part of its name. When unset, the API makes the resource
+                  and its ID, and status.externalRef records its name.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              service:
+                description: Immutable. The service, part of the resource's name ({parent}/services/{service}/resourcePolicies/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: service is immutable
+                  rule: self == oldSelf
+              targetResource:
+                description: 'Required. Service specific name of the resource object
+                  to which this policy applies, in the format: * **iOS OAuth clients**
+                  (Google Identity for iOS): `//oauth2.googleapis.com/projects/{project_number}/oauthClients/{oauth_client_id}`
+                  Note that the resource must belong to the service specified in the
+                  `name` and be from the same project as this policy, but the resource
+                  is allowed to be missing at the time of creation of this policy;
+                  in that case, we make a best-effort attempt at respecting this policy,
+                  but it may not have any effect until the resource is fully created.'
+                type: string
+            required:
+            - enforcementMode
+            - projectRef
+            - service
+            - targetResource
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/services/{service}/resourcePolicies/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  updateTime:
+                    description: Output only. Timestamp when this resource policy
+                      configuration object was most recently updated.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
