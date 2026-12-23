@@ -25,6 +25,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"strings"
 	"testing"
@@ -82,6 +83,32 @@ func TestFixturesMatchTheirCRDs(t *testing.T) {
 				t.Errorf("%s does not match its CRD: %s", rel, e)
 			}
 		})
+	}
+}
+
+// TestUpdatesChangeTheSpec: update.yaml's spec differs from create.yaml's.
+// The end-to-end test sends it and expects a changed resource, or a refusal
+// where the API cannot change one; the same spec again proves neither.
+func TestUpdatesChangeTheSpec(t *testing.T) {
+	updates, _ := filepath.Glob(filepath.Join(repoRoot(t), "pkg/controller/direct/*/discokindtest/testdata/discokind/*/update.yaml"))
+	if len(updates) == 0 {
+		t.Fatal("no update fixtures found")
+	}
+	spec := func(f string) any {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		obj := map[string]any{}
+		if err := yaml.Unmarshal(b, &obj); err != nil {
+			t.Fatal(err)
+		}
+		return obj["spec"]
+	}
+	for _, u := range updates {
+		if reflect.DeepEqual(spec(u), spec(filepath.Join(filepath.Dir(u), "create.yaml"))) {
+			t.Errorf("%s: update.yaml has create.yaml's spec", filepath.Base(filepath.Dir(u)))
+		}
 	}
 }
 
