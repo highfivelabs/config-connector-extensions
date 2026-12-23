@@ -1,0 +1,371 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: aiplatformsandboxenvironmenttemplates.aiplatform.gcp.hfl.dev
+spec:
+  group: aiplatform.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: AIPlatformSandboxEnvironmentTemplate
+    listKind: AIPlatformSandboxEnvironmentTemplateList
+    plural: aiplatformsandboxenvironmenttemplates
+    shortNames:
+    - hflaiplatformsandboxenvironmenttemplate
+    - hflaiplatformsandboxenvironmenttemplates
+    singular: aiplatformsandboxenvironmenttemplate
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: 'AIPlatformSandboxEnvironmentTemplate is a aiplatform.v1 resource
+          (https://aiplatform.googleapis.com/v1/{parent}/locations/{location}/reasoningEngines/{reasoningEngine}/sandboxEnvironmentTemplates/{id}),
+          from its Discovery document aiplatform.v1 (hack/discokind). What a Vertex
+          AI agent''s sandboxes run: the container, its resources and its network
+          access. The API cannot change a template, so every field is immutable.'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              customContainerEnvironment:
+                description: The sandbox environment for custom container workloads.
+                properties:
+                  customContainerSpec:
+                    description: The specification of the custom container environment.
+                    properties:
+                      imageUri:
+                        description: Required. The Artifact Registry Docker image
+                          URI (e.g., us-central1-docker.pkg.dev/my-project/my-repo/my-image:tag)
+                          of the container image that is to be run on each worker
+                          replica.
+                        type: string
+                    required:
+                    - imageUri
+                    type: object
+                  ports:
+                    description: Ports to expose from the container.
+                    items:
+                      properties:
+                        port:
+                          description: Optional. Port number to expose. This must
+                            be a valid port number, between 1 and 65535.
+                          format: int32
+                          type: integer
+                        protocol:
+                          description: |-
+                            Optional. Protocol for port. Defaults to TCP if not specified.
+
+                            One of PROTOCOL_UNSPECIFIED, TCP, UDP.
+                          type: string
+                      type: object
+                    type: array
+                  resources:
+                    description: Resource requests and limits for the container.
+                    properties:
+                      limits:
+                        additionalProperties:
+                          type: string
+                        description: Optional. The maximum amounts of compute resources
+                          allowed. Keys are resource names (e.g., "cpu", "memory").
+                          Values are quantities (e.g., "500m", "1Gi").
+                        type: object
+                      requests:
+                        additionalProperties:
+                          type: string
+                        description: Optional. The requested amounts of compute resources.
+                          Keys are resource names (e.g., "cpu", "memory"). Values
+                          are quantities (e.g., "250m", "512Mi").
+                        type: object
+                    type: object
+                type: object
+                x-kubernetes-validations:
+                - message: customContainerEnvironment is immutable
+                  rule: self == oldSelf
+              defaultContainerEnvironment:
+                description: The sandbox environment for default container workloads.
+                properties:
+                  defaultContainerCategory:
+                    description: |-
+                      Required. The category of the default container image.
+
+                      One of DEFAULT_CONTAINER_CATEGORY_UNSPECIFIED, DEFAULT_CONTAINER_CATEGORY_COMPUTER_USE, DEFAULT_CONTAINER_CATEGORY_SHELL_SANDBOX.
+                    type: string
+                  resources:
+                    description: Optional. Resource requests and limits for the default
+                      container.
+                    properties:
+                      limits:
+                        additionalProperties:
+                          type: string
+                        description: Optional. The maximum amounts of compute resources
+                          allowed. Keys are resource names (e.g., "cpu", "memory").
+                          Values are quantities (e.g., "500m", "1Gi").
+                        type: object
+                      requests:
+                        additionalProperties:
+                          type: string
+                        description: Optional. The requested amounts of compute resources.
+                          Keys are resource names (e.g., "cpu", "memory"). Values
+                          are quantities (e.g., "250m", "512Mi").
+                        type: object
+                    type: object
+                required:
+                - defaultContainerCategory
+                type: object
+                x-kubernetes-validations:
+                - message: defaultContainerEnvironment is immutable
+                  rule: self == oldSelf
+              displayName:
+                description: Required. The display name of the SandboxEnvironmentTemplate.
+                type: string
+                x-kubernetes-validations:
+                - message: displayName is immutable
+                  rule: self == oldSelf
+              egressControlConfig:
+                description: Optional. The configuration for egress control of this
+                  template.
+                properties:
+                  dnsPeeringConfigs:
+                    description: Optional. DNS peering configurations that allow sandbox
+                      egress to resolve customer-internal domains via the customer
+                      VPC.
+                    items:
+                      properties:
+                        domain:
+                          description: Required. The DNS name suffix of the zone being
+                            peered to, e.g., "my-internal-domain.corp.". Must end
+                            with a dot.
+                          type: string
+                        targetNetwork:
+                          description: Required. The VPC network name in the target_project
+                            where the DNS zone specified by `domain` is visible.
+                          type: string
+                        targetProject:
+                          description: Required. The project ID hosting the Cloud
+                            DNS managed zone that contains the `domain`. The Vertex
+                            AI Service Agent requires the dns.peer role on this project.
+                          type: string
+                      required:
+                      - domain
+                      - targetNetwork
+                      - targetProject
+                      type: object
+                    type: array
+                  internetAccess:
+                    description: Optional. Whether to allow internet access.
+                    type: boolean
+                  networkAttachment:
+                    description: Optional. The name of the customer VPC `NetworkAttachment`
+                      used to draw a PSC interface IP into the customer VPC for sandbox
+                      egress.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: egressControlConfig is immutable
+                  rule: self == oldSelf
+              ingressControlConfig:
+                description: 'Optional. The configuration for private ingress (PSC-E)
+                  of this template. When set, the sandbox router is exposed privately
+                  via a PSC service attachment so VPC-SC customers can connect from
+                  their VPC over a private endpoint instead of the public internet.
+                  The resulting service attachment is surfaced on `SandboxEnvironment.connection_info.service_attachment`.
+                  Only the PSC-E (service-attachment/ingress) portion of `PrivateServiceConnectConfig`
+                  applies here: `enable_private_service_connect` and `project_allowlist`
+                  (the consumer projects allowed to connect). The nested `psc_interface_config`
+                  (PSC-I / egress) is not used for sandbox ingress; sandbox egress
+                  is configured via `egress_control_config` instead.'
+                properties:
+                  enablePrivateServiceConnect:
+                    description: Required. If true, expose the IndexEndpoint via private
+                      service connect.
+                    type: boolean
+                  projectAllowlist:
+                    description: A list of Projects from which the forwarding rule
+                      will target the service attachment.
+                    items:
+                      type: string
+                    type: array
+                  pscAutomationConfigs:
+                    description: Optional. List of projects and networks where the
+                      PSC endpoints will be created. This field is used by Online
+                      Inference(Prediction) only.
+                    items:
+                      properties:
+                        network:
+                          description: 'Required. The full name of the Google Compute
+                            Engine [network](https://cloud.google.com/compute/docs/networks-and-firewalls#networks).
+                            [Format](https://cloud.google.com/compute/docs/reference/rest/v1/networks/get):
+                            `projects/{project}/global/networks/{network}`.'
+                          type: string
+                        projectId:
+                          description: Required. Project id used to create forwarding
+                            rule.
+                          type: string
+                      required:
+                      - network
+                      - projectId
+                      type: object
+                    type: array
+                required:
+                - enablePrivateServiceConnect
+                type: object
+                x-kubernetes-validations:
+                - message: ingressControlConfig is immutable
+                  rule: self == oldSelf
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/reasoningEngines/{reasoningEngine}/sandboxEnvironmentTemplates/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              reasoningEngine:
+                description: Immutable. The reasoningEngine, part of the resource's
+                  name ({parent}/locations/{location}/reasoningEngines/{reasoningEngine}/sandboxEnvironmentTemplates/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: reasoningEngine is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The ID of an existing resource to acquire,
+                  the last part of its name. When unset, the API makes the resource
+                  and its ID, and status.externalRef records its name.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+            required:
+            - displayName
+            - location
+            - projectRef
+            - reasoningEngine
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/reasoningEngines/{reasoningEngine}/sandboxEnvironmentTemplates/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. The timestamp when this SandboxEnvironmentTemplate
+                      was created.
+                    type: string
+                  state:
+                    description: Output only. The state of the sandbox environment
+                      template.
+                    type: string
+                  updateTime:
+                    description: Output only. The timestamp when this SandboxEnvironmentTemplate
+                      was most recently updated.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

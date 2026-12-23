@@ -26,9 +26,19 @@ import (
 // TestOracleDatabaseDBSystem runs testdata/discokind/OracleDatabaseDBSystem/ on the fake cloud, or live.
 func TestOracleDatabaseDBSystem(t *testing.T) { kindtest.Run(t, "OracleDatabaseDBSystem") }
 
+// TestOracleDatabaseDatabaseConnection runs testdata/discokind/OracleDatabaseDatabaseConnection/ on the fake cloud, or live.
+func TestOracleDatabaseDatabaseConnection(t *testing.T) {
+	kindtest.Run(t, "OracleDatabaseDatabaseConnection")
+}
+
 // TestOracleDatabaseExascaleDBStorageVault runs testdata/discokind/OracleDatabaseExascaleDBStorageVault/ on the fake cloud, or live.
 func TestOracleDatabaseExascaleDBStorageVault(t *testing.T) {
 	kindtest.Run(t, "OracleDatabaseExascaleDBStorageVault")
+}
+
+// TestOracleDatabaseGoldengateConnectionAssignment runs testdata/discokind/OracleDatabaseGoldengateConnectionAssignment/ on the fake cloud, or live.
+func TestOracleDatabaseGoldengateConnectionAssignment(t *testing.T) {
+	kindtest.Run(t, "OracleDatabaseGoldengateConnectionAssignment")
 }
 
 // TestOracleDatabaseGoldengateDeployment runs testdata/discokind/OracleDatabaseGoldengateDeployment/ on the fake cloud, or live.

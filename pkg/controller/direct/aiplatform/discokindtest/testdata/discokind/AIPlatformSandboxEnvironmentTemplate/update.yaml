@@ -1,0 +1,22 @@
+apiVersion: aiplatform.gcp.hfl.dev/v1alpha1
+kind: AIPlatformSandboxEnvironmentTemplate
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  reasoningEngine: "1234567890"
+  displayName: cce test 2
+  customContainerEnvironment:
+    customContainerSpec:
+      imageUri: us-central1-docker.pkg.dev/${PROJECT}/agents/sandbox:v2
+    ports:
+    - port: 8080
+      protocol: TCP
+    resources:
+      limits:
+        cpu: "1"
+        memory: 1Gi
+  egressControlConfig:
+    internetAccess: false

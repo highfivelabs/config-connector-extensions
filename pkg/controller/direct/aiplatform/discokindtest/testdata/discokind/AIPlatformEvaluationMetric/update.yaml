@@ -1,0 +1,16 @@
+apiVersion: aiplatform.gcp.hfl.dev/v1alpha1
+kind: AIPlatformEvaluationMetric
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  displayName: cce test 2
+  description: how polite an answer is
+  metric:
+    aggregationMetrics: [AVERAGE]
+    llmBasedMetricSpec:
+      metricPromptTemplate: "Rate how polite this answer is from 1 to 10: {response}"
+  labels:
+    purpose: test

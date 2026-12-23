@@ -78,3 +78,6 @@ func TestApigeeSpace(t *testing.T) { kindtest.Run(t, "ApigeeSpace") }
 
 // TestApigeeTargetServer runs testdata/discokind/ApigeeTargetServer/ on the fake cloud, or live.
 func TestApigeeTargetServer(t *testing.T) { kindtest.Run(t, "ApigeeTargetServer") }
+
+// TestApigeeTraceConfigOverride runs testdata/discokind/ApigeeTraceConfigOverride/ on the fake cloud, or live.
+func TestApigeeTraceConfigOverride(t *testing.T) { kindtest.Run(t, "ApigeeTraceConfigOverride") }

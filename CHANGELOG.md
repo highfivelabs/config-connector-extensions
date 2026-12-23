@@ -264,6 +264,24 @@ has been released yet; each release moves its entries out of
   (`docs/kinds/PubSubSubscriptionFields.md`). Application queue row 1's
   second half.
 
+- **Backup, evaluation, address registry and other kinds** (`v1alpha1`;
+  HFL-1710), generated from Discovery. Config Connector has none of them:
+  `BackupDRRestoreVerificationPlanAssociation`, `LookerInstanceBackup` and
+  `SpannerBackup`; `AIPlatformSandboxEnvironmentTemplate`,
+  `AIPlatformServingProfile`, `AIPlatformEvaluationMetric` and
+  `AIPlatformEvaluationSet`; `CloudNumberRegistryRealm`,
+  `CloudNumberRegistryCustomRange` and `CloudNumberRegistryOrgNumberRegistry`;
+  `OracleDatabaseDatabaseConnection` and
+  `OracleDatabaseGoldengateConnectionAssignment`;
+  `ContactCenterAIPlatformContactCenter`; `ContainerAnalysisLocationNote`;
+  `DataflowConfigStoreSetting`; `MigrationCenterDiscoveryClient`; and
+  `ApigeeTraceConfigOverride`. Unless the deletion policy is `abandon`,
+  deleting a backup's object deletes the backup, and deleting a
+  `ContactCenterAIPlatformContactCenter` deletes the contact center. The
+  operator's ClusterRoles gain the `dataflow`, `contactcenteraiplatform`,
+  `containeranalysis`, `migrationcenter` and `cloudnumberregistry` API groups.
+  Not yet run against the real API.
+
 - **Organization data protection, Cloud Run instance, Document AI schema and
   other kinds** (`v1alpha1`; HFL-1710), generated from Discovery. Config
   Connector has none of them: `DLPOrganizationDiscoveryConfig`,

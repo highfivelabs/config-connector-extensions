@@ -1,0 +1,25 @@
+apiVersion: contactcenteraiplatform.gcp.hfl.dev/v1alpha1
+kind: ContactCenterAIPlatformContactCenter
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  displayName: cce test 2
+  customerDomainPrefix: ccetest
+  userEmail: admin@example.com
+  adminUser:
+    givenName: Test
+    familyName: Admin
+  instanceConfig:
+    instanceSize: STANDARD_SMALL
+  advancedReportingEnabled: true
+  critical:
+    peakHours:
+    - days: [MONDAY, TUESDAY]
+      startTime:
+        hours: 9
+      duration: 28800s
+  labels:
+    purpose: test

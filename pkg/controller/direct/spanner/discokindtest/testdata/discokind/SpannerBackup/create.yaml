@@ -1,0 +1,10 @@
+apiVersion: spanner.gcp.hfl.dev/v1alpha1
+kind: SpannerBackup
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  instance: main
+  database: projects/${PROJECT}/instances/main/databases/orders
+  expireTime: "2027-03-01T00:00:00Z"

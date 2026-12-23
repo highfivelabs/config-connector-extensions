@@ -3,7 +3,10 @@
 # kind, base URL, collection (location global or the kind's sweepLocation,
 # region us-central1, zone us-central1-a), the list answer's field,
 # soft-delete field=value.
+AIPlatformEvaluationMetric	https://aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationMetrics	evaluationMetrics	-
+AIPlatformEvaluationSet	https://aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationSets	evaluationSets	-
 AIPlatformSemanticGovernancePolicy	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/semanticGovernancePolicies	semanticGovernancePolicies	-
+AIPlatformServingProfile	https://aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/servingProfiles	servingProfiles	-
 APIGatewayGateway	https://apigateway.googleapis.com/v1/	projects/{project}/locations/us-central1/gateways	gateways	-
 ActiveDirectoryDomain	https://managedidentities.googleapis.com/v1/	projects/{project}/locations/global/domains	domains	-
 ActiveDirectoryPeering	https://managedidentities.googleapis.com/v1/	projects/{project}/locations/global/peerings	peerings	-
@@ -25,6 +28,8 @@ CloudBuildGitHubEnterpriseConfig	https://cloudbuild.googleapis.com/v1/	projects/
 CloudDeployDeployPolicy	https://clouddeploy.googleapis.com/v1/	projects/{project}/locations/global/deployPolicies	deployPolicies	-
 CloudDeployTarget	https://clouddeploy.googleapis.com/v1/	projects/{project}/locations/global/targets	targets	-
 CloudFunctions2Function	https://cloudfunctions.googleapis.com/v2/	projects/{project}/locations/us-central1/functions	functions	-
+CloudNumberRegistryCustomRange	https://cloudnumberregistry.googleapis.com/v1alpha/	projects/{project}/locations/global/customRanges	customRanges	-
+CloudNumberRegistryRealm	https://cloudnumberregistry.googleapis.com/v1alpha/	projects/{project}/locations/global/realms	realms	-
 ComputeCrossSiteNetwork	https://compute.googleapis.com/compute/v1/	projects/{project}/global/crossSiteNetworks	items	-
 ComputeGlobalNetworkEndpointGroup	https://compute.googleapis.com/compute/v1/	projects/{project}/global/networkEndpointGroups	items	-
 ComputeGlobalPublicDelegatedPrefix	https://compute.googleapis.com/compute/v1/	projects/{project}/global/publicDelegatedPrefixes	items	-
@@ -47,8 +52,11 @@ ComputeZoneVmExtensionPolicy	https://compute.googleapis.com/compute/v1/	projects
 ConnectorsCustomConnector	https://connectors.googleapis.com/v1/	projects/{project}/locations/global/customConnectors	customConnectors	-
 ConnectorsEndpointAttachment	https://connectors.googleapis.com/v1/	projects/{project}/locations/us-central1/endpointAttachments	endpointAttachments	-
 ConnectorsManagedZone	https://connectors.googleapis.com/v1/	projects/{project}/locations/global/managedZones	managedZones	-
+ContactCenterAIPlatformContactCenter	https://contactcenteraiplatform.googleapis.com/v1alpha1/	projects/{project}/locations/us-central1/contactCenters	contactCenters	-
+ContainerAnalysisLocationNote	https://containeranalysis.googleapis.com/v1/	projects/{project}/locations/us-central1/notes	notes	-
 DNSOutboundEndpoint	https://dns.googleapis.com/dns/v1/	projects/{project}/locations/us-central1/outboundEndpoints	outboundEndpoints	-
 DataPipelinesPipeline	https://datapipelines.googleapis.com/v1/	projects/{project}/locations/us-central1/pipelines	pipelines	-
+DataflowConfigStoreSetting	https://dataflow.googleapis.com/v1b3/	projects/{project}/locations/us-central1/configStoreSettings	configStoreSettings	-
 DataplexAspectType	https://dataplex.googleapis.com/v1/	projects/{project}/locations/global/aspectTypes	aspectTypes	-
 DataplexDataDomain	https://dataplex.googleapis.com/v1/	projects/{project}/locations/us-central1/dataDomains	dataDomains	-
 DataplexDataScan	https://dataplex.googleapis.com/v1/	projects/{project}/locations/global/dataScans	dataScans	-
@@ -73,6 +81,7 @@ IntegrationsSfdcInstance	https://integrations.googleapis.com/v1/	projects/{proje
 LoggingSavedQuery	https://logging.googleapis.com/v2/	projects/{project}/locations/global/savedQueries	savedQueries	-
 LookerInstance	https://looker.googleapis.com/v1/	projects/{project}/locations/global/instances	instances	-
 ManagedKafkaConnectCluster	https://managedkafka.googleapis.com/v1/	projects/{project}/locations/us-central1/connectClusters	connectClusters	-
+MigrationCenterDiscoveryClient	https://migrationcenter.googleapis.com/v1/	projects/{project}/locations/us-central1/discoveryClients	discoveryClients	-
 NetAppStoragePool	https://netapp.googleapis.com/v1/	projects/{project}/locations/us-central1/storagePools	storagePools	-
 NetAppVolume	https://netapp.googleapis.com/v1/	projects/{project}/locations/us-central1/volumes	volumes	-
 NetworkConnectivityAutomatedDnsRecord	https://networkconnectivity.googleapis.com/v1/	projects/{project}/locations/global/automatedDnsRecords	automatedDnsRecords	-
@@ -94,7 +103,9 @@ NetworkServicesMulticastGroupConsumerActivation	https://networkservices.googleap
 NetworkServicesProducerExtension	https://networkservices.googleapis.com/v1/	projects/{project}/locations/us-central1/producerExtensions	producerExtensions	-
 OSConfigPolicyOrchestrator	https://osconfig.googleapis.com/v2/	projects/{project}/locations/global/policyOrchestrators	policyOrchestrators	-
 OracleDatabaseDBSystem	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/dbSystems	dbSystems	-
+OracleDatabaseDatabaseConnection	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/databaseConnections	databaseConnections	-
 OracleDatabaseExascaleDBStorageVault	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/exascaleDbStorageVaults	exascaleDbStorageVaults	-
+OracleDatabaseGoldengateConnectionAssignment	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/goldengateConnectionAssignments	goldengateConnectionAssignments	-
 OracleDatabaseGoldengateDeployment	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/goldengateDeployments	goldengateDeployments	-
 OracleDatabaseODBNetwork	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/odbNetworks	odbNetworks	-
 ResourceManagerCapabilityConfig	https://cloudresourcemanager.googleapis.com/v3/	projects/{project}/capabilityConfigs	capabilityConfigs	-

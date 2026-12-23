@@ -1,0 +1,10 @@
+apiVersion: dataflow.gcp.hfl.dev/v1alpha1
+kind: DataflowConfigStoreSetting
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  value:
+    stringValue: disabled

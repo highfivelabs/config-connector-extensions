@@ -10,16 +10,16 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 384 | 9888 | 53.1% | 7.7% | 39.2% |
+| Application | 549 | 384 | 9888 | 53.1% | 8.6% | 38.3% |
 
 By service:
 
 | Category | Service | Resources | Attributes | Official | Ours beyond | Uncovered |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| application | `aiplatform.googleapis.com` | 62 | 1433 | 54.3% | 0.8% | 44.9% |
+| application | `aiplatform.googleapis.com` | 62 | 1433 | 54.3% | 5.9% | 39.8% |
 | application | `compute.googleapis.com` | 63 | 1093 | 62.4% | 7.9% | 29.7% |
 | application | `dialogflow.googleapis.com` | 44 | 599 | 47.1% | 10.5% | 42.4% |
-| application | `apigee.googleapis.com` | 55 | 419 | 19.3% | 22.0% | 58.7% |
+| application | `apigee.googleapis.com` | 55 | 419 | 19.3% | 22.9% | 57.8% |
 | application | `dlp.googleapis.com` | 22 | 417 | 71.5% | 9.8% | 18.7% |
 | application | `monitoring.googleapis.com` | 12 | 412 | 56.3% | 2.4% | 41.3% |
 | application | `chronicle.googleapis.com` | 10 | 409 | 18.1% | 0.0% | 81.9% |
@@ -32,7 +32,7 @@ By service:
 | application | `cloudbuild.googleapis.com` | 10 | 246 | 57.3% | 11.4% | 31.3% |
 | application | `servicemanagement.googleapis.com` | 3 | 245 | 0.0% | 0.0% | 100.0% |
 | application | `sqladmin.googleapis.com` | 6 | 245 | 41.6% | 0.4% | 58.0% |
-| application | `dataflow.googleapis.com` | 7 | 191 | 8.9% | 0.0% | 91.1% |
+| application | `dataflow.googleapis.com` | 7 | 191 | 8.9% | 1.6% | 89.5% |
 | application | `clouddeploy.googleapis.com` | 7 | 168 | 81.5% | 3.6% | 14.9% |
 | application | `storage.googleapis.com` | 10 | 167 | 38.3% | 7.2% | 54.5% |
 | application | `appengine.googleapis.com` | 7 | 159 | 67.9% | 1.9% | 30.2% |
@@ -46,12 +46,12 @@ By service:
 | application | `vmwareengine.googleapis.com` | 12 | 80 | 83.8% | 16.2% | 0.0% |
 | application | `eventarc.googleapis.com` | 7 | 78 | 88.5% | 0.0% | 11.5% |
 | application | `redis.googleapis.com` | 3 | 74 | 68.9% | 0.0% | 31.1% |
-| application | `backupdr.googleapis.com` | 9 | 70 | 57.1% | 17.1% | 25.7% |
+| application | `backupdr.googleapis.com` | 9 | 70 | 57.1% | 22.9% | 20.0% |
 | application | `dataform.googleapis.com` | 8 | 67 | 74.6% | 0.0% | 25.4% |
 | application | `artifactregistry.googleapis.com` | 4 | 63 | 68.3% | 27.0% | 4.8% |
 | application | `cloudfunctions.googleapis.com` | 1 | 61 | 80.3% | 19.7% | 0.0% |
-| application | `spanner.googleapis.com` | 7 | 60 | 56.7% | 0.0% | 43.3% |
-| application | `looker.googleapis.com` | 2 | 49 | 0.0% | 98.0% | 2.0% |
+| application | `spanner.googleapis.com` | 7 | 60 | 56.7% | 5.0% | 38.3% |
+| application | `looker.googleapis.com` | 2 | 49 | 0.0% | 100.0% | 0.0% |
 | application | `securesourcemanager.googleapis.com` | 8 | 48 | 58.3% | 0.0% | 41.7% |
 | application | `managedkafka.googleapis.com` | 8 | 47 | 63.8% | 4.3% | 31.9% |
 | application | `cloudtasks.googleapis.com` | 2 | 45 | 26.7% | 28.9% | 44.4% |
@@ -201,10 +201,14 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 
 | Kind | Resource | Ours beyond official | From an open PR |
 | --- | --- | ---: | :-: |
+| AIPlatformEvaluationMetric | aiplatform.googleapis.com/EvaluationMetric | 225 | false |
+| AIPlatformEvaluationSet | aiplatform.googleapis.com/EvaluationSet | 5 | false |
 | AIPlatformFeatureGroupFeature | aiplatform.googleapis.com/FeatureGroupFeature | 5 | false |
 | AIPlatformReasoningEngine | aiplatform.googleapis.com/LocationReasoningEngine | 0 | false |
 | AIPlatformReasoningEngine | aiplatform.googleapis.com/ReasoningEngine | 0 | false |
+| AIPlatformSandboxEnvironmentTemplate | aiplatform.googleapis.com/LocationReasoningEngineSandboxEnvironmentTemplate | 19 | false |
 | AIPlatformSemanticGovernancePolicy | aiplatform.googleapis.com/SemanticGovernancePolicy | 9 | false |
+| AIPlatformServingProfile | aiplatform.googleapis.com/ServingProfile | 5 | false |
 | APIGatewayAPIConfig | apigateway.googleapis.com/ApiConfig | 2 | false |
 | APIGatewayGateway | apigateway.googleapis.com/Gateway | 2 | false |
 | ApigeeAPIKeyValueMap | apigee.googleapis.com/ApiKeyvaluemap | 3 | false |
@@ -226,11 +230,13 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | ApigeeSecurityProfileV2 | apigee.googleapis.com/SecurityProfilesV2 | 3 | false |
 | ApigeeSpace | apigee.googleapis.com/Space | 1 | false |
 | ApigeeTargetServer | apigee.googleapis.com/EnvironmentTargetserver | 17 | false |
+| ApigeeTraceConfigOverride | apigee.googleapis.com/EnvironmentTraceConfigOverride | 4 | false |
 | AppEngineApplicationURLDispatchRules | appengine.googleapis.com/App | 3 | false |
 | ArtifactRegistryRepository | artifactregistry.googleapis.com/Repository | 15 | true |
 | ArtifactRegistryTag | artifactregistry.googleapis.com/RepositoryPackageTag | 2 | false |
 | BackupDRManagementServer | backupdr.googleapis.com/ManagementServer | 0 | false |
 | BackupDRRestoreTemplate | backupdr.googleapis.com/RestoreTemplate | 12 | false |
+| BackupDRRestoreVerificationPlanAssociation | backupdr.googleapis.com/RestoreVerificationPlanAssociation | 4 | false |
 | BigLakeCatalog | biglake.googleapis.com/Catalog | 0 | false |
 | BigLakeDatabase | biglake.googleapis.com/CatalogDatabase | 0 | false |
 | BigLakeTable | biglake.googleapis.com/CatalogDatabaseTable | 0 | false |
@@ -262,6 +268,9 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | DLPOrganizationConnection | dlp.googleapis.com/Connection | 7 | false |
 | DLPOrganizationDiscoveryConfig | dlp.googleapis.com/DiscoveryConfig | 101 | false |
 | DLPOrganizationJobTrigger | dlp.googleapis.com/OrganizationLocationJobTrigger | 131 | false |
+| DataflowConfigStoreSetting | dataflow.googleapis.com/ConfigStoreSetting | 3 | false |
+| DataflowConfigStoreSetting | dataflow.googleapis.com/organizations.locations.configStoreSettings | 3 | false |
+| DataflowConfigStoreSetting | dataflow.googleapis.com/projects.locations.configStoreSettings | 3 | false |
 | DataplexAspectType | dataplex.googleapis.com/AspectType | 2 | false |
 | DataplexAsset | dataplex.googleapis.com/LakeZoneAsset | 2 | false |
 | DataplexDataDomain | dataplex.googleapis.com/DataDomain | 8 | false |
@@ -270,11 +279,11 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | DataplexZone | dataplex.googleapis.com/LakeZone | 1 | false |
 | DialogflowCXPlaybookExample | dialogflow.googleapis.com/AgentPlaybookExample | 21 | false |
 | DialogflowCXTool | dialogflow.googleapis.com/AgentTool | 27 | false |
-| DialogflowCXVersion | dialogflow.googleapis.com/AgentFlowVersion | 3 | false |
 | DialogflowCXVersion | dialogflow.googleapis.com/AgentPlaybookVersion | 2 | false |
 | DialogflowCXVersion | dialogflow.googleapis.com/AgentToolVersion | 3 | false |
-| DialogflowKnowledgeBaseDocument | dialogflow.googleapis.com/LocationKnowledgeBaseDocument | 8 | false |
+| DialogflowCXVersion | dialogflow.googleapis.com/AgentFlowVersion | 3 | false |
 | DialogflowKnowledgeBaseDocument | dialogflow.googleapis.com/KnowledgeBaseDocument | 8 | false |
+| DialogflowKnowledgeBaseDocument | dialogflow.googleapis.com/LocationKnowledgeBaseDocument | 8 | false |
 | DialogflowKnowledgeBaseDocument | dialogflow.googleapis.com/AgentKnowledgeBaseDocument | 8 | false |
 | EndpointsService | servicemanagement.googleapis.com/Service | 0 | false |
 | FirestoreBackupSchedule | firestore.googleapis.com/DatabaseBackupSchedule | 0 | false |
@@ -284,6 +293,7 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | GKEBackupRestoreChannel | gkebackup.googleapis.com/RestoreChannel | 0 | false |
 | GKEBackupRestorePlan | gkebackup.googleapis.com/RestorePlan | 0 | false |
 | LookerInstance | looker.googleapis.com/Instance | 56 | false |
+| LookerInstanceBackup | looker.googleapis.com/InstanceBackup | 1 | false |
 | ManagedKafkaConnectCluster | managedkafka.googleapis.com/ConnectCluster | 1 | false |
 | ManagedKafkaConnector | managedkafka.googleapis.com/ConnectClusterConnector | 1 | false |
 | MonitoringAlertPolicyFields | monitoring.googleapis.com/AlertPolicy | 4 | false |
@@ -308,6 +318,7 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | SQLAdminBackup | sqladmin.googleapis.com/BackupRun | 0 | true |
 | SQLUser | sqladmin.googleapis.com/User | 1 | false |
 | SecureSourceManagerBranchRule | securesourcemanager.googleapis.com/RepositoryBranchRule | 0 | false |
+| SpannerBackup | spanner.googleapis.com/InstanceBackup | 3 | false |
 | SpannerInstanceConfig | spanner.googleapis.com/InstanceConfig | 0 | false |
 | StorageBucketFields | storage.googleapis.com/Bucket | 4 | true |
 | StorageBucketObject | storage.googleapis.com/Object | 8 | false |
@@ -581,9 +592,9 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `aiplatform.googleapis.com/DeploymentResourcePool` | VertexAIDeploymentResourcePool (alpha) | - | 19 | 18 | 0 | 1 | - |
 | application | `aiplatform.googleapis.com/Endpoint` | VertexAIEndpoint | - | 19 | 6 | 0 | 13 | - |
 | application | `aiplatform.googleapis.com/EvaluationItem` | - | - | 924 | 0 | 0 | 924 | - |
-| application | `aiplatform.googleapis.com/EvaluationMetric` | - | - | 225 | 0 | 0 | 225 | - |
+| application | `aiplatform.googleapis.com/EvaluationMetric` | - | AIPlatformEvaluationMetric | 225 | 0 | 225 | 0 | - |
 | application | `aiplatform.googleapis.com/EvaluationRun` | - | - | 1136 | 0 | 0 | 1136 | - |
-| application | `aiplatform.googleapis.com/EvaluationSet` | - | - | 124 | 0 | 0 | 124 | - |
+| application | `aiplatform.googleapis.com/EvaluationSet` | - | AIPlatformEvaluationSet | 124 | 0 | 5 | 119 | - |
 | application | `aiplatform.googleapis.com/FeatureGroup` | VertexAIFeatureGroup (alpha) | - | 9 | 9 | 0 | 0 | - |
 | application | `aiplatform.googleapis.com/FeatureGroupFeature` | - | AIPlatformFeatureGroupFeature | 7 | 0 | 5 | 2 | - |
 | application | `aiplatform.googleapis.com/FeatureOnlineStore` | VertexAIFeatureOnlineStore (alpha) | - | 13 | 11 | 0 | 2 | - |
@@ -601,7 +612,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `aiplatform.googleapis.com/LocationDatasetDatasetVersion` | - | - | 1 | 0 | 0 | 1 | - |
 | application | `aiplatform.googleapis.com/LocationReasoningEngine` | AIPlatformReasoningEngine (alpha) | AIPlatformReasoningEngine | 118 | 24 | 0 | 94 | - |
 | application | `aiplatform.googleapis.com/LocationReasoningEngineSandboxEnvironment` | - | - | 10 | 0 | 0 | 10 | - |
-| application | `aiplatform.googleapis.com/LocationReasoningEngineSandboxEnvironmentTemplate` | - | - | 19 | 0 | 0 | 19 | - |
+| application | `aiplatform.googleapis.com/LocationReasoningEngineSandboxEnvironmentTemplate` | - | AIPlatformSandboxEnvironmentTemplate | 19 | 0 | 19 | 0 | - |
 | application | `aiplatform.googleapis.com/MemoryBankMemory` | - | - | 18 | 0 | 0 | 18 | - |
 | application | `aiplatform.googleapis.com/MetadataStore` | VertexAIMetadataStore | - | 3 | 3 | 0 | 0 | - |
 | application | `aiplatform.googleapis.com/MetadataStoreArtifact` | AIPlatformArtifact (alpha) | - | 8 | 7 | 0 | 1 | - |
@@ -623,7 +634,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `aiplatform.googleapis.com/ReasoningEngineSession` | - | - | 7 | 0 | 0 | 7 | - |
 | application | `aiplatform.googleapis.com/Schedule` | AIPlatformSchedule (alpha) | - | 68 | 59 | 0 | 9 | - |
 | application | `aiplatform.googleapis.com/SemanticGovernancePolicy` | - | AIPlatformSemanticGovernancePolicy | 9 | 0 | 9 | 0 | - |
-| application | `aiplatform.googleapis.com/ServingProfile` | - | - | 5 | 0 | 0 | 5 | - |
+| application | `aiplatform.googleapis.com/ServingProfile` | - | AIPlatformServingProfile | 5 | 0 | 5 | 0 | - |
 | application | `aiplatform.googleapis.com/SpecialistPool` | AIPlatformSpecialistPool (alpha) | - | 4 | 4 | 0 | 0 | - |
 | application | `aiplatform.googleapis.com/Study` | VertexAIStudy (alpha) | - | 41 | 40 | 0 | 1 | - |
 | application | `aiplatform.googleapis.com/StudyTrial` | - | - | 0 | 0 | 0 | 0 | - |
@@ -678,7 +689,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `apigee.googleapis.com/EnvironmentSecurityAction` | - | - | 21 | 0 | 0 | 21 | - |
 | application | `apigee.googleapis.com/EnvironmentSecurityReport` | - | - | 15 | 0 | 0 | 15 | - |
 | application | `apigee.googleapis.com/EnvironmentTargetserver` | - | ApigeeTargetServer | 17 | 0 | 17 | 0 | - |
-| application | `apigee.googleapis.com/EnvironmentTraceConfigOverride` | - | - | 4 | 0 | 0 | 4 | - |
+| application | `apigee.googleapis.com/EnvironmentTraceConfigOverride` | - | ApigeeTraceConfigOverride | 4 | 0 | 4 | 0 | - |
 | application | `apigee.googleapis.com/HostQuery` | - | - | 15 | 0 | 0 | 15 | - |
 | application | `apigee.googleapis.com/HostSecurityReport` | - | - | 15 | 0 | 0 | 15 | - |
 | application | `apigee.googleapis.com/Instance` | ApigeeInstance | - | 16 | 9 | 0 | 7 | - |
@@ -717,7 +728,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `backupdr.googleapis.com/ManagementServer` | BackupDRManagementServer (alpha) | BackupDRManagementServer | 5 | 5 | 0 | 0 | - |
 | application | `backupdr.googleapis.com/RestoreTemplate` | - | BackupDRRestoreTemplate | 12 | 0 | 12 | 0 | - |
 | application | `backupdr.googleapis.com/RestoreVerificationPlan` | BackupDRRestoreVerificationPlan (alpha) | - | 8 | 7 | 0 | 1 | - |
-| application | `backupdr.googleapis.com/RestoreVerificationPlanAssociation` | - | - | 4 | 0 | 0 | 4 | - |
+| application | `backupdr.googleapis.com/RestoreVerificationPlanAssociation` | - | BackupDRRestoreVerificationPlanAssociation | 4 | 0 | 4 | 0 | - |
 | application | `biglake.googleapis.com/Catalog` | BigLakeCatalog (alpha) | BigLakeCatalog | 0 | 0 | 0 | 0 | - |
 | application | `biglake.googleapis.com/CatalogDatabase` | BigLakeDatabase (alpha) | BigLakeDatabase | 3 | 3 | 0 | 0 | - |
 | application | `biglake.googleapis.com/CatalogDatabaseTable` | BigLakeTable | BigLakeTable | 7 | 7 | 0 | 0 | - |
@@ -840,13 +851,13 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `compute.googleapis.com/ZoneVmExtensionPolicy` | ComputeVMExtensionPolicy (alpha) | ComputeZoneVmExtensionPolicy | 6 | 6 | 0 | 0 | - |
 | application | `datacatalog.googleapis.com/Taxonomy` | DataCatalogTaxonomy | - | 4 | 4 | 0 | 0 | - |
 | application | `datacatalog.googleapis.com/TaxonomyPolicyTag` | DataCatalogPolicyTag | - | 4 | 4 | 0 | 0 | - |
-| application | `dataflow.googleapis.com/ConfigStoreSetting` | - | - | 3 | 0 | 0 | 3 | - |
+| application | `dataflow.googleapis.com/ConfigStoreSetting` | - | DataflowConfigStoreSetting | 3 | 0 | 3 | 0 | - |
 | application | `dataflow.googleapis.com/Job` | DataflowJob | - | 177 | 6 | 0 | 171 | - |
 | application | `dataflow.googleapis.com/LocationJob` | DataflowJob | - | 177 | 6 | 0 | 171 | - |
 | application | `dataflow.googleapis.com/LocationTemplate` | DataflowJob | - | 23 | 11 | 0 | 12 | - |
 | application | `dataflow.googleapis.com/Template` | DataflowJob | - | 23 | 11 | 0 | 12 | - |
-| application | `dataflow.googleapis.com/organizations.locations.configStoreSettings` | - | - | 3 | 0 | 0 | 3 | - |
-| application | `dataflow.googleapis.com/projects.locations.configStoreSettings` | - | - | 3 | 0 | 0 | 3 | - |
+| application | `dataflow.googleapis.com/organizations.locations.configStoreSettings` | - | DataflowConfigStoreSetting | 3 | 0 | 3 | 0 | - |
+| application | `dataflow.googleapis.com/projects.locations.configStoreSettings` | - | DataflowConfigStoreSetting | 3 | 0 | 3 | 0 | - |
 | application | `dataform.googleapis.com/ProjectLocationFolder` | DataformFolder (alpha) | - | 3 | 2 | 0 | 1 | - |
 | application | `dataform.googleapis.com/Repository` | DataformRepository | - | 18 | 13 | 0 | 5 | - |
 | application | `dataform.googleapis.com/RepositoryCompilationResult` | - | - | 17 | 0 | 0 | 17 | - |
@@ -1001,7 +1012,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `gkebackup.googleapis.com/RestorePlan` | GKEBackupRestorePlan (alpha) | GKEBackupRestorePlan | 40 | 38 | 0 | 2 | - |
 | application | `gkebackup.googleapis.com/RestorePlanRestore` | GKEBackupRestore (alpha) | - | 16 | 14 | 0 | 2 | - |
 | application | `looker.googleapis.com/Instance` | - | LookerInstance | 56 | 0 | 56 | 0 | - |
-| application | `looker.googleapis.com/InstanceBackup` | - | - | 1 | 0 | 0 | 1 | - |
+| application | `looker.googleapis.com/InstanceBackup` | - | LookerInstanceBackup | 1 | 0 | 1 | 0 | - |
 | application | `managedkafka.googleapis.com/Cluster` | ManagedKafkaCluster | - | 13 | 7 | 0 | 6 | - |
 | application | `managedkafka.googleapis.com/ClusterAcl` | ManagedKafkaACL (alpha) | - | 5 | 5 | 0 | 0 | - |
 | application | `managedkafka.googleapis.com/ClusterTopic` | ManagedKafkaTopic | - | 4 | 4 | 0 | 0 | - |
@@ -1080,7 +1091,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `servicemanagement.googleapis.com/ServiceConfig` | - | - | 274 | 0 | 0 | 274 | - |
 | application | `servicemanagement.googleapis.com/ServiceRollout` | - | - | 7 | 0 | 0 | 7 | - |
 | application | `spanner.googleapis.com/Instance` | SpannerInstance | - | 29 | 13 | 0 | 16 | - |
-| application | `spanner.googleapis.com/InstanceBackup` | - | - | 3 | 0 | 0 | 3 | - |
+| application | `spanner.googleapis.com/InstanceBackup` | - | SpannerBackup | 3 | 0 | 3 | 0 | - |
 | application | `spanner.googleapis.com/InstanceConfig` | SpannerInstanceConfig (alpha) | SpannerInstanceConfig | 10 | 8 | 0 | 2 | - |
 | application | `spanner.googleapis.com/InstanceDatabase` | SpannerDatabase | - | 6 | 1 | 0 | 5 | - |
 | application | `spanner.googleapis.com/InstanceDatabaseBackupSchedule` | SpannerBackupSchedule | - | 7 | 7 | 0 | 0 | - |

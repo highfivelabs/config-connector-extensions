@@ -1,0 +1,14 @@
+apiVersion: cloudnumberregistry.gcp.hfl.dev/v1alpha1
+kind: CloudNumberRegistryRealm
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: global
+  registryBook: projects/${PROJECT}/locations/global/registryBooks/main
+  managementType: USER
+  trafficType: PRIVATE
+  ipVersion: IPV4
+  labels:
+    purpose: test-2

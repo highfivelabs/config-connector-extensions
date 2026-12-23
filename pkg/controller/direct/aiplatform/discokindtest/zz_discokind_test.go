@@ -23,12 +23,26 @@ import (
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind/kindtest"
 )
 
+// TestAIPlatformEvaluationMetric runs testdata/discokind/AIPlatformEvaluationMetric/ on the fake cloud, or live.
+func TestAIPlatformEvaluationMetric(t *testing.T) { kindtest.Run(t, "AIPlatformEvaluationMetric") }
+
+// TestAIPlatformEvaluationSet runs testdata/discokind/AIPlatformEvaluationSet/ on the fake cloud, or live.
+func TestAIPlatformEvaluationSet(t *testing.T) { kindtest.Run(t, "AIPlatformEvaluationSet") }
+
 // TestAIPlatformFeatureGroupFeature runs testdata/discokind/AIPlatformFeatureGroupFeature/ on the fake cloud, or live.
 func TestAIPlatformFeatureGroupFeature(t *testing.T) {
 	kindtest.Run(t, "AIPlatformFeatureGroupFeature")
+}
+
+// TestAIPlatformSandboxEnvironmentTemplate runs testdata/discokind/AIPlatformSandboxEnvironmentTemplate/ on the fake cloud, or live.
+func TestAIPlatformSandboxEnvironmentTemplate(t *testing.T) {
+	kindtest.Run(t, "AIPlatformSandboxEnvironmentTemplate")
 }
 
 // TestAIPlatformSemanticGovernancePolicy runs testdata/discokind/AIPlatformSemanticGovernancePolicy/ on the fake cloud, or live.
 func TestAIPlatformSemanticGovernancePolicy(t *testing.T) {
 	kindtest.Run(t, "AIPlatformSemanticGovernancePolicy")
 }
+
+// TestAIPlatformServingProfile runs testdata/discokind/AIPlatformServingProfile/ on the fake cloud, or live.
+func TestAIPlatformServingProfile(t *testing.T) { kindtest.Run(t, "AIPlatformServingProfile") }

@@ -733,6 +733,19 @@ built: the Agent Registry's skill, whose delete must force away the revision
 it was made with; the custom connector's version, which the API cannot
 delete; and the collections under Application Integration's `products/`.
 
+Then seventeen more of the same (`v1alpha1`, 2026-12-23, HFL-1710): the
+Backup and DR restore verification plan's association; the Dataflow setting of
+a project, folder or organization; the Contact Center AI Platform instance;
+the Container Analysis note of a region; the Oracle database connection and
+the GoldenGate connection's assignment; the Migration Center discovery client;
+one backup of a Looker instance and of a Spanner database; the Vertex AI
+sandbox template, serving profile, evaluation metric and evaluation set; an
+Apigee proxy's tracing override; and Cloud Number Registry's realm, range and
+organization registry. Proven on the fake; none has run live. Not built: the
+GoldenGate connection, some thirty of whose fields hold a credential that the
+API does not say it hides; the Vertex AI sandbox environment, which expires;
+and the Dialogflow CX test case, which only a batch method deletes.
+
 Then `IAMPolicyBinding` (`iam.gcp.hfl.dev/v1alpha1`, 2026-11-13),
 hand-written: an IAM v3 policy binding, which binds a principal access
 boundary policy to the principals of an organization, folder or project
@@ -1077,7 +1090,7 @@ namespace):
 kind not in `slotLabelled` (`pkg/controller/slotlabels_test.go`), that is
 all but `SecretManagerSecret`, `ArtifactRegistryRepository`,
 `DNSResponsePolicy`, `RunService`, `RunJob`, `RunWorkerPool`, `ComputeVPNTunnel`, the three
-`NetworkSecurity*` kinds, the two `GKEHub*` kinds, the two `NetworkServicesAgent*` kinds and three `NetworkConnectivity*` kinds (the PSC authorization policy, the automated DNS record and the spoke gateway route), the four `GKEBackup*` kinds, `CertificateManagerCertificateIssuanceConfig`, `BackupDRManagementServer`, `NetworkSecurityDNSThreatDetector`, `NetworkSecurityAuthzPolicy`, the two `APIGateway*` kinds, the three `CloudDeploy*` kinds, `CloudFunctions2Function`, the five `Dataplex*` kinds, `AIPlatformReasoningEngine`, `SpannerInstanceConfig`, `DNSOutboundEndpoint`, `WorkflowsWorkflow`, `ManagedKafkaConnectCluster`, the four `NetApp*` kinds, `NetworkSecuritySACAttachment`, the two `NetworkServicesMulticast*` kinds, `NetworkServicesWasmPluginVersion`, `NetworkServicesProducerExtension`, `NetworkServicesExtensionBinding`, the `Connectors*` kinds but `ConnectorsEventSubscription`, the six `OracleDatabase*` kinds, `ActiveDirectoryPeering`, `ActiveDirectoryDomainBackup`, `RunInstance`, the two `DocumentAI*` kinds, the six `Firebase{AppHosting,DataConnect}*` kinds, `NetworkManagementOrganizationVPCFlowLogsConfig`, `OSConfigPolicyOrchestrator`, `AIPlatformFeatureGroupFeature`, `DataplexDataDomain` and `BackupDRRestoreTemplate`. These move the same
+`NetworkSecurity*` kinds, the two `GKEHub*` kinds, the two `NetworkServicesAgent*` kinds and three `NetworkConnectivity*` kinds (the PSC authorization policy, the automated DNS record and the spoke gateway route), the four `GKEBackup*` kinds, `CertificateManagerCertificateIssuanceConfig`, `BackupDRManagementServer`, `NetworkSecurityDNSThreatDetector`, `NetworkSecurityAuthzPolicy`, the two `APIGateway*` kinds, the three `CloudDeploy*` kinds, `CloudFunctions2Function`, the five `Dataplex*` kinds, `AIPlatformReasoningEngine`, `SpannerInstanceConfig`, `DNSOutboundEndpoint`, `WorkflowsWorkflow`, `ManagedKafkaConnectCluster`, the four `NetApp*` kinds, `NetworkSecuritySACAttachment`, the two `NetworkServicesMulticast*` kinds, `NetworkServicesWasmPluginVersion`, `NetworkServicesProducerExtension`, `NetworkServicesExtensionBinding`, the `Connectors*` kinds but `ConnectorsEventSubscription`, the `OracleDatabase*` kinds, `ActiveDirectoryPeering`, `ActiveDirectoryDomainBackup`, `RunInstance`, the two `DocumentAI*` kinds, the six `Firebase{AppHosting,DataConnect}*` kinds, `NetworkManagementOrganizationVPCFlowLogsConfig`, `OSConfigPolicyOrchestrator`, `AIPlatformFeatureGroupFeature`, `DataplexDataDomain`, `BackupDRRestoreTemplate`, `BackupDRRestoreVerificationPlanAssociation`, `ContactCenterAIPlatformContactCenter`, `MigrationCenterDiscoveryClient`, `AIPlatformEvaluationMetric` and the three `CloudNumberRegistry*` kinds. These move the same
 way, but nothing in the cloud stops a resumed old slot, so Bundt must
 keep the old slot's object paused (or abandoned) for the whole move, as
 the `LoggingSavedQuery` move does. `StorageBucketObject` could carry the

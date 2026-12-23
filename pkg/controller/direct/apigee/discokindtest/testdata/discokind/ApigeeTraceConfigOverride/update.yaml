@@ -1,0 +1,11 @@
+apiVersion: apigee.gcp.hfl.dev/v1alpha1
+kind: ApigeeTraceConfigOverride
+metadata:
+  name: ${NAME}
+spec:
+  organization: cce-test
+  environment: test
+  apiProxy: orders
+  samplingConfig:
+    sampler: PROBABILITY
+    samplingRate: 0.2

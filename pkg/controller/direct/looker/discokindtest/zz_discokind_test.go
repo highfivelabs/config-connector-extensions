@@ -25,3 +25,6 @@ import (
 
 // TestLookerInstance runs testdata/discokind/LookerInstance/ on the fake cloud, or live.
 func TestLookerInstance(t *testing.T) { kindtest.Run(t, "LookerInstance") }
+
+// TestLookerInstanceBackup runs testdata/discokind/LookerInstanceBackup/ on the fake cloud, or live.
+func TestLookerInstanceBackup(t *testing.T) { kindtest.Run(t, "LookerInstanceBackup") }
