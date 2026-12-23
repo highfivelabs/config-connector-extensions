@@ -1,0 +1,233 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: oracledatabaseexascaledbstoragevaults.oracledatabase.gcp.hfl.dev
+spec:
+  group: oracledatabase.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: OracleDatabaseExascaleDBStorageVault
+    listKind: OracleDatabaseExascaleDBStorageVaultList
+    plural: oracledatabaseexascaledbstoragevaults
+    shortNames:
+    - hfloracledatabaseexascaledbstoragevault
+    - hfloracledatabaseexascaledbstoragevaults
+    singular: oracledatabaseexascaledbstoragevault
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: OracleDatabaseExascaleDBStorageVault is a oracledatabase.v1 resource
+          (https://oracledatabase.googleapis.com/v1/{parent}/locations/{location}/exascaleDbStorageVaults/{id}),
+          from its Discovery document oracledatabase.v1 (hack/discokind). Terraform's
+          google_oracle_database_exascale_db_storage_vault. Exascale storage for Oracle
+          databases. Deleting the object deletes the vault unless its deletion policy
+          is abandon.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              displayName:
+                description: Required. Immutable. The display name for the ExascaleDbStorageVault.
+                  The name does not have to be unique within your project. The name
+                  must be 1-255 characters long and can only contain alphanumeric
+                  characters.
+                type: string
+                x-kubernetes-validations:
+                - message: displayName is immutable
+                  rule: self == oldSelf
+              exadataInfrastructure:
+                description: 'Optional. Immutable. The Exadata Infrastructure resource
+                  on which ExascaleDbStorageVault resource is created, in the following
+                  format: projects/{project}/locations/{region}/cloudExadataInfrastuctures/{cloud_extradata_infrastructure}'
+                type: string
+                x-kubernetes-validations:
+                - message: exadataInfrastructure is immutable
+                  rule: self == oldSelf
+              gcpOracleZone:
+                description: 'Optional. Immutable. The GCP Oracle zone where Oracle
+                  ExascaleDbStorageVault is hosted. Example: us-east4-b-r2. If not
+                  specified, the system will pick a zone based on availability.'
+                type: string
+                x-kubernetes-validations:
+                - message: gcpOracleZone is immutable
+                  rule: self == oldSelf
+              labels:
+                additionalProperties:
+                  type: string
+                description: Optional. The labels or tags associated with the ExascaleDbStorageVault.
+                type: object
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/exascaleDbStorageVaults/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              properties:
+                description: Required. Immutable. The properties of the ExascaleDbStorageVault.
+                properties:
+                  additionalFlashCachePercent:
+                    description: Optional. The size of additional flash cache in percentage
+                      of high capacity database storage.
+                    format: int32
+                    type: integer
+                  description:
+                    description: Optional. The description of the ExascaleDbStorageVault.
+                    type: string
+                  exascaleDbStorageDetails:
+                    description: Required. The storage details of the ExascaleDbStorageVault.
+                    properties:
+                      totalSizeGbs:
+                        description: Required. The total storage allocation for the
+                          ExascaleDbStorageVault, in gigabytes (GB).
+                        format: int32
+                        type: integer
+                    required:
+                    - totalSizeGbs
+                    type: object
+                required:
+                - exascaleDbStorageDetails
+                type: object
+                x-kubernetes-validations:
+                - message: properties is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+            required:
+            - displayName
+            - location
+            - projectRef
+            - properties
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/exascaleDbStorageVaults/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. The date and time when the ExascaleDbStorageVault
+                      was created.
+                    type: string
+                  entitlementId:
+                    description: Output only. The ID of the subscription entitlement
+                      associated with the ExascaleDbStorageVault.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

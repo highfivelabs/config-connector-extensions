@@ -1,0 +1,350 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: beyondcorpsecuritygatewayapplications.beyondcorp.gcp.hfl.dev
+spec:
+  group: beyondcorp.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: BeyondCorpSecurityGatewayApplication
+    listKind: BeyondCorpSecurityGatewayApplicationList
+    plural: beyondcorpsecuritygatewayapplications
+    shortNames:
+    - hflbeyondcorpsecuritygatewayapplication
+    - hflbeyondcorpsecuritygatewayapplications
+    singular: beyondcorpsecuritygatewayapplication
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: BeyondCorpSecurityGatewayApplication is a beyondcorp.v1 resource
+          (https://beyondcorp.googleapis.com/v1/{parent}/locations/{location}/securityGateways/{securityGateway}/applications/{id}),
+          from its Discovery document beyondcorp.v1 (hack/discokind). Terraform's
+          google_beyondcorp_security_gateway_application. An application behind a
+          security gateway; securityGateway is the gateway's ID.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              displayName:
+                description: Optional. An arbitrary user-provided name for the application
+                  resource. Cannot exceed 64 characters.
+                maxLength: 64
+                type: string
+              endpointMatchers:
+                description: 'Optional. An array of conditions to match the application''s
+                  network endpoint. Each element in the array is an EndpointMatcher
+                  object, which defines a specific combination of a hostname pattern
+                  and one or more ports. The application is considered matched if
+                  at least one of the EndpointMatcher conditions in this array is
+                  met (the conditions are combined using OR logic). Each EndpointMatcher
+                  must contain a hostname pattern, such as "example.com", and one
+                  or more port numbers specified as a string, such as "443". Hostname
+                  and port number examples: "*.example.com", "443" "example.com" and
+                  "22" "example.com" and "22,33"'
+                items:
+                  properties:
+                    hostname:
+                      description: Required. Hostname of the application.
+                      type: string
+                    ports:
+                      description: Required. The ports of the application.
+                      items:
+                        format: int32
+                        type: integer
+                      type: array
+                  required:
+                  - hostname
+                  - ports
+                  type: object
+                type: array
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/securityGateways/{securityGateway}/applications/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              schema:
+                description: |-
+                  Optional. Type of the external application.
+
+                  One of SCHEMA_UNSPECIFIED, PROXY_GATEWAY, API_GATEWAY.
+                type: string
+              securityGateway:
+                description: Immutable. The securityGateway, part of the resource's
+                  name ({parent}/locations/{location}/securityGateways/{securityGateway}/applications/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: securityGateway is immutable
+                  rule: self == oldSelf
+              upstreams:
+                description: Optional. Which upstream resources to forward traffic
+                  to.
+                items:
+                  properties:
+                    egressPolicy:
+                      description: Optional. Routing policy information.
+                      properties:
+                        regions:
+                          description: Required. List of the regions where the application
+                            sends traffic.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - regions
+                      type: object
+                    external:
+                      description: List of the external endpoints to forward traffic
+                        to.
+                      properties:
+                        endpoints:
+                          description: Required. List of the endpoints to forward
+                            traffic to.
+                          items:
+                            properties:
+                              hostname:
+                                description: Required. Hostname of the endpoint.
+                                type: string
+                              port:
+                                description: Required. Port of the endpoint.
+                                format: int32
+                                type: integer
+                            required:
+                            - hostname
+                            - port
+                            type: object
+                          type: array
+                      required:
+                      - endpoints
+                      type: object
+                    network:
+                      description: Network to forward traffic to.
+                      properties:
+                        name:
+                          description: 'Required. Network name is of the format: `projects/{project}/global/networks/{network}'
+                          type: string
+                      required:
+                      - name
+                      type: object
+                    proxyProtocol:
+                      description: Optional. Enables proxy protocol configuration
+                        for the upstream.
+                      properties:
+                        allowedClientHeaders:
+                          description: Optional. List of the allowed client header
+                            names.
+                          items:
+                            type: string
+                          type: array
+                        clientIp:
+                          description: Optional. Client IP configuration. The client
+                            IP address is included if true.
+                          type: boolean
+                        contextualHeaders:
+                          description: Optional. Configuration for the contextual
+                            headers.
+                          properties:
+                            deviceInfo:
+                              description: Optional. The device information configuration.
+                              properties:
+                                outputType:
+                                  description: |-
+                                    Optional. The output type details for the delegated device.
+
+                                    One of OUTPUT_TYPE_UNSPECIFIED, PROTOBUF, JSON, NONE.
+                                  type: string
+                              type: object
+                            dispatchInfo:
+                              description: Optional. The dispatch information configuration.
+                              properties:
+                                outputType:
+                                  description: |-
+                                    Optional. The output type details for the delegated dispatch information.
+
+                                    One of OUTPUT_TYPE_UNSPECIFIED, PROTOBUF, JSON, NONE.
+                                  type: string
+                              type: object
+                            groupInfo:
+                              description: Optional. Group details.
+                              properties:
+                                outputType:
+                                  description: |-
+                                    Optional. The output type of the delegated group information.
+
+                                    One of OUTPUT_TYPE_UNSPECIFIED, PROTOBUF, JSON, NONE.
+                                  type: string
+                              type: object
+                            outputType:
+                              description: |-
+                                Optional. Default output type for all enabled headers.
+
+                                One of OUTPUT_TYPE_UNSPECIFIED, PROTOBUF, JSON, NONE.
+                              type: string
+                            userInfo:
+                              description: Optional. User details.
+                              properties:
+                                outputType:
+                                  description: |-
+                                    Optional. The delegated user's information.
+
+                                    One of OUTPUT_TYPE_UNSPECIFIED, PROTOBUF, JSON, NONE.
+                                  type: string
+                              type: object
+                          type: object
+                        gatewayIdentity:
+                          description: |-
+                            Optional. The security gateway identity configuration.
+
+                            One of GATEWAY_IDENTITY_UNSPECIFIED, RESOURCE_NAME.
+                          type: string
+                        metadataHeaders:
+                          additionalProperties:
+                            type: string
+                          description: 'Optional. Custom resource specific headers
+                            along with the values. The names should conform to RFC
+                            9110: >Field names can contain alphanumeric characters,
+                            hyphens, and periods, can contain only ASCII-printable
+                            characters and tabs, and must start with a letter.'
+                          type: object
+                      type: object
+                  type: object
+                type: array
+            required:
+            - location
+            - projectRef
+            - securityGateway
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/securityGateways/{securityGateway}/applications/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. Timestamp when the resource was created.
+                    type: string
+                  updateTime:
+                    description: Output only. Timestamp when the resource was last
+                      modified.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

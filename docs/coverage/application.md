@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 373 | 9888 | 52.9% | 4.9% | 42.2% |
+| Application | 549 | 373 | 9888 | 52.9% | 5.1% | 42.0% |
 
 By service:
 
@@ -19,7 +19,7 @@ By service:
 | application | `aiplatform.googleapis.com` | 62 | 1433 | 53.5% | 0.0% | 46.5% |
 | application | `compute.googleapis.com` | 63 | 1093 | 62.4% | 7.9% | 29.7% |
 | application | `dialogflow.googleapis.com` | 44 | 599 | 47.1% | 1.3% | 51.6% |
-| application | `apigee.googleapis.com` | 55 | 419 | 19.3% | 6.4% | 74.2% |
+| application | `apigee.googleapis.com` | 55 | 419 | 19.3% | 9.3% | 71.4% |
 | application | `dlp.googleapis.com` | 22 | 417 | 71.5% | 0.0% | 28.5% |
 | application | `monitoring.googleapis.com` | 12 | 412 | 56.3% | 2.4% | 41.3% |
 | application | `chronicle.googleapis.com` | 10 | 409 | 18.1% | 0.0% | 81.9% |
@@ -58,7 +58,7 @@ By service:
 | application | `analyticshub.googleapis.com` | 3 | 42 | 66.7% | 0.0% | 33.3% |
 | application | `tpu.googleapis.com` | 2 | 42 | 95.2% | 0.0% | 4.8% |
 | application | `bigqueryconnection.googleapis.com` | 1 | 41 | 39.0% | 0.0% | 61.0% |
-| application | `firestore.googleapis.com` | 5 | 38 | 34.2% | 0.0% | 65.8% |
+| application | `firestore.googleapis.com` | 5 | 38 | 34.2% | 10.5% | 55.3% |
 | application | `datafusion.googleapis.com` | 2 | 36 | 33.3% | 0.0% | 66.7% |
 | application | `bigqueryreservation.googleapis.com` | 4 | 32 | 53.1% | 0.0% | 46.9% |
 | application | `modelarmor.googleapis.com` | 1 | 29 | 65.5% | 0.0% | 34.5% |
@@ -201,14 +201,17 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 
 | Kind | Resource | Ours beyond official | From an open PR |
 | --- | --- | ---: | :-: |
-| AIPlatformReasoningEngine | aiplatform.googleapis.com/LocationReasoningEngine | 0 | false |
 | AIPlatformReasoningEngine | aiplatform.googleapis.com/ReasoningEngine | 0 | false |
+| AIPlatformReasoningEngine | aiplatform.googleapis.com/LocationReasoningEngine | 0 | false |
 | APIGatewayAPIConfig | apigateway.googleapis.com/ApiConfig | 2 | false |
 | APIGatewayGateway | apigateway.googleapis.com/Gateway | 2 | false |
+| ApigeeDataCollector | apigee.googleapis.com/Datacollector | 3 | false |
 | ApigeeDnsZone | apigee.googleapis.com/DnsZone | 5 | false |
 | ApigeeEnvKeystore | apigee.googleapis.com/EnvironmentKeystore | 1 | false |
 | ApigeeEnvReference | apigee.googleapis.com/EnvironmentReference | 4 | false |
 | ApigeeNATAddress | apigee.googleapis.com/InstanceNatAddress | 0 | false |
+| ApigeeSecurityMonitoringCondition | apigee.googleapis.com/SecurityMonitoringCondition | 8 | false |
+| ApigeeSpace | apigee.googleapis.com/Space | 1 | false |
 | ApigeeTargetServer | apigee.googleapis.com/EnvironmentTargetserver | 17 | false |
 | AppEngineApplicationURLDispatchRules | appengine.googleapis.com/App | 3 | false |
 | ArtifactRegistryRepository | artifactregistry.googleapis.com/Repository | 15 | true |
@@ -244,11 +247,12 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | DataplexDataScan | dataplex.googleapis.com/DataScan | 19 | false |
 | DataplexLake | dataplex.googleapis.com/Lake | 1 | false |
 | DataplexZone | dataplex.googleapis.com/LakeZone | 1 | false |
-| DialogflowCXVersion | dialogflow.googleapis.com/AgentPlaybookVersion | 2 | false |
 | DialogflowCXVersion | dialogflow.googleapis.com/AgentFlowVersion | 3 | false |
+| DialogflowCXVersion | dialogflow.googleapis.com/AgentPlaybookVersion | 2 | false |
 | DialogflowCXVersion | dialogflow.googleapis.com/AgentToolVersion | 3 | false |
 | EndpointsService | servicemanagement.googleapis.com/Service | 0 | false |
 | FirestoreBackupSchedule | firestore.googleapis.com/DatabaseBackupSchedule | 0 | false |
+| FirestoreChangeStream | firestore.googleapis.com/DatabaseChangeStream | 4 | false |
 | GKEBackupBackupChannel | gkebackup.googleapis.com/BackupChannel | 0 | false |
 | GKEBackupBackupPlan | gkebackup.googleapis.com/BackupPlan | 3 | false |
 | GKEBackupRestoreChannel | gkebackup.googleapis.com/RestoreChannel | 0 | false |
@@ -269,8 +273,8 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | NetworkServicesWasmPluginVersion | networkservices.googleapis.com/WasmPluginVersion | 6 | false |
 | PubSubSubscriptionFields | pubsub.googleapis.com/Subscription | 17 | false |
 | PubSubTopicFields | pubsub.googleapis.com/Topic | 34 | false |
-| RunDomainMapping | run.googleapis.com/NamespaceDomainmapping | 4 | false |
 | RunDomainMapping | run.googleapis.com/Domainmapping | 4 | false |
+| RunDomainMapping | run.googleapis.com/NamespaceDomainmapping | 4 | false |
 | RunJob | run.googleapis.com/Job | 12 | false |
 | RunService | run.googleapis.com/Service | 21 | false |
 | RunWorkerPool | run.googleapis.com/WorkerPool | 2 | false |
@@ -616,7 +620,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `apigee.googleapis.com/AppgroupApp` | - | - | 10 | 0 | 0 | 10 | - |
 | application | `apigee.googleapis.com/AppgroupAppKey` | - | - | 7 | 0 | 0 | 7 | - |
 | application | `apigee.googleapis.com/AppgroupSubscription` | - | - | 1 | 0 | 0 | 1 | - |
-| application | `apigee.googleapis.com/Datacollector` | - | - | 3 | 0 | 0 | 3 | - |
+| application | `apigee.googleapis.com/Datacollector` | - | ApigeeDataCollector | 3 | 0 | 3 | 0 | - |
 | application | `apigee.googleapis.com/Developer` | - | - | 11 | 0 | 0 | 11 | - |
 | application | `apigee.googleapis.com/DeveloperApp` | - | - | 11 | 0 | 0 | 11 | - |
 | application | `apigee.googleapis.com/DeveloperAppKey` | - | - | 10 | 0 | 0 | 10 | - |
@@ -652,14 +656,14 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `apigee.googleapis.com/Organization` | ApigeeOrganization | - | 24 | 8 | 0 | 16 | - |
 | application | `apigee.googleapis.com/Report` | - | - | 20 | 0 | 0 | 20 | - |
 | application | `apigee.googleapis.com/SecurityFeedback` | - | - | 6 | 0 | 0 | 6 | - |
-| application | `apigee.googleapis.com/SecurityMonitoringCondition` | - | - | 8 | 0 | 0 | 8 | - |
+| application | `apigee.googleapis.com/SecurityMonitoringCondition` | - | ApigeeSecurityMonitoringCondition | 8 | 0 | 8 | 0 | - |
 | application | `apigee.googleapis.com/SecurityProfile` | - | - | 12 | 0 | 0 | 12 | - |
 | application | `apigee.googleapis.com/SecurityProfileEnvironment` | - | - | 2 | 0 | 0 | 2 | - |
 | application | `apigee.googleapis.com/SecurityProfilesV2` | - | - | 5 | 0 | 0 | 5 | - |
 | application | `apigee.googleapis.com/Sharedflow` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `apigee.googleapis.com/SiteApicategory` | - | - | 4 | 0 | 0 | 4 | - |
 | application | `apigee.googleapis.com/SiteApidoc` | - | - | 14 | 0 | 0 | 14 | - |
-| application | `apigee.googleapis.com/Space` | - | - | 1 | 0 | 0 | 1 | - |
+| application | `apigee.googleapis.com/Space` | - | ApigeeSpace | 1 | 0 | 1 | 0 | - |
 | application | `appengine.googleapis.com/App` | - | AppEngineApplicationURLDispatchRules | 17 | 0 | 3 | 14 | - |
 | application | `appengine.googleapis.com/AppAuthorizedCertificate` | AppEngineAuthorizedCertificate (alpha) | - | 7 | 3 | 0 | 4 | - |
 | application | `appengine.googleapis.com/AppDomainMapping` | AppEngineDomainMapping (alpha) | - | 3 | 2 | 0 | 1 | - |
@@ -953,7 +957,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `eventarc.googleapis.com/Trigger` | EventarcTrigger | - | 22 | 19 | 0 | 3 | - |
 | application | `firestore.googleapis.com/Database` | FirestoreDatabase | - | 13 | 5 | 0 | 8 | - |
 | application | `firestore.googleapis.com/DatabaseBackupSchedule` | FirestoreBackupSchedule (alpha) | FirestoreBackupSchedule | 3 | 3 | 0 | 0 | - |
-| application | `firestore.googleapis.com/DatabaseChangeStream` | - | - | 4 | 0 | 0 | 4 | - |
+| application | `firestore.googleapis.com/DatabaseChangeStream` | - | FirestoreChangeStream | 4 | 0 | 4 | 0 | - |
 | application | `firestore.googleapis.com/DatabaseCollectionGroupIndex` | FirestoreIndex | - | 17 | 5 | 0 | 12 | - |
 | application | `firestore.googleapis.com/DatabaseUserCred` | - | - | 1 | 0 | 0 | 1 | - |
 | application | `gkebackup.googleapis.com/BackupChannel` | GKEBackupBackupChannel (alpha) | GKEBackupBackupChannel | 4 | 4 | 0 | 0 | - |

@@ -24,6 +24,7 @@ import (
 	apigatewayv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/apigateway/v1beta1"
 	apigeev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/apigee/v1alpha1"
 	backupdrv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/backupdr/v1beta1"
+	beyondcorpv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/beyondcorp/v1alpha1"
 	biglakev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/biglake/v1beta1"
 	binaryauthorizationv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/binaryauthorization/v1beta1"
 	certificatemanagerv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/certificatemanager/v1beta1"
@@ -35,11 +36,13 @@ import (
 	cloudtasksv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudtasks/v1beta1"
 	computev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1alpha1"
 	computev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1beta1"
+	connectorsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/connectors/v1alpha1"
 	dataplexv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/dataplex/v1beta1"
 	dialogflowcxv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dialogflowcx/v1alpha1"
 	discoveryenginev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/discoveryengine/v1alpha1"
 	dnsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dns/v1alpha1"
 	firebaserulesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebaserules/v1alpha1"
+	firestorev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firestore/v1alpha1"
 	gkebackupv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/gkebackup/v1beta1"
 	gkehubv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/gkehub/v1alpha1"
 	gkehubv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/gkehub/v1beta1"
@@ -56,6 +59,8 @@ import (
 	networksecurityv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/networksecurity/v1beta1"
 	networkservicesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/networkservices/v1alpha1"
 	networkservicesv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/networkservices/v1beta1"
+	oracledatabasev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/oracledatabase/v1alpha1"
+	parametermanagerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/parametermanager/v1alpha1"
 	resourcemanagerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/resourcemanager/v1alpha1"
 	securesourcemanagerv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securesourcemanager/v1beta1"
 	securitycenterv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securitycenter/v1beta1"
@@ -1427,6 +1432,180 @@ var discoKinds = []*discokind.Kind{
 			{Path: "nfsDatastore.googleFileService.netappVolume", Target: "NetAppVolume"},
 		},
 	},
+	{
+		GVK:       beyondcorpv1alpha1.BeyondCorpSecurityGatewayGVK,
+		CRDName:   "beyondcorpsecuritygateways.beyondcorp.gcp.hfl.dev",
+		BaseURL:   "https://beyondcorp.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/securityGateways/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "securityGatewayId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "delegatingServiceAccount", "externalIps", "state", "updateTime"},
+	},
+	{
+		GVK:       beyondcorpv1alpha1.BeyondCorpSecurityGatewayApplicationGVK,
+		CRDName:   "beyondcorpsecuritygatewayapplications.beyondcorp.gcp.hfl.dev",
+		BaseURL:   "https://beyondcorp.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/securityGateways/{securityGateway}/applications/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "applicationId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "updateTime"},
+	},
+	{
+		GVK:       connectorsv1alpha1.ConnectorsEndpointAttachmentGVK,
+		CRDName:   "connectorsendpointattachments.connectors.gcp.hfl.dev",
+		BaseURL:   "https://connectors.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/endpointAttachments/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "endpointAttachmentId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "endpointIp", "name", "state", "updateTime"},
+	},
+	{
+		GVK:       connectorsv1alpha1.ConnectorsManagedZoneGVK,
+		CRDName:   "connectorsmanagedzones.connectors.gcp.hfl.dev",
+		BaseURL:   "https://connectors.googleapis.com/v1/",
+		Name:      "{parent}/locations/global/managedZones/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "managedZoneId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "name", "updateTime"},
+	},
+	{
+		GVK:       oracledatabasev1alpha1.OracleDatabaseODBNetworkGVK,
+		CRDName:   "oracledatabaseodbnetworks.oracledatabase.gcp.hfl.dev",
+		BaseURL:   "https://oracledatabase.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/odbNetworks/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "odbNetworkId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "entitlementId", "reconciling", "state"},
+		Refs: []discokind.Ref{
+			{Path: "network", Target: "ComputeNetwork"},
+		},
+	},
+	{
+		GVK:       oracledatabasev1alpha1.OracleDatabaseODBSubnetGVK,
+		CRDName:   "oracledatabaseodbsubnets.oracledatabase.gcp.hfl.dev",
+		BaseURL:   "https://oracledatabase.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/odbNetworks/{odbNetwork}/odbSubnets/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "odbSubnetId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "state"},
+	},
+	{
+		GVK:       oracledatabasev1alpha1.OracleDatabaseExascaleDBStorageVaultGVK,
+		CRDName:   "oracledatabaseexascaledbstoragevaults.oracledatabase.gcp.hfl.dev",
+		BaseURL:   "https://oracledatabase.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/exascaleDbStorageVaults/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "exascaleDbStorageVaultId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "entitlementId"},
+	},
+	{
+		GVK:       oracledatabasev1alpha1.OracleDatabaseDBSystemGVK,
+		CRDName:   "oracledatabasedbsystems.oracledatabase.gcp.hfl.dev",
+		BaseURL:   "https://oracledatabase.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/dbSystems/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "dbSystemId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "entitlementId", "ociUrl"},
+		Secrets:   []string{"properties.dbHome.database.adminPassword", "properties.dbHome.database.tdeWalletPassword"},
+		InputOnly: []string{"properties.dbHome.database.adminPasswordSecretVersion", "properties.dbHome.database.tdeWalletPasswordSecretVersion"},
+		Refs: []discokind.Ref{
+			{Path: "odbNetwork", Target: "OracleDatabaseODBNetwork"},
+			{Path: "odbSubnet", Target: "OracleDatabaseODBSubnet"},
+		},
+	},
+	{
+		GVK:       apigeev1alpha1.ApigeeDataCollectorGVK,
+		CRDName:   "apigeedatacollectors.apigee.gcp.hfl.dev",
+		BaseURL:   "https://apigee.googleapis.com/v1/",
+		Name:      "organizations/{organization}/datacollectors/{id}",
+		IDParam:   "dataCollectorId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createdAt", "lastModifiedAt"},
+	},
+	{
+		GVK:       apigeev1alpha1.ApigeeSpaceGVK,
+		CRDName:   "apigeespaces.apigee.gcp.hfl.dev",
+		BaseURL:   "https://apigee.googleapis.com/v1/",
+		Name:      "organizations/{organization}/spaces/{id}",
+		IDParam:   "spaceId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "name", "updateTime"},
+	},
+	{
+		GVK:       apigeev1alpha1.ApigeeSecurityProfileV2GVK,
+		CRDName:   "apigeesecurityprofilev2s.apigee.gcp.hfl.dev",
+		BaseURL:   "https://apigee.googleapis.com/v1/",
+		Name:      "organizations/{organization}/securityProfilesV2/{id}",
+		IDParam:   "securityProfileV2Id",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "googleDefined", "updateTime"},
+	},
+	{
+		GVK:       apigeev1alpha1.ApigeeSecurityMonitoringConditionGVK,
+		CRDName:   "apigeesecuritymonitoringconditions.apigee.gcp.hfl.dev",
+		BaseURL:   "https://apigee.googleapis.com/v1/",
+		Name:      "organizations/{organization}/securityMonitoringConditions/{id}",
+		IDParam:   "securityMonitoringConditionId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "totalDeployedResources", "totalMonitoredResources", "updateTime"},
+	},
+	{
+		GVK:       managedidentitiesv1alpha1.ActiveDirectoryPeeringGVK,
+		CRDName:   "activedirectorypeerings.managedidentities.gcp.hfl.dev",
+		BaseURL:   "https://managedidentities.googleapis.com/v1/",
+		Name:      "{parent}/locations/global/peerings/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "peeringId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "name", "state", "statusMessage", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "authorizedNetwork", Target: "ComputeNetwork"},
+			{Path: "domainResource", Target: "ActiveDirectoryDomain"},
+		},
+	},
+	{
+		GVK:       parametermanagerv1alpha1.ParameterManagerTemplateVersionGVK,
+		CRDName:   "parametermanagertemplateversions.parametermanager.gcp.hfl.dev",
+		BaseURL:   "https://parametermanager.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/templates/{template}/versions/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "templateVersionId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "updateTime"},
+	},
+	{
+		GVK:       firestorev1alpha1.FirestoreChangeStreamGVK,
+		CRDName:   "firestorechangestreams.firestore.gcp.hfl.dev",
+		BaseURL:   "https://firestore.googleapis.com/v1/",
+		Name:      "{parent}/databases/{database}/changeStreams/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "changeStreamId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: false,
+		Output:    []string{"createTime", "startTime", "updateTime"},
+	},
 }
 
 var discoSchemes = []func(*runtime.Scheme) error{
@@ -1472,6 +1651,11 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	networksecurityv1alpha1.AddToScheme,
 	networkmanagementv1alpha1.AddToScheme,
 	vmwareenginev1alpha1.AddToScheme,
+	beyondcorpv1alpha1.AddToScheme,
+	connectorsv1alpha1.AddToScheme,
+	oracledatabasev1alpha1.AddToScheme,
+	parametermanagerv1alpha1.AddToScheme,
+	firestorev1alpha1.AddToScheme,
 }
 
 func init() {

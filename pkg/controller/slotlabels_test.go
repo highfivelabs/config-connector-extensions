@@ -92,6 +92,13 @@ var slotLabelled = map[string]slotguard.LabelSource{
 	"NetworkServicesMulticastGroupConsumerActivation": slotguard.Spec,
 	"NetworkServicesProducerExtension":                slotguard.Spec,
 	"NetworkServicesWasmPluginVersion":                slotguard.Spec,
+	"ActiveDirectoryPeering":                          slotguard.Spec,
+	"ConnectorsEndpointAttachment":                    slotguard.Spec,
+	"ConnectorsManagedZone":                           slotguard.Spec,
+	"OracleDatabaseDBSystem":                          slotguard.Spec,
+	"OracleDatabaseExascaleDBStorageVault":            slotguard.Spec,
+	"OracleDatabaseODBNetwork":                        slotguard.Spec,
+	"OracleDatabaseODBSubnet":                         slotguard.Spec,
 }
 
 func TestSlotLabelSources(t *testing.T) {

@@ -1,0 +1,7 @@
+apiVersion: apigee.gcp.hfl.dev/v1alpha1
+kind: ApigeeSpace
+metadata:
+  name: ${NAME}
+spec:
+  organization: ${PROJECT}
+  displayName: payments team

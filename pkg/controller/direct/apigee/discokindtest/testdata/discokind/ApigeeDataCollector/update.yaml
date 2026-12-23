@@ -1,0 +1,9 @@
+apiVersion: apigee.gcp.hfl.dev/v1alpha1
+kind: ApigeeDataCollector
+metadata:
+  name: ${NAME}
+spec:
+  organization: ${PROJECT}
+  resourceID: dc_${ID}
+  type: STRING
+  description: the plan each caller is on

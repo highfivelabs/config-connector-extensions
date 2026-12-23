@@ -1,0 +1,11 @@
+apiVersion: firestore.gcp.hfl.dev/v1alpha1
+kind: FirestoreChangeStream
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  database: (default)
+  collectionGroupScope:
+    collectionGroupId: orders
+  retentionPeriod: 86400s

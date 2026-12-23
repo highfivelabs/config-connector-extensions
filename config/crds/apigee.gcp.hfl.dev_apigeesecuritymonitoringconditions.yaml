@@ -1,0 +1,199 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: apigeesecuritymonitoringconditions.apigee.gcp.hfl.dev
+spec:
+  group: apigee.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: ApigeeSecurityMonitoringCondition
+    listKind: ApigeeSecurityMonitoringConditionList
+    plural: apigeesecuritymonitoringconditions
+    shortNames:
+    - hflapigeesecuritymonitoringcondition
+    - hflapigeesecuritymonitoringconditions
+    singular: apigeesecuritymonitoringcondition
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: ApigeeSecurityMonitoringCondition is a apigee.v1 resource (https://apigee.googleapis.com/v1/organizations/{organization}/securityMonitoringConditions/{id}),
+          from its Discovery document apigee.v1 (hack/discokind). Terraform's google_apigee_security_monitoring_condition.
+          Which API proxies of an environment a security profile watches; profile
+          is the profile's ID.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              apiHubGateway:
+                description: 'Optional. The API Hub gateway monitored by the security
+                  monitoring condition. This should only be set if risk_assessment_type
+                  is API_HUB. Format: `projects/{project}/locations/{location}/plugins/{plugin}/instances/{instance}`'
+                type: string
+              include:
+                description: Include only these resources.
+                properties:
+                  resources:
+                    description: Required. The array of resources. For Apigee, the
+                      proxies are resources.
+                    items:
+                      properties:
+                        name:
+                          description: Required. Name of this resource. For an Apigee
+                            API Proxy, this should be the id of the API proxy. For
+                            an API Hub Deployment, this should be the id of the deployment.
+                          type: string
+                        type:
+                          description: |-
+                            Required. Type of this resource.
+
+                            One of RESOURCE_TYPE_UNSPECIFIED, API_PROXY, API_HUB_DEPLOYMENT.
+                          type: string
+                      required:
+                      - name
+                      - type
+                      type: object
+                    type: array
+                required:
+                - resources
+                type: object
+              includeAllResources:
+                description: Include all resources under the scope.
+                type: object
+                x-kubernetes-preserve-unknown-fields: true
+              organization:
+                description: Immutable. The organization, part of the resource's name
+                  (organizations/{organization}/securityMonitoringConditions/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: organization is immutable
+                  rule: self == oldSelf
+              profile:
+                description: Required. ID of security profile of the security monitoring
+                  condition.
+                type: string
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              riskAssessmentType:
+                description: |-
+                  Optional. The risk assessment type of the security monitoring condition.
+                  Defaults to ADVANCED_API_SECURITY.
+
+                  One of RISK_ASSESSMENT_TYPE_UNSPECIFIED, APIGEE, API_HUB.
+                type: string
+              scope:
+                description: Optional. Scope of the security monitoring condition.
+                  When RiskAssessmentType is APIGEE, the scope should be set to the
+                  environment of the resources. When RiskAssessmentType is API_HUB,
+                  the scope should not be set.
+                type: string
+            required:
+            - organization
+            - profile
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, organizations/{organization}/securityMonitoringConditions/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. The time of the security monitoring
+                      condition creation.
+                    type: string
+                  totalDeployedResources:
+                    description: Output only. Total number of deployed resources within
+                      scope.
+                    format: int32
+                    type: integer
+                  totalMonitoredResources:
+                    description: Output only. Total number of monitored resources
+                      within this condition.
+                    format: int32
+                    type: integer
+                  updateTime:
+                    description: Output only. The time of the security monitoring
+                      condition update.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

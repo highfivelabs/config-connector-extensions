@@ -88,6 +88,7 @@ apigee.googleapis.com,apigee.googleapis.com/AnalyticDatastore,7,,0,,0,7,false,ap
 apigee.googleapis.com,apigee.googleapis.com/Api,3,,0,,0,3,false,api=v1:organizations.apis,3,0,0,3
 apigee.googleapis.com,apigee.googleapis.com/ApiKeyvaluemap,3,,0,,0,3,false,api=v1:organizations.apis.keyvaluemaps,3,0,0,3
 apigee.googleapis.com,apigee.googleapis.com/ApiKeyvaluemapEntry,2,,0,,0,2,false,api=v1:organizations.apis.keyvaluemaps.entries,2,0,0,2
+apigee.googleapis.com,apigee.googleapis.com/ApigeeSecurityProfileV2,0,,0,ApigeeSecurityProfileV2,0,0,false,outside-denominator; no API resource named like securityprofilev2/apigeesecurityprofilev2 in apigee.googleapis.com,0,0,0,0
 apigee.googleapis.com,apigee.googleapis.com/ApimServiceExtension,11,,0,,0,11,false,api=v1:organizations.apimServiceExtensions,11,0,0,11
 apigee.googleapis.com,apigee.googleapis.com/Apiproduct,62,ApigeeAPIProduct,52,,0,10,false,api=v1:organizations.apiproducts; official-spec-fields-unmatched=2/53,62,52,0,10
 apigee.googleapis.com,apigee.googleapis.com/ApiproductRateplan,26,,0,,0,26,false,api=v1:organizations.apiproducts.rateplans,26,0,0,26
@@ -95,7 +96,7 @@ apigee.googleapis.com,apigee.googleapis.com/Appgroup,9,,0,,0,9,false,api=v1:orga
 apigee.googleapis.com,apigee.googleapis.com/AppgroupApp,10,,0,,0,10,false,api=v1:organizations.appgroups.apps,10,0,0,10
 apigee.googleapis.com,apigee.googleapis.com/AppgroupAppKey,7,,0,,0,7,false,api=v1:organizations.appgroups.apps.keys,7,0,0,7
 apigee.googleapis.com,apigee.googleapis.com/AppgroupSubscription,1,,0,,0,1,false,api=v1:organizations.appgroups.subscriptions,1,0,0,1
-apigee.googleapis.com,apigee.googleapis.com/Datacollector,3,,0,,0,3,false,api=v1:organizations.datacollectors,3,0,0,3
+apigee.googleapis.com,apigee.googleapis.com/Datacollector,3,,0,ApigeeDataCollector,3,0,false,api=v1:organizations.datacollectors; ours-spec-fields-unmatched=2/4,3,0,3,0
 apigee.googleapis.com,apigee.googleapis.com/Developer,11,,0,,0,11,false,api=v1:organizations.developers,11,0,0,11
 apigee.googleapis.com,apigee.googleapis.com/DeveloperApp,11,,0,,0,11,false,api=v1:organizations.developers.apps,11,0,0,11
 apigee.googleapis.com,apigee.googleapis.com/DeveloperAppKey,10,,0,,0,10,false,api=v1:organizations.developers.apps.keys,10,0,0,10
@@ -131,14 +132,14 @@ apigee.googleapis.com,apigee.googleapis.com/KeyvaluemapEntry,2,,0,,0,2,false,api
 apigee.googleapis.com,apigee.googleapis.com/Organization,24,ApigeeOrganization,8,,0,16,false,api=v1:organizations; official-spec-fields-unmatched=3/11,24,8,0,16
 apigee.googleapis.com,apigee.googleapis.com/Report,20,,0,,0,20,false,api=v1:organizations.reports,20,0,0,20
 apigee.googleapis.com,apigee.googleapis.com/SecurityFeedback,6,,0,,0,6,false,api=v1:organizations.securityFeedback,6,0,0,6
-apigee.googleapis.com,apigee.googleapis.com/SecurityMonitoringCondition,8,,0,,0,8,false,api=v1:organizations.securityMonitoringConditions,8,0,0,8
+apigee.googleapis.com,apigee.googleapis.com/SecurityMonitoringCondition,8,,0,ApigeeSecurityMonitoringCondition,8,0,false,api=v1:organizations.securityMonitoringConditions; ours-spec-fields-unmatched=2/9,8,0,8,0
 apigee.googleapis.com,apigee.googleapis.com/SecurityProfile,12,,0,,0,12,false,api=v1:organizations.securityProfiles,12,0,0,12
 apigee.googleapis.com,apigee.googleapis.com/SecurityProfileEnvironment,2,,0,,0,2,false,api=v1:organizations.securityProfiles.environments,2,0,0,2
 apigee.googleapis.com,apigee.googleapis.com/SecurityProfilesV2,5,,0,,0,5,false,api=v1:organizations.securityProfilesV2,5,0,0,5
 apigee.googleapis.com,apigee.googleapis.com/Sharedflow,3,,0,,0,3,false,api=v1:organizations.sharedflows,0,0,0,0
 apigee.googleapis.com,apigee.googleapis.com/SiteApicategory,4,,0,,0,4,false,api=v1:organizations.sites.apicategories,4,0,0,4
 apigee.googleapis.com,apigee.googleapis.com/SiteApidoc,14,,0,,0,14,false,api=v1:organizations.sites.apidocs,14,0,0,14
-apigee.googleapis.com,apigee.googleapis.com/Space,1,,0,,0,1,false,api=v1:organizations.spaces,1,0,0,1
+apigee.googleapis.com,apigee.googleapis.com/Space,1,,0,ApigeeSpace,1,0,false,api=v1:organizations.spaces; ours-spec-fields-unmatched=2/3,1,0,1,0
 apihub.googleapis.com,apihub.googleapis.com/Api,77,APIHubAPI,35,,0,42,false,api=v1:projects.locations.apis; official-spec-fields-unmatched=10/44,37,19,0,18
 apihub.googleapis.com,apihub.googleapis.com/ApiHubInstance,8,APIHubInstance,7,,0,1,false,api=v1:projects.locations.apiHubInstances; official-spec-fields-unmatched=3/9,8,7,0,1
 apihub.googleapis.com,apihub.googleapis.com/ApiVersion,34,APIHubVersion,34,,0,0,false,api=v1:projects.locations.apis.versions; official-spec-fields-unmatched=3/36,18,18,0,0
@@ -192,8 +193,8 @@ baremetalsolution.googleapis.com,baremetalsolution.googleapis.com/ProvisioningCo
 baremetalsolution.googleapis.com,baremetalsolution.googleapis.com/SshKey,1,,0,,0,1,false,api=v2:projects.locations.sshKeys,1,0,0,1
 baremetalsolution.googleapis.com,baremetalsolution.googleapis.com/VolumeSnapshot,2,,0,,0,2,false,api=v2:projects.locations.volumes.snapshots,2,0,0,2
 batch.googleapis.com,batch.googleapis.com/Job,97,BatchJob,86,,0,11,false,api=v1:projects.locations.jobs; official-spec-fields-unmatched=8/94,84,75,0,9
-beyondcorp.googleapis.com,beyondcorp.googleapis.com/SecurityGateway,13,,0,,0,13,false,api=v1:projects.locations.securityGateways,13,0,0,13
-beyondcorp.googleapis.com,beyondcorp.googleapis.com/SecurityGatewayApplication,18,,0,,0,18,false,api=v1:projects.locations.securityGateways.applications,9,0,0,9
+beyondcorp.googleapis.com,beyondcorp.googleapis.com/SecurityGateway,13,,0,BeyondCorpSecurityGateway,13,0,false,api=v1:projects.locations.securityGateways; ours-spec-fields-unmatched=4/16,13,0,13,0
+beyondcorp.googleapis.com,beyondcorp.googleapis.com/SecurityGatewayApplication,18,,0,BeyondCorpSecurityGatewayApplication,17,1,false,api=v1:projects.locations.securityGateways.applications; ours-spec-fields-unmatched=5/21,9,0,8,1
 biglake.googleapis.com,biglake.googleapis.com/Catalog,0,BigLakeCatalog,0,BigLakeCatalog,0,0,false,api=v1:projects.locations.catalogs; official-spec-fields-unmatched=3/3; ours-spec-fields-unmatched=3/3,0,0,0,0
 biglake.googleapis.com,biglake.googleapis.com/CatalogDatabase,3,BigLakeDatabase,3,BigLakeDatabase,0,0,false,api=v1:projects.locations.catalogs.databases; official-spec-fields-unmatched=2/5; ours-spec-fields-unmatched=4/7,3,3,0,0
 biglake.googleapis.com,biglake.googleapis.com/CatalogDatabaseTable,7,BigLakeTable,7,BigLakeTable,0,0,false,api=v1:projects.locations.catalogs.databases.tables; official-spec-fields-unmatched=2/9; ours-spec-fields-unmatched=6/13,7,7,0,0
@@ -453,8 +454,8 @@ connectors.googleapis.com,connectors.googleapis.com/ConnectionEntityTypeEntity,2
 connectors.googleapis.com,connectors.googleapis.com/ConnectionEventSubscription,29,,0,,0,29,false,api=v1:projects.locations.connections.eventSubscriptions,15,0,0,15
 connectors.googleapis.com,connectors.googleapis.com/CustomConnector,6,,0,,0,6,false,api=v1:projects.locations.global.customConnectors,6,0,0,6
 connectors.googleapis.com,connectors.googleapis.com/CustomConnectorCustomConnectorVersion,131,,0,,0,131,false,api=v1:projects.locations.global.customConnectors.customConnectorVersions; recursive-cut=2,69,0,0,69
-connectors.googleapis.com,connectors.googleapis.com/EndpointAttachment,4,,0,,0,4,false,api=v1:projects.locations.endpointAttachments,4,0,0,4
-connectors.googleapis.com,connectors.googleapis.com/ManagedZone,5,,0,,0,5,false,api=v1:projects.locations.global.managedZones,5,0,0,5
+connectors.googleapis.com,connectors.googleapis.com/EndpointAttachment,4,,0,ConnectorsEndpointAttachment,4,0,false,api=v1:projects.locations.endpointAttachments; ours-spec-fields-unmatched=3/7,4,0,4,0
+connectors.googleapis.com,connectors.googleapis.com/ManagedZone,5,,0,ConnectorsManagedZone,5,0,false,api=v1:projects.locations.global.managedZones; ours-spec-fields-unmatched=2/7,5,0,5,0
 contactcenteraiplatform.googleapis.com,contactcenteraiplatform.googleapis.com/ContactCenter,35,,0,,0,35,false,api=v1alpha1:projects.locations.contactCenters,35,0,0,35
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/AnalysisRule,21,CCInsightsAnalysisRule,19,,0,2,false,api=v1:projects.locations.analysisRules; official-spec-fields-unmatched=3/21,21,19,0,2
 contactcenterinsights.googleapis.com,contactcenterinsights.googleapis.com/AssessmentRule,11,,0,,0,11,false,api=v1:projects.locations.assessmentRules,11,0,0,11
@@ -732,7 +733,7 @@ firebaserules.googleapis.com,firebaserules.googleapis.com/Ruleset,3,,0,FirebaseR
 firebasestorage.googleapis.com,firebasestorage.googleapis.com/DefaultBucket,3,FirebaseStorageBucket,1,,0,2,false,api=v1beta:projects.defaultBucket; official-spec-fields-unmatched=2/2,3,1,0,2
 firestore.googleapis.com,firestore.googleapis.com/Database,13,FirestoreDatabase,5,,0,8,false,api=v1:projects.databases; official-spec-fields-unmatched=2/6,13,5,0,8
 firestore.googleapis.com,firestore.googleapis.com/DatabaseBackupSchedule,3,FirestoreBackupSchedule,3,FirestoreBackupSchedule,0,0,false,api=v1:projects.databases.backupSchedules; official-spec-fields-unmatched=1/4; ours-spec-fields-unmatched=1/4,3,3,0,0
-firestore.googleapis.com,firestore.googleapis.com/DatabaseChangeStream,4,,0,,0,4,false,api=v1:projects.databases.changeStreams,4,0,0,4
+firestore.googleapis.com,firestore.googleapis.com/DatabaseChangeStream,4,,0,FirestoreChangeStream,4,0,false,api=v1:projects.databases.changeStreams; ours-spec-fields-unmatched=3/6,4,0,4,0
 firestore.googleapis.com,firestore.googleapis.com/DatabaseCollectionGroupIndex,17,FirestoreIndex,5,,0,12,false,api=v1:projects.databases.collectionGroups.indexes; official-spec-fields-unmatched=2/6,17,5,0,12
 firestore.googleapis.com,firestore.googleapis.com/DatabaseUserCred,1,,0,,0,1,false,api=v1:projects.databases.userCreds,1,0,0,1
 ftp.googleapis.com,ftp.googleapis.com/Server,10,FTPServer,7,,0,3,false,api=v1:projects.locations.servers; official-spec-fields-unmatched=3/9,10,7,0,3
@@ -891,7 +892,7 @@ lustre.googleapis.com,lustre.googleapis.com/Instance,23,,0,,0,23,false,api=v1:go
 lustre.googleapis.com,lustre.googleapis.com/Mirror,7,,0,,0,7,false,api=v1:google.cloud.lustre.v1.Lustre.CreateMirror,7,0,0,7
 managedidentities.googleapis.com,managedidentities.googleapis.com/Domain,7,,0,ActiveDirectoryDomain,7,0,false,api=v1:projects.locations.global.domains; ours-spec-fields-unmatched=3/9,7,0,7,0
 managedidentities.googleapis.com,managedidentities.googleapis.com/DomainBackup,1,,0,,0,1,false,api=v1:projects.locations.global.domains.backups,1,0,0,1
-managedidentities.googleapis.com,managedidentities.googleapis.com/Peering,3,,0,,0,3,false,api=v1:projects.locations.global.peerings,3,0,0,3
+managedidentities.googleapis.com,managedidentities.googleapis.com/Peering,3,,0,ActiveDirectoryPeering,3,0,false,api=v1:projects.locations.global.peerings; ours-spec-fields-unmatched=4/7,3,0,3,0
 managedkafka.googleapis.com,managedkafka.googleapis.com/Cluster,13,ManagedKafkaCluster,7,,0,6,false,api=v1:projects.locations.clusters; official-spec-fields-unmatched=3/9,13,7,0,6
 managedkafka.googleapis.com,managedkafka.googleapis.com/ClusterAcl,5,ManagedKafkaACL,5,,0,0,false,api=v1:projects.locations.clusters.acls; official-spec-fields-unmatched=2/6,5,5,0,0
 managedkafka.googleapis.com,managedkafka.googleapis.com/ClusterTopic,4,ManagedKafkaTopic,4,,0,0,false,api=v1:projects.locations.clusters.topics; official-spec-fields-unmatched=4/7,4,4,0,0
@@ -1027,15 +1028,15 @@ oracledatabase.googleapis.com,oracledatabase.googleapis.com/AutonomousDatabase,4
 oracledatabase.googleapis.com,oracledatabase.googleapis.com/CloudExadataInfrastructure,20,OracleDatabaseCloudExadataInfrastructure,20,,0,0,false,api=v1:projects.locations.cloudExadataInfrastructures; official-spec-fields-unmatched=3/22,20,20,0,0
 oracledatabase.googleapis.com,oracledatabase.googleapis.com/CloudVmCluster,38,OracleDatabaseCloudVMCluster,36,,0,2,false,api=v1:projects.locations.cloudVmClusters; official-spec-fields-unmatched=3/38,38,36,0,2
 oracledatabase.googleapis.com,oracledatabase.googleapis.com/DatabaseConnection,8,,0,,0,8,false,api=v1:projects.locations.databaseConnections,8,0,0,8
-oracledatabase.googleapis.com,oracledatabase.googleapis.com/DbSystem,49,,0,,0,49,false,api=v1:projects.locations.dbSystems,49,0,0,49
+oracledatabase.googleapis.com,oracledatabase.googleapis.com/DbSystem,49,,0,OracleDatabaseDBSystem,47,2,false,api=v1:projects.locations.dbSystems; ours-spec-fields-unmatched=5/51,49,0,47,2
 oracledatabase.googleapis.com,oracledatabase.googleapis.com/ExadbVmCluster,24,OracleDatabaseExadbVMCluster,23,,0,1,false,api=v1:projects.locations.exadbVmClusters; official-spec-fields-unmatched=3/25,24,23,0,1
-oracledatabase.googleapis.com,oracledatabase.googleapis.com/ExascaleDbStorageVault,8,,0,,0,8,false,api=v1:projects.locations.exascaleDbStorageVaults,8,0,0,8
+oracledatabase.googleapis.com,oracledatabase.googleapis.com/ExascaleDbStorageVault,8,,0,OracleDatabaseExascaleDBStorageVault,8,0,false,api=v1:projects.locations.exascaleDbStorageVaults; ours-spec-fields-unmatched=3/10,8,0,8,0
 oracledatabase.googleapis.com,oracledatabase.googleapis.com/GoldengateConnection,283,,0,,0,283,false,api=v1:projects.locations.goldengateConnections,283,0,0,283
 oracledatabase.googleapis.com,oracledatabase.googleapis.com/GoldengateConnectionAssignment,5,,0,,0,5,false,api=v1:projects.locations.goldengateConnectionAssignments,5,0,0,5
 oracledatabase.googleapis.com,oracledatabase.googleapis.com/GoldengateDeployment,24,,0,,0,24,false,api=v1:projects.locations.goldengateDeployments,24,0,0,24
-oracledatabase.googleapis.com,oracledatabase.googleapis.com/OdbNetwork,5,,0,,0,5,false,api=v1:projects.locations.odbNetworks,5,0,0,5
+oracledatabase.googleapis.com,oracledatabase.googleapis.com/OdbNetwork,5,,0,OracleDatabaseODBNetwork,5,0,false,api=v1:projects.locations.odbNetworks; ours-spec-fields-unmatched=4/8,5,0,5,0
 oracledatabase.googleapis.com,oracledatabase.googleapis.com/OdbNetworkOdbDnsZone,3,,0,,0,3,false,api=v1:projects.locations.odbNetworks.odbDnsZones,3,0,0,3
-oracledatabase.googleapis.com,oracledatabase.googleapis.com/OdbNetworkOdbSubnet,4,,0,,0,4,false,api=v1:projects.locations.odbNetworks.odbSubnets,4,0,0,4
+oracledatabase.googleapis.com,oracledatabase.googleapis.com/OdbNetworkOdbSubnet,4,,0,OracleDatabaseODBSubnet,4,0,false,api=v1:projects.locations.odbNetworks.odbSubnets; ours-spec-fields-unmatched=4/7,4,0,4,0
 orgpolicy.googleapis.com,orgpolicy.googleapis.com/CustomConstraint,7,OrgPolicyCustomConstraint,7,,0,0,false,api=v2:organizations.customConstraints; official-spec-fields-unmatched=2/8,7,7,0,0
 orgpolicy.googleapis.com,orgpolicy.googleapis.com/Policy,38,OrgPolicyPolicy,25,,0,13,false,api=v2:folders.policies; official-spec-fields-unmatched=48/72,18,15,0,3
 orgpolicy.googleapis.com,orgpolicy.googleapis.com/organizations.policies,38,OrgPolicyPolicy,25,,0,13,false,api=v2:organizations.policies; official-spec-fields-unmatched=48/72,0,0,0,0
@@ -1050,7 +1051,7 @@ parallelstore.googleapis.com,parallelstore.googleapis.com/Instance,9,Parallelsto
 parametermanager.googleapis.com,parametermanager.googleapis.com/Parameter,5,ParameterManagerParameter,3,,0,2,false,api=v1:projects.locations.parameters; official-spec-fields-unmatched=3/5,5,3,0,2
 parametermanager.googleapis.com,parametermanager.googleapis.com/ParameterVersion,4,ParameterManagerParameterVersion,3,,0,1,false,api=v1:projects.locations.parameters.versions; official-spec-fields-unmatched=2/4,4,3,0,1
 parametermanager.googleapis.com,parametermanager.googleapis.com/Template,3,ParameterManagerTemplate,2,,0,1,false,api=v1:projects.locations.templates; official-spec-fields-unmatched=3/4,3,2,0,1
-parametermanager.googleapis.com,parametermanager.googleapis.com/TemplateVersion,3,,0,,0,3,false,api=v1:projects.locations.templates.versions,3,0,0,3
+parametermanager.googleapis.com,parametermanager.googleapis.com/TemplateVersion,3,,0,ParameterManagerTemplateVersion,3,0,false,api=v1:projects.locations.templates.versions; ours-spec-fields-unmatched=4/6,3,0,3,0
 policysimulator.googleapis.com,policysimulator.googleapis.com/OrgPolicyViolationsPreview,47,,0,,0,47,false,api=v1:organizations.locations.orgPolicyViolationsPreviews,23,0,0,23
 policysimulator.googleapis.com,policysimulator.googleapis.com/Replay,11,,0,,0,11,false,api=v1:folders.locations.replays,11,0,0,11
 policysimulator.googleapis.com,policysimulator.googleapis.com/organizations.locations.replays,11,,0,,0,11,false,api=v1:organizations.locations.replays,0,0,0,0
