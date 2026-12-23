@@ -45,6 +45,7 @@ type CCInsightsDashboardSpec struct {
 
 	// Date range config applied to all charts in the dashboard.
 	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="dateRangeConfig is immutable"
 	DateRangeConfig *CCInsightsDashboardGoogleCloudContactcenterinsightsV1DateRangeConfig `json:"dateRangeConfig,omitempty"`
 
 	// Dashboard description
@@ -57,6 +58,7 @@ type CCInsightsDashboardSpec struct {
 
 	// Filter applied to all charts in the dashboard. Should support scope later.
 	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="filter is immutable"
 	Filter *string `json:"filter,omitempty"`
 
 	// The dashboard's root widget container. We want to display the dashboard
@@ -312,7 +314,9 @@ type CCInsightsDashboardStatus struct {
 // CCInsightsDashboard is a contactcenterinsights.v1 resource
 // (https://contactcenterinsights.googleapis.com/v1/{parent}/locations/{location}/dashboards/{id}),
 // from its Discovery document contactcenterinsights.v1 (hack/discokind). A
-// dashboard of conversation charts.
+// dashboard of conversation charts. The API can change its display name,
+// description and layout only; a chart in the layout has its own date range
+// and filter.
 // +k8s:openapi-gen=true
 type CCInsightsDashboard struct {
 	metav1.TypeMeta   `json:",inline"`

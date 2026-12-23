@@ -46,7 +46,8 @@ spec:
           from its Discovery document oracledatabase.v1 (hack/discokind). Terraform's
           google_oracle_database_goldengate_deployment. An Oracle GoldenGate deployment,
           which replicates data between databases. Everything but its labels is fixed
-          when it is made, and it is billed while it exists.
+          when it is made, and it is billed while it exists. A new value in the password's
+          Secret does not change the password; change it in GoldenGate.
         properties:
           apiVersion:
             description: 'APIVersion defines the versioned schema of this representation

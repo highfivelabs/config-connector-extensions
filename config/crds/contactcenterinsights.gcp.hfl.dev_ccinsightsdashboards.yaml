@@ -43,7 +43,8 @@ spec:
       openAPIV3Schema:
         description: CCInsightsDashboard is a contactcenterinsights.v1 resource (https://contactcenterinsights.googleapis.com/v1/{parent}/locations/{location}/dashboards/{id}),
           from its Discovery document contactcenterinsights.v1 (hack/discokind). A
-          dashboard of conversation charts.
+          dashboard of conversation charts. The API can change its display name, description
+          and layout only; a chart in the layout has its own date range and filter.
         properties:
           apiVersion:
             description: 'APIVersion defines the versioned schema of this representation
@@ -93,6 +94,9 @@ spec:
                     - unit
                     type: object
                 type: object
+                x-kubernetes-validations:
+                - message: dateRangeConfig is immutable
+                  rule: self == oldSelf
               description:
                 description: Dashboard description
                 type: string
@@ -103,6 +107,9 @@ spec:
                 description: Filter applied to all charts in the dashboard. Should
                   support scope later.
                 type: string
+                x-kubernetes-validations:
+                - message: filter is immutable
+                  rule: self == oldSelf
               location:
                 description: Immutable. The location, part of the resource's name
                   ({parent}/locations/{location}/dashboards/{id}).

@@ -30,7 +30,8 @@
 # the ID itself, not the full name, as the body's name, and has no ID
 # parameter: Apigee's environment references); serverAssignedID (the API
 # makes the ID and the create takes none; the name it answers goes to
-# status.externalRef, and spec.resourceID acquires one); patchWrapper (the
+# status.externalRef, and spec.resourceID acquires one); projectNumber (the API
+# answers the name with the project's number, so the fake does too); patchWrapper (the
 # patch's body is a request message with the resource under this field
 # and the update mask beside it); skipOutputs {field: why} (read-only
 # fields left out of status, such as one that can hold a secret).
@@ -1759,7 +1760,8 @@
   resource: projects.locations.dashboards
   parents: [project]
   sweepLocation: us-central1
-  note: "A dashboard of conversation charts."
+  immutable: [dateRangeConfig, filter]
+  note: "A dashboard of conversation charts. The API can change its display name, description and layout only; a chart in the layout has its own date range and filter."
 
 - kind: CCInsightsDataset
   group: contactcenterinsights.gcp.hfl.dev
@@ -1826,7 +1828,7 @@
   sweepLocation: us-east4
   secrets: [properties.oggData.adminPassword]
   inputOnly: [properties.oggData.adminPasswordSecretVersion]
-  note: "An Oracle GoldenGate deployment, which replicates data between databases. Everything but its labels is fixed when it is made, and it is billed while it exists."
+  note: "An Oracle GoldenGate deployment, which replicates data between databases. Everything but its labels is fixed when it is made, and it is billed while it exists. A new value in the password's Secret does not change the password; change it in GoldenGate."
   refs:
     odbNetwork: {target: OracleDatabaseODBNetwork}
     odbSubnet: {target: OracleDatabaseODBSubnet}
@@ -1848,11 +1850,12 @@
   discovery: firebaseappcheck.v1
   resource: projects.apps.debugTokens
   parents: [project]
+  projectNumber: true
   terraform: google_firebase_app_check_debug_token
   serverAssignedID: true
   secrets: [token]
   skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
-  note: "Lets a debug build of an app pass Firebase App Check; app is the app's ID. The token is a random UUID you make, and whoever holds it passes the check. Deleting the object revokes it."
+  note: "Lets a debug build of an app pass Firebase App Check; app is the app's ID. The token is a random UUID you make, and whoever holds it passes the check. A new value in its Secret changes nothing: the old token still works until the object is deleted, which revokes it. Make a new object for a new token."
 
 - kind: FirebaseAppCheckResourcePolicy
   group: firebaseappcheck.gcp.hfl.dev
@@ -1860,6 +1863,7 @@
   discovery: firebaseappcheck.v1
   resource: projects.services.resourcePolicies
   parents: [project]
+  projectNumber: true
   serverAssignedID: true
   skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
   note: "Whether App Check is enforced for one resource of a service, over the service's own setting; service is the service's ID, such as oauth2.googleapis.com."

@@ -129,6 +129,10 @@ type Config struct {
 	// as the body's name, and has no ID parameter (Apigee's environment
 	// references); the API returns the ID as name too.
 	IDInBody bool `json:"idInBody,omitempty"`
+	// ProjectNumber: the API answers the resource's name with its project's
+	// number, not the ID the request had; the fake then does too
+	// (Kind.ProjectNumber).
+	ProjectNumber bool `json:"projectNumber,omitempty"`
 	// ServerAssignedID: the API makes the ID (a Firebase Rules ruleset's, a
 	// Dialogflow CX version's); the create takes none, and the name the
 	// create answers goes to status.externalRef. spec.resourceID acquires

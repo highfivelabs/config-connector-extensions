@@ -103,6 +103,10 @@ type Kind struct {
 	// body's name and has no ID parameter (Apigee's environment
 	// references).
 	IDInBody bool
+	// ProjectNumber: the API names the resource under its project's number,
+	// whatever the request had (Firebase App Check). Only the fake reads it,
+	// to answer as the API does.
+	ProjectNumber bool
 	// ServerAssignedID: the API makes the resource's ID and the create
 	// takes none (a Firebase Rules ruleset). The object's resource is the
 	// one its create made, recorded in status.externalRef; spec.resourceID

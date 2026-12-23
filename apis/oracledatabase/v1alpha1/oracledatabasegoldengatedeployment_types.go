@@ -279,7 +279,9 @@ type OracleDatabaseGoldengateDeploymentStatus struct {
 // from its Discovery document oracledatabase.v1 (hack/discokind). Terraform's
 // google_oracle_database_goldengate_deployment. An Oracle GoldenGate
 // deployment, which replicates data between databases. Everything but its
-// labels is fixed when it is made, and it is billed while it exists.
+// labels is fixed when it is made, and it is billed while it exists. A new
+// value in the password's Secret does not change the password; change it in
+// GoldenGate.
 // +k8s:openapi-gen=true
 type OracleDatabaseGoldengateDeployment struct {
 	metav1.TypeMeta   `json:",inline"`

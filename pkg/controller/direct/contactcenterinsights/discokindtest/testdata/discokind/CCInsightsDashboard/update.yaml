@@ -7,10 +7,10 @@ spec:
     external: ${PROJECT}
   location: us-central1
   displayName: cce test
-  description: calls by day
+  description: calls by week
   dateRangeConfig:
     relativeDateRange:
-      quantity: 14
+      quantity: 7
       unit: DAY
   rootContainer:
     displayName: calls

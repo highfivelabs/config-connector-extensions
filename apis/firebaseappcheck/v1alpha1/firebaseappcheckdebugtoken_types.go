@@ -111,8 +111,9 @@ type FirebaseAppCheckDebugTokenStatus struct {
 // from its Discovery document firebaseappcheck.v1 (hack/discokind).
 // Terraform's google_firebase_app_check_debug_token. Lets a debug build of an
 // app pass Firebase App Check; app is the app's ID. The token is a random
-// UUID you make, and whoever holds it passes the check. Deleting the object
-// revokes it.
+// UUID you make, and whoever holds it passes the check. A new value in its
+// Secret changes nothing: the old token still works until the object is
+// deleted, which revokes it. Make a new object for a new token.
 // +k8s:openapi-gen=true
 type FirebaseAppCheckDebugToken struct {
 	metav1.TypeMeta   `json:",inline"`

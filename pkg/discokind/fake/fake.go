@@ -370,6 +370,9 @@ func newObject(k *discokind.Kind, name, id string, body map[string]any) map[stri
 		body[f] = v
 	}
 	body["name"] = name
+	if parts := strings.SplitN(name, "/", 3); k.ProjectNumber && len(parts) == 3 && parts[0] == "projects" {
+		body["name"] = "projects/123456789012/" + parts[2]
+	}
 	if k.InsertStyle || k.IDInBody {
 		// Compute Engine: name is the ID; the URL is selfLink. Apigee's
 		// environment references: name is the ID the create took.
