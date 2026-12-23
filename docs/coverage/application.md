@@ -10,13 +10,13 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 373 | 9888 | 52.9% | 5.1% | 42.0% |
+| Application | 549 | 383 | 9888 | 53.1% | 5.1% | 41.8% |
 
 By service:
 
 | Category | Service | Resources | Attributes | Official | Ours beyond | Uncovered |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| application | `aiplatform.googleapis.com` | 62 | 1433 | 53.5% | 0.0% | 46.5% |
+| application | `aiplatform.googleapis.com` | 62 | 1433 | 54.3% | 0.0% | 45.7% |
 | application | `compute.googleapis.com` | 63 | 1093 | 62.4% | 7.9% | 29.7% |
 | application | `dialogflow.googleapis.com` | 44 | 599 | 47.1% | 1.3% | 51.6% |
 | application | `apigee.googleapis.com` | 55 | 419 | 19.3% | 10.0% | 70.6% |
@@ -32,7 +32,7 @@ By service:
 | application | `cloudbuild.googleapis.com` | 10 | 246 | 57.3% | 1.2% | 41.5% |
 | application | `servicemanagement.googleapis.com` | 3 | 245 | 0.0% | 0.0% | 100.0% |
 | application | `sqladmin.googleapis.com` | 6 | 245 | 41.6% | 0.4% | 58.0% |
-| application | `dataflow.googleapis.com` | 7 | 191 | 3.1% | 0.0% | 96.9% |
+| application | `dataflow.googleapis.com` | 7 | 191 | 8.9% | 0.0% | 91.1% |
 | application | `clouddeploy.googleapis.com` | 7 | 168 | 81.5% | 3.6% | 14.9% |
 | application | `storage.googleapis.com` | 10 | 167 | 38.3% | 7.2% | 54.5% |
 | application | `appengine.googleapis.com` | 7 | 159 | 67.9% | 1.9% | 30.2% |
@@ -316,6 +316,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | AIPlatformOnlineEvaluator | aiplatform.googleapis.com/OnlineEvaluator | 96 |
 | AIPlatformPersistentResource | aiplatform.googleapis.com/PersistentResource | 31 |
 | AIPlatformPipelineJob | aiplatform.googleapis.com/PipelineJob | 15 |
+| AIPlatformRAGCorpus | aiplatform.googleapis.com/RagCorpora | 12 |
 | AIPlatformReasoningEngine | aiplatform.googleapis.com/LocationReasoningEngine | 24 |
 | AIPlatformReasoningEngine | aiplatform.googleapis.com/ReasoningEngine | 24 |
 | AIPlatformSchedule | aiplatform.googleapis.com/Schedule | 59 |
@@ -325,7 +326,9 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | ApigeeAPIProduct | apigee.googleapis.com/Apiproduct | 52 |
 | ApigeeNATAddress | apigee.googleapis.com/InstanceNatAddress | 1 |
 | AppEngineAuthorizedCertificate | appengine.googleapis.com/AppAuthorizedCertificate | 3 |
+| AppEngineAuthorizedCertificate | appengine.googleapis.com/ApplicationAuthorizedCertificate | 3 |
 | AppEngineDomainMapping | appengine.googleapis.com/AppDomainMapping | 2 |
+| AppEngineDomainMapping | appengine.googleapis.com/ApplicationDomainMapping | 2 |
 | AppEngineFirewallRule | appengine.googleapis.com/AppFirewallIngressRule | 3 |
 | AppEngineFlexibleAppVersion | appengine.googleapis.com/AppServiceVersion | 88 |
 | AppEngineStandardAppVersion | appengine.googleapis.com/AppServiceVersion | 42 |
@@ -453,10 +456,12 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | DiscoveryEngineConversation | discoveryengine.googleapis.com/DataStoreConversation | 19 |
 | DiscoveryEngineDataStore | discoveryengine.googleapis.com/CollectionDataStore | 8 |
 | DiscoveryEngineDataStore | discoveryengine.googleapis.com/DataStore | 8 |
+| DiscoveryEngineDataStoreTargetSite | discoveryengine.googleapis.com/CollectionDataStoreSiteSearchEngineTargetSite | 3 |
 | DiscoveryEngineDataStoreTargetSite | discoveryengine.googleapis.com/DataStoreSiteSearchEngineTargetSite | 3 |
 | DiscoveryEngineEngine | discoveryengine.googleapis.com/CollectionEngine | 15 |
 | DiscoveryEngineIdentityMappingStore | discoveryengine.googleapis.com/IdentityMappingStore | 2 |
 | DiscoveryEngineLicenseConfig | discoveryengine.googleapis.com/LicenseConfig | 12 |
+| DiscoveryEngineSchema | discoveryengine.googleapis.com/CollectionDataStoreSchema | 2 |
 | DiscoveryEngineSchema | discoveryengine.googleapis.com/DataStoreSchema | 2 |
 | DiscoveryEngineServingConfig | discoveryengine.googleapis.com/CollectionDataStoreServingConfig | 40 |
 | DiscoveryEngineServingConfig | discoveryengine.googleapis.com/CollectionEngineServingConfig | 40 |
@@ -464,6 +469,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | DiscoveryEngineSession | discoveryengine.googleapis.com/CollectionDataStoreSession | 8 |
 | DiscoveryEngineSession | discoveryengine.googleapis.com/CollectionEngineSession | 8 |
 | DiscoveryEngineSession | discoveryengine.googleapis.com/DataStoreSession | 8 |
+| DiscoveryEngineSitemap | discoveryengine.googleapis.com/CollectionDataStoreSiteSearchEngineSitemap | 1 |
 | DiscoveryEngineSitemap | discoveryengine.googleapis.com/DataStoreSiteSearchEngineSitemap | 1 |
 | EventarcChannel | eventarc.googleapis.com/Channel | 2 |
 | EventarcChannelConnection | eventarc.googleapis.com/ChannelConnection | 3 |
@@ -564,7 +570,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `aiplatform.googleapis.com/Interaction` | - | - | 737 | 0 | 0 | 737 | - |
 | application | `aiplatform.googleapis.com/InteractionsHttp` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `aiplatform.googleapis.com/LocationBatchPredictionJob` | AIPlatformBatchPredictionJob (alpha) | - | 142 | 140 | 0 | 2 | - |
-| application | `aiplatform.googleapis.com/LocationDataset` | - | - | 10 | 0 | 0 | 10 | - |
+| application | `aiplatform.googleapis.com/LocationDataset` | VertexAIDataset | - | 10 | 3 | 0 | 7 | - |
 | application | `aiplatform.googleapis.com/LocationDatasetDatasetVersion` | - | - | 1 | 0 | 0 | 1 | - |
 | application | `aiplatform.googleapis.com/LocationReasoningEngine` | AIPlatformReasoningEngine (alpha) | AIPlatformReasoningEngine | 118 | 24 | 0 | 94 | - |
 | application | `aiplatform.googleapis.com/LocationReasoningEngineSandboxEnvironment` | - | - | 10 | 0 | 0 | 10 | - |
@@ -582,7 +588,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `aiplatform.googleapis.com/OnlineEvaluator` | AIPlatformOnlineEvaluator (alpha) | - | 249 | 96 | 0 | 153 | - |
 | application | `aiplatform.googleapis.com/PersistentResource` | AIPlatformPersistentResource (alpha) | - | 34 | 31 | 0 | 3 | - |
 | application | `aiplatform.googleapis.com/PipelineJob` | AIPlatformPipelineJob (alpha) | - | 20 | 15 | 0 | 5 | - |
-| application | `aiplatform.googleapis.com/RagCorpora` | - | - | 13 | 0 | 0 | 13 | - |
+| application | `aiplatform.googleapis.com/RagCorpora` | AIPlatformRAGCorpus (alpha) | - | 13 | 12 | 0 | 1 | - |
 | application | `aiplatform.googleapis.com/ReasoningEngine` | AIPlatformReasoningEngine (alpha) | AIPlatformReasoningEngine | 118 | 24 | 0 | 94 | - |
 | application | `aiplatform.googleapis.com/ReasoningEngineMemory` | - | - | 18 | 0 | 0 | 18 | - |
 | application | `aiplatform.googleapis.com/ReasoningEngineSandboxEnvironment` | - | - | 10 | 0 | 0 | 10 | - |
@@ -670,8 +676,8 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `appengine.googleapis.com/AppDomainMapping` | AppEngineDomainMapping (alpha) | - | 3 | 2 | 0 | 1 | - |
 | application | `appengine.googleapis.com/AppFirewallIngressRule` | AppEngineFirewallRule (alpha) | - | 4 | 3 | 0 | 1 | - |
 | application | `appengine.googleapis.com/AppServiceVersion` | AppEngineFlexibleAppVersion (alpha), AppEngineStandardAppVersion (alpha) | - | 128 | 100 | 0 | 28 | - |
-| application | `appengine.googleapis.com/ApplicationAuthorizedCertificate` | - | - | 7 | 0 | 0 | 7 | - |
-| application | `appengine.googleapis.com/ApplicationDomainMapping` | - | - | 3 | 0 | 0 | 3 | - |
+| application | `appengine.googleapis.com/ApplicationAuthorizedCertificate` | AppEngineAuthorizedCertificate (alpha) | - | 7 | 3 | 0 | 4 | - |
+| application | `appengine.googleapis.com/ApplicationDomainMapping` | AppEngineDomainMapping (alpha) | - | 3 | 2 | 0 | 1 | - |
 | application | `artifactregistry.googleapis.com/Repository` | ArtifactRegistryRepository | ArtifactRegistryRepository | 47 | 29 | 15 | 3 | 4 |
 | application | `artifactregistry.googleapis.com/RepositoryAttachment` | ArtifactRegistryAttachment (alpha) | - | 6 | 6 | 0 | 0 | - |
 | application | `artifactregistry.googleapis.com/RepositoryPackageTag` | - | ArtifactRegistryTag | 2 | 0 | 2 | 0 | - |
@@ -809,9 +815,9 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `datacatalog.googleapis.com/TaxonomyPolicyTag` | DataCatalogPolicyTag | - | 4 | 4 | 0 | 0 | - |
 | application | `dataflow.googleapis.com/ConfigStoreSetting` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `dataflow.googleapis.com/Job` | DataflowJob | - | 177 | 6 | 0 | 171 | - |
-| application | `dataflow.googleapis.com/LocationJob` | - | - | 177 | 0 | 0 | 177 | - |
-| application | `dataflow.googleapis.com/LocationTemplate` | - | - | 23 | 0 | 0 | 23 | - |
-| application | `dataflow.googleapis.com/Template` | - | - | 23 | 0 | 0 | 23 | - |
+| application | `dataflow.googleapis.com/LocationJob` | DataflowJob | - | 177 | 6 | 0 | 171 | - |
+| application | `dataflow.googleapis.com/LocationTemplate` | DataflowJob | - | 23 | 11 | 0 | 12 | - |
+| application | `dataflow.googleapis.com/Template` | DataflowJob | - | 23 | 11 | 0 | 12 | - |
 | application | `dataflow.googleapis.com/organizations.locations.configStoreSettings` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `dataflow.googleapis.com/projects.locations.configStoreSettings` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `dataform.googleapis.com/ProjectLocationFolder` | DataformFolder (alpha) | - | 3 | 2 | 0 | 1 | - |
@@ -904,11 +910,11 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `discoveryengine.googleapis.com/CollectionDataStoreBranchDocument` | - | - | 13 | 0 | 0 | 13 | - |
 | application | `discoveryengine.googleapis.com/CollectionDataStoreControl` | DiscoveryEngineControl (alpha) | - | 29 | 29 | 0 | 0 | - |
 | application | `discoveryengine.googleapis.com/CollectionDataStoreConversation` | DiscoveryEngineConversation (alpha) | - | 19 | 19 | 0 | 0 | - |
-| application | `discoveryengine.googleapis.com/CollectionDataStoreSchema` | - | - | 3 | 0 | 0 | 3 | - |
+| application | `discoveryengine.googleapis.com/CollectionDataStoreSchema` | DiscoveryEngineSchema (alpha) | - | 3 | 2 | 0 | 1 | - |
 | application | `discoveryengine.googleapis.com/CollectionDataStoreServingConfig` | DiscoveryEngineServingConfig (alpha) | - | 49 | 40 | 0 | 9 | - |
 | application | `discoveryengine.googleapis.com/CollectionDataStoreSession` | DiscoveryEngineSession (alpha) | - | 10 | 8 | 0 | 2 | - |
-| application | `discoveryengine.googleapis.com/CollectionDataStoreSiteSearchEngineSitemap` | - | - | 1 | 0 | 0 | 1 | - |
-| application | `discoveryengine.googleapis.com/CollectionDataStoreSiteSearchEngineTargetSite` | - | - | 3 | 0 | 0 | 3 | - |
+| application | `discoveryengine.googleapis.com/CollectionDataStoreSiteSearchEngineSitemap` | DiscoveryEngineSitemap (alpha) | - | 1 | 1 | 0 | 0 | - |
+| application | `discoveryengine.googleapis.com/CollectionDataStoreSiteSearchEngineTargetSite` | DiscoveryEngineDataStoreTargetSite (alpha) | - | 3 | 3 | 0 | 0 | - |
 | application | `discoveryengine.googleapis.com/CollectionEngine` | DiscoveryEngineEngine (alpha) | - | 51 | 15 | 0 | 36 | - |
 | application | `discoveryengine.googleapis.com/CollectionEngineAssistant` | - | - | 18 | 0 | 0 | 18 | - |
 | application | `discoveryengine.googleapis.com/CollectionEngineAssistantAgentA2aV1TaskPushNotificationConfig` | - | - | 6 | 0 | 0 | 6 | - |

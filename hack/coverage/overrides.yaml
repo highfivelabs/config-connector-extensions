@@ -162,6 +162,20 @@ kinds:
   # google_app_engine_firewall_rule; the API calls a rule an ingress rule
   # (HFL-909, from upjet-gaps.csv).
   AppEngineFirewallRule: [appengine.googleapis.com/AppFirewallIngressRule]
+  # Official kinds the rules do not find, and official kinds whose resource
+  # the API serves at a second path (HFL-1710, checked 2026-12-23 against
+  # each kind's identity code and the Discovery documents).
+  AIPlatformRAGCorpus: [aiplatform.googleapis.com/RagCorpora]
+  APIHubExternalAPI: [apihub.googleapis.com/ExternalApis]
+  VertexAIDataset: [aiplatform.googleapis.com/Dataset, aiplatform.googleapis.com/LocationDataset]
+  AppEngineDomainMapping: [appengine.googleapis.com/AppDomainMapping, appengine.googleapis.com/ApplicationDomainMapping]
+  AppEngineAuthorizedCertificate: [appengine.googleapis.com/AppAuthorizedCertificate, appengine.googleapis.com/ApplicationAuthorizedCertificate]
+  # Makes its job from a template, regional or not.
+  DataflowJob: [dataflow.googleapis.com/Job, dataflow.googleapis.com/LocationJob, dataflow.googleapis.com/Template, dataflow.googleapis.com/LocationTemplate]
+  # A data store is in default_collection, which the shorter path leaves out.
+  DiscoveryEngineSchema: [discoveryengine.googleapis.com/DataStoreSchema, discoveryengine.googleapis.com/CollectionDataStoreSchema]
+  DiscoveryEngineSitemap: [discoveryengine.googleapis.com/DataStoreSiteSearchEngineSitemap, discoveryengine.googleapis.com/CollectionDataStoreSiteSearchEngineSitemap]
+  DiscoveryEngineDataStoreTargetSite: [discoveryengine.googleapis.com/DataStoreSiteSearchEngineTargetSite, discoveryengine.googleapis.com/CollectionDataStoreSiteSearchEngineTargetSite]
   # Field kinds (decision 37): each owns fields of the resource Config
   # Connector's kind owns, so its spec counts against that resource; its
   # resourceRef matches no attribute.
@@ -210,6 +224,117 @@ no_resource:
   IAMPolicyMember: one member in another resource's IAM policy, written with setIamPolicy
   IAMPartialPolicy: part of another resource's IAM policy, written with setIamPolicy
   IAMAuditConfig: audit configs of another resource's IAM policy, written with setIamPolicy
+
+# Resources that cannot be a kind, and why. They stay in every total as
+# uncovered: a reason explains a gap and never closes one. Only what no kind
+# could declare belongs here. A resource that is hard to build, waits for a
+# decision or that nobody has asked for is a gap with no entry. The generator
+# refuses an entry for a resource that is gone or has a kind.
+no_kind:
+  - why: "One run of a build, job, test, query, export or simulation: its create starts the work, it ends by itself, and the API has no delete, so there is no state to keep and making the object again would run it again"
+    resources:
+      - cloudbuild.googleapis.com/Build
+      - cloudbuild.googleapis.com/LocationBuild
+      - apigee.googleapis.com/EnvironmentAnalyticExport
+      - apigee.googleapis.com/EnvironmentApiRevisionDebugsession
+      - apigee.googleapis.com/EnvironmentQuery
+      - apigee.googleapis.com/EnvironmentSecurityReport
+      - apigee.googleapis.com/HostQuery
+      - apigee.googleapis.com/HostSecurityReport
+      - apigee.googleapis.com/InstanceCanaryevaluation
+      - dataform.googleapis.com/RepositoryCompilationResult
+      - dialogflow.googleapis.com/ConversationModelEvaluation
+      - metastore.googleapis.com/ServiceMetadataImport
+      - ml.googleapis.com/Job
+      - policysimulator.googleapis.com/OrgPolicyViolationsPreview
+      - policysimulator.googleapis.com/Replay
+      - policysimulator.googleapis.com/organizations.locations.replays
+      - policysimulator.googleapis.com/projects.locations.replays
+      - testing.googleapis.com/TestMatrice
+      - vmmigration.googleapis.com/SourceMigratingVmCloneJob
+      - vmmigration.googleapis.com/SourceMigratingVmCutoverJob
+  - why: "One run, like the ones above, whose record the API can also delete: deleting it forgets the run and undoes nothing"
+    resources:
+      - dataform.googleapis.com/RepositoryWorkflowInvocation
+      - dialogflow.googleapis.com/GeneratorEvaluation
+      - dlp.googleapis.com/DlpJob
+      - dlp.googleapis.com/LocationDlpJob
+      - contactcenterinsights.googleapis.com/ConversationAnalyse
+      - enterpriseknowledgegraph.googleapis.com/EntityReconciliationJob
+  - why: "A set of record changes applied at once, with no delete; the DNSRecordSet kind declares the records themselves"
+    resources:
+      - dns.googleapis.com/Change
+  - why: "A request to a person or another service for a decision, or a report sent to one: it has no delete and declares no state"
+    resources:
+      - alertcenter.googleapis.com/AlertFeedback
+      - cloudsupport.googleapis.com/Case
+      - cloudsupport.googleapis.com/CaseComment
+      - networksecurity.googleapis.com/FirewallEndpointWildfireVerdictChangeRequest
+      - networksecurity.googleapis.com/projects.locations.firewallEndpoints.wildfireVerdictChangeRequests
+      - recaptchaenterprise.googleapis.com/Assessment
+      - webrisk.googleapis.com/Submission
+  - why: "Measurements, events and findings a program writes as it runs, many a minute; they describe what happened and are not a desired state"
+    resources:
+      - cloudprofiler.googleapis.com/Profile
+      - datalineage.googleapis.com/ProcessRun
+      - datalineage.googleapis.com/ProcessRunLineageEvent
+      - health.googleapis.com/UserDataTypeDataPoint
+      - jobs.googleapis.com/TenantClientEvent
+      - monitoring.googleapis.com/CollectdTimeSery
+      - monitoring.googleapis.com/TimeSery
+      - securitycenter.googleapis.com/SourceFinding
+      - aiplatform.googleapis.com/TensorboardExperimentRunTimeSery
+  - why: "The record of a test or build run, written by the tool that ran it"
+    resources:
+      - resultstore.googleapis.com/Action
+      - resultstore.googleapis.com/Configuration
+      - resultstore.googleapis.com/ConfiguredTarget
+      - resultstore.googleapis.com/FileSet
+      - resultstore.googleapis.com/Invocation
+      - resultstore.googleapis.com/Target
+      - toolresults.googleapis.com/History
+      - toolresults.googleapis.com/HistoryExecution
+      - toolresults.googleapis.com/HistoryExecutionStep
+      - toolresults.googleapis.com/HistoryExecutionStepPerfMetricsSummary
+      - toolresults.googleapis.com/HistoryExecutionStepPerfSampleSery
+  - why: "A session, or something that lives only inside one: a client opens it while it works, and the service ends it"
+    resources:
+      - bigquerystorage.googleapis.com/ReadSession
+      - bigquerystorage.googleapis.com/WriteStream
+      - confidentialcomputing.googleapis.com/Challenge
+      - remoteworkers.googleapis.com/BotSession
+      - spanner.googleapis.com/InstanceDatabaseSession
+      - videostitcher.googleapis.com/LiveSession
+      - videostitcher.googleapis.com/VodSession
+      - dialogflow.googleapis.com/AgentEnvironmentSessionEntityType
+      - dialogflow.googleapis.com/AgentEnvironmentUserSessionContext
+      - dialogflow.googleapis.com/AgentSessionContext
+      - dialogflow.googleapis.com/AgentSessionEntityType
+      - dialogflow.googleapis.com/LocationAgentEnvironmentUserSessionContext
+      - dialogflow.googleapis.com/LocationAgentSessionContext
+  - why: "One conversation or model call with an end user, and who took part in it: an application makes it as it runs"
+    resources:
+      - aiplatform.googleapis.com/Interaction
+      - aiplatform.googleapis.com/InteractionsHttp
+      - dialogflow.googleapis.com/Conversation
+      - dialogflow.googleapis.com/ConversationParticipant
+      - dialogflow.googleapis.com/LocationConversation
+      - dialogflow.googleapis.com/LocationConversationParticipant
+  - why: "An application's data (a patient record, a message, a queued task, a row of the connected system), not the store that holds it, which has a kind or can have one"
+    resources:
+      - cloudtasks.googleapis.com/QueueTask
+      - connectors.googleapis.com/ConnectionEntityTypeEntity
+      - healthcare.googleapis.com/DatasetFhirStoreFhir
+      - healthcare.googleapis.com/DatasetHl7V2StoreMessage
+  - why: "A discussion between people about code: an issue, a pull request or a comment on one"
+    resources:
+      - securesourcemanager.googleapis.com/RepositoryIssue
+      - securesourcemanager.googleapis.com/RepositoryIssueIssueComment
+      - securesourcemanager.googleapis.com/RepositoryPullRequest
+      - securesourcemanager.googleapis.com/RepositoryPullRequestPullRequestComment
+  - why: "A credential the create returns once: the API can neither read nor delete it, so an object could not be reconciled"
+    resources:
+      - publicca.googleapis.com/ExternalAccountKey
 
 # Kind-name prefix of a group when it is not the group's own name.
 prefixes: {}

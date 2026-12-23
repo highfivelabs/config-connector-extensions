@@ -208,3 +208,22 @@ func TestUpjetGaps(t *testing.T) {
 		t.Errorf("second gap = %+v, want the mapping flagged", g)
 	}
 }
+
+func TestNoKindReasons(t *testing.T) {
+	has := func(id string) (bool, bool) { return id == "a/Built", id != "a/Gone" }
+	got, err := noKindReasons([]NoKind{{Why: " a run ", Resources: []string{"a/Run", "a/Job"}}}, has)
+	if err != nil || len(got) != 2 || got["a/Run"] != "a run" {
+		t.Errorf("reasons = %v, %v", got, err)
+	}
+	for name, g := range map[string][]NoKind{
+		"no such resource": {{Why: "w", Resources: []string{"a/Gone"}}},
+		"it has a kind":    {{Why: "w", Resources: []string{"a/Built"}}},
+		"listed twice":     {{Why: "w", Resources: []string{"a/Run"}}, {Why: "v", Resources: []string{"a/Run"}}},
+		"no reason":        {{Why: " ", Resources: []string{"a/Run"}}},
+		"no resource":      {{Why: "w"}},
+	} {
+		if _, err := noKindReasons(g, has); err == nil {
+			t.Errorf("%s: want an error", name)
+		}
+	}
+}

@@ -4,6 +4,7 @@
 package main
 
 import (
+	"fmt"
 	"sort"
 	"strings"
 )
@@ -14,6 +15,7 @@ type Overrides struct {
 	GroupHosts      map[string][]string          `yaml:"group_hosts"`
 	Kinds           map[string][]string          `yaml:"kinds"`
 	NoResource      map[string]string            `yaml:"no_resource"`
+	NoKind          []NoKind                     `yaml:"no_kind"`
 	Prefixes        map[string]string            `yaml:"prefixes"`
 	Subresources    map[string]string            `yaml:"subresources"`
 	Also            map[string]string            `yaml:"also"`
@@ -21,6 +23,38 @@ type Overrides struct {
 	// Our kinds whose resource's labels are the object's metadata.labels
 	// (their CRDs cannot say so).
 	OursMetadataLabels []string `yaml:"ours_metadata_labels"`
+}
+
+// NoKind is why some resources cannot be a kind. They stay in every total as
+// uncovered: a recorded reason explains a gap, it never closes one.
+type NoKind struct {
+	Why       string   `yaml:"why"`
+	Resources []string `yaml:"resources"`
+}
+
+// noKindReasons is each resource's reason. An entry must name a resource
+// that exists and has no kind, once, and say why: a reason that outlives a
+// renamed resource, or a kind that was built, is an error.
+func noKindReasons(groups []NoKind, hasKind func(id string) (kind, exists bool)) (map[string]string, error) {
+	out := map[string]string{}
+	for _, g := range groups {
+		if strings.TrimSpace(g.Why) == "" || len(g.Resources) == 0 {
+			return nil, fmt.Errorf("no_kind: an entry needs why and resources: %+v", g)
+		}
+		for _, id := range g.Resources {
+			kind, exists := hasKind(id)
+			switch {
+			case !exists:
+				return nil, fmt.Errorf("no_kind: no API resource %s", id)
+			case kind:
+				return nil, fmt.Errorf("no_kind: %s has a kind; remove its reason", id)
+			case out[id] != "":
+				return nil, fmt.Errorf("no_kind: %s is listed twice", id)
+			}
+			out[id] = strings.TrimSpace(g.Why)
+		}
+	}
+	return out, nil
 }
 
 // Match is how one CRD kind covers one API resource.
