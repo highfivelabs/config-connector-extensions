@@ -10,4 +10,4 @@ spec:
     external: projects/${PROJECT}/locations/us-east4/odbNetworks/main
   domain: db.example.com
   labels:
-    purpose: test
+    purpose: test-2
