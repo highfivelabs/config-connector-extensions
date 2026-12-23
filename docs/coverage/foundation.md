@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Platform foundation | 150 | 105 | 1750 | 50.6% | 18.4% | 31.0% |
+| Platform foundation | 150 | 105 | 1750 | 50.6% | 17.3% | 32.2% |
 | Security-adjacent | 82 | 69 | 747 | 77.2% | 9.0% | 13.8% |
 
 By service:
@@ -24,7 +24,7 @@ By service:
 | foundation | `iam.googleapis.com` | 16 | 106 | 38.7% | 27.4% | 34.0% |
 | foundation | `logging.googleapis.com` | 33 | 98 | 41.8% | 48.0% | 10.2% |
 | foundation | `dns.googleapis.com` | 7 | 90 | 53.3% | 11.1% | 35.6% |
-| foundation | `cloudidentity.googleapis.com` | 8 | 47 | 21.3% | 42.6% | 36.2% |
+| foundation | `cloudidentity.googleapis.com` | 8 | 47 | 21.3% | 0.0% | 78.7% |
 | foundation | `cloudkms.googleapis.com` | 8 | 42 | 42.9% | 2.4% | 54.8% |
 | foundation | `cloudresourcemanager.googleapis.com` | 12 | 41 | 61.0% | 22.0% | 17.1% |
 | foundation | `billingbudgets.googleapis.com` | 1 | 28 | 85.7% | 0.0% | 14.3% |
@@ -90,7 +90,7 @@ What these numbers miss, for the foundation:
 | 21 | [VPC Service Controls (authorized orgs descriptions, dry-run spec, user access bindings)](#21-vpc-service-controls-authorized-orgs-descriptions-dry-run-spec-user-access-bindings) | B | whole | 3 | M | 4 / 105 (43.8%) | partly in progress: open PR #14202 "Add support for AccessContextManagerAuthorizedOrgsDesc" (2026-11-08) |
 | 22 | [Privileged Access Manager grants](#22-privileged-access-manager-grants) | B | whole | 0 | S | 7 / 18 (61.1%) | none found. |
 | 23 | [Resource Manager capability configs, boundaries and tag holds](#23-resource-manager-capability-configs-boundaries-and-tag-holds) | B | whole | 0 | S | 0 / 12 (25.0%) | none. |
-| 24 | [Cloud Identity SSO profiles, assignments and policies](#24-cloud-identity-sso-profiles-assignments-and-policies) | B | whole | 0 | M | 6 / 26 (0.0%) | none for these |
+| 24 | [Cloud Identity SSO profiles, assignments and policies](#24-cloud-identity-sso-profiles-assignments-and-policies) | B | whole | 0 | M | 26 / 26 (0.0%) | none for these |
 | 25 | [Binary Authorization, Private CA and Certificate Manager fields](#25-binary-authorization-private-ca-and-certificate-manager-fields) | B | field | 3 | M | 18 / 209 (71.3%) | none for the fields (open pull requests searched 2026-11-23): #5859 (`PrivateCACAPool` direct CRD and mapper, 2025-12-19) and #13232 (direct... |
 | 26 | [Secret Manager fields](#26-secret-manager-fields) | B | field | 1 | S | 4 / 30 (33.3%) | regional secrets: PR #6651 (copied, `UPSTREAM.md`) |
 | 27 | [Cloud Armor security policy fields](#27-cloud-armor-security-policy-fields) | B | field | 1 | M | 110 / 172 (27.9%) | none found (read again 2026-11-23 at the pin: Config Connector's opt-in direct `ComputeSecurityPolicy` has no threshold configs or inspectio... |
@@ -415,12 +415,15 @@ What these numbers miss, for the foundation:
 
 - **Importance** B, **gap** whole, **size** M, **modules** 0 (none (the cloud-identity-group module covers groups and memberships)).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `cloudidentity.googleapis.com/InboundSamlSsoProfile`: 0 / 6 / 0 of 6; CloudIdentityInboundSamlSsoProfile (ours)
-  - `cloudidentity.googleapis.com/InboundOidcSsoProfile`: 0 / 6 / 0 of 6; CloudIdentityInboundOidcSsoProfile (ours)
-  - `cloudidentity.googleapis.com/InboundSsoAssignment`: 0 / 8 / 0 of 8; CloudIdentityInboundSsoAssignment (ours)
+  - `cloudidentity.googleapis.com/InboundSamlSsoProfile`: 0 / 0 / 6 of 6; no kind
+  - `cloudidentity.googleapis.com/InboundOidcSsoProfile`: 0 / 0 / 6 of 6; no kind
+  - `cloudidentity.googleapis.com/InboundSsoAssignment`: 0 / 0 / 8 of 8; no kind
   - `cloudidentity.googleapis.com/Policy`: 0 / 0 / 6 of 6; no kind
 - **Missing, whole resources:** `CloudIdentityInboundSamlSsoProfile`, `...InboundOidcSsoProfile`, `...InboundSsoAssignment`, `CloudIdentityPolicy` (the Cloud Identity API is customer-scoped); groups and memberships are covered.
 - **Missing, attributes that matter:** Profile `idpConfig`, `rpConfig`; assignment `ssoMode`, `targetGroup`, `targetOrgUnit`, `rank`.
+  - uncovered in `cloudidentity.googleapis.com/InboundSamlSsoProfile` (measured): `customer`, `displayName`, `idpConfig.changePasswordUri`, `idpConfig.entityId`, `idpConfig.logoutRedirectUri`, `idpConfig.singleSignOnServiceUri`
+  - uncovered in `cloudidentity.googleapis.com/InboundOidcSsoProfile` (measured): `customer`, `displayName`, `idpConfig.changePasswordUri`, `idpConfig.issuerUri`, `rpConfig.clientId`, `rpConfig.clientSecret`
+  - uncovered in `cloudidentity.googleapis.com/InboundSsoAssignment` (measured): `customer`, `oidcSsoInfo.inboundOidcSsoProfile`, `rank`, `samlSsoInfo.inboundSamlSsoProfile`, `signInBehavior.redirectCondition`, `ssoMode`, `targetGroup`, `targetOrgUnit`
   - uncovered in `cloudidentity.googleapis.com/Policy` (measured): `customer`, `policyQuery.group`, `policyQuery.orgUnit`, `policyQuery.query`, `setting.type`, `setting.value{}`
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-09): none for these. Open PR #7853 only restructures `apis/cloudidentity` to the `generate.sh` pattern.
 - **Build:** Defer until a team federates sign-in through Config Connector; then four kinds in `cloudidentity.gcp.hfl.dev` after our `IAMWorkloadIdentityPoolProviderKey` shape. Wait for #7853 so the group's types do not move under us.
@@ -485,9 +488,6 @@ Our kinds in the two categories, from the coverage data (the gaps above are what
 | CertificateManagerCertificateIssuanceConfig | certificatemanager.googleapis.com/CertificateIssuanceConfig | 2 | false |
 | CertificateManagerTrustConfig | certificatemanager.googleapis.com/TrustConfig | 3 | false |
 | ChronicleRuleDeployment | (not a create) no API resource named like ruledeployment/chronicleruledeployment in chronicle.googleapis.com | n/a | false |
-| CloudIdentityInboundOidcSsoProfile | cloudidentity.googleapis.com/InboundOidcSsoProfile | 6 | false |
-| CloudIdentityInboundSamlSsoProfile | cloudidentity.googleapis.com/InboundSamlSsoProfile | 6 | false |
-| CloudIdentityInboundSsoAssignment | cloudidentity.googleapis.com/InboundSsoAssignment | 8 | false |
 | ComputeCrossSiteNetwork | compute.googleapis.com/CrossSiteNetwork | 0 | false |
 | ComputeDiskResourcePolicyAttachment | (not a create) no API resource named like diskresourcepolicyattachment/computediskresourcepolicyattachment in compute.googleapis.com | n/a | false |
 | ComputeFirewallPolicyPacketMirroringRule, ComputeFirewallPolicyRule | compute.googleapis.com/FirewallPolicy | 17 | false |
@@ -544,14 +544,14 @@ Our kinds in the two categories, from the coverage data (the gaps above are what
 | KMSCryptoKeyFields | cloudkms.googleapis.com/KeyRingCryptoKey | 1 | false |
 | LoggingBillingAccountSink | logging.googleapis.com/BillingAccountSink | 10 | false |
 | LoggingBillingAccountSink, LoggingLogSink | logging.googleapis.com/sinks | 1 | false |
+| LoggingLink | logging.googleapis.com/BucketLink | 0 | false |
 | LoggingLink | logging.googleapis.com/OrganizationLocationBucketLink | 1 | false |
-| LoggingLink | logging.googleapis.com/BillingAccountLocationBucketLink | 1 | false |
 | LoggingLink | logging.googleapis.com/LocationBucketLink | 1 | false |
 | LoggingLink | logging.googleapis.com/FolderLocationBucketLink | 1 | false |
-| LoggingLink | logging.googleapis.com/BucketLink | 0 | false |
-| LoggingLogBucketFields | logging.googleapis.com/LocationBucket | 4 | false |
-| LoggingLogBucketFields | logging.googleapis.com/BillingAccountLocationBucket | 4 | false |
+| LoggingLink | logging.googleapis.com/BillingAccountLocationBucketLink | 1 | false |
 | LoggingLogBucketFields | logging.googleapis.com/OrganizationLocationBucket | 4 | false |
+| LoggingLogBucketFields | logging.googleapis.com/BillingAccountLocationBucket | 4 | false |
+| LoggingLogBucketFields | logging.googleapis.com/LocationBucket | 4 | false |
 | LoggingLogBucketFields | logging.googleapis.com/FolderLocationBucket | 4 | false |
 | LoggingLogBucketFields | logging.googleapis.com/Bucket | 4 | false |
 | LoggingLogSink | logging.googleapis.com/OrganizationSink | 1 | false |
@@ -725,9 +725,9 @@ Kinds Config Connector has only as `v1alpha1`, in the two categories. The charts
 | foundation | `cloudidentity.googleapis.com/Device` | - | - | 6 | 0 | 0 | 6 | - |
 | foundation | `cloudidentity.googleapis.com/Group` | CloudIdentityGroup | - | 10 | 6 | 0 | 4 | - |
 | foundation | `cloudidentity.googleapis.com/GroupMembership` | CloudIdentityMembership | - | 4 | 4 | 0 | 0 | - |
-| foundation | `cloudidentity.googleapis.com/InboundOidcSsoProfile` | - | CloudIdentityInboundOidcSsoProfile | 6 | 0 | 6 | 0 | 24 |
-| foundation | `cloudidentity.googleapis.com/InboundSamlSsoProfile` | - | CloudIdentityInboundSamlSsoProfile | 6 | 0 | 6 | 0 | 24 |
-| foundation | `cloudidentity.googleapis.com/InboundSsoAssignment` | - | CloudIdentityInboundSsoAssignment | 8 | 0 | 8 | 0 | 24 |
+| foundation | `cloudidentity.googleapis.com/InboundOidcSsoProfile` | - | - | 6 | 0 | 0 | 6 | 24 |
+| foundation | `cloudidentity.googleapis.com/InboundSamlSsoProfile` | - | - | 6 | 0 | 0 | 6 | 24 |
+| foundation | `cloudidentity.googleapis.com/InboundSsoAssignment` | - | - | 8 | 0 | 0 | 8 | 24 |
 | foundation | `cloudidentity.googleapis.com/Policy` | - | - | 6 | 0 | 0 | 6 | 24 |
 | foundation | `cloudkms.googleapis.com/EkmConnection` | KMSEkmConnection (alpha) | - | 6 | 6 | 0 | 0 | - |
 | foundation | `cloudkms.googleapis.com/KeyHandle` | KMSKeyHandle | - | 2 | 2 | 0 | 0 | - |

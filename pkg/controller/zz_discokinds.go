@@ -31,7 +31,6 @@ import (
 	cloudbuildv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudbuild/v1beta1"
 	clouddeployv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/clouddeploy/v1beta1"
 	cloudfunctions2v1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudfunctions2/v1beta1"
-	cloudidentityv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/cloudidentity/v1alpha1"
 	cloudtasksv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudtasks/v1beta1"
 	computev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1alpha1"
 	computev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1beta1"
@@ -1246,41 +1245,6 @@ var discoKinds = []*discokind.Kind{
 		Output:    []string{"state"},
 	},
 	{
-		GVK:              cloudidentityv1alpha1.CloudIdentityInboundSamlSsoProfileGVK,
-		CRDName:          "cloudidentityinboundsamlssoprofiles.cloudidentity.gcp.hfl.dev",
-		BaseURL:          "https://cloudidentity.googleapis.com/v1/",
-		Name:             "inboundSamlSsoProfiles/{id}",
-		ServerAssignedID: true,
-		CreateLRO:        true, UpdateLRO: true, DeleteLRO: true,
-		Updatable: true,
-		Output:    []string{"name"},
-	},
-	{
-		GVK:              cloudidentityv1alpha1.CloudIdentityInboundOidcSsoProfileGVK,
-		CRDName:          "cloudidentityinboundoidcssoprofiles.cloudidentity.gcp.hfl.dev",
-		BaseURL:          "https://cloudidentity.googleapis.com/v1/",
-		Name:             "inboundOidcSsoProfiles/{id}",
-		ServerAssignedID: true,
-		CreateLRO:        true, UpdateLRO: true, DeleteLRO: true,
-		Updatable: true,
-		Output:    []string{"name"},
-		Secrets:   []string{"rpConfig.clientSecret"},
-	},
-	{
-		GVK:              cloudidentityv1alpha1.CloudIdentityInboundSsoAssignmentGVK,
-		CRDName:          "cloudidentityinboundssoassignments.cloudidentity.gcp.hfl.dev",
-		BaseURL:          "https://cloudidentity.googleapis.com/v1/",
-		Name:             "inboundSsoAssignments/{id}",
-		ServerAssignedID: true,
-		CreateLRO:        true, UpdateLRO: true, DeleteLRO: true,
-		Updatable: true,
-		Output:    []string{"name"},
-		Refs: []discokind.Ref{
-			{Path: "oidcSsoInfo.inboundOidcSsoProfile", Target: "CloudIdentityInboundOidcSsoProfile"},
-			{Path: "samlSsoInfo.inboundSamlSsoProfile", Target: "CloudIdentityInboundSamlSsoProfile"},
-		},
-	},
-	{
 		GVK:       netappv1alpha1.NetAppStoragePoolGVK,
 		CRDName:   "netappstoragepools.netapp.gcp.hfl.dev",
 		BaseURL:   "https://netapp.googleapis.com/v1/",
@@ -1467,7 +1431,6 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	vmwareenginev1beta1.AddToScheme,
 	cloudtasksv1beta1.AddToScheme,
 	managedkafkav1beta1.AddToScheme,
-	cloudidentityv1alpha1.AddToScheme,
 	netappv1alpha1.AddToScheme,
 	networksecurityv1alpha1.AddToScheme,
 	networkmanagementv1alpha1.AddToScheme,

@@ -1191,39 +1191,6 @@
   sweepLocation: us-central1
   note: "A connector on a Connect cluster; connectCluster is its ID. Config Connector's kind is alpha only (decision 26)."
 
-# Single sign-on for a Cloud Identity or Google Workspace customer (HFL-1710).
-# Config Connector has kinds for groups and memberships only. The names have
-# no parent, and the API makes the IDs. The API's other gaps (policies,
-# devices, allowlisted domains) need OAuth scopes beyond cloud-platform,
-# which the manager does not ask for.
-- kind: CloudIdentityInboundSamlSsoProfile
-  group: cloudidentity.gcp.hfl.dev
-  version: v1alpha1
-  discovery: cloudidentity.v1
-  resource: inboundSamlSsoProfiles
-  serverAssignedID: true
-  note: "A SAML identity provider that a customer's users sign in with. The API makes its ID. The provider's signing certificates are not part of the profile and have no kind."
-
-- kind: CloudIdentityInboundOidcSsoProfile
-  group: cloudidentity.gcp.hfl.dev
-  version: v1alpha1
-  discovery: cloudidentity.v1
-  resource: inboundOidcSsoProfiles
-  serverAssignedID: true
-  secrets: [rpConfig.clientSecret]
-  note: "An OpenID Connect identity provider that a customer's users sign in with. The API makes its ID and never returns the client secret."
-
-- kind: CloudIdentityInboundSsoAssignment
-  group: cloudidentity.gcp.hfl.dev
-  version: v1alpha1
-  discovery: cloudidentity.v1
-  resource: inboundSsoAssignments
-  serverAssignedID: true
-  note: "Which sign-on profile the users of one group or organizational unit use. The API makes its ID."
-  refs:
-    samlSsoInfo.inboundSamlSsoProfile: {target: CloudIdentityInboundSamlSsoProfile}
-    oidcSsoInfo.inboundOidcSsoProfile: {target: CloudIdentityInboundOidcSsoProfile}
-
 # NetApp Volumes (HFL-1710): Config Connector has the vaults, policies,
 # directories, host groups and KMS configs around these, but not the storage.
 - kind: NetAppStoragePool
@@ -1250,7 +1217,7 @@
   immutable: [restoreParameters, hybridReplicationParameters]
   inputOnly: [restoreParameters, hybridReplicationParameters]
   skip: {"blockDevices[].sizeGib": "the API ignores it and sets the block device's size from the volume's capacityGib"}
-  note: "A file or block volume in a NetApp storage pool; storagePool is the pool's ID. restoreParameters and hybridReplicationParameters say how the volume is made: they are sent on create only and never compared. Deleting the object deletes the volume and its data unless its deletion policy is abandon, and the API refuses while the volume has snapshots."
+  note: "A file or block volume in a NetApp storage pool; storagePool is the pool's ID. restoreParameters and hybridReplicationParameters say how the volume is made: they are sent on create only and never compared. Deleting the object deletes the volume and its data unless its deletion policy is abandon. The API refuses while the volume has snapshots, including those its snapshotPolicy made, which no object here holds: turn the policy off and delete them in Google Cloud first."
 
 - kind: NetAppVolumeSnapshot
   group: netapp.gcp.hfl.dev
@@ -1285,7 +1252,10 @@
   parents: [project]
   terraform: google_network_security_sac_attachment
   sweepLocation: us-central1
-  note: "Attaches a Secure Access Connect realm to a Network Connectivity Center gateway. The API cannot change one, so every field is immutable. Give nccGateway and sacRealm as the full names the API returns (projects/{project number}/...)."
+  note: "Attaches a Secure Access Connect realm to a Network Connectivity Center gateway. The API cannot change one, so every field is immutable. nccGateway and sacRealm take the full names the API returns, with the project's number: any other form would differ from the cloud for good."
+  patterns:
+    nccGateway: "^projects/[0-9]+/locations/[^/]+/spokes/[^/]+$"
+    sacRealm: "^projects/[0-9]+/locations/[^/]+/sacRealms/[^/]+$"
 
 - kind: NetworkServicesMulticastConsumerAssociation
   group: networkservices.gcp.hfl.dev

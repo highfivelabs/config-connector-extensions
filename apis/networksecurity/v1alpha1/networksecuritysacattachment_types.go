@@ -51,6 +51,7 @@ type NetworkSecuritySACAttachmentSpec struct {
 	// an ID or a full resource name. The output always has the form
 	// `projects/{project_number}/locations/{location}/spokes/{ncc_gateway}`.
 	// +kubebuilder:validation:Required
+	// +kubebuilder:validation:Pattern=`^projects/[0-9]+/locations/[^/]+/spokes/[^/]+$`
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="nccGateway is immutable"
 	NccGateway *string `json:"nccGateway,omitempty"`
 
@@ -58,6 +59,7 @@ type NetworkSecuritySACAttachmentSpec struct {
 	// or a full resource name. The output always has the form
 	// `projects/{project_number}/locations/{location}/sacRealms/{sac_realm}`.
 	// +kubebuilder:validation:Required
+	// +kubebuilder:validation:Pattern=`^projects/[0-9]+/locations/[^/]+/sacRealms/[^/]+$`
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="sacRealm is immutable"
 	SacRealm *string `json:"sacRealm,omitempty"`
 }
@@ -108,8 +110,9 @@ type NetworkSecuritySACAttachmentStatus struct {
 // from its Discovery document networksecurity.v1 (hack/discokind).
 // Terraform's google_network_security_sac_attachment. Attaches a Secure
 // Access Connect realm to a Network Connectivity Center gateway. The API
-// cannot change one, so every field is immutable. Give nccGateway and
-// sacRealm as the full names the API returns (projects/{project number}/...).
+// cannot change one, so every field is immutable. nccGateway and sacRealm
+// take the full names the API returns, with the project's number: any other
+// form would differ from the cloud for good.
 // +k8s:openapi-gen=true
 type NetworkSecuritySACAttachment struct {
 	metav1.TypeMeta   `json:",inline"`

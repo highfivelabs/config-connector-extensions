@@ -286,9 +286,9 @@ cloudidentity.googleapis.com,cloudidentity.googleapis.com/AllowlistedDomain,1,,0
 cloudidentity.googleapis.com,cloudidentity.googleapis.com/Device,6,,0,,0,6,false,api=v1:devices,6,0,0,6
 cloudidentity.googleapis.com,cloudidentity.googleapis.com/Group,10,CloudIdentityGroup,6,,0,4,false,api=v1:groups; official-spec-fields-unmatched=2/8,10,6,0,4
 cloudidentity.googleapis.com,cloudidentity.googleapis.com/GroupMembership,4,CloudIdentityMembership,4,,0,0,false,api=v1:groups.memberships; official-spec-fields-unmatched=5/9,4,4,0,0
-cloudidentity.googleapis.com,cloudidentity.googleapis.com/InboundOidcSsoProfile,6,,0,CloudIdentityInboundOidcSsoProfile,6,0,false,api=v1:inboundOidcSsoProfiles; ours-spec-fields-unmatched=1/7,6,0,6,0
-cloudidentity.googleapis.com,cloudidentity.googleapis.com/InboundSamlSsoProfile,6,,0,CloudIdentityInboundSamlSsoProfile,6,0,false,api=v1:inboundSamlSsoProfiles; ours-spec-fields-unmatched=2/8,6,0,6,0
-cloudidentity.googleapis.com,cloudidentity.googleapis.com/InboundSsoAssignment,8,,0,CloudIdentityInboundSsoAssignment,8,0,false,api=v1:inboundSsoAssignments; ours-spec-fields-unmatched=3/11,8,0,8,0
+cloudidentity.googleapis.com,cloudidentity.googleapis.com/InboundOidcSsoProfile,6,,0,,0,6,false,api=v1:inboundOidcSsoProfiles,6,0,0,6
+cloudidentity.googleapis.com,cloudidentity.googleapis.com/InboundSamlSsoProfile,6,,0,,0,6,false,api=v1:inboundSamlSsoProfiles,6,0,0,6
+cloudidentity.googleapis.com,cloudidentity.googleapis.com/InboundSsoAssignment,8,,0,,0,8,false,api=v1:inboundSsoAssignments,8,0,0,8
 cloudidentity.googleapis.com,cloudidentity.googleapis.com/Policy,6,,0,,0,6,false,api=v1:policies,6,0,0,6
 cloudiot.googleapis.com,cloudiot.googleapis.com/Device,28,CloudIOTDevice,11,,0,17,false,api=v1:google.cloud.iot.v1.DeviceManager.CreateDevice; official-spec-fields-unmatched=2/12,28,11,0,17
 cloudiot.googleapis.com,cloudiot.googleapis.com/DeviceRegistry,16,CloudIOTDeviceRegistry,15,,0,1,false,api=v1:google.cloud.iot.v1.DeviceManager.CreateDeviceRegistry; official-spec-fields-unmatched=3/10,16,15,0,1
