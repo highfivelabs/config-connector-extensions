@@ -100,12 +100,11 @@ type Config struct {
 	Patterns map[string]string `json:"patterns,omitempty"`
 	// NotCompared are fields, by dotted path and with why, that the API can
 	// answer with another value than it was sent (a launch stage it lowers):
-	// sent when the spec changes, as an InputOnly field is, and never
-	// compared with the cloud.
+	// sent with every change of the spec, and never compared with the cloud
+	// (Kind.NotCompared).
 	NotCompared map[string]string `json:"notCompared,omitempty"`
 	// Presence are top-level object fields, or "*" for every object field at
-	// any depth that has no fields of its own (a message such as disabled:
-	// {}), whose being set at all means something, even as {} (a security gateway's logging turns logging on):
+	// any depth that can be {} (optionalObjects), whose being set at all means something, even as {} (a security gateway's logging turns logging on):
 	// one the spec sets and the API does not return is a difference
 	// (Kind.Presence).
 	Presence []string `json:"presence,omitempty"`
@@ -493,11 +492,12 @@ func singular(s string) string {
 	return s
 }
 
-// emptyObjects are the writable fields of s, as dotted paths with [] after a
-// list, whose message has no writable field: all that one can say is that it
-// is set. The elements of a list are left out, since a list's length is
-// compared.
-func emptyObjects(c *Config, d *Discovery, s *Schema) []string {
+// optionalObjects are the writable fields of s, as dotted paths with [] after
+// a list, whose message can be {}: it has no required field, or no writable
+// one at all. Setting such a field to {} says something (a volume's emptyDir,
+// a target's disabled). The elements of a list are left out, since a list's
+// length is compared, and so is a free-form map, where {} is no entries.
+func optionalObjects(c *Config, d *Discovery, s *Schema) []string {
 	var out []string
 	var walk func(s *Schema, path string, seen []string)
 	walk = func(s *Schema, path string, seen []string) {
@@ -514,15 +514,14 @@ func emptyObjects(c *Config, d *Discovery, s *Schema) []string {
 			if ref == "" || m == nil || contains(seen, ref) {
 				continue
 			}
-			empty := m.AdditionalProperties == nil
+			optional := m.AdditionalProperties == nil
 			for _, q := range m.Properties {
-				empty = empty && isOutput(q)
+				optional = optional && (isOutput(q) || !strings.HasPrefix(strings.TrimSpace(q.Description), "Required."))
 			}
-			if !empty {
-				walk(m, at+".", append(append([]string(nil), seen...), ref))
-			} else if p.Type != "array" {
+			if optional && p.Type != "array" {
 				out = append(out, at)
 			}
+			walk(m, at+".", append(append([]string(nil), seen...), ref))
 		}
 	}
 	walk(s, "", nil)
@@ -777,8 +776,8 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 	}
 	k.presence = c.Presence
 	if len(c.Presence) == 1 && c.Presence[0] == "*" {
-		if k.presence = emptyObjects(c, d, k.schema); len(k.presence) == 0 {
-			return nil, fmt.Errorf("presence: %s has no writable object field without fields of its own", create.Request.Ref)
+		if k.presence = optionalObjects(c, d, k.schema); len(k.presence) == 0 {
+			return nil, fmt.Errorf("presence: %s has no writable object field that can be {}", create.Request.Ref)
 		}
 	} else {
 		for _, f := range c.Presence {
