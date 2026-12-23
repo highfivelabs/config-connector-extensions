@@ -20,11 +20,13 @@ package v1alpha1
 import (
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	commonv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 var NetAppVolumeGVK = GroupVersion.WithKind("NetAppVolume")
 
+// +kubebuilder:validation:XValidation:rule="has(self.storagePool) != has(self.storagePoolRef)",message="exactly one of storagePool and storagePoolRef is required"
 type NetAppVolumeSpec struct {
 	// Immutable. The project the resource belongs to.
 	// +kubebuilder:validation:Required
@@ -150,8 +152,16 @@ type NetAppVolumeSpec struct {
 	SnapshotPolicy *NetAppVolumeSnapshotPolicy `json:"snapshotPolicy,omitempty"`
 
 	// Required. StoragePool name of the volume
-	// +kubebuilder:validation:Required
+	// +optional
 	StoragePool *string `json:"storagePool,omitempty"`
+
+	// A reference to the NetAppStoragePool that fills storagePool, in its place:
+	// external (the ID storagePool takes, or the resource's full name), or the
+	// name (and namespace) of a NetAppStoragePool object, this repository's kind
+	// of that name first, then Config Connector's. Set storagePool or this, not
+	// both.
+	// +optional
+	StoragePoolRef *commonv1alpha1.ResourceRef `json:"storagePoolRef,omitempty"`
 
 	// Optional. Throughput of the volume (in MiB/s)
 	// +optional

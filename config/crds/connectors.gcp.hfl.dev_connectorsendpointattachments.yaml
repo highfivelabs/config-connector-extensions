@@ -67,6 +67,9 @@ spec:
                 description: Optional. The Private Service Connect Connection Endpoint
                   Global Access. https://cloud.google.com/vpc/docs/about-accessing-vpc-hosted-services-endpoints#global-access
                 type: boolean
+                x-kubernetes-validations:
+                - message: endpointGlobalAccess is immutable
+                  rule: self == oldSelf
               labels:
                 additionalProperties:
                   type: string
@@ -126,6 +129,9 @@ spec:
               serviceAttachment:
                 description: Required. The path of the service attachment
                 type: string
+                x-kubernetes-validations:
+                - message: serviceAttachment is immutable
+                  rule: self == oldSelf
             required:
             - location
             - projectRef

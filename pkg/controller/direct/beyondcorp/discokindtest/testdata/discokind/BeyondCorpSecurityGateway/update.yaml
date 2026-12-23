@@ -10,3 +10,4 @@ spec:
   hubs:
     us-central1:
       internetGateway: {}
+  logging: {}

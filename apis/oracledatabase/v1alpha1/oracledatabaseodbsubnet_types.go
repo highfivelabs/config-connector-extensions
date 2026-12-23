@@ -20,11 +20,13 @@ package v1alpha1
 import (
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	commonv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 var OracleDatabaseODBSubnetGVK = GroupVersion.WithKind("OracleDatabaseODBSubnet")
 
+// +kubebuilder:validation:XValidation:rule="has(self.odbNetwork) != has(self.odbNetworkRef)",message="exactly one of odbNetwork and odbNetworkRef is required"
 type OracleDatabaseODBSubnetSpec struct {
 	// Immutable. The project the resource belongs to.
 	// +kubebuilder:validation:Required
@@ -37,9 +39,19 @@ type OracleDatabaseODBSubnetSpec struct {
 	Location string `json:"location"`
 
 	// Immutable. The odbNetwork, part of the resource's name ({parent}/locations/{location}/odbNetworks/{odbNetwork}/odbSubnets/{id}).
-	// +kubebuilder:validation:Required
+	// +optional
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="odbNetwork is immutable"
-	OdbNetwork string `json:"odbNetwork"`
+	OdbNetwork string `json:"odbNetwork,omitempty"`
+
+	// Immutable. A reference to the OracleDatabaseODBNetwork whose ID is
+	// odbNetwork, in its place: external (its full name), or the name (and
+	// namespace) of an OracleDatabaseODBNetwork object, this repository's kind of
+	// that name first, then Config Connector's. Its name must be the start of
+	// this resource's: the same project and location. Set odbNetwork or this, not
+	// both.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="odbNetworkRef is immutable"
+	OdbNetworkRef *commonv1alpha1.ResourceRef `json:"odbNetworkRef,omitempty"`
 
 	// Immutable. The resource's ID, the last part of its name. When unset,
 	// metadata.name is used.

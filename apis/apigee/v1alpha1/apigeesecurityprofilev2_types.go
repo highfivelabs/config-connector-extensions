@@ -53,6 +53,7 @@ type ApigeeSecurityProfileV2Spec struct {
 	//
 	// One of RISK_ASSESSMENT_TYPE_UNSPECIFIED, APIGEE, API_HUB.
 	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="riskAssessmentType is immutable"
 	RiskAssessmentType *string `json:"riskAssessmentType,omitempty"`
 }
 

@@ -20,11 +20,13 @@ package v1alpha1
 import (
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	commonv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 var BeyondCorpSecurityGatewayApplicationGVK = GroupVersion.WithKind("BeyondCorpSecurityGatewayApplication")
 
+// +kubebuilder:validation:XValidation:rule="has(self.securityGateway) != has(self.securityGatewayRef)",message="exactly one of securityGateway and securityGatewayRef is required"
 type BeyondCorpSecurityGatewayApplicationSpec struct {
 	// Immutable. The project the resource belongs to.
 	// +kubebuilder:validation:Required
@@ -37,9 +39,19 @@ type BeyondCorpSecurityGatewayApplicationSpec struct {
 	Location string `json:"location"`
 
 	// Immutable. The securityGateway, part of the resource's name ({parent}/locations/{location}/securityGateways/{securityGateway}/applications/{id}).
-	// +kubebuilder:validation:Required
+	// +optional
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="securityGateway is immutable"
-	SecurityGateway string `json:"securityGateway"`
+	SecurityGateway string `json:"securityGateway,omitempty"`
+
+	// Immutable. A reference to the BeyondCorpSecurityGateway whose ID is
+	// securityGateway, in its place: external (its full name), or the name (and
+	// namespace) of a BeyondCorpSecurityGateway object, this repository's kind of
+	// that name first, then Config Connector's. Its name must be the start of
+	// this resource's: the same project and location. Set securityGateway or
+	// this, not both.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="securityGatewayRef is immutable"
+	SecurityGatewayRef *commonv1alpha1.ResourceRef `json:"securityGatewayRef,omitempty"`
 
 	// Immutable. The resource's ID, the last part of its name. When unset,
 	// metadata.name is used.

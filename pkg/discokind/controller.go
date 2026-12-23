@@ -523,7 +523,7 @@ func (a *adapter) Create(ctx context.Context, op *directbase.CreateOperation) er
 }
 
 func (a *adapter) Update(ctx context.Context, op *directbase.UpdateOperation) error {
-	mask := Diff(a.kind.Comparable(a.desired), a.actual)
+	mask := a.kind.Diff(a.kind.Comparable(a.desired), a.actual)
 	if len(a.resend) > 0 {
 		mask = union(mask, a.resend)
 	}
@@ -702,6 +702,18 @@ func Diff(desired, actual map[string]any) []string {
 	}
 	sort.Strings(mask)
 	return mask
+}
+
+// Diff is the package's Diff, and the kind's Presence fields that desired
+// sets and actual does not have.
+func (k *Kind) Diff(desired, actual map[string]any) []string {
+	var absent []string
+	for _, f := range k.Presence {
+		if v, ok := desired[f]; ok && v != nil && actual[f] == nil {
+			absent = append(absent, f)
+		}
+	}
+	return union(Diff(desired, actual), absent)
 }
 
 // union is a and b without repeats, sorted.

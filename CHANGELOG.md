@@ -275,7 +275,10 @@ has been released yet; each release moves its entries out of
   `ActiveDirectoryPeering`; `ParameterManagerTemplateVersion`; and
   `FirestoreChangeStream`. Deleting an `OracleDatabaseDBSystem` or storage
   vault object deletes its data, as for any kind, unless its deletion policy
-  is `abandon`. The operator's ClusterRoles gain the `beyondcorp`,
+  is `abandon`. A `ParameterManagerTemplateVersion`'s payload is sent on
+  create and never compared, because the API does not return a disabled
+  version's. A `NetAppVolume` can name its pool, and a `NetAppVolumeSnapshot`
+  its volume, by reference. The operator's ClusterRoles gain the `beyondcorp`,
   `connectors`, `oracledatabase` and `parametermanager` API groups. Not yet
   run against the real API.
 

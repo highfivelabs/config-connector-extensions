@@ -4,6 +4,8 @@ metadata:
   name: ${NAME}
 spec:
   organization: ${PROJECT}
-  profile: stricter
+  profileRef:
+    external: strict
   scope: prod
+  riskAssessmentType: APIGEE
   includeAllResources: {}

@@ -6,7 +6,8 @@ spec:
   projectRef:
     external: ${PROJECT}
   location: us-east4
-  odbNetwork: network
+  odbNetworkRef:
+    external: projects/${PROJECT}/locations/us-east4/odbNetworks/network
   cidrRange: 10.1.0.0/24
   purpose: CLIENT_SUBNET
   labels:

@@ -1275,6 +1275,9 @@ var discoKinds = []*discokind.Kind{
 		Output:     []string{"activeDirectory", "cloneDetails", "coldTierSizeGib", "createTime", "encryptionType", "hasReplication", "hotTierSizeUsedGib", "kmsConfig", "ldapEnabled", "mountOptions", "network", "psaRange", "replicaZone", "serviceLevel", "state", "stateDetails", "usedGib", "zone"},
 		InputOnly:  []string{"restoreParameters", "hybridReplicationParameters"},
 		CreateOnly: []string{"restoreParameters", "hybridReplicationParameters"},
+		Refs: []discokind.Ref{
+			{Path: "storagePool", Target: "NetAppStoragePool", Format: "id"},
+		},
 	},
 	{
 		GVK:       netappv1alpha1.NetAppVolumeSnapshotGVK,
@@ -1286,6 +1289,9 @@ var discoKinds = []*discokind.Kind{
 		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
 		Updatable: true,
 		Output:    []string{"createTime", "state", "stateDetails", "usedBytes"},
+		Refs: []discokind.Ref{
+			{Path: "volume", NamePart: true, Target: "NetAppVolume"},
+		},
 	},
 	{
 		GVK:       netappv1alpha1.NetAppBackupGVK,
@@ -1403,6 +1409,7 @@ var discoKinds = []*discokind.Kind{
 		Name:      "{parent}/locations/{location}/securityGateways/{id}",
 		Parents:   []string{"project"},
 		IDParam:   "securityGatewayId",
+		Presence:  []string{"logging"},
 		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
 		Updatable: true,
 		Output:    []string{"createTime", "delegatingServiceAccount", "externalIps", "state", "updateTime"},
@@ -1417,6 +1424,9 @@ var discoKinds = []*discokind.Kind{
 		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
 		Updatable: true,
 		Output:    []string{"createTime", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "securityGateway", NamePart: true, Target: "BeyondCorpSecurityGateway"},
+		},
 	},
 	{
 		GVK:       connectorsv1alpha1.ConnectorsEndpointAttachmentGVK,
@@ -1425,6 +1435,7 @@ var discoKinds = []*discokind.Kind{
 		Name:      "{parent}/locations/{location}/endpointAttachments/{id}",
 		Parents:   []string{"project"},
 		IDParam:   "endpointAttachmentId",
+		GetQuery:  map[string]string{"view": "ENDPOINT_ATTACHMENT_VIEW_FULL"},
 		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
 		Updatable: true,
 		Output:    []string{"createTime", "endpointIp", "name", "state", "updateTime"},
@@ -1464,6 +1475,9 @@ var discoKinds = []*discokind.Kind{
 		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
 		Updatable: true,
 		Output:    []string{"createTime", "state"},
+		Refs: []discokind.Ref{
+			{Path: "odbNetwork", NamePart: true, Target: "OracleDatabaseODBNetwork"},
+		},
 	},
 	{
 		GVK:       oracledatabasev1alpha1.OracleDatabaseExascaleDBStorageVaultGVK,
@@ -1484,10 +1498,11 @@ var discoKinds = []*discokind.Kind{
 		Parents:   []string{"project"},
 		IDParam:   "dbSystemId",
 		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
-		Updatable: true,
-		Output:    []string{"createTime", "entitlementId", "ociUrl"},
-		Secrets:   []string{"properties.dbHome.database.adminPassword", "properties.dbHome.database.tdeWalletPassword"},
-		InputOnly: []string{"properties.dbHome.database.adminPasswordSecretVersion", "properties.dbHome.database.tdeWalletPasswordSecretVersion"},
+		Updatable:  true,
+		Output:     []string{"createTime", "entitlementId", "ociUrl"},
+		Secrets:    []string{"properties.dbHome.database.adminPassword", "properties.dbHome.database.tdeWalletPassword"},
+		InputOnly:  []string{"properties.dbHome.database.adminPasswordSecretVersion", "properties.dbHome.database.tdeWalletPasswordSecretVersion"},
+		CreateOnly: []string{"properties"},
 		Refs: []discokind.Ref{
 			{Path: "odbNetwork", Target: "OracleDatabaseODBNetwork"},
 			{Path: "odbSubnet", Target: "OracleDatabaseODBSubnet"},
@@ -1529,9 +1544,13 @@ var discoKinds = []*discokind.Kind{
 		BaseURL:   "https://apigee.googleapis.com/v1/",
 		Name:      "organizations/{organization}/securityMonitoringConditions/{id}",
 		IDParam:   "securityMonitoringConditionId",
+		Presence:  []string{"includeAllResources"},
 		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
 		Updatable: true,
 		Output:    []string{"createTime", "totalDeployedResources", "totalMonitoredResources", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "profile", Target: "ApigeeSecurityProfileV2", Format: "id"},
+		},
 	},
 	{
 		GVK:       managedidentitiesv1alpha1.ActiveDirectoryPeeringGVK,
@@ -1556,8 +1575,10 @@ var discoKinds = []*discokind.Kind{
 		Parents:   []string{"project"},
 		IDParam:   "templateVersionId",
 		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
-		Updatable: true,
-		Output:    []string{"createTime", "updateTime"},
+		Updatable:  true,
+		Output:     []string{"createTime", "updateTime"},
+		InputOnly:  []string{"payload"},
+		CreateOnly: []string{"payload"},
 	},
 	{
 		GVK:       firestorev1alpha1.FirestoreChangeStreamGVK,

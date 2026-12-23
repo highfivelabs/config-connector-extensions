@@ -44,7 +44,7 @@ spec:
         description: ApigeeSecurityMonitoringCondition is a apigee.v1 resource (https://apigee.googleapis.com/v1/organizations/{organization}/securityMonitoringConditions/{id}),
           from its Discovery document apigee.v1 (hack/discokind). Terraform's google_apigee_security_monitoring_condition.
           Which API proxies of an environment a security profile watches; profile
-          is the profile's ID.
+          is the profile's ID. Only what it includes can change.
         properties:
           apiVersion:
             description: 'APIVersion defines the versioned schema of this representation
@@ -65,6 +65,9 @@ spec:
                   monitoring condition. This should only be set if risk_assessment_type
                   is API_HUB. Format: `projects/{project}/locations/{location}/plugins/{plugin}/instances/{instance}`'
                 type: string
+                x-kubernetes-validations:
+                - message: apiHubGateway is immutable
+                  rule: self == oldSelf
               include:
                 description: Include only these resources.
                 properties:
@@ -107,6 +110,48 @@ spec:
                 description: Required. ID of security profile of the security monitoring
                   condition.
                 type: string
+                x-kubernetes-validations:
+                - message: profile is immutable
+                  rule: self == oldSelf
+              profileRef:
+                description: 'A reference to the ApigeeSecurityProfileV2 that fills
+                  profile, in its place: external (the ID profile takes, or the resource''s
+                  full name), or the name (and namespace) of an ApigeeSecurityProfileV2
+                  object, this repository''s kind of that name first, then Config
+                  Connector''s. Set profile or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: profileRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: Immutable. The resource's ID, the last part of its name.
                   When unset, metadata.name is used.
@@ -121,16 +166,24 @@ spec:
 
                   One of RISK_ASSESSMENT_TYPE_UNSPECIFIED, APIGEE, API_HUB.
                 type: string
+                x-kubernetes-validations:
+                - message: riskAssessmentType is immutable
+                  rule: self == oldSelf
               scope:
                 description: Optional. Scope of the security monitoring condition.
                   When RiskAssessmentType is APIGEE, the scope should be set to the
                   environment of the resources. When RiskAssessmentType is API_HUB,
                   the scope should not be set.
                 type: string
+                x-kubernetes-validations:
+                - message: scope is immutable
+                  rule: self == oldSelf
             required:
             - organization
-            - profile
             type: object
+            x-kubernetes-validations:
+            - message: exactly one of profile and profileRef is required
+              rule: has(self.profile) != has(self.profileRef)
           status:
             properties:
               conditions:

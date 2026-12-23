@@ -53,6 +53,9 @@ type ParameterManagerTemplateVersionSpec struct {
 	Disabled *bool `json:"disabled,omitempty"`
 
 	// Required. Immutable. Payload content of a TemplateVersion resource.
+	//
+	// The API never returns it: it is sent when the spec changes, and a
+	// change made in the cloud is not seen.
 	// +kubebuilder:validation:Required
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="payload is immutable"
 	Payload *ParameterManagerTemplateVersionTemplateVersionPayload `json:"payload,omitempty"`
@@ -90,6 +93,12 @@ type ParameterManagerTemplateVersionStatus struct {
 	// The API's read-only fields.
 	// +optional
 	ObservedState *ParameterManagerTemplateVersionObservedState `json:"observedState,omitempty"`
+
+	// A digest of the input-only fields last sent (payload): their values, and
+	// each Secret's name, key and resourceVersion, never its value. The API never
+	// returns these fields, so they are sent again when it changes.
+	// +optional
+	InputVersion *string `json:"inputVersion,omitempty"`
 }
 
 // +genclient
@@ -106,8 +115,9 @@ type ParameterManagerTemplateVersionStatus struct {
 // (https://parametermanager.googleapis.com/v1/{parent}/locations/{location}/templates/{template}/versions/{id}),
 // from its Discovery document parametermanager.v1 (hack/discokind). One
 // version of a Parameter Manager template; template is the template's ID. The
-// payload is base64 and cannot change. It is for configuration, not secrets:
-// it is stored in the object as it is.
+// payload is base64 and cannot change; the API returns it only while the
+// version is enabled, so it is sent on create and never compared. It is for
+// configuration, not secrets: it is stored in the object as it is.
 // +k8s:openapi-gen=true
 type ParameterManagerTemplateVersion struct {
 	metav1.TypeMeta   `json:",inline"`

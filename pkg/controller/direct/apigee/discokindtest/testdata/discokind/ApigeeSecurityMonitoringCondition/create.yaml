@@ -4,6 +4,11 @@ metadata:
   name: ${NAME}
 spec:
   organization: ${PROJECT}
-  profile: strict
+  profileRef:
+    external: strict
   scope: prod
-  includeAllResources: {}
+  riskAssessmentType: APIGEE
+  include:
+    resources:
+    - type: API_PROXY
+      name: orders

@@ -88,6 +88,9 @@ spec:
 
                   One of RISK_ASSESSMENT_TYPE_UNSPECIFIED, APIGEE, API_HUB.
                 type: string
+                x-kubernetes-validations:
+                - message: riskAssessmentType is immutable
+                  rule: self == oldSelf
             required:
             - organization
             - profileAssessmentConfigs

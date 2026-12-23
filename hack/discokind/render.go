@@ -709,6 +709,9 @@ func registryFile(kinds []*built) []byte {
 		if c.Mockgcp {
 			b.WriteString("Mockgcp: true,\n")
 		}
+		if len(c.Presence) > 0 {
+			fmt.Fprintf(&b, "Presence: %#v,\n", c.Presence)
+		}
 		if len(c.GetQuery) > 0 {
 			fmt.Fprintf(&b, "GetQuery: %#v,\n", c.GetQuery)
 		}

@@ -43,6 +43,7 @@ type ConnectorsManagedZoneSpec struct {
 
 	// Required. DNS Name of the resource
 	// +kubebuilder:validation:Required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="dns is immutable"
 	Dns *string `json:"dns,omitempty"`
 
 	// Optional. Resource labels to represent user-provided metadata. Refer to

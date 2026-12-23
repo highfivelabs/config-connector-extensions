@@ -6,7 +6,8 @@ spec:
   projectRef:
     external: ${PROJECT}
   location: global
-  securityGateway: gateway
+  securityGatewayRef:
+    external: projects/${PROJECT}/locations/global/securityGateways/gateway
   displayName: staff wiki
   endpointMatchers:
   - hostname: app.example.com

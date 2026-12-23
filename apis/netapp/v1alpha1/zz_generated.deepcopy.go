@@ -1441,6 +1441,11 @@ func (in *NetAppVolumeSnapshotSpec) DeepCopyInto(out *NetAppVolumeSnapshotSpec) 
 		*out = new(v1beta1.ProjectRef)
 		**out = **in
 	}
+	if in.VolumeRef != nil {
+		in, out := &in.VolumeRef, &out.VolumeRef
+		*out = new(commonv1alpha1.ResourceRef)
+		**out = **in
+	}
 	if in.ResourceID != nil {
 		in, out := &in.ResourceID, &out.ResourceID
 		*out = new(string)
@@ -1630,6 +1635,11 @@ func (in *NetAppVolumeSpec) DeepCopyInto(out *NetAppVolumeSpec) {
 	if in.StoragePool != nil {
 		in, out := &in.StoragePool, &out.StoragePool
 		*out = new(string)
+		**out = **in
+	}
+	if in.StoragePoolRef != nil {
+		in, out := &in.StoragePoolRef, &out.StoragePoolRef
+		*out = new(commonv1alpha1.ResourceRef)
 		**out = **in
 	}
 	if in.ThroughputMibps != nil {

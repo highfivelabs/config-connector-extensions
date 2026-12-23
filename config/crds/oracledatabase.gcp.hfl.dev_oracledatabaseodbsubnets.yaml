@@ -85,6 +85,46 @@ spec:
                 x-kubernetes-validations:
                 - message: odbNetwork is immutable
                   rule: self == oldSelf
+              odbNetworkRef:
+                description: 'Immutable. A reference to the OracleDatabaseODBNetwork
+                  whose ID is odbNetwork, in its place: external (its full name),
+                  or the name (and namespace) of an OracleDatabaseODBNetwork object,
+                  this repository''s kind of that name first, then Config Connector''s.
+                  Its name must be the start of this resource''s: the same project
+                  and location. Set odbNetwork or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: odbNetworkRef is immutable
+                  rule: self == oldSelf
               projectRef:
                 description: Immutable. The project the resource belongs to.
                 oneOf:
@@ -139,10 +179,12 @@ spec:
             required:
             - cidrRange
             - location
-            - odbNetwork
             - projectRef
             - purpose
             type: object
+            x-kubernetes-validations:
+            - message: exactly one of odbNetwork and odbNetworkRef is required
+              rule: has(self.odbNetwork) != has(self.odbNetworkRef)
           status:
             properties:
               conditions:

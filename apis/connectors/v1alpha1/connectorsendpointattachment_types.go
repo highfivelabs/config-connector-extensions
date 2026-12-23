@@ -49,6 +49,7 @@ type ConnectorsEndpointAttachmentSpec struct {
 	// Optional. The Private Service Connect Connection Endpoint Global Access.
 	// https://cloud.google.com/vpc/docs/about-accessing-vpc-hosted-services-endpoints#global-access
 	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="endpointGlobalAccess is immutable"
 	EndpointGlobalAccess *bool `json:"endpointGlobalAccess,omitempty"`
 
 	// Optional. Resource labels to represent user-provided metadata. Refer to
@@ -59,6 +60,7 @@ type ConnectorsEndpointAttachmentSpec struct {
 
 	// Required. The path of the service attachment
 	// +kubebuilder:validation:Required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="serviceAttachment is immutable"
 	ServiceAttachment *string `json:"serviceAttachment,omitempty"`
 }
 

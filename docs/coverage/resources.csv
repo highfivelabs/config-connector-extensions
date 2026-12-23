@@ -131,7 +131,7 @@ apigee.googleapis.com,apigee.googleapis.com/KeyvaluemapEntry,2,,0,,0,2,false,api
 apigee.googleapis.com,apigee.googleapis.com/Organization,24,ApigeeOrganization,8,,0,16,false,api=v1:organizations; official-spec-fields-unmatched=3/11,24,8,0,16
 apigee.googleapis.com,apigee.googleapis.com/Report,20,,0,,0,20,false,api=v1:organizations.reports,20,0,0,20
 apigee.googleapis.com,apigee.googleapis.com/SecurityFeedback,6,,0,,0,6,false,api=v1:organizations.securityFeedback,6,0,0,6
-apigee.googleapis.com,apigee.googleapis.com/SecurityMonitoringCondition,8,,0,ApigeeSecurityMonitoringCondition,8,0,false,api=v1:organizations.securityMonitoringConditions; ours-spec-fields-unmatched=2/9,8,0,8,0
+apigee.googleapis.com,apigee.googleapis.com/SecurityMonitoringCondition,8,,0,ApigeeSecurityMonitoringCondition,8,0,false,api=v1:organizations.securityMonitoringConditions; ours-spec-fields-unmatched=3/10,8,0,8,0
 apigee.googleapis.com,apigee.googleapis.com/SecurityProfile,12,,0,,0,12,false,api=v1:organizations.securityProfiles,12,0,0,12
 apigee.googleapis.com,apigee.googleapis.com/SecurityProfileEnvironment,2,,0,,0,2,false,api=v1:organizations.securityProfiles.environments,2,0,0,2
 apigee.googleapis.com,apigee.googleapis.com/SecurityProfilesV2,5,,0,ApigeeSecurityProfileV2,3,2,false,api=v1:organizations.securityProfilesV2; ours-spec-fields-unmatched=3/5,5,0,3,2
@@ -193,7 +193,7 @@ baremetalsolution.googleapis.com,baremetalsolution.googleapis.com/SshKey,1,,0,,0
 baremetalsolution.googleapis.com,baremetalsolution.googleapis.com/VolumeSnapshot,2,,0,,0,2,false,api=v2:projects.locations.volumes.snapshots,2,0,0,2
 batch.googleapis.com,batch.googleapis.com/Job,97,BatchJob,86,,0,11,false,api=v1:projects.locations.jobs; official-spec-fields-unmatched=8/94,84,75,0,9
 beyondcorp.googleapis.com,beyondcorp.googleapis.com/SecurityGateway,13,,0,BeyondCorpSecurityGateway,13,0,false,api=v1:projects.locations.securityGateways; ours-spec-fields-unmatched=4/16,13,0,13,0
-beyondcorp.googleapis.com,beyondcorp.googleapis.com/SecurityGatewayApplication,18,,0,BeyondCorpSecurityGatewayApplication,17,1,false,api=v1:projects.locations.securityGateways.applications; ours-spec-fields-unmatched=5/21,9,0,8,1
+beyondcorp.googleapis.com,beyondcorp.googleapis.com/SecurityGatewayApplication,18,,0,BeyondCorpSecurityGatewayApplication,17,1,false,api=v1:projects.locations.securityGateways.applications; ours-spec-fields-unmatched=6/22,9,0,8,1
 biglake.googleapis.com,biglake.googleapis.com/Catalog,0,BigLakeCatalog,0,BigLakeCatalog,0,0,false,api=v1:projects.locations.catalogs; official-spec-fields-unmatched=3/3; ours-spec-fields-unmatched=3/3,0,0,0,0
 biglake.googleapis.com,biglake.googleapis.com/CatalogDatabase,3,BigLakeDatabase,3,BigLakeDatabase,0,0,false,api=v1:projects.locations.catalogs.databases; official-spec-fields-unmatched=2/5; ours-spec-fields-unmatched=4/7,3,3,0,0
 biglake.googleapis.com,biglake.googleapis.com/CatalogDatabaseTable,7,BigLakeTable,7,BigLakeTable,0,0,false,api=v1:projects.locations.catalogs.databases.tables; official-spec-fields-unmatched=2/9; ours-spec-fields-unmatched=6/13,7,7,0,0
@@ -941,10 +941,10 @@ netapp.googleapis.com,netapp.googleapis.com/BackupVaultBackup,8,,0,NetAppBackup,
 netapp.googleapis.com,netapp.googleapis.com/HostGroup,6,NetAppHostGroup,6,,0,0,false,api=v1:projects.locations.hostGroups; official-spec-fields-unmatched=3/8,6,6,0,0
 netapp.googleapis.com,netapp.googleapis.com/KmsConfig,4,NetAppKMSConfig,3,,0,1,false,api=v1:projects.locations.kmsConfigs; official-spec-fields-unmatched=3/5,4,3,0,1
 netapp.googleapis.com,netapp.googleapis.com/StoragePool,23,,0,NetAppStoragePool,22,1,false,api=v1:projects.locations.storagePools; ours-spec-fields-unmatched=4/25,23,0,22,1
-netapp.googleapis.com,netapp.googleapis.com/Volume,79,,0,NetAppVolume,78,1,false,api=v1:projects.locations.volumes; ours-spec-fields-unmatched=3/80,79,0,78,1
+netapp.googleapis.com,netapp.googleapis.com/Volume,79,,0,NetAppVolume,78,1,false,api=v1:projects.locations.volumes; ours-spec-fields-unmatched=4/81,79,0,78,1
 netapp.googleapis.com,netapp.googleapis.com/VolumeQuotaRule,6,NetappQuotaRule,6,,0,0,false,api=v1:projects.locations.volumes.quotaRules; official-spec-fields-unmatched=3/8,6,6,0,0
 netapp.googleapis.com,netapp.googleapis.com/VolumeReplication,12,NetappReplication,12,,0,0,false,api=v1:projects.locations.volumes.replications; official-spec-fields-unmatched=3/14,12,12,0,0
-netapp.googleapis.com,netapp.googleapis.com/VolumeSnapshot,3,,0,NetAppVolumeSnapshot,3,0,false,api=v1:projects.locations.volumes.snapshots; ours-spec-fields-unmatched=4/6,3,0,3,0
+netapp.googleapis.com,netapp.googleapis.com/VolumeSnapshot,3,,0,NetAppVolumeSnapshot,3,0,false,api=v1:projects.locations.volumes.snapshots; ours-spec-fields-unmatched=5/7,3,0,3,0
 networkconnectivity.googleapis.com,networkconnectivity.googleapis.com/AutomatedDnsRecord,11,,0,NetworkConnectivityAutomatedDnsRecord,11,0,false,api=v1:projects.locations.automatedDnsRecords; ours-spec-fields-unmatched=4/14,11,0,11,0
 networkconnectivity.googleapis.com,networkconnectivity.googleapis.com/Hub,8,NetworkConnectivityHub,2,,0,6,false,api=v1:projects.locations.global.hubs; official-spec-fields-unmatched=2/3,8,2,0,6
 networkconnectivity.googleapis.com,networkconnectivity.googleapis.com/InternalRange,17,NetworkConnectivityInternalRange,14,,0,3,false,api=v1:projects.locations.internalRanges; official-spec-fields-unmatched=3/16,17,14,0,3
@@ -1035,7 +1035,7 @@ oracledatabase.googleapis.com,oracledatabase.googleapis.com/GoldengateConnection
 oracledatabase.googleapis.com,oracledatabase.googleapis.com/GoldengateDeployment,24,,0,,0,24,false,api=v1:projects.locations.goldengateDeployments,24,0,0,24
 oracledatabase.googleapis.com,oracledatabase.googleapis.com/OdbNetwork,5,,0,OracleDatabaseODBNetwork,5,0,false,api=v1:projects.locations.odbNetworks; ours-spec-fields-unmatched=4/8,5,0,5,0
 oracledatabase.googleapis.com,oracledatabase.googleapis.com/OdbNetworkOdbDnsZone,3,,0,,0,3,false,api=v1:projects.locations.odbNetworks.odbDnsZones,3,0,0,3
-oracledatabase.googleapis.com,oracledatabase.googleapis.com/OdbNetworkOdbSubnet,4,,0,OracleDatabaseODBSubnet,4,0,false,api=v1:projects.locations.odbNetworks.odbSubnets; ours-spec-fields-unmatched=4/7,4,0,4,0
+oracledatabase.googleapis.com,oracledatabase.googleapis.com/OdbNetworkOdbSubnet,4,,0,OracleDatabaseODBSubnet,4,0,false,api=v1:projects.locations.odbNetworks.odbSubnets; ours-spec-fields-unmatched=5/8,4,0,4,0
 orgpolicy.googleapis.com,orgpolicy.googleapis.com/CustomConstraint,7,OrgPolicyCustomConstraint,7,,0,0,false,api=v2:organizations.customConstraints; official-spec-fields-unmatched=2/8,7,7,0,0
 orgpolicy.googleapis.com,orgpolicy.googleapis.com/Policy,38,OrgPolicyPolicy,25,,0,13,false,api=v2:folders.policies; official-spec-fields-unmatched=48/72,18,15,0,3
 orgpolicy.googleapis.com,orgpolicy.googleapis.com/organizations.policies,38,OrgPolicyPolicy,25,,0,13,false,api=v2:organizations.policies; official-spec-fields-unmatched=48/72,0,0,0,0

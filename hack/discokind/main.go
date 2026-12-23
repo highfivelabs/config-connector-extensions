@@ -96,6 +96,11 @@ type Config struct {
 	// forms but returns in one, where any other form would differ from the
 	// cloud on every read (checkPatterns).
 	Patterns map[string]string `json:"patterns,omitempty"`
+	// Presence are top-level object fields whose being set at all means
+	// something, even as {} (a security gateway's logging turns logging on):
+	// one the spec sets and the API does not return is a difference
+	// (Kind.Presence).
+	Presence []string `json:"presence,omitempty"`
 	// Note is a sentence for the kind's doc comment.
 	Note string `json:"note,omitempty"`
 	// SweepLocation is the location the live sweeper lists the kind's
@@ -647,6 +652,11 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 	}
 	if err := checkPatterns(c, k.schema); err != nil {
 		return nil, err
+	}
+	for _, f := range c.Presence {
+		if p := k.schema.Properties[f]; p == nil || isOutput(p) || p.Ref == "" || c.Skip[f] != "" {
+			return nil, fmt.Errorf("presence: %s is not a writable top-level object field of %s", f, create.Request.Ref)
+		}
 	}
 	if len(c.SecretOutputs) > 0 && k.schema.Properties["secretOutput"] != nil {
 		return nil, fmt.Errorf("secretOutputs: %s has a field secretOutput, which the spec's Secret name would hide", create.Request.Ref)

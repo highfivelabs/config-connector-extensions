@@ -19,12 +19,14 @@ package v1alpha1
 
 import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	commonv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 var ApigeeSecurityMonitoringConditionGVK = GroupVersion.WithKind("ApigeeSecurityMonitoringCondition")
 
+// +kubebuilder:validation:XValidation:rule="has(self.profile) != has(self.profileRef)",message="exactly one of profile and profileRef is required"
 type ApigeeSecurityMonitoringConditionSpec struct {
 	// Immutable. The organization, part of the resource's name (organizations/{organization}/securityMonitoringConditions/{id}).
 	// +kubebuilder:validation:Required
@@ -42,6 +44,7 @@ type ApigeeSecurityMonitoringConditionSpec struct {
 	// Format:
 	// `projects/{project}/locations/{location}/plugins/{plugin}/instances/{instance}`
 	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="apiHubGateway is immutable"
 	ApiHubGateway *string `json:"apiHubGateway,omitempty"`
 
 	// Include only these resources.
@@ -56,14 +59,25 @@ type ApigeeSecurityMonitoringConditionSpec struct {
 	IncludeAllResources *apiextensionsv1.JSON `json:"includeAllResources,omitempty"`
 
 	// Required. ID of security profile of the security monitoring condition.
-	// +kubebuilder:validation:Required
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="profile is immutable"
 	Profile *string `json:"profile,omitempty"`
+
+	// A reference to the ApigeeSecurityProfileV2 that fills profile, in its
+	// place: external (the ID profile takes, or the resource's full name), or the
+	// name (and namespace) of an ApigeeSecurityProfileV2 object, this
+	// repository's kind of that name first, then Config Connector's. Set profile
+	// or this, not both.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="profileRef is immutable"
+	ProfileRef *commonv1alpha1.ResourceRef `json:"profileRef,omitempty"`
 
 	// Optional. The risk assessment type of the security monitoring condition.
 	// Defaults to ADVANCED_API_SECURITY.
 	//
 	// One of RISK_ASSESSMENT_TYPE_UNSPECIFIED, APIGEE, API_HUB.
 	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="riskAssessmentType is immutable"
 	RiskAssessmentType *string `json:"riskAssessmentType,omitempty"`
 
 	// Optional. Scope of the security monitoring condition. When
@@ -71,6 +85,7 @@ type ApigeeSecurityMonitoringConditionSpec struct {
 	// the resources. When RiskAssessmentType is API_HUB, the scope should not be
 	// set.
 	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="scope is immutable"
 	Scope *string `json:"scope,omitempty"`
 }
 
@@ -142,7 +157,8 @@ type ApigeeSecurityMonitoringConditionStatus struct {
 // (https://apigee.googleapis.com/v1/organizations/{organization}/securityMonitoringConditions/{id}),
 // from its Discovery document apigee.v1 (hack/discokind). Terraform's
 // google_apigee_security_monitoring_condition. Which API proxies of an
-// environment a security profile watches; profile is the profile's ID.
+// environment a security profile watches; profile is the profile's ID. Only
+// what it includes can change.
 // +k8s:openapi-gen=true
 type ApigeeSecurityMonitoringCondition struct {
 	metav1.TypeMeta   `json:",inline"`

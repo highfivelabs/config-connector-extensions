@@ -646,7 +646,14 @@ storage vault and database system; the Apigee data collector, space, security
 profile and security monitoring condition; the Managed Microsoft AD peering;
 the Parameter Manager template version; and the Firestore change stream. The
 database system's passwords come from Secrets and are sent on create only,
-because the API fixes its properties. Read-only fields nested in a writable
+because the API fixes its properties. A template version's payload is sent on
+create only and never compared: the API leaves it out of a disabled version,
+and comparing would patch a field that cannot change on every resync. A
+gateway's `logging` and a monitoring condition's `includeAllResources` are
+`presence` fields: `{}` is their meaningful value, so setting one on a
+resource that lacks it is a difference, which `Subset` alone would miss. A
+kind's `immutable` follows its patch method's own list of fields it accepts.
+Read-only fields nested in a writable
 one (a gateway hub's assigned addresses, a database system's host name) are
 in neither spec nor status: `hack/discokind` copies only top-level ones.
 Proven on the fake; none has run live. Not built: Firestore's user

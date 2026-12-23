@@ -1218,6 +1218,8 @@
   inputOnly: [restoreParameters, hybridReplicationParameters]
   skip: {"blockDevices[].sizeGib": "the API ignores it and sets the block device's size from the volume's capacityGib"}
   note: "A file or block volume in a NetApp storage pool; storagePool is the pool's ID. restoreParameters and hybridReplicationParameters say how the volume is made: they are sent on create only and never compared. Deleting the object deletes the volume and its data unless its deletion policy is abandon. The API refuses while the volume has snapshots, including those its snapshotPolicy made, which no object here holds: turn the policy off and delete them in Google Cloud first."
+  refs:
+    storagePool: {target: NetAppStoragePool, format: id}
 
 - kind: NetAppVolumeSnapshot
   group: netapp.gcp.hfl.dev
@@ -1228,6 +1230,8 @@
   terraform: google_netapp_volume_snapshot
   sweepLocation: us-central1
   note: "A point-in-time copy of a NetApp volume, kept in the volume; volume is the volume's ID."
+  refs:
+    volume: {target: NetAppVolume}
 
 - kind: NetAppBackup
   group: netapp.gcp.hfl.dev
@@ -1341,6 +1345,7 @@
   resource: projects.locations.securityGateways
   parents: [project]
   terraform: google_beyondcorp_security_gateway
+  presence: [logging]
   note: "A Chrome Enterprise Premium security gateway: a proxy in front of private and SaaS applications; location is global."
 
 - kind: BeyondCorpSecurityGatewayApplication
@@ -1351,6 +1356,8 @@
   parents: [project]
   terraform: google_beyondcorp_security_gateway_application
   note: "An application behind a security gateway; securityGateway is the gateway's ID."
+  refs:
+    securityGateway: {target: BeyondCorpSecurityGateway}
 
 - kind: ConnectorsEndpointAttachment
   group: connectors.gcp.hfl.dev
@@ -1359,6 +1366,8 @@
   resource: projects.locations.endpointAttachments
   parents: [project]
   terraform: google_integration_connectors_endpoint_attachment
+  immutable: [serviceAttachment, endpointGlobalAccess]
+  getQuery: {view: ENDPOINT_ATTACHMENT_VIEW_FULL}
   sweepLocation: us-central1
   note: "Connects Integration Connectors to a private service through Private Service Connect."
 
@@ -1369,6 +1378,7 @@
   resource: projects.locations.global.managedZones
   parents: [project]
   terraform: google_integration_connectors_managed_zone
+  immutable: [dns]
   note: "A DNS zone that lets Integration Connectors resolve names in another project's VPC network."
 
 - kind: OracleDatabaseODBNetwork
@@ -1392,6 +1402,8 @@
   terraform: google_oracle_database_odb_subnet
   sweepLocation: us-east4
   note: "A client or backup address range in an Oracle database network; odbNetwork is the network's ID."
+  refs:
+    odbNetwork: {target: OracleDatabaseODBNetwork}
 
 - kind: OracleDatabaseExascaleDBStorageVault
   group: oracledatabase.gcp.hfl.dev
@@ -1411,6 +1423,7 @@
   parents: [project]
   terraform: google_oracle_database_db_system
   sweepLocation: us-east4
+  immutable: [properties]
   secrets: [properties.dbHome.database.adminPassword, properties.dbHome.database.tdeWalletPassword]
   inputOnly: [properties.dbHome.database.adminPasswordSecretVersion, properties.dbHome.database.tdeWalletPasswordSecretVersion]
   skip:
@@ -1443,6 +1456,7 @@
   discovery: apigee.v1
   resource: organizations.securityProfilesV2
   terraform: google_apigee_security_profile_v2
+  immutable: [riskAssessmentType]
   note: "The assessments, and their weights, that Apigee's risk assessment scores API proxies with."
 
 - kind: ApigeeSecurityMonitoringCondition
@@ -1451,7 +1465,11 @@
   discovery: apigee.v1
   resource: organizations.securityMonitoringConditions
   terraform: google_apigee_security_monitoring_condition
-  note: "Which API proxies of an environment a security profile watches; profile is the profile's ID."
+  immutable: [profile, scope, riskAssessmentType, apiHubGateway]
+  presence: [includeAllResources]
+  note: "Which API proxies of an environment a security profile watches; profile is the profile's ID. Only what it includes can change."
+  refs:
+    profile: {target: ApigeeSecurityProfileV2, format: id}
 
 - kind: ActiveDirectoryPeering
   group: managedidentities.gcp.hfl.dev
@@ -1472,7 +1490,9 @@
   discovery: parametermanager.v1
   resource: projects.locations.templates.versions
   parents: [project]
-  note: "One version of a Parameter Manager template; template is the template's ID. The payload is base64 and cannot change. It is for configuration, not secrets: it is stored in the object as it is."
+  note: "One version of a Parameter Manager template; template is the template's ID. The payload is base64 and cannot change; the API returns it only while the version is enabled, so it is sent on create and never compared. It is for configuration, not secrets: it is stored in the object as it is."
+  immutable: [payload]
+  inputOnly: [payload]
 
 - kind: FirestoreChangeStream
   group: firestore.gcp.hfl.dev

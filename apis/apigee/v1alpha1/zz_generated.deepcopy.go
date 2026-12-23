@@ -797,6 +797,11 @@ func (in *ApigeeSecurityMonitoringConditionSpec) DeepCopyInto(out *ApigeeSecurit
 		*out = new(string)
 		**out = **in
 	}
+	if in.ProfileRef != nil {
+		in, out := &in.ProfileRef, &out.ProfileRef
+		*out = new(commonv1alpha1.ResourceRef)
+		**out = **in
+	}
 	if in.RiskAssessmentType != nil {
 		in, out := &in.RiskAssessmentType, &out.RiskAssessmentType
 		*out = new(string)

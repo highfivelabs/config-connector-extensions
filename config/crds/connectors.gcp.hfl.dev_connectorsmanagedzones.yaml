@@ -66,6 +66,9 @@ spec:
               dns:
                 description: Required. DNS Name of the resource
                 type: string
+                x-kubernetes-validations:
+                - message: dns is immutable
+                  rule: self == oldSelf
               labels:
                 additionalProperties:
                   type: string

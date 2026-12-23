@@ -45,8 +45,9 @@ spec:
           (https://parametermanager.googleapis.com/v1/{parent}/locations/{location}/templates/{template}/versions/{id}),
           from its Discovery document parametermanager.v1 (hack/discokind). One version
           of a Parameter Manager template; template is the template''s ID. The payload
-          is base64 and cannot change. It is for configuration, not secrets: it is
-          stored in the object as it is.'
+          is base64 and cannot change; the API returns it only while the version is
+          enabled, so it is sent on create and never compared. It is for configuration,
+          not secrets: it is stored in the object as it is.'
         properties:
           apiVersion:
             description: 'APIVersion defines the versioned schema of this representation
@@ -75,8 +76,11 @@ spec:
                 - message: location is immutable
                   rule: self == oldSelf
               payload:
-                description: Required. Immutable. Payload content of a TemplateVersion
-                  resource.
+                description: |-
+                  Required. Immutable. Payload content of a TemplateVersion resource.
+
+                  The API never returns it: it is sent when the spec changes, and a
+                  change made in the cloud is not seen.
                 properties:
                   data:
                     description: Required. bytes data for storing payload.
@@ -172,6 +176,12 @@ spec:
                 type: array
               externalRef:
                 description: The resource's name, {parent}/locations/{location}/templates/{template}/versions/{id}.
+                type: string
+              inputVersion:
+                description: 'A digest of the input-only fields last sent (payload):
+                  their values, and each Secret''s name, key and resourceVersion,
+                  never its value. The API never returns these fields, so they are
+                  sent again when it changes.'
                 type: string
               observedGeneration:
                 description: ObservedGeneration is the generation of the resource
