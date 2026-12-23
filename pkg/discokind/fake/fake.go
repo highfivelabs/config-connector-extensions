@@ -435,6 +435,12 @@ func (c *Cloud) create(req *http.Request, k *discokind.Kind, coll string) (*http
 	}
 	body = newObject(k, name, id, body)
 	c.objects[key] = body
+	if k.CreateRuns {
+		// The operation goes on for as long as the work does.
+		op := map[string]any{"name": opPrefix + uuid.NewString(), "done": false}
+		c.ops[k.BaseURL+op["name"].(string)] = op
+		return jsonResponse(req, http.StatusOK, op)
+	}
 	if k.CreateLRO {
 		return c.doneOp(req, k, name, k.Comparable(body))
 	}
@@ -475,6 +481,9 @@ func newObject(k *discokind.Kind, name, id string, body map[string]any) map[stri
 	body["name"] = name
 	if parts := strings.SplitN(name, "/", 3); k.ProjectNumber && len(parts) == 3 && parts[0] == "projects" {
 		body["name"] = "projects/123456789012/" + parts[2]
+	}
+	if k.NameOmits != "" {
+		body["name"] = discokind.NameWithout(name, k.NameOmits)
 	}
 	if k.InsertStyle || k.IDInBody {
 		// Compute Engine: name is the ID; the URL is selfLink. Apigee's

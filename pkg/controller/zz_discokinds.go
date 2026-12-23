@@ -3034,10 +3034,12 @@ var discoKinds = []*discokind.Kind{
 		CancelBeforeDelete: &discokind.CancelBeforeDelete{Method: "cancel", Field: "state", Values: []string{"QUEUED", "RUNNING"}},
 		DeleteQuery:        map[string]string{"force": "true"},
 		MadeOnce:           true,
+		CreateRuns:         true,
 		Refs: []discokind.Ref{
 			{Path: "bucketList.buckets[].bucket", Target: "StorageBucket", Format: "id"},
 			{Path: "rewriteObject.kmsKey", Target: "KMSCryptoKey"},
 		},
+		FakeDefaults: map[string]any{"state": "RUNNING"},
 	},
 	{
 		GVK:        backupdrv1alpha1.BackupDRAutoProtectionPolicyBindingGVK,
@@ -3135,6 +3137,7 @@ var discoKinds = []*discokind.Kind{
 		BaseURL:          "https://cloudchannel.googleapis.com/v1/",
 		Name:             "accounts/{account}/channelPartnerLinks/{channelPartnerLink}/customers/{id}",
 		ServerAssignedID: true,
+		NameOmits:        "channelPartnerLinks",
 		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
 		Updatable: true,
 		Output:    []string{"cloudIdentityId", "cloudIdentityInfo", "createTime", "name", "updateTime"},

@@ -800,14 +800,16 @@ customer. A batch job and an image import do their work once (`madeOnce`). A
 batch job leaves out `deleteObject`: an object applied to a second cluster
 would delete a bucket's objects again, and a lifecycle rule does that work. Its
 delete sends `force` (`deleteQuery`), as the API recommends, and cancels a job
-that waits or runs. An export's status leaves out its executions, whose signed
+that waits or runs; the create does not wait for the job to end (`createRuns`),
+so that deleting the object can stop it at any time. The API names a channel
+partner's customer without the partner (`nameOmits`). An export's status leaves out its executions, whose signed
 addresses would let a reader of the object fetch the export. A soft-deleted
 resource can now say so inside an object (`status.state` of the managed
 agent). Five resources have a recorded reason: three belong to services Google
 shut down in 2025, and two to Google's sample API. Proven on the fake; none
 has run live.
 
-Checked the same day against Config Connector's 1.163.0 (2026-12-01) and its
+Checked the same day against Config Connector's 1.163.0 (2026-12-14) and its
 `master` (`8d2c507d`): the coverage still counts 1.162.0, so some of its open
 gaps are kinds upstream has now (`FTPUser`, `MigrationCenterImportDataFile`,
 the Design Center, Lustre and BigLake Hive kinds). Of the kinds added under
@@ -1160,7 +1162,7 @@ namespace):
 kind not in `slotLabelled` (`pkg/controller/slotlabels_test.go`), that is
 all but `SecretManagerSecret`, `ArtifactRegistryRepository`,
 `DNSResponsePolicy`, `RunService`, `RunJob`, `RunWorkerPool`, `ComputeVPNTunnel`, the three
-`NetworkSecurity*` kinds, the two `GKEHub*` kinds, the two `NetworkServicesAgent*` kinds and three `NetworkConnectivity*` kinds (the PSC authorization policy, the automated DNS record and the spoke gateway route), the four `GKEBackup*` kinds, `CertificateManagerCertificateIssuanceConfig`, `BackupDRManagementServer`, `NetworkSecurityDNSThreatDetector`, `NetworkSecurityAuthzPolicy`, the two `APIGateway*` kinds, the three `CloudDeploy*` kinds, `CloudFunctions2Function`, the five `Dataplex*` kinds, `AIPlatformReasoningEngine`, `SpannerInstanceConfig`, `DNSOutboundEndpoint`, `WorkflowsWorkflow`, `ManagedKafkaConnectCluster`, the four `NetApp*` kinds, `NetworkSecuritySACAttachment`, the two `NetworkServicesMulticast*` kinds, `NetworkServicesWasmPluginVersion`, `NetworkServicesProducerExtension`, `NetworkServicesExtensionBinding`, the `Connectors*` kinds but `ConnectorsEventSubscription`, the `OracleDatabase*` kinds, `ActiveDirectoryPeering`, `ActiveDirectoryDomainBackup`, `RunInstance`, the two `DocumentAI*` kinds, the six `Firebase{AppHosting,DataConnect}*` kinds, `NetworkManagementOrganizationVPCFlowLogsConfig`, `OSConfigPolicyOrchestrator`, `AIPlatformFeatureGroupFeature`, `DataplexDataDomain`, `BackupDRRestoreTemplate`, `BackupDRRestoreVerificationPlanAssociation`, `ContactCenterAIPlatformContactCenter`, `MigrationCenterDiscoveryClient`, `AIPlatformEvaluationMetric` and the three `CloudNumberRegistry*` kinds. These move the same
+`NetworkSecurity*` kinds, the two `GKEHub*` kinds, the two `NetworkServicesAgent*` kinds and three `NetworkConnectivity*` kinds (the PSC authorization policy, the automated DNS record and the spoke gateway route), the four `GKEBackup*` kinds, `CertificateManagerCertificateIssuanceConfig`, `BackupDRManagementServer`, `NetworkSecurityDNSThreatDetector`, `NetworkSecurityAuthzPolicy`, the two `APIGateway*` kinds, the three `CloudDeploy*` kinds, `CloudFunctions2Function`, the five `Dataplex*` kinds, `AIPlatformReasoningEngine`, `SpannerInstanceConfig`, `DNSOutboundEndpoint`, `WorkflowsWorkflow`, `ManagedKafkaConnectCluster`, the four `NetApp*` kinds, `NetworkSecuritySACAttachment`, the two `NetworkServicesMulticast*` kinds, `NetworkServicesWasmPluginVersion`, `NetworkServicesProducerExtension`, `NetworkServicesExtensionBinding`, the `Connectors*` kinds but `ConnectorsEventSubscription` and `ConnectorsEndUserAuthentication` (its labels are a list, not a map), `MigrationCenterAssetsExportJob`, the `OracleDatabase*` kinds, `ActiveDirectoryPeering`, `ActiveDirectoryDomainBackup`, `RunInstance`, the two `DocumentAI*` kinds, the six `Firebase{AppHosting,DataConnect}*` kinds, `NetworkManagementOrganizationVPCFlowLogsConfig`, `OSConfigPolicyOrchestrator`, `AIPlatformFeatureGroupFeature`, `DataplexDataDomain`, `BackupDRRestoreTemplate`, `BackupDRRestoreVerificationPlanAssociation`, `ContactCenterAIPlatformContactCenter`, `MigrationCenterDiscoveryClient`, `AIPlatformEvaluationMetric` and the three `CloudNumberRegistry*` kinds. These move the same
 way, but nothing in the cloud stops a resumed old slot, so Bundt must
 keep the old slot's object paused (or abandoned) for the whole move, as
 the `LoggingSavedQuery` move does. `StorageBucketObject` could carry the

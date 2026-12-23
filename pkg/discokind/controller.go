@@ -493,7 +493,7 @@ func (a *adapter) Create(ctx context.Context, op *directbase.CreateOperation) er
 		return fmt.Errorf("creating %s %s: %w", a.kind.GVK.Kind, a.name, err)
 	}
 	created := resp
-	if a.kind.CreateLRO {
+	if done, _ := resp["done"].(bool); a.kind.CreateLRO && (done || !a.kind.CreateRuns) {
 		if created, err = a.api.Wait(ctx, resp); err != nil {
 			return fmt.Errorf("creating %s %s: %w", a.kind.GVK.Kind, a.name, err)
 		}
@@ -643,7 +643,7 @@ func (a *adapter) createAssigned(ctx context.Context, op *directbase.CreateOpera
 	if name != "" && !strings.Contains(name, "/") {
 		name = a.pending + "/" + name
 	}
-	if !sameCollection(CollectionOf(name), a.pending) {
+	if got := CollectionOf(name); !sameCollection(got, a.pending) && got != NameWithout(a.pending, a.kind.NameOmits) {
 		return fmt.Errorf("creating %s in %s: the answer's name %q is not in the collection", a.kind.GVK.Kind, a.pending, name)
 	}
 	// Under the project as the spec names it: the name found later is
@@ -673,6 +673,18 @@ func sameCollection(answered, asked string) bool {
 		return false
 	}
 	return slices.Equal(a[2:], b[2:])
+}
+
+// NameWithout is a name or a collection without the parent collection named
+// parent and its ID (Kind.NameOmits); all of it when parent is "".
+func NameWithout(name, parent string) string {
+	s := strings.Split(name, "/")
+	for i := 0; parent != "" && i+2 < len(s); i += 2 {
+		if s[i] == parent {
+			return strings.Join(slices.Delete(s, i, i+2), "/")
+		}
+	}
+	return name
 }
 
 var projectNumberRE = regexp.MustCompile(`^[0-9]+$`)

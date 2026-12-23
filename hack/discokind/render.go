@@ -732,6 +732,9 @@ func registryFile(kinds []*built) []byte {
 		if c.ServerAssignedID {
 			b.WriteString("ServerAssignedID: true,\n")
 		}
+		if c.NameOmits != "" {
+			fmt.Fprintf(&b, "NameOmits: %q,\n", c.NameOmits)
+		}
 		if c.PatchWrapper != "" {
 			fmt.Fprintf(&b, "PatchWrapper: %q,\n", c.PatchWrapper)
 		}
@@ -786,6 +789,9 @@ func registryFile(kinds []*built) []byte {
 		}
 		if c.MadeOnce {
 			b.WriteString("MadeOnce: true,\n")
+		}
+		if c.CreateRuns {
+			b.WriteString("CreateRuns: true,\n")
 		}
 		if len(k.refs) > 0 {
 			b.WriteString("Refs: []discokind.Ref{\n")

@@ -148,6 +148,11 @@ type Kind struct {
 	// before status records it leaves a resource the next create does not
 	// know about, as Terraform's would.
 	ServerAssignedID bool
+	// NameOmits is the parent collection of a ServerAssignedID kind that the
+	// API leaves out of the names it answers: a channel partner's customer
+	// is made in accounts/A/channelPartnerLinks/P/customers and named
+	// accounts/A/customers/C. It is still read at the longer name.
+	NameOmits string
 	// PatchWrapper: the patch's body is a request message holding the
 	// resource under this field and the update mask beside it
 	// (UpdateReleaseRequest's release and updateMask).
@@ -237,6 +242,11 @@ type Kind struct {
 	// adds machines), so one this object made that is then gone is not made
 	// again: the object says so instead.
 	MadeOnce bool
+	// CreateRuns: the operation a create answers ends when the resource's
+	// work does (a batch job's), so the controller does not wait for it. It
+	// records the resource at once; deleting the object can then stop the
+	// work.
+	CreateRuns bool
 	// NotCompared are the InputOnly fields that the API does return, but can
 	// answer with another value than it was sent (a Cloud Run launch stage it
 	// lowers). An update of any other field sends them too, since what they

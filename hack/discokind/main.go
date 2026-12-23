@@ -148,6 +148,9 @@ type Config struct {
 	// create answers goes to status.externalRef. spec.resourceID acquires
 	// an existing resource.
 	ServerAssignedID bool `json:"serverAssignedID,omitempty"`
+	// NameOmits is the parent collection the API leaves out of the names it
+	// answers (Kind.NameOmits).
+	NameOmits string `json:"nameOmits,omitempty"`
 	// ListRead: the API has no get; a read lists the collection
 	// (Kind.ListField).
 	ListRead bool `json:"listRead,omitempty"`
@@ -231,6 +234,9 @@ type Config struct {
 	// MadeOnce: creating it does something once, so one that is gone is not
 	// made again (Kind.MadeOnce).
 	MadeOnce bool `json:"madeOnce,omitempty"`
+	// CreateRuns: the create's operation ends when the resource's work does,
+	// so it is not waited for (Kind.CreateRuns).
+	CreateRuns bool `json:"createRuns,omitempty"`
 	// UpdateMethod names a method that replaces the resource with a PUT to
 	// its name, for an API with no patch whose update is not called
 	// update (Binary Authorization's replacePlatformPolicy): the kind
@@ -933,6 +939,12 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 		if f, _ := fieldAtPath(d, k.schema, sd.Field); f == nil || !contains(f.Enum, sd.Value) {
 			return nil, fmt.Errorf("softDelete: %s is not a field of %s that can be %s", sd.Field, create.Request.Ref, sd.Value)
 		}
+	}
+	if c.NameOmits != "" && (!c.ServerAssignedID || !contains(strings.Split(c.Resource, "."), c.NameOmits)) {
+		return nil, fmt.Errorf("nameOmits: %s is not a parent collection of %s, or the kind is not serverAssignedID", c.NameOmits, c.Resource)
+	}
+	if c.CreateRuns && (create.Response.Ref != "Operation" || c.ServerAssignedID) {
+		return nil, fmt.Errorf("createRuns: the create of %s answers no operation, or the API makes the ID", c.Resource)
 	}
 	for q := range c.DeleteQuery {
 		if del.Parameters[q] == nil {

@@ -400,7 +400,9 @@ func LabelSource(k kind, crd *apiextensionsv1.CustomResourceDefinition) slotguar
 		if v.Name != k.gvk.Version || v.Schema == nil || v.Schema.OpenAPIV3Schema == nil {
 			continue
 		}
-		if _, ok := v.Schema.OpenAPIV3Schema.Properties["spec"].Properties["labels"]; ok {
+		// A map: a list of labels (a connection's end user sign-in) has no
+		// place for the slot's key and value.
+		if l := v.Schema.OpenAPIV3Schema.Properties["spec"].Properties["labels"]; l.AdditionalProperties != nil {
 			return slotguard.Spec
 		}
 	}
