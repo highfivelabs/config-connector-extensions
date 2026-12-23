@@ -40,8 +40,12 @@ func TestCRDsAreValid(t *testing.T) {
 			t.Fatal(err)
 		}
 		v1 := &apiextensionsv1.CustomResourceDefinition{}
-		if err := yaml.Unmarshal(b, v1); err != nil || v1.Kind != "CustomResourceDefinition" {
+		if err := yaml.Unmarshal(b, v1); err != nil {
+			t.Errorf("%s: %v", f, err)
 			continue
+		}
+		if v1.Kind != "CustomResourceDefinition" {
+			continue // kustomization.yaml
 		}
 		n++
 		t.Run(v1.Name, func(t *testing.T) {

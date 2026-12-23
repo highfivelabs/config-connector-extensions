@@ -129,14 +129,18 @@ func TestCreateWrapperAndPathNames(t *testing.T) {
 	}
 }
 
-// TestPresenceEverywhere: "*" finds each object field that has no fields of
-// its own, at any depth, and no other.
+// TestPresenceEverywhere: "*" finds each object field that can be {}, at any
+// depth, and none with a required field, no list and no free-form map.
 func TestPresenceEverywhere(t *testing.T) {
 	d := &Discovery{Schemas: map[string]*Schema{
 		"Empty":  {},
 		"Output": {Properties: map[string]*Schema{"at": {Type: "string", ReadOnly: true}}},
 		"Target": {Properties: map[string]*Schema{
-			"disabled": {Ref: "Empty"}, "skipped": {Ref: "Empty"}, "filter": {Type: "string"}, "again": {Ref: "Target"}}},
+			"disabled": {Ref: "Empty"}, "skipped": {Ref: "Empty"}, "filter": {Type: "string"}, "again": {Ref: "Target"},
+			"dir": {Ref: "Dir"}, "bucket": {Ref: "Bucket"}, "labels": {Ref: "Labels"}}},
+		"Dir":    {Properties: map[string]*Schema{"medium": {Type: "string"}}},
+		"Bucket": {Properties: map[string]*Schema{"name": {Type: "string", Description: "Required. Its name."}}},
+		"Labels": {AdditionalProperties: &Schema{Type: "string"}},
 	}}
 	s := &Schema{Properties: map[string]*Schema{
 		"targets": {Type: "array", Items: &Schema{Ref: "Target"}},
@@ -145,8 +149,8 @@ func TestPresenceEverywhere(t *testing.T) {
 		"done":    {Ref: "Empty", ReadOnly: true},
 	}}
 	c := &Config{Skip: map[string]string{"targets.skipped": "x"}}
-	if got, want := strings.Join(emptyObjects(c, d, s), " "), "scope targets[].disabled"; got != want {
-		t.Errorf("emptyObjects = %q, want %q", got, want)
+	if got, want := strings.Join(optionalObjects(c, d, s), " "), "scope targets[].dir targets[].disabled"; got != want {
+		t.Errorf("optionalObjects = %q, want %q", got, want)
 	}
 }
 

@@ -199,6 +199,11 @@ type Kind struct {
 	// disabled: "Before deleting an OauthClientCredential, it should first
 	// be disabled"); the controller patches it to true first.
 	DisableBeforeDelete string
+	// NotCompared are the InputOnly fields that the API does return, but can
+	// answer with another value than it was sent (a Cloud Run launch stage it
+	// lowers). An update of any other field sends them too, since what they
+	// say can be a condition of that change.
+	NotCompared []string
 	// Presence are object fields, as dotted paths with [] after a list,
 	// that mean something by being set at all, even as {} (a BeyondCorp
 	// gateway's logging; a discovery target's disabled). Subset takes an
@@ -245,6 +250,22 @@ func (k *Kind) Resend(body map[string]any) []string {
 		}
 	}
 	return out
+}
+
+// WithNotCompared is an update's mask with the NotCompared fields that body
+// sets, but no mask at all when nothing else changes.
+func (k *Kind) WithNotCompared(mask []string, body map[string]any) []string {
+	if len(mask) == 0 {
+		return mask
+	}
+	var also []string
+	for _, p := range k.NotCompared {
+		f, _, _ := strings.Cut(p, ".")
+		if body[f] != nil && !slices.Contains(k.CreateOnly, f) {
+			also = append(also, f)
+		}
+	}
+	return union(mask, also)
 }
 
 // writeOnly are InputOnly and Secrets.

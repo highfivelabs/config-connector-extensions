@@ -733,9 +733,10 @@ word: the parent is `parentSchema` in the spec (`pathNames`), and the
 generator now refuses a field that is not a string and shares a name with a
 part of the resource's name. An empty object that says something by being set
 (a discovery target's `disabled: {}`) was no difference below the top level,
-so setting one changed nothing: `presence: ["*"]` finds every such field of a
-kind. A field the API can answer with another value (a Cloud Run launch
-stage) is sent when the spec changes and never compared (`notCompared`).
+so setting one changed nothing: `presence: ["*"]` finds every field of a kind
+that can be `{}`. A field the API can answer with another value (a Cloud Run launch
+stage) is sent with every change of the spec and never compared
+(`notCompared`).
 Proven on the fake; none has run live. Not
 built: the Agent Registry's skill, whose delete must force away the revision
 it was made with; the custom connector's version, which the API cannot

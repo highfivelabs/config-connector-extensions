@@ -33,7 +33,7 @@
 # parameter: Apigee's environment references); idField (with idInBody, the
 # body field the ID goes in when it is not name: a developer's email);
 # notCompared {field: why} (the API can answer another value than it was
-# sent, so the field is sent when the spec changes and never compared);
+# sent, so the field is sent with every change and never compared);
 # presence (top-level object fields that mean something by being set, even
 # as {}; "*" for every such field at any depth); pathNames {part: name} (another name in the spec for a part of the
 # resource's name, where a field has the same one); serverAssignedID (the API
@@ -2115,7 +2115,7 @@
   notCompared:
     state: "the API sets it to ERROR when it cannot connect, and status.observedState.errors then says why"
   presence: ["*"]
-  note: "How Sensitive Data Protection signs in to a Cloud SQL instance that an organization's discovery profiles. Config Connector's DLPConnection is a project's. The password is a Secret Manager version's name, not a value. When the API cannot connect it sets the state to ERROR; the object stays Ready, and status.observedState.errors says why. A change to the spec sends the state again."
+  note: "How Sensitive Data Protection signs in to a Cloud SQL instance that an organization's discovery profiles. Config Connector's DLPConnection is a project's. The password is a Secret Manager version's name, not a value. When the API cannot connect it sets the state to ERROR; the object stays Ready, and status.observedState.errors says why. Any change to the spec sends the state again."
 
 - kind: RunInstance
   group: run.gcp.hfl.dev
