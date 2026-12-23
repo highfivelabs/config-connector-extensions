@@ -18,6 +18,7 @@ package main
 import (
 	"bytes"
 	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 	"sort"
@@ -258,7 +259,7 @@ func (g *typeGen) structDef(name string, s *Schema, top bool, path string) strin
 		if secretField {
 			b.WriteString("//\n// Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the\n// object's namespace, which the controller reads and sends; the API never\n// returns it.\n")
 		} else if why := g.k.c.NotCompared[fieldPath]; !g.status && why != "" {
-			b.WriteString("//\n" + comment("Sent when the spec changes, and not compared with the cloud: "+why+"."))
+			b.WriteString("//\n" + comment("Sent with every change of the spec, and not compared with the cloud: "+why+"."))
 		} else if !g.status && contains(g.k.c.InputOnly, fieldPath) {
 			b.WriteString("//\n// The API never returns it: it is sent when the spec changes, and a\n// change made in the cloud is not seen.\n")
 		}
@@ -736,6 +737,9 @@ func registryFile(kinds []*built) []byte {
 		}
 		if len(c.ReadQuery) > 0 {
 			fmt.Fprintf(&b, "ReadQuery: %#v,\n", c.ReadQuery)
+		}
+		if len(c.NotCompared) > 0 {
+			fmt.Fprintf(&b, "NotCompared: %#v,\n", slices.Sorted(maps.Keys(c.NotCompared)))
 		}
 		if len(k.presence) > 0 {
 			fmt.Fprintf(&b, "Presence: %#v,\n", k.presence)

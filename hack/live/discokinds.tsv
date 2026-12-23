@@ -52,7 +52,7 @@ ComputeZoneVmExtensionPolicy	https://compute.googleapis.com/compute/v1/	projects
 ConnectorsCustomConnector	https://connectors.googleapis.com/v1/	projects/{project}/locations/global/customConnectors	customConnectors	-
 ConnectorsEndpointAttachment	https://connectors.googleapis.com/v1/	projects/{project}/locations/us-central1/endpointAttachments	endpointAttachments	-
 ConnectorsManagedZone	https://connectors.googleapis.com/v1/	projects/{project}/locations/global/managedZones	managedZones	-
-ContactCenterAIPlatformContactCenter	https://contactcenteraiplatform.googleapis.com/v1alpha1/	projects/{project}/locations/us-central1/contactCenters	contactCenters	-
+ContactCenterAIPlatformContactCenter	https://contactcenteraiplatform.googleapis.com/v1alpha1/	projects/{project}/locations/us-central1/contactCenters	contactCenters	state=STATE_TERMINATED
 ContainerAnalysisLocationNote	https://containeranalysis.googleapis.com/v1/	projects/{project}/locations/us-central1/notes	notes	-
 DNSOutboundEndpoint	https://dns.googleapis.com/dns/v1/	projects/{project}/locations/us-central1/outboundEndpoints	outboundEndpoints	-
 DataPipelinesPipeline	https://datapipelines.googleapis.com/v1/	projects/{project}/locations/us-central1/pipelines	pipelines	-

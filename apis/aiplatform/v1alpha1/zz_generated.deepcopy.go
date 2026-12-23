@@ -2413,6 +2413,11 @@ func (in *AIPlatformSandboxEnvironmentTemplateSpec) DeepCopyInto(out *AIPlatform
 		*out = new(v1beta1.ProjectRef)
 		**out = **in
 	}
+	if in.ReasoningEngineRef != nil {
+		in, out := &in.ReasoningEngineRef, &out.ReasoningEngineRef
+		*out = new(commonv1alpha1.ResourceRef)
+		**out = **in
+	}
 	if in.ResourceID != nil {
 		in, out := &in.ResourceID, &out.ResourceID
 		*out = new(string)

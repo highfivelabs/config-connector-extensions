@@ -20,11 +20,13 @@ package v1alpha1
 import (
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	commonv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 var AIPlatformSandboxEnvironmentTemplateGVK = GroupVersion.WithKind("AIPlatformSandboxEnvironmentTemplate")
 
+// +kubebuilder:validation:XValidation:rule="has(self.reasoningEngine) != has(self.reasoningEngineRef)",message="exactly one of reasoningEngine and reasoningEngineRef is required"
 type AIPlatformSandboxEnvironmentTemplateSpec struct {
 	// Immutable. The project the resource belongs to.
 	// +kubebuilder:validation:Required
@@ -37,9 +39,19 @@ type AIPlatformSandboxEnvironmentTemplateSpec struct {
 	Location string `json:"location"`
 
 	// Immutable. The reasoningEngine, part of the resource's name ({parent}/locations/{location}/reasoningEngines/{reasoningEngine}/sandboxEnvironmentTemplates/{id}).
-	// +kubebuilder:validation:Required
+	// +optional
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="reasoningEngine is immutable"
-	ReasoningEngine string `json:"reasoningEngine"`
+	ReasoningEngine string `json:"reasoningEngine,omitempty"`
+
+	// Immutable. A reference to the AIPlatformReasoningEngine whose ID is
+	// reasoningEngine, in its place: external (its full name), or the name (and
+	// namespace) of an AIPlatformReasoningEngine object, this repository's kind
+	// of that name first, then Config Connector's. Its name must be the start of
+	// this resource's: the same project and location. Set reasoningEngine or
+	// this, not both.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="reasoningEngineRef is immutable"
+	ReasoningEngineRef *commonv1alpha1.ResourceRef `json:"reasoningEngineRef,omitempty"`
 
 	// Immutable. The ID of an existing resource to acquire, the last part of its
 	// name. When unset, the API makes the resource and its ID, and
@@ -255,7 +267,9 @@ type AIPlatformSandboxEnvironmentTemplateStatus struct {
 // (https://aiplatform.googleapis.com/v1/{parent}/locations/{location}/reasoningEngines/{reasoningEngine}/sandboxEnvironmentTemplates/{id}),
 // from its Discovery document aiplatform.v1 (hack/discokind). What a Vertex
 // AI agent's sandboxes run: the container, its resources and its network
-// access. The API cannot change a template, so every field is immutable.
+// access. The API cannot change a template, so every field is immutable. A
+// create that is cut off while its operation runs (a restart of the manager)
+// is not resumed, and the next reconcile makes another template.
 // +k8s:openapi-gen=true
 type AIPlatformSandboxEnvironmentTemplate struct {
 	metav1.TypeMeta   `json:",inline"`

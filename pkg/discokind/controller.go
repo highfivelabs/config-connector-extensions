@@ -529,6 +529,7 @@ func (a *adapter) Update(ctx context.Context, op *directbase.UpdateOperation) er
 	if len(a.resend) > 0 {
 		mask = union(mask, a.resend)
 	}
+	mask = a.kind.WithNotCompared(mask, a.desired)
 	got := a.actual
 	if len(mask) > 0 {
 		if !a.kind.Updatable {

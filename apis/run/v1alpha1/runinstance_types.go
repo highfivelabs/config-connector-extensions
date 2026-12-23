@@ -124,8 +124,8 @@ type RunInstanceSpec struct {
 	// only `BETA` and `GA`-level features are used, this field will be `BETA` on
 	// output.
 	//
-	// Sent when the spec changes, and not compared with the cloud: the API
-	// answers the stage of the preview features in use, which can be another.
+	// Sent with every change of the spec, and not compared with the cloud: the
+	// API answers the stage of the preview features in use, which can be another.
 	//
 	// One of LAUNCH_STAGE_UNSPECIFIED, UNIMPLEMENTED, PRELAUNCH, EARLY_ACCESS, ALPHA, BETA, GA, DEPRECATED.
 	// +optional

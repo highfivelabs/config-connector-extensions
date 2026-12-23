@@ -67,3 +67,23 @@ func TestPresence(t *testing.T) {
 		}
 	}
 }
+
+// TestWithNotCompared: a change of any field also sends the ones the API can
+// answer with another value; alone, they are no reason to update.
+func TestWithNotCompared(t *testing.T) {
+	k := &Kind{InputOnly: []string{"state", "region"}, NotCompared: []string{"state", "region"}, CreateOnly: []string{"region"}}
+	body := map[string]any{"state": "AVAILABLE", "region": "r", "cloudSql": map[string]any{"user": "new"}}
+	actual := map[string]any{"state": "ERROR", "cloudSql": map[string]any{"user": "old"}}
+	mask := k.WithNotCompared(k.Diff(k.Comparable(body), actual), body)
+	if want := []string{"cloudSql", "state"}; !reflect.DeepEqual(mask, want) {
+		t.Errorf("another field changed: mask %v, want %v", mask, want)
+	}
+	actual["cloudSql"] = body["cloudSql"]
+	if mask := k.WithNotCompared(k.Diff(k.Comparable(body), actual), body); len(mask) != 0 {
+		t.Errorf("nothing else changed: mask %v, want none", mask)
+	}
+	delete(body, "state")
+	if mask := k.WithNotCompared([]string{"cloudSql"}, body); len(mask) != 1 {
+		t.Errorf("the spec has no state: mask %v", mask)
+	}
+}

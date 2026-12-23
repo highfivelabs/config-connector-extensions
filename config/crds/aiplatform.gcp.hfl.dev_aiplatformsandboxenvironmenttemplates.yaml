@@ -45,7 +45,9 @@ spec:
           (https://aiplatform.googleapis.com/v1/{parent}/locations/{location}/reasoningEngines/{reasoningEngine}/sandboxEnvironmentTemplates/{id}),
           from its Discovery document aiplatform.v1 (hack/discokind). What a Vertex
           AI agent''s sandboxes run: the container, its resources and its network
-          access. The API cannot change a template, so every field is immutable.'
+          access. The API cannot change a template, so every field is immutable. A
+          create that is cut off while its operation runs (a restart of the manager)
+          is not resumed, and the next reconcile makes another template.'
         properties:
           apiVersion:
             description: 'APIVersion defines the versioned schema of this representation
@@ -295,6 +297,46 @@ spec:
                 x-kubernetes-validations:
                 - message: reasoningEngine is immutable
                   rule: self == oldSelf
+              reasoningEngineRef:
+                description: 'Immutable. A reference to the AIPlatformReasoningEngine
+                  whose ID is reasoningEngine, in its place: external (its full name),
+                  or the name (and namespace) of an AIPlatformReasoningEngine object,
+                  this repository''s kind of that name first, then Config Connector''s.
+                  Its name must be the start of this resource''s: the same project
+                  and location. Set reasoningEngine or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: reasoningEngineRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: Immutable. The ID of an existing resource to acquire,
                   the last part of its name. When unset, the API makes the resource
@@ -307,8 +349,10 @@ spec:
             - displayName
             - location
             - projectRef
-            - reasoningEngine
             type: object
+            x-kubernetes-validations:
+            - message: exactly one of reasoningEngine and reasoningEngineRef is required
+              rule: has(self.reasoningEngine) != has(self.reasoningEngineRef)
           status:
             properties:
               conditions:

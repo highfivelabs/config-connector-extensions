@@ -36,7 +36,7 @@
 # deleteMethod (the custom POST method that deletes, for an API with no
 # delete);
 # notCompared {field: why} (the API can answer another value than it was
-# sent, so the field is sent when the spec changes and never compared);
+# sent, so the field is sent with every change and never compared);
 # presence (top-level object fields that mean something by being set, even
 # as {}; "*" for every such field at any depth); pathNames {part: name} (another name in the spec for a part of the
 # resource's name, where a field has the same one); serverAssignedID (the API
@@ -2118,7 +2118,7 @@
   notCompared:
     state: "the API sets it to ERROR when it cannot connect, and status.observedState.errors then says why"
   presence: ["*"]
-  note: "How Sensitive Data Protection signs in to a Cloud SQL instance that an organization's discovery profiles. Config Connector's DLPConnection is a project's. The password is a Secret Manager version's name, not a value. When the API cannot connect it sets the state to ERROR; the object stays Ready, and status.observedState.errors says why. A change to the spec sends the state again."
+  note: "How Sensitive Data Protection signs in to a Cloud SQL instance that an organization's discovery profiles. Config Connector's DLPConnection is a project's. The password is a Secret Manager version's name, not a value. When the API cannot connect it sets the state to ERROR; the object stays Ready, and status.observedState.errors says why. Any change to the spec sends the state again."
 
 - kind: RunInstance
   group: run.gcp.hfl.dev
@@ -2279,8 +2279,10 @@
   sweepLocation: us-central1
   refs:
     kmsKey: {target: KMSCryptoKey}
+  softDelete: {field: state, value: STATE_TERMINATED}
+  fakeDefaults: {state: STATE_DEPLOYED}
   presence: ["*"]
-  note: "A Contact Center AI Platform instance. It is a paid service that Google has to enable for the project; deleting the object deletes the contact center."
+  note: "A Contact Center AI Platform instance. It is a paid service that Google has to enable for the project; deleting the object deletes the contact center. The API keeps a deleted one until its purge time, and until then its ID may not be free for another."
 
 - kind: ContainerAnalysisLocationNote
   group: containeranalysis.gcp.hfl.dev
@@ -2337,7 +2339,7 @@
   serverAssignedID: true
   refs:
     instance: {target: LookerInstance}
-  note: "One backup of a Looker instance. It has no settings. Google deletes a backup when it expires, and the object then makes a new one unless it is deleted."
+  note: "One backup of a Looker instance. It has no settings. Google deletes a backup when it expires, and the object then makes a new one unless it is deleted. A create that is cut off while its operation runs (a restart of the manager) is not resumed, and the next reconcile makes another backup."
 
 - kind: SpannerBackup
   group: spanner.gcp.hfl.dev
@@ -2357,7 +2359,9 @@
   sweepLocation: us-central1
   serverAssignedID: true
   locationHost: true
-  note: "What a Vertex AI agent's sandboxes run: the container, its resources and its network access. The API cannot change a template, so every field is immutable."
+  refs:
+    reasoningEngine: {target: AIPlatformReasoningEngine}
+  note: "What a Vertex AI agent's sandboxes run: the container, its resources and its network access. The API cannot change a template, so every field is immutable. A create that is cut off while its operation runs (a restart of the manager) is not resumed, and the next reconcile makes another template."
 
 - kind: AIPlatformServingProfile
   group: aiplatform.gcp.hfl.dev
