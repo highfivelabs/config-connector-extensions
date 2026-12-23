@@ -47,6 +47,8 @@ type API struct {
 	// GetQuery are query parameters Get sends (Kind.GetQuery); an
 	// operation's read sends none.
 	GetQuery map[string]string
+	// DeleteQuery are query parameters Delete sends (Kind.ReadQuery).
+	DeleteQuery map[string]string
 }
 
 // Get reads a resource.

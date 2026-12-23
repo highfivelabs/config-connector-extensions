@@ -651,7 +651,11 @@ create only and never compared: the API leaves it out of a disabled version,
 and comparing would patch a field that cannot change on every resync. A
 gateway's `logging` and a monitoring condition's `includeAllResources` are
 `presence` fields: `{}` is their meaningful value, so setting one on a
-resource that lacks it is a difference, which `Subset` alone would miss. A
+resource that lacks it is a difference, which `Subset` alone would miss.
+Apigee finds a security profile or monitoring condition by its ID and its
+`riskAssessmentType`, so that field is `readQuery`: the get and the delete
+send it. A new password in the database system's Secret is not applied, since
+the API takes it on create only; `status.inputVersion`'s description says so. A
 kind's `immutable` follows its patch method's own list of fields it accepts.
 Read-only fields nested in a writable
 one (a gateway hub's assigned addresses, a database system's host name) are

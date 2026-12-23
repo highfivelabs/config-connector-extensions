@@ -668,7 +668,10 @@ type NetAppVolumeStatus struct {
 	// A digest of the input-only fields last sent (restoreParameters,
 	// hybridReplicationParameters): their values, and each Secret's name, key and
 	// resourceVersion, never its value. The API never returns these fields, so
-	// they are sent again when it changes.
+	// they are sent again when it changes, except restoreParameters,
+	// hybridReplicationParameters: the API takes those on create only, so a later
+	// change to them, or to a Secret they come from, is not applied, though this
+	// digest changes.
 	// +optional
 	InputVersion *string `json:"inputVersion,omitempty"`
 }

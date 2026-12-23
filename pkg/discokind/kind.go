@@ -26,6 +26,7 @@ package discokind
 
 import (
 	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 	"sort"
@@ -143,6 +144,11 @@ type Kind struct {
 	// source files (openapiDocuments), which the spec sets, so the spec
 	// and the cloud would always differ.
 	GetQuery map[string]string
+	// ReadQuery are top-level spec fields the get and the delete also take
+	// as query parameters: an Apigee security profile is looked up by its
+	// ID and its riskAssessmentType, so without it one of API Hub's is
+	// never found, and is left behind on delete.
+	ReadQuery []string
 	// FakeDefaults are values of read-only fields the fake cloud sets on
 	// create (state: ACTIVE), where the real API sets them.
 	FakeDefaults map[string]any
@@ -196,6 +202,26 @@ type Kind struct {
 // SecretOutputSpec is the spec field that names the Secret a kind with
 // SecretOutputs writes to.
 const SecretOutputSpec = "secretOutput"
+
+// ReadQueryOf are the query parameters of a get and of a delete of the
+// resource spec describes (GetQuery, ReadQuery).
+func (k *Kind) ReadQueryOf(spec map[string]any) (get, del map[string]string) {
+	get = maps.Clone(k.GetQuery)
+	for _, f := range k.ReadQuery {
+		v, _ := spec[f].(string)
+		if v == "" {
+			continue
+		}
+		if get == nil {
+			get = map[string]string{}
+		}
+		if del == nil {
+			del = map[string]string{}
+		}
+		get[f], del[f] = v, v
+	}
+	return get, del
+}
 
 // Resend are the top-level fields Update sends again because the spec's
 // input-only fields may have changed: WriteOnlySet without CreateOnly.

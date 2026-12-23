@@ -575,7 +575,7 @@ ObservedGeneration *int64 ` + "`json:\"observedGeneration,omitempty\"`" + `
 		fmt.Fprintf(&b, "\n// The API's read-only fields.\n// +optional\nObservedState *%sObservedState `json:\"observedState,omitempty\"`\n", c.Kind)
 	}
 	if len(c.Secrets) > 0 || len(c.InputOnly) > 0 {
-		b.WriteString("\n" + comment("A digest of the input-only fields last sent ("+strings.Join(append(append([]string(nil), c.InputOnly...), c.Secrets...), ", ")+"): their values, and each Secret's name, key and resourceVersion, never its value. The API never returns these fields, so they are sent again when it changes.") + "// +optional\nInputVersion *string `json:\"inputVersion,omitempty\"`\n")
+		b.WriteString("\n" + comment("A digest of the input-only fields last sent ("+strings.Join(append(append([]string(nil), c.InputOnly...), c.Secrets...), ", ")+"): their values, and each Secret's name, key and resourceVersion, never its value. The API never returns these fields, so they are sent again when it changes"+k.c.createOnlyNote()+".") + "// +optional\nInputVersion *string `json:\"inputVersion,omitempty\"`\n")
 	}
 	b.WriteString("}\n\n")
 
@@ -709,6 +709,9 @@ func registryFile(kinds []*built) []byte {
 		if c.Mockgcp {
 			b.WriteString("Mockgcp: true,\n")
 		}
+		if len(c.ReadQuery) > 0 {
+			fmt.Fprintf(&b, "ReadQuery: %#v,\n", c.ReadQuery)
+		}
 		if len(c.Presence) > 0 {
 			fmt.Fprintf(&b, "Presence: %#v,\n", c.Presence)
 		}
@@ -727,16 +730,9 @@ func registryFile(kinds []*built) []byte {
 		}
 		if len(c.InputOnly) > 0 {
 			fmt.Fprintf(&b, "InputOnly: %#v,\n", c.InputOnly)
-			var createOnly []string
-			for _, p := range c.InputOnly {
-				top, _, _ := strings.Cut(p, ".")
-				if contains(c.Immutable, top) && !contains(createOnly, top) {
-					createOnly = append(createOnly, top)
-				}
-			}
-			if len(createOnly) > 0 {
-				fmt.Fprintf(&b, "CreateOnly: %#v,\n", createOnly)
-			}
+		}
+		if fields, _ := c.createOnly(); len(fields) > 0 {
+			fmt.Fprintf(&b, "CreateOnly: %#v,\n", fields)
 		}
 		if len(c.SecretOutputs) > 0 {
 			fmt.Fprintf(&b, "SecretOutputs: %#v,\n", c.SecretOutputs)
@@ -908,4 +904,31 @@ One row per run.
 | Date | Commit | Mock | Live | Differences seen | Cost-relevant resources made and deleted |
 | --- | --- | --- | --- | --- | --- |
 `, c.Kind, c.Group, c.Version, gap, c.Discovery, k.svc))
+}
+
+// createOnly are the write-only fields (InputOnly and Secrets) the API
+// takes on create only, since the top-level field that holds them is
+// immutable: those top-level fields (Kind.CreateOnly), and the paths.
+func (c *Config) createOnly() (fields, paths []string) {
+	for _, p := range append(append([]string(nil), c.InputOnly...), c.Secrets...) {
+		top, _, _ := strings.Cut(p, ".")
+		if !contains(c.Immutable, top) {
+			continue
+		}
+		paths = append(paths, p)
+		if !contains(fields, top) {
+			fields = append(fields, top)
+		}
+	}
+	return fields, paths
+}
+
+// createOnlyNote is the end of status.inputVersion's description for a kind
+// with createOnly fields: a new digest does not mean they were sent.
+func (c *Config) createOnlyNote() string {
+	_, paths := c.createOnly()
+	if len(paths) == 0 {
+		return ""
+	}
+	return ", except " + strings.Join(paths, ", ") + ": the API takes those on create only, so a later change to them, or to a Secret they come from, is not applied, though this digest changes"
 }

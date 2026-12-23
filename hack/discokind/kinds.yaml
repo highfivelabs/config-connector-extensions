@@ -1457,6 +1457,7 @@
   resource: organizations.securityProfilesV2
   terraform: google_apigee_security_profile_v2
   immutable: [riskAssessmentType]
+  readQuery: [riskAssessmentType]
   note: "The assessments, and their weights, that Apigee's risk assessment scores API proxies with."
 
 - kind: ApigeeSecurityMonitoringCondition
@@ -1466,6 +1467,7 @@
   resource: organizations.securityMonitoringConditions
   terraform: google_apigee_security_monitoring_condition
   immutable: [profile, scope, riskAssessmentType, apiHubGateway]
+  readQuery: [riskAssessmentType]
   presence: [includeAllResources]
   note: "Which API proxies of an environment a security profile watches; profile is the profile's ID. Only what it includes can change."
   refs:
