@@ -199,8 +199,9 @@ type Kind struct {
 	// disabled: "Before deleting an OauthClientCredential, it should first
 	// be disabled"); the controller patches it to true first.
 	DisableBeforeDelete string
-	// Presence are top-level object fields that mean something by being set
-	// at all, even as {} (a BeyondCorp gateway's logging). Subset takes an
+	// Presence are object fields, as dotted paths with [] after a list,
+	// that mean something by being set at all, even as {} (a BeyondCorp
+	// gateway's logging; a discovery target's disabled). Subset takes an
 	// empty object for an absent one, so without this, setting one on a
 	// resource that lacks it would change nothing and report Ready.
 	Presence []string

@@ -5,7 +5,8 @@ metadata:
 spec:
   organization: cce-test
   api: orders
-  keyvaluemap: settings
+  keyvaluemapRef:
+    external: organizations/cce-test/apis/orders/keyvaluemaps/settings
   resourceID: api.url
   value:
     value: https://one.example.com

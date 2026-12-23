@@ -54,7 +54,7 @@ DataplexDataDomain	https://dataplex.googleapis.com/v1/	projects/{project}/locati
 DataplexDataScan	https://dataplex.googleapis.com/v1/	projects/{project}/locations/global/dataScans	dataScans	-
 DataplexLake	https://dataplex.googleapis.com/v1/	projects/{project}/locations/us-central1/lakes	lakes	-
 DiscoveryEngineCmekConfig	https://us-discoveryengine.googleapis.com/v1/	projects/{project}/locations/us/cmekConfigs	cmekConfigs	-
-DocumentAISchema	https://documentai.googleapis.com/v1/	projects/{project}/locations/us/schemas	schemas	-
+DocumentAISchema	https://us-documentai.googleapis.com/v1/	projects/{project}/locations/us/schemas	schemas	-
 FirebaseAppDistributionGroup	https://firebaseappdistribution.googleapis.com/v1/	projects/{project}/groups	groups	-
 FirebaseAppHostingBackend	https://firebaseapphosting.googleapis.com/v1/	projects/{project}/locations/us-central1/backends	backends	-
 FirebaseDataConnectService	https://firebasedataconnect.googleapis.com/v1/	projects/{project}/locations/us-central1/services	services	-

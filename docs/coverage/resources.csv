@@ -87,7 +87,7 @@ apigateway.googleapis.com,apigateway.googleapis.com/Gateway,5,APIGatewayGateway,
 apigee.googleapis.com,apigee.googleapis.com/AnalyticDatastore,7,,0,,0,7,false,api=v1:organizations.analytics.datastores,7,0,0,7
 apigee.googleapis.com,apigee.googleapis.com/Api,3,,0,,0,3,false,api=v1:organizations.apis,3,0,0,3
 apigee.googleapis.com,apigee.googleapis.com/ApiKeyvaluemap,3,,0,ApigeeAPIKeyValueMap,3,0,false,api=v1:organizations.apis.keyvaluemaps; ours-spec-fields-unmatched=3/5,3,0,3,0
-apigee.googleapis.com,apigee.googleapis.com/ApiKeyvaluemapEntry,2,,0,ApigeeAPIKeyValueMapEntry,2,0,false,api=v1:organizations.apis.keyvaluemaps.entries; ours-spec-fields-unmatched=4/5,2,0,2,0
+apigee.googleapis.com,apigee.googleapis.com/ApiKeyvaluemapEntry,2,,0,ApigeeAPIKeyValueMapEntry,2,0,false,api=v1:organizations.apis.keyvaluemaps.entries; ours-spec-fields-unmatched=5/6,2,0,2,0
 apigee.googleapis.com,apigee.googleapis.com/ApimServiceExtension,11,,0,,0,11,false,api=v1:organizations.apimServiceExtensions,11,0,0,11
 apigee.googleapis.com,apigee.googleapis.com/Apiproduct,62,ApigeeAPIProduct,52,,0,10,false,api=v1:organizations.apiproducts; official-spec-fields-unmatched=2/53,62,52,0,10
 apigee.googleapis.com,apigee.googleapis.com/ApiproductRateplan,26,,0,ApigeeRatePlan,26,0,false,api=v1:organizations.apiproducts.rateplans; ours-spec-fields-unmatched=2/28,26,0,26,0
@@ -112,7 +112,7 @@ apigee.googleapis.com,apigee.googleapis.com/EnvironmentArchiveDeployment,3,,0,,0
 apigee.googleapis.com,apigee.googleapis.com/EnvironmentKeystore,1,,0,ApigeeEnvKeystore,1,0,false,api=v1:organizations.environments.keystores; ours-spec-fields-unmatched=4/4,1,0,1,0
 apigee.googleapis.com,apigee.googleapis.com/EnvironmentKeystoreAliase,3,,0,,0,3,false,api=v1:organizations.environments.keystores.aliases,0,0,0,0
 apigee.googleapis.com,apigee.googleapis.com/EnvironmentKeyvaluemap,3,,0,ApigeeEnvKeyValueMap,3,0,false,api=v1:organizations.environments.keyvaluemaps; ours-spec-fields-unmatched=4/6,0,0,0,0
-apigee.googleapis.com,apigee.googleapis.com/EnvironmentKeyvaluemapEntry,2,,0,ApigeeEnvKeyValueMapEntry,2,0,false,api=v1:organizations.environments.keyvaluemaps.entries; ours-spec-fields-unmatched=4/5,0,0,0,0
+apigee.googleapis.com,apigee.googleapis.com/EnvironmentKeyvaluemapEntry,2,,0,ApigeeEnvKeyValueMapEntry,2,0,false,api=v1:organizations.environments.keyvaluemaps.entries; ours-spec-fields-unmatched=6/7,0,0,0,0
 apigee.googleapis.com,apigee.googleapis.com/EnvironmentQuery,15,,0,,0,15,false,"api=v1:organizations.environments.queries; no-kind: One run of a build, job, test, query, export or simulation: its create starts the work, it ends by itself, and the API has no delete, so there is no state to keep and making the object again would run it again",15,0,0,15
 apigee.googleapis.com,apigee.googleapis.com/EnvironmentReference,4,,0,ApigeeEnvReference,4,0,false,api=v1:organizations.environments.references; ours-spec-fields-unmatched=4/7,4,0,4,0
 apigee.googleapis.com,apigee.googleapis.com/EnvironmentResourcefile,3,,0,,0,3,false,api=v1:organizations.environments.resourcefiles,0,0,0,0
@@ -1259,7 +1259,7 @@ webrisk.googleapis.com,webrisk.googleapis.com/Submission,1,,0,,0,1,false,"api=v1
 websecurityscanner.googleapis.com,websecurityscanner.googleapis.com/ScanConfig,20,WebSecurityScannerScanConfig,18,,0,2,false,api=v1:projects.scanConfigs; official-spec-fields-unmatched=2/19,20,18,0,2
 workflowexecutions.googleapis.com,workflowexecutions.googleapis.com/WorkflowExecution,5,WorkflowsExecution,3,,0,2,false,api=v1:projects.locations.workflows.executions; official-spec-fields-unmatched=4/7,5,3,0,2
 workflows.googleapis.com,workflows.googleapis.com/Workflow,10,WorkflowsWorkflow,7,WorkflowsWorkflow,3,0,false,api=v1:projects.locations.workflows; official-spec-fields-unmatched=4/10; ours-spec-fields-unmatched=5/14,10,7,3,0
-workloadmanager.googleapis.com,workloadmanager.googleapis.com/Deployment,97,,0,WorkloadManagerDeployment,96,1,false,api=v1:projects.locations.deployments; ours-spec-fields-unmatched=4/99,97,0,96,1
+workloadmanager.googleapis.com,workloadmanager.googleapis.com/Deployment,97,,0,WorkloadManagerDeployment,97,0,false,api=v1:projects.locations.deployments; ours-spec-fields-unmatched=3/99,97,0,97,0
 workloadmanager.googleapis.com,workloadmanager.googleapis.com/DeploymentActuation,1,,0,,0,1,false,api=v1:projects.locations.deployments.actuations,1,0,0,1
 workloadmanager.googleapis.com,workloadmanager.googleapis.com/Evaluation,14,WorkloadManagerEvaluation,13,,0,1,false,api=v1:projects.locations.evaluations; official-spec-fields-unmatched=6/18,14,13,0,1
 workstations.googleapis.com,workstations.googleapis.com/WorkstationCluster,13,WorkstationCluster,8,,0,5,false,api=v1:projects.locations.workstationClusters; official-spec-fields-unmatched=5/12,13,8,0,5

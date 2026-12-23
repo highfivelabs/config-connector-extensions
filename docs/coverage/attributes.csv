@@ -43482,7 +43482,7 @@ workloadmanager.googleapis.com,workloadmanager.googleapis.com/Deployment,sqlServ
 workloadmanager.googleapis.com,workloadmanager.googleapis.com/Deployment,sqlServerWorkload.sqlServerEdition,string,false,ours,,spec.sqlServerWorkload.sqlServerEdition,v1:SqlServerWorkload.sqlServerEdition,true
 workloadmanager.googleapis.com,workloadmanager.googleapis.com/Deployment,sqlServerWorkload.sqlServerVersion,string,false,ours,,spec.sqlServerWorkload.sqlServerVersion,v1:SqlServerWorkload.sqlServerVersion,true
 workloadmanager.googleapis.com,workloadmanager.googleapis.com/Deployment,sqlServerWorkload.vmPrefix,string,true,ours,,spec.sqlServerWorkload.vmPrefix,v1:SqlServerWorkload.vmPrefix,true
-workloadmanager.googleapis.com,workloadmanager.googleapis.com/Deployment,terraformVariables{}.inputValue,any,false,none,,,v1:Deployment.terraformVariables{}.inputValue,true
+workloadmanager.googleapis.com,workloadmanager.googleapis.com/Deployment,terraformVariables{}.inputValue,any,false,ours,,spec.terraformVariables,v1:Deployment.terraformVariables{}.inputValue,true
 workloadmanager.googleapis.com,workloadmanager.googleapis.com/Deployment,workerPool,string,false,ours,,spec.workerPool,v1:Deployment.workerPool,true
 workloadmanager.googleapis.com,workloadmanager.googleapis.com/Deployment,workloadType,string,false,ours,,spec.workloadType,v1:Deployment.workloadType,true
 workloadmanager.googleapis.com,workloadmanager.googleapis.com/DeploymentActuation,name,string,false,none,,,v1:Actuation.name,true

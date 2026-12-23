@@ -32,7 +32,10 @@
 # the ID itself, not the full name, as the body's name, and has no ID
 # parameter: Apigee's environment references); idField (with idInBody, the
 # body field the ID goes in when it is not name: a developer's email);
-# pathNames {part: name} (another name in the spec for a part of the
+# notCompared {field: why} (the API can answer another value than it was
+# sent, so the field is sent when the spec changes and never compared);
+# presence (top-level object fields that mean something by being set, even
+# as {}; "*" for every such field at any depth); pathNames {part: name} (another name in the spec for a part of the
 # resource's name, where a field has the same one); serverAssignedID (the API
 # makes the ID and the create takes none; the name it answers goes to
 # status.externalRef, and spec.resourceID acquires one); projectNumber (the API
@@ -1340,6 +1343,7 @@
   terraform: google_vmwareengine_datastore
   sweepLocation: us-central1
   skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  presence: ["*"]
   note: "An NFS datastore that a private cloud's clusters can mount."
   refs:
     nfsDatastore.googleFileService.netappVolume: {target: NetAppVolume}
@@ -1790,6 +1794,7 @@
     - openApiSpec.authentication.apiKeyConfig.apiKey
     - openApiSpec.authentication.bearerTokenConfig.token
     - openApiSpec.authentication.oauthConfig.clientSecret
+  presence: ["*"]
   note: "A tool a Dialogflow CX playbook can call: an OpenAPI service, a data store or a function. The API makes its ID; agent is the agent's ID. The secretVersionFor fields name a Secret Manager secret instead of holding the credential."
 
 - kind: DialogflowCXPlaybookExample
@@ -1960,6 +1965,9 @@
   updateMethod: update
   secrets: [value]
   note: "One key and its value in an environment's key value map. The value can come from a Secret; a change made to it in Apigee is not seen."
+  refs:
+    environment: {target: ApigeeEnvironment}
+    keyvaluemap: {target: ApigeeEnvKeyValueMap}
 
 - kind: ApigeeAPIKeyValueMapEntry
   group: apigee.gcp.hfl.dev
@@ -1970,6 +1978,8 @@
   updateMethod: update
   secrets: [value]
   note: "One key and its value in an API proxy's key value map. The value can come from a Secret; a change made to it in Apigee is not seen."
+  refs:
+    keyvaluemap: {target: ApigeeAPIKeyValueMap}
 
 - kind: ApigeeRatePlan
   group: apigee.gcp.hfl.dev
@@ -2077,6 +2087,7 @@
   createWrapper: discoveryConfig
   createWrapperID: configId
   patchWrapper: discoveryConfig
+  presence: ["*"]
   note: "What Sensitive Data Protection profiles across an organization or a folder, how often, and what it does with the results. Config Connector's DLPDiscoveryConfig is a project's. Profiling is billed by the data it reads; status PAUSED stops it."
 
 - kind: DLPOrganizationJobTrigger
@@ -2089,6 +2100,7 @@
   createWrapper: jobTrigger
   createWrapperID: triggerId
   patchWrapper: jobTrigger
+  presence: ["*"]
   note: "Runs an inspection job on a schedule, for an organization. Config Connector's DLPJobTrigger is a project's. A job is billed by the data it reads; status PAUSED stops new ones."
 
 - kind: DLPOrganizationConnection
@@ -2100,7 +2112,10 @@
   createWrapper: connection
   patchWrapper: connection
   serverAssignedID: true
-  note: "How Sensitive Data Protection signs in to a Cloud SQL instance that an organization's discovery profiles. Config Connector's DLPConnection is a project's. The password is a Secret Manager version's name, not a value. The API sets state to ERROR when it cannot connect, and the controller then sets it back to what the spec says."
+  notCompared:
+    state: "the API sets it to ERROR when it cannot connect, and status.observedState.errors then says why"
+  presence: ["*"]
+  note: "How Sensitive Data Protection signs in to a Cloud SQL instance that an organization's discovery profiles. Config Connector's DLPConnection is a project's. The password is a Secret Manager version's name, not a value. When the API cannot connect it sets the state to ERROR; the object stays Ready, and status.observedState.errors says why. A change to the spec sends the state again."
 
 - kind: RunInstance
   group: run.gcp.hfl.dev
@@ -2115,6 +2130,9 @@
     etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"
   refs:
     encryptionKey: {target: KMSCryptoKey}
+  notCompared:
+    launchStage: "the API answers the stage of the preview features in use, which can be another"
+  presence: ["*"]
   note: "One long-running Cloud Run container, with no revisions or scaling. It is billed for as long as it runs."
 
 - kind: ConnectorsCustomConnector
@@ -2181,6 +2199,7 @@
   discovery: documentai.v1
   resource: projects.locations.schemas
   parents: [project]
+  locationHost: true
   sweepLocation: us
   serverAssignedID: true
   note: "A named set of document schemas for Document AI; each DocumentAISchemaVersion holds one. A schema that has versions is not deleted."
@@ -2191,6 +2210,7 @@
   discovery: documentai.v1
   resource: projects.locations.schemas.schemaVersions
   parents: [project]
+  locationHost: true
   sweepLocation: us
   serverAssignedID: true
   pathNames: {schema: parentSchema}

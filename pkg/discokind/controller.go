@@ -727,12 +727,41 @@ func Diff(desired, actual map[string]any) []string {
 // sets and actual does not have.
 func (k *Kind) Diff(desired, actual map[string]any) []string {
 	var absent []string
-	for _, f := range k.Presence {
-		if v, ok := desired[f]; ok && v != nil && actual[f] == nil {
+	for _, p := range k.Presence {
+		f := strings.SplitN(strings.SplitN(p, ".", 2)[0], "[", 2)[0]
+		if presenceDiffers(desired, actual, strings.Split(strings.ReplaceAll(p, "[]", ".[]"), ".")) {
 			absent = append(absent, f)
 		}
 	}
 	return union(Diff(desired, actual), absent)
+}
+
+// presenceDiffers reports whether want sets the field at path ([] for each
+// element of a list) where got, which has all want's other values, does not.
+func presenceDiffers(want, got any, path []string) bool {
+	if want == nil {
+		return false
+	}
+	if len(path) == 0 {
+		return got == nil
+	}
+	if path[0] == "[]" {
+		w, _ := want.([]any)
+		g, _ := got.([]any)
+		for i := range w {
+			var gi any
+			if i < len(g) {
+				gi = g[i]
+			}
+			if presenceDiffers(w[i], gi, path[1:]) {
+				return true
+			}
+		}
+		return false
+	}
+	w, _ := want.(map[string]any)
+	g, _ := got.(map[string]any)
+	return presenceDiffers(w[path[0]], g[path[0]], path[1:])
 }
 
 // union is a and b without repeats, sorted.

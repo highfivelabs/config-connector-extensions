@@ -407,6 +407,9 @@ func TestIDInBody(t *testing.T) {
 	if _, err := api.Do(ctx, http.MethodPut, "organizations/o/developers/d@example.com", nil, map[string]any{"email": "d@example.com", "firstName": "D"}); err != nil {
 		t.Errorf("an update with the ID field: %v", err)
 	}
+	if got, err = api.Get(ctx, "organizations/o/developers/d@example.com"); err != nil || got["email"] != "d@example.com" || got["firstName"] != "D" {
+		t.Errorf("a replaced resource keeps its ID field: %v, %v", got, err)
+	}
 }
 
 // TestServerAssignedID: a create with no ID gets one from the API, and a

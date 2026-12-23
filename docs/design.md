@@ -709,6 +709,9 @@ Pipelines pipeline; and the Workload Manager deployment. An Apigee developer's
 ID is its email address, which the body holds in `email`, not `name`
 (`idField`). A key value map entry's value is a `secrets` field: it is often a
 credential, so it can come from a Secret and is never compared or shown.
+`hack/crdcheck` runs the API server's own validation on every CRD in
+`task check:static`: the Workload Manager deployment's free-form map had an
+"immutable" rule on a field with no type, which the server refuses.
 Proven on the fake; none has run live. Not built: Apigee's developer apps and
 app group apps, whose update can make another API key each time it is sent and
 whose reads show every key; its portal's categories and catalog items, whose
@@ -728,7 +731,12 @@ its ID (`createWrapper`, `createWrapperID`). A schema version's parent and one
 of its fields are both called `schema`, and the field was dropped without a
 word: the parent is `parentSchema` in the spec (`pathNames`), and the
 generator now refuses a field that is not a string and shares a name with a
-part of the resource's name. Proven on the fake; none has run live. Not
+part of the resource's name. An empty object that says something by being set
+(a discovery target's `disabled: {}`) was no difference below the top level,
+so setting one changed nothing: `presence: ["*"]` finds every such field of a
+kind. A field the API can answer with another value (a Cloud Run launch
+stage) is sent when the spec changes and never compared (`notCompared`).
+Proven on the fake; none has run live. Not
 built: the Agent Registry's skill, whose delete must force away the revision
 it was made with; the custom connector's version, which the API cannot
 delete; and the collections under Application Integration's `products/`.
