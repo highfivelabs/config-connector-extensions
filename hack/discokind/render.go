@@ -701,6 +701,15 @@ func registryFile(kinds []*built) []byte {
 				fmt.Fprintf(&b, "IDField: %q,\n", c.IDField)
 			}
 		}
+		if k.listField != "" {
+			fmt.Fprintf(&b, "ListField: %q,\n", k.listField)
+		}
+		if c.DeleteMethod != "" {
+			fmt.Fprintf(&b, "DeleteVerb: %q,\n", c.DeleteMethod)
+		}
+		if k.deleteBatch {
+			b.WriteString("DeleteBatch: true,\n")
+		}
 		if c.CreateWrapper != "" {
 			fmt.Fprintf(&b, "CreateWrapper: %q,\n", c.CreateWrapper)
 		}

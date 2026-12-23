@@ -32,7 +32,9 @@
 # the ID itself, not the full name, as the body's name, and has no ID
 # parameter: Apigee's environment references); idField (with idInBody, the
 # body field the ID goes in when it is not name: a developer's email);
-# pathNames {part: name} (another name in the spec for a part of the
+# listRead (the API has no get, so a read lists the collection);
+# deleteMethod (the custom POST method that deletes, for an API with no
+# delete); pathNames {part: name} (another name in the spec for a part of the
 # resource's name, where a field has the same one); serverAssignedID (the API
 # makes the ID and the create takes none; the name it answers goes to
 # status.externalRef, and spec.resourceID acquires one); projectNumber (the API

@@ -260,6 +260,9 @@ func (c *Cloud) RoundTrip(req *http.Request) (*http.Response, error) {
 	// ".../lakes/l:getIamPolicy" as an object called "l:getIamPolicy" and
 	// answered 404.
 	if last := full[strings.LastIndex(full, "/")+1:]; strings.Contains(last, ":") {
+		if resp, ok, err := c.deleteByVerb(req, full); ok {
+			return resp, err
+		}
 		return c.Next.RoundTrip(req)
 	}
 	for _, k := range c.Kinds {
@@ -279,6 +282,8 @@ func (c *Cloud) RoundTrip(req *http.Request) (*http.Response, error) {
 		}
 		re := k.NameRegexp()
 		switch {
+		case re.MatchString(path) && ((req.Method == http.MethodGet && k.ListField != "") || (req.Method == http.MethodDelete && k.DeleteVerb != "")):
+			return errorResponse(req, http.StatusMethodNotAllowed, "UNIMPLEMENTED", req.Method+" is not a method of this API's resource")
 		case re.MatchString(path):
 			return c.serveObject(req, k, path)
 		case req.Method == http.MethodPost && re.MatchString(path+"/x"):
@@ -288,6 +293,46 @@ func (c *Cloud) RoundTrip(req *http.Request) (*http.Response, error) {
 		}
 	}
 	return c.Next.RoundTrip(req)
+}
+
+// deleteByVerb serves the custom method that deletes a DeleteVerb kind's
+// resource; ok is false for any other.
+func (c *Cloud) deleteByVerb(req *http.Request, full string) (resp *http.Response, ok bool, err error) {
+	i := strings.LastIndex(full, ":")
+	for _, k := range c.Kinds {
+		if k.DeleteVerb == "" || k.DeleteVerb != full[i+1:] || req.Method != http.MethodPost {
+			continue
+		}
+		path, match, wrongHost := kindPath(k, full[:i])
+		if !match || wrongHost {
+			continue
+		}
+		if k.DeleteBatch {
+			body, err := readBody(req)
+			if err != nil {
+				return nil, true, err
+			}
+			names, _ := body["names"].([]any)
+			if len(names) != 1 {
+				resp, err := errorResponse(req, http.StatusBadRequest, "INVALID_ARGUMENT", "the fake deletes one name at a time")
+				return resp, true, err
+			}
+			name, _ := names[0].(string)
+			if discokind.CollectionOf(name) != path {
+				resp, err := errorResponse(req, http.StatusBadRequest, "INVALID_ARGUMENT", fmt.Sprintf("%q is not in %s", name, path))
+				return resp, true, err
+			}
+			path = name
+		}
+		if !k.NameRegexp().MatchString(path) {
+			continue
+		}
+		del := req.Clone(req.Context())
+		del.Method = http.MethodDelete
+		resp, err := c.serveObject(del, k, path)
+		return resp, true, err
+	}
+	return nil, false, nil
 }
 
 func (c *Cloud) create(req *http.Request, k *discokind.Kind, coll string) (*http.Response, error) {
@@ -675,6 +720,9 @@ func (c *Cloud) list(req *http.Request, k *discokind.Kind, coll string) (*http.R
 	field := coll[strings.LastIndex(coll, "/")+1:]
 	if k.InsertStyle {
 		field = "items"
+	}
+	if k.ListField != "" {
+		field = k.ListField
 	}
 	out := map[string]any{}
 	if len(items) > 0 {

@@ -114,7 +114,8 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 	if err != nil {
 		return nil, err
 	}
-	api := &API{HTTP: httpClient, BaseURL: m.kind.BaseURL, LocationHost: m.kind.LocationHost}
+	api := &API{HTTP: httpClient, BaseURL: m.kind.BaseURL, LocationHost: m.kind.LocationHost,
+		ListField: m.kind.ListField, DeleteVerb: m.kind.DeleteVerb, DeleteBatch: m.kind.DeleteBatch}
 	spec, _, _ := unstructured.NestedMap(u.Object, "spec")
 	api.GetQuery, api.DeleteQuery = m.kind.ReadQueryOf(spec)
 	deleting := !u.GetDeletionTimestamp().IsZero()
@@ -951,7 +952,7 @@ func (a *adapter) Delete(ctx context.Context, op *directbase.DeleteOperation) (b
 // the operation to end: the resource is gone only then, and an operation
 // that fails (an API Gateway config still in use) is the delete's error.
 func (a *adapter) deleteOnce(ctx context.Context) error {
-	resp, err := a.api.Do(ctx, http.MethodDelete, a.name, a.api.DeleteQuery, nil)
+	resp, err := a.api.Delete(ctx, a.name)
 	if err != nil {
 		if direct.IsNotFound(err) {
 			return nil

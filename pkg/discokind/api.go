@@ -49,11 +49,55 @@ type API struct {
 	GetQuery map[string]string
 	// DeleteQuery are query parameters Delete sends (Kind.ReadQuery).
 	DeleteQuery map[string]string
+	// ListField, DeleteVerb and DeleteBatch are the Kind's.
+	ListField   string
+	DeleteVerb  string
+	DeleteBatch bool
 }
 
-// Get reads a resource.
+// Get reads a resource, from a list of its collection where the API has no
+// get (ListField): not found, as a get answers, when no page has it.
 func (a *API) Get(ctx context.Context, name string) (map[string]any, error) {
-	return a.Do(ctx, http.MethodGet, name, a.GetQuery, nil)
+	if a.ListField == "" {
+		return a.Do(ctx, http.MethodGet, name, a.GetQuery, nil)
+	}
+	coll, id := CollectionOf(name), name[strings.LastIndex(name, "/")+1:]
+	query := map[string]string{}
+	for k, v := range a.GetQuery {
+		query[k] = v
+	}
+	for page := 0; page < maxListPages; page++ {
+		out, err := a.Do(ctx, http.MethodGet, coll, query, nil)
+		if err != nil {
+			return nil, err
+		}
+		items, _ := out[a.ListField].([]any)
+		for _, it := range items {
+			obj, _ := it.(map[string]any)
+			n, _ := obj["name"].(string)
+			if n[strings.LastIndex(n, "/")+1:] == id && sameCollection(CollectionOf(n), coll) {
+				return obj, nil
+			}
+		}
+		token, _ := out["nextPageToken"].(string)
+		if token == "" {
+			return nil, &googleapi.Error{Code: http.StatusNotFound, Message: name + " is not in its collection's list"}
+		}
+		query["pageToken"] = token
+	}
+	return nil, fmt.Errorf("listing %s: more than %d pages", coll, maxListPages)
+}
+
+// Delete deletes a resource, with the API's own method where it has no
+// DELETE (DeleteVerb).
+func (a *API) Delete(ctx context.Context, name string) (map[string]any, error) {
+	switch {
+	case a.DeleteVerb == "":
+		return a.Do(ctx, http.MethodDelete, name, a.DeleteQuery, nil)
+	case a.DeleteBatch:
+		return a.Do(ctx, http.MethodPost, CollectionOf(name)+":"+a.DeleteVerb, a.DeleteQuery, map[string]any{"names": []any{name}})
+	}
+	return a.Do(ctx, http.MethodPost, name+":"+a.DeleteVerb, a.DeleteQuery, map[string]any{})
 }
 
 // Do sends one request and decodes the answer.

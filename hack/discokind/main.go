@@ -142,6 +142,12 @@ type Config struct {
 	// create answers goes to status.externalRef. spec.resourceID acquires
 	// an existing resource.
 	ServerAssignedID bool `json:"serverAssignedID,omitempty"`
+	// ListRead: the API has no get; a read lists the collection
+	// (Kind.ListField).
+	ListRead bool `json:"listRead,omitempty"`
+	// DeleteMethod is the custom method that deletes the resource, for an
+	// API with no delete (Kind.DeleteVerb).
+	DeleteMethod string `json:"deleteMethod,omitempty"`
 	// CreateWrapper: the create's body is a request message holding the
 	// resource under this field (Data Loss Prevention's discoveryConfig),
 	// and CreateWrapperID the field beside it for the ID; without that, set
@@ -437,6 +443,8 @@ type built struct {
 	baseURL     string
 	name        string // the name template
 	pathParams  []string
+	listField   string
+	deleteBatch bool
 	idParam     string
 	createLRO   bool
 	updateLRO   bool
@@ -560,6 +568,32 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 		return nil, fmt.Errorf("no resource %s in %s", c.Resource, c.Discovery)
 	}
 	create, get, del := r.Methods["create"], r.Methods["get"], r.Methods["delete"]
+	if c.DeleteMethod != "" {
+		m := r.Methods[c.DeleteMethod]
+		if del != nil || m == nil || m.HTTPMethod != "POST" || m.Request == nil {
+			return nil, fmt.Errorf("deleteMethod %s: not a POST method of %s, or the collection has a delete", c.DeleteMethod, c.Resource)
+		}
+		del = m
+		if req := d.Schemas[m.Request.Ref]; req != nil && req.Properties["names"] != nil {
+			k.deleteBatch = true
+		}
+	}
+	if c.ListRead {
+		list := r.Methods["list"]
+		if get != nil || list == nil || list.Response == nil || create == nil || create.Request == nil || del == nil || c.DeleteMethod != "" {
+			return nil, fmt.Errorf("listRead: %s has a get, or no list, create or delete", c.Resource)
+		}
+		for f, s := range d.Schemas[list.Response.Ref].Properties {
+			if s.Type == "array" && s.Items != nil && s.Items.Ref == create.Request.Ref {
+				k.listField = f
+			}
+		}
+		if k.listField == "" {
+			return nil, fmt.Errorf("listRead: %s.list answers no list of %s", c.Resource, create.Request.Ref)
+		}
+		// The delete's path is the resource's name too.
+		get = &Method{HTTPMethod: "GET", Path: del.Path, FlatPath: del.FlatPath}
+	}
 	if create == nil && r.Methods["insert"] != nil {
 		// Compute Engine's shape: insert with the name in the body.
 		create = r.Methods["insert"]

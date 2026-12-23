@@ -106,6 +106,16 @@ type Kind struct {
 	// IDField is the body field an IDInBody kind's ID goes in, when it is
 	// not name (an Apigee developer's email).
 	IDField string
+	// ListField: the API has no get, so a read lists the collection and
+	// finds the resource by its name in this field of the answer (Firebase's
+	// SHA certificates).
+	ListField string
+	// DeleteVerb: the API deletes with this custom method, a POST to
+	// name:verb (Firebase's remove), or with DeleteBatch a POST to
+	// collection:verb with the name in the body (Dialogflow CX's
+	// batchDelete), not with DELETE.
+	DeleteVerb  string
+	DeleteBatch bool
 	// CreateWrapper: create's body is a request message holding the resource
 	// under this field (Data Loss Prevention's {discoveryConfig: ...}), with
 	// the ID, unless the API makes it, in the CreateWrapperID field beside it.
