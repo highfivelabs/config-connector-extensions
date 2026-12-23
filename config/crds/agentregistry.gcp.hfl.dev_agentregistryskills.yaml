@@ -1,0 +1,251 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: agentregistryskills.agentregistry.gcp.hfl.dev
+spec:
+  group: agentregistry.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: AgentRegistrySkill
+    listKind: AgentRegistrySkillList
+    plural: agentregistryskills
+    shortNames:
+    - hflagentregistryskill
+    - hflagentregistryskills
+    singular: agentregistryskill
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: AgentRegistrySkill is a agentregistry.v1 resource (https://agentregistry.googleapis.com/v1/{parent}/locations/{location}/skills/{id}),
+          from its Discovery document agentregistry.v1 (hack/discokind). A skill in
+          Agent Registry, which agents can find and load. Its content is in its revisions
+          (AgentRegistrySkillRevision); defaultRevision names the one served.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              defaultRevision:
+                description: 'Optional. The full resource name of the revision currently
+                  served by default (floating track). Format: `projects/{project}/locations/{location}/skills/{skill}/revisions/{revision}`'
+                type: string
+              description:
+                description: Optional. Brief summary describing the capabilities of
+                  the skill. Maximum length is 2048 characters.
+                type: string
+              displayName:
+                description: Optional. Human-readable display name of the skill. Maximum
+                  length is 128 characters.
+                type: string
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/skills/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              publisher:
+                description: 'Optional. The publisher resource associated with this
+                  skill. Format: `projects/{project}/locations/{location}/publishers/{publisher}`
+                  The publisher dictates the allowed namespace prefixes for the skill''s
+                  name and logical `skill_id` (e.g., Publisher `google` authorizes
+                  the `google-*` prefix).'
+                type: string
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              scanningConfig:
+                description: Optional. Optional. Scanning configuration for the skill.
+                properties:
+                  policy:
+                    description: |-
+                      Optional. The security scanning policy.
+
+                      One of POLICY_UNSPECIFIED, DISABLED, ENABLED_BLOCKING, ENABLED_NONBLOCKING.
+                    type: string
+                type: object
+              targetState:
+                description: |-
+                  Required. User-managed target state of the skill.
+
+                  One of TARGET_STATE_UNSPECIFIED, TARGET_STATE_DRAFT, TARGET_STATE_ACTIVE, TARGET_STATE_DISABLED, TARGET_STATE_DEPRECATED, TARGET_STATE_DECOMMISSIONED.
+                type: string
+              type:
+                description: |-
+                  Required. Structural deployment type (SIMPLE leaf vs COMPOSITE bundle).
+
+                  One of TYPE_UNSPECIFIED, SIMPLE.
+                type: string
+            required:
+            - location
+            - projectRef
+            - targetState
+            - type
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/skills/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. Create time.
+                    type: string
+                  frontmatter:
+                    description: Output only. Lightweight frontmatter metadata attributes
+                      copied from the default revision.
+                    properties:
+                      compatibility:
+                        description: Optional. Environmental dependencies or local
+                          sidecars.
+                        type: string
+                      description:
+                        description: Required. Functional description.
+                        type: string
+                      license:
+                        description: Optional. License.
+                        type: string
+                      metadata:
+                        additionalProperties:
+                          type: string
+                        description: Optional. Extensible flattened map mapping custom
+                          tags, authors, and version parameters.
+                        type: object
+                      name:
+                        description: Required. The name of the skill.
+                        type: string
+                    type: object
+                  skillId:
+                    description: 'Output only. A stable, globally unique logical identifier
+                      for the skill. It is securely constructed by the backend by
+                      combining the associated `publisher`''s verified namespace and
+                      the skill''s resource ID to enforce strict ownership. For example,
+                      the prefix `google-` is reserved exclusively for first-party
+                      Google publishers to prevent namespace squatting. Example: `urn:skill:google-workspace:create-docs`'
+                    type: string
+                  state:
+                    description: Output only. The system-managed state of the skill.
+                    type: string
+                  uid:
+                    description: Output only. Universally unique identifier (UUID4)
+                      for the logical container.
+                    type: string
+                  updateTime:
+                    description: Output only. Update time.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

@@ -1,0 +1,16 @@
+apiVersion: securitycenter.gcp.hfl.dev/v1beta1
+kind: SecurityCenterEventThreatDetectionCustomModule
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  displayName: bad_addresses
+  enablementState: ENABLED
+  type: CONFIGURABLE_BAD_IP
+  config:
+    metadata:
+      severity: LOW
+      description: Traffic to an address we block.
+      recommendation: Check the workload that sent it.
+    ips: [192.0.2.1]

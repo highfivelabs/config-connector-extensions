@@ -21,9 +21,12 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 
 	accesscontextmanagerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/accesscontextmanager/v1alpha1"
+	agentregistryv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/agentregistry/v1alpha1"
 	aiplatformv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/aiplatform/v1alpha1"
 	apigatewayv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/apigateway/v1beta1"
 	apigeev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/apigee/v1alpha1"
+	apihubv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/apihub/v1alpha1"
+	apimv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/apim/v1alpha1"
 	backupdrv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/backupdr/v1alpha1"
 	backupdrv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/backupdr/v1beta1"
 	baremetalsolutionv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/baremetalsolution/v1alpha1"
@@ -37,6 +40,7 @@ import (
 	clouddeployv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/clouddeploy/v1beta1"
 	cloudfunctions2v1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudfunctions2/v1beta1"
 	cloudnumberregistryv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/cloudnumberregistry/v1alpha1"
+	cloudtalentsolutionv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/cloudtalentsolution/v1alpha1"
 	cloudtasksv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudtasks/v1beta1"
 	computev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1alpha1"
 	computev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1beta1"
@@ -86,6 +90,7 @@ import (
 	osconfigv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/osconfig/v1alpha1"
 	parametermanagerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/parametermanager/v1alpha1"
 	resourcemanagerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/resourcemanager/v1alpha1"
+	retailv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/retail/v1alpha1"
 	runv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/run/v1alpha1"
 	securesourcemanagerv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securesourcemanager/v1beta1"
 	securitycenterv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securitycenter/v1beta1"
@@ -2799,6 +2804,202 @@ var discoKinds = []*discokind.Kind{
 		Output:    []string{"createTime", "updateTime"},
 		InputOnly: []string{"ttl", "disableMemoryRevisions", "revisionExpireTime", "revisionLabels", "revisionTtl"},
 	},
+	{
+		GVK:              securitycenterv1beta1.SecurityCenterSecurityHealthAnalyticsCustomModuleGVK,
+		CRDName:          "securitycentersecurityhealthanalyticscustommodules.securitycenter.gcp.hfl.dev",
+		BaseURL:          "https://securitycenter.googleapis.com/v1/",
+		Name:             "{parent}/securityHealthAnalyticsSettings/customModules/{id}",
+		Parents:          []string{"project", "folder", "organization"},
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"ancestorModule", "lastEditor", "updateTime"},
+	},
+	{
+		GVK:              securitycenterv1beta1.SecurityCenterEventThreatDetectionCustomModuleGVK,
+		CRDName:          "securitycentereventthreatdetectioncustommodules.securitycenter.gcp.hfl.dev",
+		BaseURL:          "https://securitycenter.googleapis.com/v1/",
+		Name:             "{parent}/eventThreatDetectionSettings/customModules/{id}",
+		Parents:          []string{"project", "folder", "organization"},
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"ancestorModule", "lastEditor", "updateTime"},
+	},
+	{
+		GVK:         computev1alpha1.ComputeResizeRequestGVK,
+		CRDName:     "computeresizerequests.compute.gcp.hfl.dev",
+		BaseURL:     "https://compute.googleapis.com/compute/v1/",
+		Name:        "{parent}/zones/{zone}/instanceGroupManagers/{instanceGroupManager}/resizeRequests/{id}",
+		Parents:     []string{"project"},
+		InsertStyle: true, UpdatePUT: false,
+		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"creationTimestamp", "id", "kind", "region", "selfLink", "selfLinkWithId", "state", "status", "zone"},
+		Refs: []discokind.Ref{
+			{Path: "instanceGroupManager", NamePart: true, Target: "ComputeInstanceGroupManager"},
+		},
+	},
+	{
+		GVK:         computev1alpha1.ComputeRegionResizeRequestGVK,
+		CRDName:     "computeregionresizerequests.compute.gcp.hfl.dev",
+		BaseURL:     "https://compute.googleapis.com/compute/v1/",
+		Name:        "{parent}/regions/{region}/instanceGroupManagers/{instanceGroupManager}/resizeRequests/{id}",
+		Parents:     []string{"project"},
+		InsertStyle: true, UpdatePUT: false,
+		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"creationTimestamp", "id", "kind", "region", "selfLink", "selfLinkWithId", "state", "status", "zone"},
+	},
+	{
+		GVK:              baremetalsolutionv1alpha1.BareMetalSolutionVolumeSnapshotGVK,
+		CRDName:          "baremetalsolutionvolumesnapshots.baremetalsolution.gcp.hfl.dev",
+		BaseURL:          "https://baremetalsolution.googleapis.com/v2/",
+		Name:             "{parent}/locations/{location}/volumes/{volume}/snapshots/{id}",
+		Parents:          []string{"project"},
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: false,
+		Output:    []string{"createTime", "id", "storageVolume", "type"},
+	},
+	{
+		GVK:       apihubv1alpha1.APIHubAPIOperationGVK,
+		CRDName:   "apihubapioperations.apihub.gcp.hfl.dev",
+		BaseURL:   "https://apihub.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/apis/{api}/versions/{version}/operations/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "apiOperationId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "sourceMetadata", "spec", "updateTime"},
+	},
+	{
+		GVK:              dialogflowcxv1alpha1.DialogflowCXExperimentGVK,
+		CRDName:          "dialogflowcxexperiments.dialogflowcx.gcp.hfl.dev",
+		BaseURL:          "https://dialogflow.googleapis.com/v3/",
+		Name:             "{parent}/locations/{location}/agents/{agent}/environments/{environment}/experiments/{id}",
+		Parents:          []string{"project"},
+		LocationHost:     true,
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+	},
+	{
+		GVK:       apigeev1alpha1.ApigeeSecurityProfileGVK,
+		CRDName:   "apigeesecurityprofiles.apigee.gcp.hfl.dev",
+		BaseURL:   "https://apigee.googleapis.com/v1/",
+		Name:      "organizations/{organization}/securityProfiles/{id}",
+		IDParam:   "securityProfileId",
+		Presence:  []string{"profileConfig", "profileConfig.categories[].abuse", "profileConfig.categories[].authorization", "profileConfig.categories[].cors", "profileConfig.categories[].mediation", "profileConfig.categories[].mtls", "profileConfig.categories[].threat"},
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"maxScore", "minScore", "revisionCreateTime", "revisionId", "revisionPublishTime", "revisionUpdateTime"},
+	},
+	{
+		GVK:          aiplatformv1alpha1.AIPlatformAgentGVK,
+		CRDName:      "aiplatformagents.aiplatform.gcp.hfl.dev",
+		BaseURL:      "https://aiplatform.googleapis.com/v1/",
+		Name:         "{parent}/locations/{location}/agents/{id}",
+		Parents:      []string{"project"},
+		LocationHost: true,
+		IDInBody:     true,
+		IDField:      "id",
+		CreateLRO:    true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"aiApplication", "created", "effectiveIdentity", "object", "status", "updated"},
+		Refs: []discokind.Ref{
+			{Path: "encryptionSpec.kmsKeyName", Target: "KMSCryptoKey"},
+		},
+	},
+	{
+		GVK:       agentregistryv1alpha1.AgentRegistrySkillGVK,
+		CRDName:   "agentregistryskills.agentregistry.gcp.hfl.dev",
+		BaseURL:   "https://agentregistry.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/skills/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "skillId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "frontmatter", "skillId", "state", "uid", "updateTime"},
+	},
+	{
+		GVK:       agentregistryv1alpha1.AgentRegistrySkillRevisionGVK,
+		CRDName:   "agentregistryskillrevisions.agentregistry.gcp.hfl.dev",
+		BaseURL:   "https://agentregistry.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/skills/{skill}/revisions/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "skillRevisionId",
+		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"createTime", "frontmatter", "scanResult", "sha256Hash", "sizeBytes", "state", "uid"},
+		Refs: []discokind.Ref{
+			{Path: "skill", NamePart: true, Target: "AgentRegistrySkill"},
+		},
+	},
+	{
+		GVK:       apimv1alpha1.APIMObservationSourceGVK,
+		CRDName:   "apimobservationsources.apim.gcp.hfl.dev",
+		BaseURL:   "https://apim.googleapis.com/v1alpha/",
+		Name:      "{parent}/locations/{location}/observationSources/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "observationSourceId",
+		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"createTime", "state", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "gclbObservationSource.pscNetworkConfigs[].network", Target: "ComputeNetwork"},
+			{Path: "gclbObservationSource.pscNetworkConfigs[].subnetwork", Target: "ComputeSubnetwork"},
+		},
+	},
+	{
+		GVK:       apimv1alpha1.APIMObservationJobGVK,
+		CRDName:   "apimobservationjobs.apim.gcp.hfl.dev",
+		BaseURL:   "https://apim.googleapis.com/v1alpha/",
+		Name:      "{parent}/locations/{location}/observationJobs/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "observationJobId",
+		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"createTime", "state", "updateTime"},
+	},
+	{
+		GVK:          discoveryenginev1alpha1.DiscoveryEngineDocumentGVK,
+		CRDName:      "discoveryenginedocuments.discoveryengine.gcp.hfl.dev",
+		BaseURL:      "https://discoveryengine.googleapis.com/v1/",
+		Name:         "{parent}/locations/{location}/collections/{collection}/dataStores/{dataStore}/branches/{branch}/documents/{id}",
+		Parents:      []string{"project"},
+		IDParam:      "documentId",
+		LocationHost: true,
+		CreateLRO:    false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"derivedStructData", "indexStatus", "indexTime"},
+		Refs: []discokind.Ref{
+			{Path: "dataStore", NamePart: true, Target: "DiscoveryEngineDataStore"},
+		},
+	},
+	{
+		GVK:       retailv1alpha1.RetailProductGVK,
+		CRDName:   "retailproducts.retail.gcp.hfl.dev",
+		BaseURL:   "https://retail.googleapis.com/v2/",
+		Name:      "{parent}/locations/{location}/catalogs/{catalog}/branches/{branch}/products/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "productId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"localInventories", "variants"},
+		InputOnly: []string{"ttl"},
+	},
+	{
+		GVK:              cloudtalentsolutionv1alpha1.CloudTalentSolutionJobGVK,
+		CRDName:          "cloudtalentsolutionjobs.cloudtalentsolution.gcp.hfl.dev",
+		BaseURL:          "https://jobs.googleapis.com/v4/",
+		Name:             "{parent}/tenants/{tenant}/jobs/{id}",
+		Parents:          []string{"project"},
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"companyDisplayName", "derivedInfo", "postingCreateTime", "postingUpdateTime"},
+	},
 }
 
 var discoSchemes = []func(*runtime.Scheme) error{
@@ -2876,6 +3077,11 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	firebasev1alpha1.AddToScheme,
 	datafusionv1alpha1.AddToScheme,
 	baremetalsolutionv1alpha1.AddToScheme,
+	apihubv1alpha1.AddToScheme,
+	agentregistryv1alpha1.AddToScheme,
+	apimv1alpha1.AddToScheme,
+	retailv1alpha1.AddToScheme,
+	cloudtalentsolutionv1alpha1.AddToScheme,
 }
 
 func init() {

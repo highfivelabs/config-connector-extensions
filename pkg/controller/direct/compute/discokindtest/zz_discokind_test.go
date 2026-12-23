@@ -96,8 +96,14 @@ func TestComputeRegionNotificationEndpoint(t *testing.T) {
 	kindtest.Run(t, "ComputeRegionNotificationEndpoint")
 }
 
+// TestComputeRegionResizeRequest runs testdata/discokind/ComputeRegionResizeRequest/ on the fake cloud, or live.
+func TestComputeRegionResizeRequest(t *testing.T) { kindtest.Run(t, "ComputeRegionResizeRequest") }
+
 // TestComputeRegionSecurityPolicy runs testdata/discokind/ComputeRegionSecurityPolicy/ on the fake cloud, or live.
 func TestComputeRegionSecurityPolicy(t *testing.T) { kindtest.Run(t, "ComputeRegionSecurityPolicy") }
+
+// TestComputeResizeRequest runs testdata/discokind/ComputeResizeRequest/ on the fake cloud, or live.
+func TestComputeResizeRequest(t *testing.T) { kindtest.Run(t, "ComputeResizeRequest") }
 
 // TestComputeRolloutPlan runs testdata/discokind/ComputeRolloutPlan/ on the fake cloud, or live.
 func TestComputeRolloutPlan(t *testing.T) { kindtest.Run(t, "ComputeRolloutPlan") }

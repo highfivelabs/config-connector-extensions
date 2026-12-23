@@ -1,0 +1,15 @@
+apiVersion: discoveryengine.gcp.hfl.dev/v1alpha1
+kind: DiscoveryEngineDocument
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: global
+  collection: default_collection
+  dataStoreRef:
+    external: projects/${PROJECT}/locations/global/collections/default_collection/dataStores/help
+  branch: default_branch
+  structData:
+    title: How to return an order
+    minutes: 3

@@ -25,3 +25,6 @@ import (
 
 // TestDiscoveryEngineCmekConfig runs testdata/discokind/DiscoveryEngineCmekConfig/ on the fake cloud, or live.
 func TestDiscoveryEngineCmekConfig(t *testing.T) { kindtest.Run(t, "DiscoveryEngineCmekConfig") }
+
+// TestDiscoveryEngineDocument runs testdata/discokind/DiscoveryEngineDocument/ on the fake cloud, or live.
+func TestDiscoveryEngineDocument(t *testing.T) { kindtest.Run(t, "DiscoveryEngineDocument") }

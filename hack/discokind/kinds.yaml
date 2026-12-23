@@ -2743,3 +2743,186 @@
     revisionLabels: "it says what to do with the revision that this one request makes"
     revisionTtl: "it says what to do with the revision that this one request makes"
   note: "A fact that a Vertex AI memory bank gives an agent about the user or the scope it works for; memoryBank is the bank's ID."
+
+# Gaps with full create, read and delete, ninth batch (HFL-1710). Config
+# Connector has the two Security Command Center modules in v1alpha1 and for an
+# organization only, so ours are v1beta1 with all three parents (decisions 16
+# and 26).
+- kind: SecurityCenterSecurityHealthAnalyticsCustomModule
+  group: securitycenter.gcp.hfl.dev
+  version: v1beta1
+  discovery: securitycenter.v1
+  resource: projects.securityHealthAnalyticsSettings.customModules
+  parents: [project, folder, organization]
+  terraform: google_scc_project_custom_module
+  serverAssignedID: true
+  note: "A Security Health Analytics detector of your own, for a project, a folder or an organization: it raises a finding for each resource that matches customConfig.predicate. The API makes its ID. Config Connector's SecuritycenterSecurityHealthAnalyticsCustomModule takes an organization only."
+
+- kind: SecurityCenterEventThreatDetectionCustomModule
+  group: securitycenter.gcp.hfl.dev
+  version: v1beta1
+  discovery: securitycenter.v1
+  resource: projects.eventThreatDetectionSettings.customModules
+  parents: [project, folder, organization]
+  terraform: google_scc_event_threat_detection_custom_module
+  serverAssignedID: true
+  note: "An Event Threat Detection detector of your own, for a project, a folder or an organization: type names the module's template and config fills it in. The API makes its ID. Config Connector's SecuritycenterEventThreatDetectionCustomModule takes an organization only."
+
+- kind: ComputeResizeRequest
+  group: compute.gcp.hfl.dev
+  version: v1alpha1
+  discovery: compute.v1
+  resource: instanceGroupManagerResizeRequests
+  parents: [project]
+  terraform: google_compute_resize_request
+  refs:
+    instanceGroupManager: {target: ComputeInstanceGroupManager}
+  note: "A request to add resizeBy virtual machines to a managed instance group at once, when the capacity for all of them is there (GPUs and other scarce machines). The API cannot change one, so every field is immutable. A request that has been carried out stays as a record: deleting the object then removes the record and leaves the machines."
+
+- kind: ComputeRegionResizeRequest
+  group: compute.gcp.hfl.dev
+  version: v1alpha1
+  discovery: compute.v1
+  resource: regionInstanceGroupManagerResizeRequests
+  parents: [project]
+  terraform: google_compute_region_resize_request
+  note: "A request to add resizeBy virtual machines to a managed instance group at once, when the capacity for all of them is there (GPUs and other scarce machines). The API cannot change one, so every field is immutable. A request that has been carried out stays as a record: deleting the object then removes the record and leaves the machines. This one is for a regional group."
+
+- kind: BareMetalSolutionVolumeSnapshot
+  group: baremetalsolution.gcp.hfl.dev
+  version: v1alpha1
+  discovery: baremetalsolution.v2
+  resource: projects.locations.volumes.snapshots
+  parents: [project]
+  serverAssignedID: true
+  note: "A snapshot of a Bare Metal Solution boot volume. The API makes its ID and cannot change a snapshot, so its description is immutable; volume is the volume's ID."
+
+- kind: APIHubAPIOperation
+  group: apihub.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apihub.v1
+  resource: projects.locations.apis.versions.operations
+  parents: [project]
+  note: "One operation of an API version in Apigee API hub, written by hand. Operations that API hub reads from a version's spec are not made with this kind. api and version are their IDs."
+
+- kind: DialogflowCXExperiment
+  group: dialogflowcx.gcp.hfl.dev
+  version: v1alpha1
+  discovery: dialogflow.v3
+  resource: projects.locations.agents.environments.experiments
+  parents: [project]
+  serverAssignedID: true
+  locationHost: true
+  skip:
+    createTime: "a time the API writes"
+    lastUpdateTime: "a time the API writes"
+    startTime: "set by starting the experiment, which is an action"
+    endTime: "set by stopping the experiment, which is an action"
+    state: "changed by starting and stopping the experiment, which are actions"
+    result: "the experiment's measurements, which the API writes"
+    rolloutState: "how far the rollout is, which the API writes"
+    rolloutFailureReason: "why the rollout failed, which the API writes"
+    variantsHistory: "the variants it had before, which the API writes"
+  note: "An experiment that splits a Dialogflow CX environment's traffic between versions of a flow. The API makes its ID; agent and environment are their IDs. Applying the object does not start the experiment: start it in the console or with the API."
+
+- kind: ApigeeSecurityProfile
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.securityProfiles
+  skip:
+    environments: "attached by calls of their own"
+    displayName: "deprecated: the API says not to use it"
+  presence: ["*"]
+  note: "How Apigee Advanced API Security scores an organization's proxies (the first version of its risk assessment; ApigeeSecurityProfileV2 is the second). Attaching it to an environment is a call of its own, which this kind does not make."
+
+- kind: AIPlatformAgent
+  group: aiplatform.gcp.hfl.dev
+  version: v1alpha1
+  discovery: aiplatform.v1
+  resource: projects.locations.agents
+  parents: [project]
+  locationHost: true
+  sweepLocation: us-central1
+  idInBody: true
+  idField: id
+  skip:
+    tools[].headers: "they carry the credential for a tool's server, and a list item cannot take one from a Secret"
+    base_environment: "the API describes it only as a string or any object, so what it may hold, credentials included, is not known"
+  refs:
+    encryptionSpec.kmsKeyName: {target: KMSCryptoKey}
+  note: "A managed agent on Vertex AI: its base agent, instructions, model and tools. A tool's request headers cannot be set, because they hold credentials, and neither can the base environment, whose fields the API does not describe."
+
+- kind: AgentRegistrySkill
+  group: agentregistry.gcp.hfl.dev
+  version: v1alpha1
+  discovery: agentregistry.v1
+  resource: projects.locations.skills
+  parents: [project]
+  skip:
+    initialRevision: "a revision has a kind of its own, AgentRegistrySkillRevision"
+  note: "A skill in Agent Registry, which agents can find and load. Its content is in its revisions (AgentRegistrySkillRevision); defaultRevision names the one served."
+
+- kind: AgentRegistrySkillRevision
+  group: agentregistry.gcp.hfl.dev
+  version: v1alpha1
+  discovery: agentregistry.v1
+  resource: projects.locations.skills.revisions
+  parents: [project]
+  refs:
+    skill: {target: AgentRegistrySkill}
+  note: "One version of an Agent Registry skill's content, from an archive in Cloud Storage or in the object itself. The API cannot change one, so every field is immutable; skill is the skill's ID."
+
+- kind: APIMObservationSource
+  group: apim.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apim.v1alpha
+  resource: projects.locations.observationSources
+  parents: [project]
+  refs:
+    gclbObservationSource.pscNetworkConfigs[].network: {target: ComputeNetwork}
+    gclbObservationSource.pscNetworkConfigs[].subnetwork: {target: ComputeSubnetwork}
+  note: "The networks whose load balancers API observation watches for APIs nobody has written down. A region has one. The API cannot change one, so every field is immutable."
+
+- kind: APIMObservationJob
+  group: apim.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apim.v1alpha
+  resource: projects.locations.observationJobs
+  parents: [project]
+  note: "Watches the traffic of its observation sources for APIs. The API cannot change one, so sources, the sources' full names, is immutable; turning the job on and off is an action, which this kind does not take."
+
+- kind: DiscoveryEngineDocument
+  group: discoveryengine.gcp.hfl.dev
+  version: v1alpha1
+  discovery: discoveryengine.v1
+  resource: projects.locations.collections.dataStores.branches.documents
+  parents: [project]
+  locationHost: true
+  pathNames: {branche: branch}
+  skip: {id: "the document's ID, which is resourceID"}
+  refs:
+    dataStore: {target: DiscoveryEngineDataStore}
+  note: "One document in a Vertex AI Search data store. For the few that belong with the application, such as a help page; import many of them instead."
+
+- kind: RetailProduct
+  group: retail.gcp.hfl.dev
+  version: v1alpha1
+  discovery: retail.v2
+  resource: projects.locations.catalogs.branches.products
+  parents: [project]
+  pathNames: {branche: branch}
+  inputOnly: [ttl]
+  skip: {id: "the product's ID, which is resourceID"}
+  sweepLocation: global
+  note: "One product in a Vertex AI Search for commerce catalog. For a few that belong with the application; import a catalog's products instead."
+
+- kind: CloudTalentSolutionJob
+  group: cloudtalentsolution.gcp.hfl.dev
+  version: v1alpha1
+  discovery: jobs.v4
+  resource: projects.tenants.jobs
+  parents: [project]
+  serverAssignedID: true
+  skip: {visibility: "deprecated: the job is only visible to its owner"}
+  note: "A job posting in Cloud Talent Solution. The API makes its ID. A posting expires by itself: set postingExpireTime."

@@ -1,0 +1,20 @@
+apiVersion: aiplatform.gcp.hfl.dev/v1alpha1
+kind: AIPlatformAgent
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  base_agent: antigravity-preview-05-2026
+  description: answers questions about orders
+  system_instruction: Answer from the order database only, in one paragraph.
+  encryptionSpec:
+    kmsKeyNameRef:
+      external: projects/${PROJECT}/locations/us-central1/keyRings/agents/cryptoKeys/agents
+  modelConfig:
+    temperature: 0.2
+  persona:
+    displayName: Orders
+  tools:
+  - type: google_search

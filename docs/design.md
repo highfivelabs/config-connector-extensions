@@ -771,6 +771,22 @@ hold API keys. Three parents stay plain IDs although Config Connector has
 their kind (the Firebase Android app, the issue model, the Customer Engagement
 Suite app): a reference would let the manager read another API group. Proven
 on the fake; none has run live.
+Then sixteen more (2026-12-23, HFL-1710). The two Security Command Center
+custom modules are `v1beta1` with all three parents, by decisions 16 and 26:
+Config Connector's are `v1alpha1` and take an organization only. The others
+are `v1alpha1`: the resize requests of zonal and regional instance groups; the
+managed agent on Vertex AI, and the Agent Registry skill and its revisions;
+the API hub operation, the API observation source and job, and the first
+version of Apigee's security profile; the Dialogflow CX experiment; a Vertex
+AI Search document, a commerce catalog's product and a job posting; and the
+Bare Metal Solution volume snapshot. An experiment is declared, not started. A
+managed agent leaves out its tools' request headers, which hold credentials in
+a list that no Secret can fill, and its base environment, which the API does
+not describe. Held back: the Bare Metal Solution NFS share, a billed order
+whose ID the API makes, until a create that is cut off can be resumed. The
+CRD check (`hack/crdcheck`) now also runs each kind's test objects through the
+API server's validation, the update as a change to the create. Proven on the
+fake; none has run live.
 
 Then `IAMPolicyBinding` (`iam.gcp.hfl.dev/v1alpha1`, 2026-11-13),
 hand-written: an IAM v3 policy binding, which binds a principal access

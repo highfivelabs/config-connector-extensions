@@ -1,0 +1,659 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: computeresizerequests.compute.gcp.hfl.dev
+spec:
+  group: compute.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: ComputeResizeRequest
+    listKind: ComputeResizeRequestList
+    plural: computeresizerequests
+    shortNames:
+    - hflcomputeresizerequest
+    - hflcomputeresizerequests
+    singular: computeresizerequest
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: 'ComputeResizeRequest is a compute.v1 resource (https://compute.googleapis.com/compute/v1/{parent}/zones/{zone}/instanceGroupManagers/{instanceGroupManager}/resizeRequests/{id}),
+          from its Discovery document compute.v1 (hack/discokind). Terraform''s google_compute_resize_request.
+          A request to add resizeBy virtual machines to a managed instance group at
+          once, when the capacity for all of them is there (GPUs and other scarce
+          machines). The API cannot change one, so every field is immutable. A request
+          that has been carried out stays as a record: deleting the object then removes
+          the record and leaves the machines.'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              description:
+                description: An optional description of this resource.
+                type: string
+                x-kubernetes-validations:
+                - message: description is immutable
+                  rule: self == oldSelf
+              instanceGroupManager:
+                description: Immutable. The instanceGroupManager, part of the resource's
+                  name ({parent}/zones/{zone}/instanceGroupManagers/{instanceGroupManager}/resizeRequests/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: instanceGroupManager is immutable
+                  rule: self == oldSelf
+              instanceGroupManagerRef:
+                description: 'Immutable. A reference to the ComputeInstanceGroupManager
+                  whose ID is instanceGroupManager, in its place: external (its full
+                  name), or the name (and namespace) of a ComputeInstanceGroupManager
+                  object, this repository''s kind of that name first, then Config
+                  Connector''s. Its name must be the start of this resource''s: the
+                  same project and location. Set instanceGroupManager or this, not
+                  both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: instanceGroupManagerRef is immutable
+                  rule: self == oldSelf
+              instances:
+                description: The names of instances to be created by this resize request.
+                  The number of names specified determines the number of instances
+                  to create. The group's target size will be increased by this number.
+                  This field cannot be used together with 'resize_by'.
+                items:
+                  properties:
+                    name:
+                      description: The name of a per-instance configuration and its
+                        corresponding instance. Serves as a merge key during UpdatePerInstanceConfigs
+                        operations, that is, if a per-instance configuration with
+                        the same name exists then it will be updated, otherwise a
+                        new one will be created for the VM instance with the same
+                        name. An attempt to create a per-instance configuration for
+                        a VM instance that either doesn't exist or is not part of
+                        the group will result in an error.
+                      type: string
+                    preservedState:
+                      description: The intended preserved state for the given instance.
+                        Does not contain preserved state generated from a stateful
+                        policy.
+                      properties:
+                        disks:
+                          description: Preserved disks defined for this instance.
+                            This map is keyed with the device names of the disks.
+                          x-kubernetes-preserve-unknown-fields: true
+                        externalIPs:
+                          description: Preserved external IPs defined for this instance.
+                            This map is keyed with the name of the network interface.
+                          x-kubernetes-preserve-unknown-fields: true
+                        internalIPs:
+                          description: Preserved internal IPs defined for this instance.
+                            This map is keyed with the name of the network interface.
+                          x-kubernetes-preserve-unknown-fields: true
+                        metadata:
+                          additionalProperties:
+                            type: string
+                          description: Preserved metadata defined for this instance.
+                          type: object
+                      type: object
+                    status:
+                      description: |-
+                        The status of applying this per-instance configuration on the corresponding
+                        managed instance.
+
+                        One of APPLYING, DELETING, EFFECTIVE, NONE, UNAPPLIED, UNAPPLIED_DELETION.
+                      type: string
+                  type: object
+                type: array
+                x-kubernetes-validations:
+                - message: instances is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              requestedRunDuration:
+                description: Requested run duration for instances that will be created
+                  by this request. At the end of the run duration instance will be
+                  deleted.
+                properties:
+                  nanos:
+                    description: Span of time that's a fraction of a second at nanosecond
+                      resolution. Durations less than one second are represented with
+                      a 0 `seconds` field and a positive `nanos` field. Must be from
+                      0 to 999,999,999 inclusive.
+                    format: int32
+                    type: integer
+                  seconds:
+                    description: 'Span of time at a resolution of a second. Must be
+                      from 0 to 315,576,000,000 inclusive. Note: these bounds are
+                      computed from: 60 sec/min * 60 min/hr * 24 hr/day * 365.25 days/year
+                      * 10000 years'
+                    format: int64
+                    type: integer
+                type: object
+                x-kubernetes-validations:
+                - message: requestedRunDuration is immutable
+                  rule: self == oldSelf
+              resizeBy:
+                description: The number of instances to be created by this resize
+                  request. The group's target size will be increased by this number.
+                  This field cannot be used together with 'instances'.
+                format: int32
+                type: integer
+                x-kubernetes-validations:
+                - message: resizeBy is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              zone:
+                description: Immutable. The zone, part of the resource's name ({parent}/zones/{zone}/instanceGroupManagers/{instanceGroupManager}/resizeRequests/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: zone is immutable
+                  rule: self == oldSelf
+            required:
+            - projectRef
+            - zone
+            type: object
+            x-kubernetes-validations:
+            - message: exactly one of instanceGroupManager and instanceGroupManagerRef
+                is required
+              rule: has(self.instanceGroupManager) != has(self.instanceGroupManagerRef)
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/zones/{zone}/instanceGroupManagers/{instanceGroupManager}/resizeRequests/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  creationTimestamp:
+                    description: Output only. The creation timestamp for this resize
+                      request inRFC3339 text format.
+                    type: string
+                  id:
+                    description: Output only. A unique identifier for this resource
+                      type. The server generates this identifier.
+                    type: string
+                  kind:
+                    description: Output only. The resource type, which is alwayscompute#instanceGroupManagerResizeRequest
+                      for resize requests.
+                    type: string
+                  region:
+                    description: Output only. The URL of a region where the resize
+                      request is located. Populated only for regional resize requests.
+                    type: string
+                  selfLink:
+                    description: Output only. The URL for this resize request. The
+                      server defines this URL.
+                    type: string
+                  selfLinkWithId:
+                    description: Output only. Server-defined URL for this resource
+                      with the resource id.
+                    type: string
+                  state:
+                    description: Output only. Current state of the request.
+                    type: string
+                  status:
+                    description: Output only. Status of the request.
+                    properties:
+                      error:
+                        description: Output only. Fatal errors encountered during
+                          the queueing or provisioning phases of the ResizeRequest
+                          that caused the transition to the FAILED state. Contrary
+                          to the last_attempt errors, this field is final and errors
+                          are never removed from here, as the ResizeRequest is not
+                          going to retry.
+                        properties:
+                          errors:
+                            description: '[Output Only] The array of errors encountered
+                              while processing this operation.'
+                            items:
+                              properties:
+                                code:
+                                  description: '[Output Only] The error type identifier
+                                    for this error.'
+                                  type: string
+                                errorDetails:
+                                  description: '[Output Only] An optional list of
+                                    messages that contain the error details. There
+                                    is a set of defined message types to use for providing
+                                    details.The syntax depends on the error code.
+                                    For example, QuotaExceededInfo will have details
+                                    when the error code is QUOTA_EXCEEDED.'
+                                  items:
+                                    properties:
+                                      errorInfo:
+                                        description: Error information containing
+                                          structured domain, reason, and metadata.
+                                        properties:
+                                          domain:
+                                            description: 'The logical grouping to
+                                              which the "reason" belongs. The error
+                                              domain is typically the registered service
+                                              name of the tool or product that generates
+                                              the error. Example: "pubsub.googleapis.com".
+                                              If the error is generated by some common
+                                              infrastructure, the error domain must
+                                              be a globally unique value that identifies
+                                              the infrastructure. For Google API infrastructure,
+                                              the error domain is "googleapis.com".'
+                                            type: string
+                                          metadatas:
+                                            additionalProperties:
+                                              type: string
+                                            description: 'Additional structured details
+                                              about this error. Keys must match a
+                                              regular expression of `a-z+` but should
+                                              ideally be lowerCamelCase. Also, they
+                                              must be limited to 64 characters in
+                                              length. When identifying the current
+                                              value of an exceeded limit, the units
+                                              should be contained in the key, not
+                                              the value. For example, rather than
+                                              `{"instanceLimit": "100/request"}`,
+                                              should be returned as, `{"instanceLimitPerRequest":
+                                              "100"}`, if the client exceeds the number
+                                              of instances that can be created in
+                                              a single (batch) request.'
+                                            type: object
+                                          reason:
+                                            description: The reason of the error.
+                                              This is a constant value that identifies
+                                              the proximate cause of the error. Error
+                                              reasons are unique within a particular
+                                              domain of errors. This should be at
+                                              most 63 characters and match a regular
+                                              expression of `A-Z+[A-Z0-9]`, which
+                                              represents UPPER_SNAKE_CASE.
+                                            type: string
+                                        type: object
+                                      help:
+                                        description: Links and information to help
+                                          the user resolve the error.
+                                        properties:
+                                          links:
+                                            description: URL(s) pointing to additional
+                                              information on handling the current
+                                              error.
+                                            items:
+                                              properties:
+                                                description:
+                                                  description: Describes what the
+                                                    link offers.
+                                                  type: string
+                                                url:
+                                                  description: The URL of the link.
+                                                  type: string
+                                              type: object
+                                            type: array
+                                        type: object
+                                      localizedMessage:
+                                        description: A localized human-readable error
+                                          message intended for end users.
+                                        properties:
+                                          locale:
+                                            description: 'The locale used following
+                                              the specification defined at https://www.rfc-editor.org/rfc/bcp/bcp47.txt.
+                                              Examples are: "en-US", "fr-CH", "es-MX"'
+                                            type: string
+                                          message:
+                                            description: The localized error message
+                                              in the above locale.
+                                            type: string
+                                        type: object
+                                      quotaInfo:
+                                        description: Details about quota limits and
+                                          metrics when a quota is exceeded.
+                                        properties:
+                                          dimensions:
+                                            additionalProperties:
+                                              type: string
+                                            description: The map holding related quota
+                                              dimensions.
+                                            type: object
+                                          futureLimit:
+                                            description: Future quota limit being
+                                              rolled out. The limit's unit depends
+                                              on the quota type or metric.
+                                            type: number
+                                          limit:
+                                            description: Current effective quota limit.
+                                              The limit's unit depends on the quota
+                                              type or metric.
+                                            type: number
+                                          limitName:
+                                            description: The name of the quota limit.
+                                            type: string
+                                          metricName:
+                                            description: The Compute Engine quota
+                                              metric name.
+                                            type: string
+                                          rolloutStatus:
+                                            description: Rollout status of the future
+                                              quota limit.
+                                            type: string
+                                        type: object
+                                    type: object
+                                  type: array
+                                location:
+                                  description: '[Output Only] Indicates the field
+                                    in the request that caused the error. This property
+                                    is optional.'
+                                  type: string
+                                message:
+                                  description: '[Output Only] An optional, human-readable
+                                    error message.'
+                                  type: string
+                              type: object
+                            type: array
+                        type: object
+                      lastAttempt:
+                        description: Output only. Information about the last attempt
+                          to fulfill the request. The value is temporary since the
+                          ResizeRequest can retry, as long as it's still active and
+                          the last attempt value can either be cleared or replaced
+                          with a different error. Since ResizeRequest retries infrequently,
+                          the value may be stale and no longer show an active problem.
+                          The value is cleared when ResizeRequest transitions to the
+                          final state (becomes inactive). If the final state is FAILED
+                          the error describing it will be stored in the "error" field
+                          only.
+                        properties:
+                          error:
+                            description: Output only. Errors that prevented the ResizeRequest
+                              to be fulfilled.
+                            properties:
+                              errors:
+                                description: '[Output Only] The array of errors encountered
+                                  while processing this operation.'
+                                items:
+                                  properties:
+                                    code:
+                                      description: '[Output Only] The error type identifier
+                                        for this error.'
+                                      type: string
+                                    errorDetails:
+                                      description: '[Output Only] An optional list
+                                        of messages that contain the error details.
+                                        There is a set of defined message types to
+                                        use for providing details.The syntax depends
+                                        on the error code. For example, QuotaExceededInfo
+                                        will have details when the error code is QUOTA_EXCEEDED.'
+                                      items:
+                                        properties:
+                                          errorInfo:
+                                            description: Error information containing
+                                              structured domain, reason, and metadata.
+                                            properties:
+                                              domain:
+                                                description: 'The logical grouping
+                                                  to which the "reason" belongs. The
+                                                  error domain is typically the registered
+                                                  service name of the tool or product
+                                                  that generates the error. Example:
+                                                  "pubsub.googleapis.com". If the
+                                                  error is generated by some common
+                                                  infrastructure, the error domain
+                                                  must be a globally unique value
+                                                  that identifies the infrastructure.
+                                                  For Google API infrastructure, the
+                                                  error domain is "googleapis.com".'
+                                                type: string
+                                              metadatas:
+                                                additionalProperties:
+                                                  type: string
+                                                description: 'Additional structured
+                                                  details about this error. Keys must
+                                                  match a regular expression of `a-z+`
+                                                  but should ideally be lowerCamelCase.
+                                                  Also, they must be limited to 64
+                                                  characters in length. When identifying
+                                                  the current value of an exceeded
+                                                  limit, the units should be contained
+                                                  in the key, not the value. For example,
+                                                  rather than `{"instanceLimit": "100/request"}`,
+                                                  should be returned as, `{"instanceLimitPerRequest":
+                                                  "100"}`, if the client exceeds the
+                                                  number of instances that can be
+                                                  created in a single (batch) request.'
+                                                type: object
+                                              reason:
+                                                description: The reason of the error.
+                                                  This is a constant value that identifies
+                                                  the proximate cause of the error.
+                                                  Error reasons are unique within
+                                                  a particular domain of errors. This
+                                                  should be at most 63 characters
+                                                  and match a regular expression of
+                                                  `A-Z+[A-Z0-9]`, which represents
+                                                  UPPER_SNAKE_CASE.
+                                                type: string
+                                            type: object
+                                          help:
+                                            description: Links and information to
+                                              help the user resolve the error.
+                                            properties:
+                                              links:
+                                                description: URL(s) pointing to additional
+                                                  information on handling the current
+                                                  error.
+                                                items:
+                                                  properties:
+                                                    description:
+                                                      description: Describes what
+                                                        the link offers.
+                                                      type: string
+                                                    url:
+                                                      description: The URL of the
+                                                        link.
+                                                      type: string
+                                                  type: object
+                                                type: array
+                                            type: object
+                                          localizedMessage:
+                                            description: A localized human-readable
+                                              error message intended for end users.
+                                            properties:
+                                              locale:
+                                                description: 'The locale used following
+                                                  the specification defined at https://www.rfc-editor.org/rfc/bcp/bcp47.txt.
+                                                  Examples are: "en-US", "fr-CH",
+                                                  "es-MX"'
+                                                type: string
+                                              message:
+                                                description: The localized error message
+                                                  in the above locale.
+                                                type: string
+                                            type: object
+                                          quotaInfo:
+                                            description: Details about quota limits
+                                              and metrics when a quota is exceeded.
+                                            properties:
+                                              dimensions:
+                                                additionalProperties:
+                                                  type: string
+                                                description: The map holding related
+                                                  quota dimensions.
+                                                type: object
+                                              futureLimit:
+                                                description: Future quota limit being
+                                                  rolled out. The limit's unit depends
+                                                  on the quota type or metric.
+                                                type: number
+                                              limit:
+                                                description: Current effective quota
+                                                  limit. The limit's unit depends
+                                                  on the quota type or metric.
+                                                type: number
+                                              limitName:
+                                                description: The name of the quota
+                                                  limit.
+                                                type: string
+                                              metricName:
+                                                description: The Compute Engine quota
+                                                  metric name.
+                                                type: string
+                                              rolloutStatus:
+                                                description: Rollout status of the
+                                                  future quota limit.
+                                                type: string
+                                            type: object
+                                        type: object
+                                      type: array
+                                    location:
+                                      description: '[Output Only] Indicates the field
+                                        in the request that caused the error. This
+                                        property is optional.'
+                                      type: string
+                                    message:
+                                      description: '[Output Only] An optional, human-readable
+                                        error message.'
+                                      type: string
+                                  type: object
+                                type: array
+                            type: object
+                        type: object
+                    type: object
+                  zone:
+                    description: Output only. The URL of a zone where the resize request
+                      is located. Populated only for zonal resize requests.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

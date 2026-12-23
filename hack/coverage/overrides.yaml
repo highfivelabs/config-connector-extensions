@@ -191,6 +191,13 @@ kinds:
   IntegrationsAuthConfig: [integrations.googleapis.com/AuthConfig]
   AIPlatformTensorboardRun: [aiplatform.googleapis.com/TensorboardExperimentRun]
   FirebaseAppleApp: [firebase.googleapis.com/IosApp]
+  # Each module on its own resource, at all three parents.
+  SecurityCenterSecurityHealthAnalyticsCustomModule: [securitycenter.googleapis.com/SecurityHealthAnalyticsSettingCustomModule, securitycenter.googleapis.com/organizations.securityHealthAnalyticsSettings.customModules, securitycenter.googleapis.com/projects.securityHealthAnalyticsSettings.customModules]
+  SecurityCenterEventThreatDetectionCustomModule: [securitycenter.googleapis.com/EventThreatDetectionSettingCustomModule, securitycenter.googleapis.com/organizations.eventThreatDetectionSettings.customModules, securitycenter.googleapis.com/projects.eventThreatDetectionSettings.customModules]
+  ComputeResizeRequest: [compute.googleapis.com/InstanceGroupManagerResizeRequest]
+  ComputeRegionResizeRequest: [compute.googleapis.com/RegionInstanceGroupManagerResizeRequest]
+  # Not the data stores outside a collection, which this kind cannot name.
+  DiscoveryEngineDocument: [discoveryengine.googleapis.com/CollectionDataStoreBranchDocument]
   FirebaseAndroidAppSHACertificate: [firebase.googleapis.com/AndroidAppSha]
   # An organization's; Config Connector's own kinds are a project's.
   DLPOrganizationConnection: [dlp.googleapis.com/Connection]

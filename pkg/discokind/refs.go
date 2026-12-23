@@ -37,6 +37,7 @@ import (
 	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	computev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
 	containerv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/container/v1beta1"
+	discoveryenginev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/discoveryengine/v1alpha1"
 	healthcarev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/healthcare/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/iamrefs"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
@@ -157,12 +158,14 @@ var refTargets = map[string]refTarget{
 	"CloudBuildWorkerPool":            {upstream: upstreamRef[cloudbuildv1beta1.CloudBuildWorkerPoolRef]()},
 	"ComputeAddress":                  {upstream: upstreamRef[computev1beta1.ComputeAddressRef]()},
 	"ComputeForwardingRule":           {upstream: upstreamRef[computev1beta1.ForwardingRuleRef]()},
+	"ComputeInstanceGroupManager":     {upstream: upstreamRef[computev1beta1.ComputeInstanceGroupManagerRef]()},
 	"ComputeNetwork":                  {upstream: upstreamRef[computerefs.ComputeNetworkRef]()},
 	"ComputeRouter":                   {upstream: upstreamRef[computev1beta1.ComputeRouterRef]()},
 	"ComputeSubnetwork":               {upstream: upstreamRef[computev1beta1.ComputeSubnetworkRef]()},
 	"ContainerCluster":                {upstream: upstreamRef[containerv1beta1.ContainerClusterRef]()},
 	"HealthcareConsentStore":          {upstream: upstreamRef[healthcarev1alpha1.HealthcareConsentStoreRef]()},
 	"IAMServiceAccount":               {upstream: upstreamRef[iamrefs.IAMServiceAccountRef]()},
+	"DiscoveryEngineDataStore":        {upstream: upstreamRef[discoveryenginev1alpha1.DiscoveryEngineDataStoreRef]()},
 	"KMSCryptoKey":                    {upstream: upstreamRef[kmsv1beta1.KMSCryptoKeyRef]()},
 	"NetworkSecurityAddressGroup":     {upstream: upstreamRef[networksecurityv1alpha1.NetworkSecurityAddressGroupRef]()},
 	"NetworkSecurityGatewaySecurityPolicy": {

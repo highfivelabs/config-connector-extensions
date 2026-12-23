@@ -1,0 +1,12 @@
+apiVersion: apigee.gcp.hfl.dev/v1alpha1
+kind: ApigeeSecurityProfile
+metadata:
+  name: ${NAME}
+spec:
+  organization: ${PROJECT}
+  description: what every proxy is scored on
+  profileConfig:
+    categories:
+    - authorization: {}
+    - cors: {}
+    - threat: {}

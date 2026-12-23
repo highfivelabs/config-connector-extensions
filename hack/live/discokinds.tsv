@@ -4,14 +4,18 @@
 # region us-central1, zone us-central1-a), the list answer's field,
 # soft-delete field=value, the method that deletes when it is not DELETE
 # ([] after it: a POST to the collection with the names in the body).
+AIPlatformAgent	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/agents	agents	-	-
 AIPlatformEvaluationItem	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationItems	evaluationItems	-	-
 AIPlatformEvaluationMetric	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationMetrics	evaluationMetrics	-	-
 AIPlatformEvaluationSet	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationSets	evaluationSets	-	-
 AIPlatformSemanticGovernancePolicy	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/semanticGovernancePolicies	semanticGovernancePolicies	-	-
 AIPlatformServingProfile	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/servingProfiles	servingProfiles	-	-
 APIGatewayGateway	https://apigateway.googleapis.com/v1/	projects/{project}/locations/us-central1/gateways	gateways	-	-
+APIMObservationJob	https://apim.googleapis.com/v1alpha/	projects/{project}/locations/global/observationJobs	observationJobs	-	-
+APIMObservationSource	https://apim.googleapis.com/v1alpha/	projects/{project}/locations/global/observationSources	observationSources	-	-
 ActiveDirectoryDomain	https://managedidentities.googleapis.com/v1/	projects/{project}/locations/global/domains	domains	-	-
 ActiveDirectoryPeering	https://managedidentities.googleapis.com/v1/	projects/{project}/locations/global/peerings	peerings	-	-
+AgentRegistrySkill	https://agentregistry.googleapis.com/v1/	projects/{project}/locations/global/skills	skills	-	-
 BackupDRManagementServer	https://backupdr.googleapis.com/v1/	projects/{project}/locations/global/managementServers	managementServers	-	-
 BackupDRRestoreTemplate	https://backupdr.googleapis.com/v1/	projects/{project}/locations/us-central1/restoreTemplates	restoreTemplates	-	-
 BareMetalSolutionSSHKey	https://baremetalsolution.googleapis.com/v2/	projects/{project}/locations/global/sshKeys	sshKeys	-	-
@@ -118,7 +122,9 @@ OracleDatabaseODBNetwork	https://oracledatabase.googleapis.com/v1/	projects/{pro
 ResourceManagerCapabilityConfig	https://cloudresourcemanager.googleapis.com/v3/	projects/{project}/capabilityConfigs	capabilityConfigs	-	-
 RunInstance	https://run.googleapis.com/v2/	projects/{project}/locations/us-central1/instances	instances	-	-
 SecurityCenterBigQueryExport	https://securitycenter.googleapis.com/v1/	projects/{project}/bigQueryExports	bigQueryExports	-	-
+SecurityCenterEventThreatDetectionCustomModule	https://securitycenter.googleapis.com/v1/	projects/{project}/eventThreatDetectionSettings/customModules	customModules	-	-
 SecurityCenterNotificationConfig	https://securitycenter.googleapis.com/v1/	projects/{project}/notificationConfigs	notificationConfigs	-	-
+SecurityCenterSecurityHealthAnalyticsCustomModule	https://securitycenter.googleapis.com/v1/	projects/{project}/securityHealthAnalyticsSettings/customModules	customModules	-	-
 TasksQueue	https://cloudtasks.googleapis.com/v2/	projects/{project}/locations/us-central1/queues	queues	-	-
 VMwareEngineDatastore	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/us-central1/datastores	datastores	-	-
 VMwareEngineNetwork	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/global/vmwareEngineNetworks	vmwareEngineNetworks	-	-

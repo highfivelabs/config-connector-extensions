@@ -5,6 +5,9 @@ resources:
 - accesscontextmanager.gcp.hfl.dev_accesscontextmanagerauthorizedorgsdescs.yaml
 - accesscontextmanager.gcp.hfl.dev_accesscontextmanagergcpuseraccessbindings.yaml
 - accesscontextmanager.gcp.hfl.dev_accesscontextmanagerserviceperimeters.yaml
+- agentregistry.gcp.hfl.dev_agentregistryskillrevisions.yaml
+- agentregistry.gcp.hfl.dev_agentregistryskills.yaml
+- aiplatform.gcp.hfl.dev_aiplatformagents.yaml
 - aiplatform.gcp.hfl.dev_aiplatformdatasetversions.yaml
 - aiplatform.gcp.hfl.dev_aiplatformevaluationitems.yaml
 - aiplatform.gcp.hfl.dev_aiplatformevaluationmetrics.yaml
@@ -34,10 +37,14 @@ resources:
 - apigee.gcp.hfl.dev_apigeerateplans.yaml
 - apigee.gcp.hfl.dev_apigeesecurityfeedbacks.yaml
 - apigee.gcp.hfl.dev_apigeesecuritymonitoringconditions.yaml
+- apigee.gcp.hfl.dev_apigeesecurityprofiles.yaml
 - apigee.gcp.hfl.dev_apigeesecurityprofilev2s.yaml
 - apigee.gcp.hfl.dev_apigeespaces.yaml
 - apigee.gcp.hfl.dev_apigeetargetservers.yaml
 - apigee.gcp.hfl.dev_apigeetraceconfigoverrides.yaml
+- apihub.gcp.hfl.dev_apihubapioperations.yaml
+- apim.gcp.hfl.dev_apimobservationjobs.yaml
+- apim.gcp.hfl.dev_apimobservationsources.yaml
 - appengine.gcp.hfl.dev_appengineapplicationurldispatchrules.yaml
 - artifactregistry.gcp.hfl.dev_artifactregistryrepositories.yaml
 - artifactregistry.gcp.hfl.dev_artifactregistrytags.yaml
@@ -46,6 +53,7 @@ resources:
 - backupdr.gcp.hfl.dev_backupdrrestoretemplates.yaml
 - backupdr.gcp.hfl.dev_backupdrrestoreverificationplanassociations.yaml
 - baremetalsolution.gcp.hfl.dev_baremetalsolutionsshkeys.yaml
+- baremetalsolution.gcp.hfl.dev_baremetalsolutionvolumesnapshots.yaml
 - beyondcorp.gcp.hfl.dev_beyondcorpsecuritygatewayapplications.yaml
 - beyondcorp.gcp.hfl.dev_beyondcorpsecuritygateways.yaml
 - biglake.gcp.hfl.dev_biglakecatalogs.yaml
@@ -71,6 +79,7 @@ resources:
 - cloudnumberregistry.gcp.hfl.dev_cloudnumberregistrycustomranges.yaml
 - cloudnumberregistry.gcp.hfl.dev_cloudnumberregistryorgnumberregistries.yaml
 - cloudnumberregistry.gcp.hfl.dev_cloudnumberregistryrealms.yaml
+- cloudtalentsolution.gcp.hfl.dev_cloudtalentsolutionjobs.yaml
 - cloudtasks.gcp.hfl.dev_tasksqueues.yaml
 - compute.gcp.hfl.dev_computeautoscalers.yaml
 - compute.gcp.hfl.dev_computecrosssitenetworks.yaml
@@ -110,8 +119,10 @@ resources:
 - compute.gcp.hfl.dev_computeregionnetworkfirewallpolicyrules.yaml
 - compute.gcp.hfl.dev_computeregionnotificationendpoints.yaml
 - compute.gcp.hfl.dev_computeregionperinstanceconfigs.yaml
+- compute.gcp.hfl.dev_computeregionresizerequests.yaml
 - compute.gcp.hfl.dev_computeregionsecuritypolicies.yaml
 - compute.gcp.hfl.dev_computeregionsecuritypolicyrules.yaml
+- compute.gcp.hfl.dev_computeresizerequests.yaml
 - compute.gcp.hfl.dev_computerolloutplans.yaml
 - compute.gcp.hfl.dev_computerouterroutepolicies.yaml
 - compute.gcp.hfl.dev_computerouters.yaml
@@ -151,11 +162,13 @@ resources:
 - dataplex.gcp.hfl.dev_dataplexlakes.yaml
 - dataplex.gcp.hfl.dev_dataplexzones.yaml
 - dialogflow.gcp.hfl.dev_dialogflowknowledgebasedocuments.yaml
+- dialogflowcx.gcp.hfl.dev_dialogflowcxexperiments.yaml
 - dialogflowcx.gcp.hfl.dev_dialogflowcxplaybookexamples.yaml
 - dialogflowcx.gcp.hfl.dev_dialogflowcxtestcases.yaml
 - dialogflowcx.gcp.hfl.dev_dialogflowcxtools.yaml
 - dialogflowcx.gcp.hfl.dev_dialogflowcxversions.yaml
 - discoveryengine.gcp.hfl.dev_discoveryenginecmekconfigs.yaml
+- discoveryengine.gcp.hfl.dev_discoveryenginedocuments.yaml
 - dlp.gcp.hfl.dev_dlporganizationconnections.yaml
 - dlp.gcp.hfl.dev_dlporganizationdiscoveryconfigs.yaml
 - dlp.gcp.hfl.dev_dlporganizationjobtriggers.yaml
@@ -274,6 +287,7 @@ resources:
 - resourcemanager.gcp.hfl.dev_projectdefaultserviceaccounts.yaml
 - resourcemanager.gcp.hfl.dev_resourcemanagerboundaries.yaml
 - resourcemanager.gcp.hfl.dev_resourcemanagercapabilityconfigs.yaml
+- retail.gcp.hfl.dev_retailproducts.yaml
 - run.gcp.hfl.dev_rundomainmappings.yaml
 - run.gcp.hfl.dev_runinstances.yaml
 - run.gcp.hfl.dev_runjobs.yaml
@@ -283,8 +297,10 @@ resources:
 - secretmanager.gcp.hfl.dev_secretmanagersecretversions.yaml
 - securesourcemanager.gcp.hfl.dev_securesourcemanagerbranchrules.yaml
 - securitycenter.gcp.hfl.dev_securitycenterbigqueryexports.yaml
+- securitycenter.gcp.hfl.dev_securitycentereventthreatdetectioncustommodules.yaml
 - securitycenter.gcp.hfl.dev_securitycentermuteconfigs.yaml
 - securitycenter.gcp.hfl.dev_securitycenternotificationconfigs.yaml
+- securitycenter.gcp.hfl.dev_securitycentersecurityhealthanalyticscustommodules.yaml
 - servicemanagement.gcp.hfl.dev_endpointsservices.yaml
 - serviceusage.gcp.hfl.dev_serviceidentities.yaml
 - spanner.gcp.hfl.dev_spannerbackups.yaml

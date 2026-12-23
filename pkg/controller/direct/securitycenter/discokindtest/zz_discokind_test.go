@@ -26,7 +26,17 @@ import (
 // TestSecurityCenterBigQueryExport runs testdata/discokind/SecurityCenterBigQueryExport/ on the fake cloud, or live.
 func TestSecurityCenterBigQueryExport(t *testing.T) { kindtest.Run(t, "SecurityCenterBigQueryExport") }
 
+// TestSecurityCenterEventThreatDetectionCustomModule runs testdata/discokind/SecurityCenterEventThreatDetectionCustomModule/ on the fake cloud, or live.
+func TestSecurityCenterEventThreatDetectionCustomModule(t *testing.T) {
+	kindtest.Run(t, "SecurityCenterEventThreatDetectionCustomModule")
+}
+
 // TestSecurityCenterNotificationConfig runs testdata/discokind/SecurityCenterNotificationConfig/ on the fake cloud, or live.
 func TestSecurityCenterNotificationConfig(t *testing.T) {
 	kindtest.Run(t, "SecurityCenterNotificationConfig")
+}
+
+// TestSecurityCenterSecurityHealthAnalyticsCustomModule runs testdata/discokind/SecurityCenterSecurityHealthAnalyticsCustomModule/ on the fake cloud, or live.
+func TestSecurityCenterSecurityHealthAnalyticsCustomModule(t *testing.T) {
+	kindtest.Run(t, "SecurityCenterSecurityHealthAnalyticsCustomModule")
 }

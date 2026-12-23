@@ -25,3 +25,8 @@ import (
 
 // TestBareMetalSolutionSSHKey runs testdata/discokind/BareMetalSolutionSSHKey/ on the fake cloud, or live.
 func TestBareMetalSolutionSSHKey(t *testing.T) { kindtest.Run(t, "BareMetalSolutionSSHKey") }
+
+// TestBareMetalSolutionVolumeSnapshot runs testdata/discokind/BareMetalSolutionVolumeSnapshot/ on the fake cloud, or live.
+func TestBareMetalSolutionVolumeSnapshot(t *testing.T) {
+	kindtest.Run(t, "BareMetalSolutionVolumeSnapshot")
+}

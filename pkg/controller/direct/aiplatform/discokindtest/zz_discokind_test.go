@@ -23,6 +23,9 @@ import (
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind/kindtest"
 )
 
+// TestAIPlatformAgent runs testdata/discokind/AIPlatformAgent/ on the fake cloud, or live.
+func TestAIPlatformAgent(t *testing.T) { kindtest.Run(t, "AIPlatformAgent") }
+
 // TestAIPlatformDatasetVersion runs testdata/discokind/AIPlatformDatasetVersion/ on the fake cloud, or live.
 func TestAIPlatformDatasetVersion(t *testing.T) { kindtest.Run(t, "AIPlatformDatasetVersion") }
 

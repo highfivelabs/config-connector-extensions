@@ -1,0 +1,22 @@
+apiVersion: dialogflowcx.gcp.hfl.dev/v1alpha1
+kind: DialogflowCXExperiment
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  agent: 11111111-2222-3333-4444-555555555555
+  environment: 66666666-7777-8888-9999-000000000000
+  displayName: ${NAME}
+  description: a shorter greeting
+  experimentLength: 864000s
+  definition:
+    condition: 'true'
+    versionVariants:
+      variants:
+      - version: projects/${PROJECT}/locations/us-central1/agents/11111111-2222-3333-4444-555555555555/flows/00000000-0000-0000-0000-000000000000/versions/1
+        trafficAllocation: 0.9
+        isControlGroup: true
+      - version: projects/${PROJECT}/locations/us-central1/agents/11111111-2222-3333-4444-555555555555/flows/00000000-0000-0000-0000-000000000000/versions/2
+        trafficAllocation: 0.1

@@ -1,0 +1,376 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: discoveryenginedocuments.discoveryengine.gcp.hfl.dev
+spec:
+  group: discoveryengine.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: DiscoveryEngineDocument
+    listKind: DiscoveryEngineDocumentList
+    plural: discoveryenginedocuments
+    shortNames:
+    - hfldiscoveryenginedocument
+    - hfldiscoveryenginedocuments
+    singular: discoveryenginedocument
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: DiscoveryEngineDocument is a discoveryengine.v1 resource (https://discoveryengine.googleapis.com/v1/{parent}/locations/{location}/collections/{collection}/dataStores/{dataStore}/branches/{branch}/documents/{id}),
+          from its Discovery document discoveryengine.v1 (hack/discokind). One document
+          in a Vertex AI Search data store. For the few that belong with the application,
+          such as a help page; import many of them instead.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              aclInfo:
+                description: Access control information for the document.
+                properties:
+                  readers:
+                    description: Readers of the document.
+                    items:
+                      properties:
+                        idpWide:
+                          description: All users within the Identity Provider.
+                          type: boolean
+                        principals:
+                          description: List of principals.
+                          items:
+                            properties:
+                              externalEntityId:
+                                description: For 3P application identities which are
+                                  not present in the customer identity provider.
+                                type: string
+                              groupId:
+                                description: Group identifier. For Google Workspace
+                                  user account, group_id should be the google workspace
+                                  group email. For non-google identity provider user
+                                  account, group_id is the mapped group identifier
+                                  configured during the workforcepool config.
+                                type: string
+                              userId:
+                                description: User identifier. For Google Workspace
+                                  user account, user_id should be the google workspace
+                                  user email. For non-google identity provider user
+                                  account, user_id is the mapped user identifier configured
+                                  during the workforcepool config.
+                                type: string
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                type: object
+              branch:
+                description: Immutable. The branch, part of the resource's name ({parent}/locations/{location}/collections/{collection}/dataStores/{dataStore}/branches/{branch}/documents/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: branch is immutable
+                  rule: self == oldSelf
+              collection:
+                description: Immutable. The collection, part of the resource's name
+                  ({parent}/locations/{location}/collections/{collection}/dataStores/{dataStore}/branches/{branch}/documents/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: collection is immutable
+                  rule: self == oldSelf
+              content:
+                description: The unstructured data linked to this document. Content
+                  can only be set and must be set if this document is under a `CONTENT_REQUIRED`
+                  data store.
+                properties:
+                  mimeType:
+                    description: 'The MIME type of the content. Supported types: *
+                      `application/pdf` (PDF, only native PDFs are supported for now)
+                      * `text/html` (HTML) * `text/plain` (TXT) * `application/xml`
+                      or `text/xml` (XML) * `application/json` (JSON) * `application/vnd.openxmlformats-officedocument.wordprocessingml.document`
+                      (DOCX) * `application/vnd.openxmlformats-officedocument.presentationml.presentation`
+                      (PPTX) * `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`
+                      (XLSX) * `application/vnd.ms-excel.sheet.macroenabled.12` (XLSM)
+                      The following types are supported only if layout parser is enabled
+                      in the data store: * `image/bmp` (BMP) * `image/gif` (GIF) *
+                      `image/jpeg` (JPEG) * `image/png` (PNG) * `image/tiff` (TIFF)
+                      See https://www.iana.org/assignments/media-types/media-types.xhtml.'
+                    type: string
+                  rawBytes:
+                    description: 'The content represented as a stream of bytes. The
+                      maximum length is 1,000,000 bytes (1 MB / ~0.95 MiB). Note:
+                      As with all `bytes` fields, this field is represented as pure
+                      binary in Protocol Buffers and base64-encoded string in JSON.
+                      For example, `abc123!?$*&()''-=@~` should be represented as
+                      `YWJjMTIzIT8kKiYoKSctPUB+` in JSON. See https://developers.google.com/protocol-buffers/docs/proto3#json.'
+                    type: string
+                  uri:
+                    description: The URI of the content. Only Cloud Storage URIs (e.g.
+                      `gs://bucket-name/path/to/file`) are supported. The maximum
+                      file size is 2.5 MB for text-based formats, 200 MB for other
+                      formats.
+                    type: string
+                type: object
+              dataStore:
+                description: Immutable. The dataStore, part of the resource's name
+                  ({parent}/locations/{location}/collections/{collection}/dataStores/{dataStore}/branches/{branch}/documents/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: dataStore is immutable
+                  rule: self == oldSelf
+              dataStoreRef:
+                description: 'Immutable. A reference to the DiscoveryEngineDataStore
+                  whose ID is dataStore, in its place: external (its full name), or
+                  the name (and namespace) of a DiscoveryEngineDataStore object, this
+                  repository''s kind of that name first, then Config Connector''s.
+                  Its name must be the start of this resource''s: the same project
+                  and location. Set dataStore or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: dataStoreRef is immutable
+                  rule: self == oldSelf
+              jsonData:
+                description: The JSON string representation of the document. It should
+                  conform to the registered Schema or an `INVALID_ARGUMENT` error
+                  is thrown.
+                type: string
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/collections/{collection}/dataStores/{dataStore}/branches/{branch}/documents/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              parentDocumentId:
+                description: The identifier of the parent document. Currently supports
+                  at most two level document hierarchy. Id should conform to [RFC-1034](https://tools.ietf.org/html/rfc1034)
+                  standard with a length limit of 63 characters.
+                type: string
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              schemaId:
+                description: The identifier of the schema located in the same data
+                  store.
+                type: string
+              structData:
+                description: The structured JSON data for the document. It should
+                  conform to the registered Schema or an `INVALID_ARGUMENT` error
+                  is thrown.
+                x-kubernetes-preserve-unknown-fields: true
+            required:
+            - branch
+            - collection
+            - location
+            - projectRef
+            type: object
+            x-kubernetes-validations:
+            - message: exactly one of dataStore and dataStoreRef is required
+              rule: has(self.dataStore) != has(self.dataStoreRef)
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/collections/{collection}/dataStores/{dataStore}/branches/{branch}/documents/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  derivedStructData:
+                    description: Output only. This field is OUTPUT_ONLY. It contains
+                      derived data that are not in the original input document.
+                    x-kubernetes-preserve-unknown-fields: true
+                  indexStatus:
+                    description: Output only. The index status of the document. *
+                      If document is indexed successfully, the index_time field is
+                      populated. * Otherwise, if document is not indexed due to errors,
+                      the error_samples field is populated. * Otherwise, if document's
+                      index is in progress, the pending_message field is populated.
+                    properties:
+                      errorSamples:
+                        description: A sample of errors encountered while indexing
+                          the document. If this field is populated, the document is
+                          not indexed due to errors.
+                        items:
+                          properties:
+                            code:
+                              description: The status code, which should be an enum
+                                value of google.rpc.Code.
+                              format: int32
+                              type: integer
+                            details:
+                              description: A list of messages that carry the error
+                                details. There is a common set of message types for
+                                APIs to use.
+                              items:
+                                additionalProperties:
+                                  x-kubernetes-preserve-unknown-fields: true
+                                type: object
+                              type: array
+                            message:
+                              description: A developer-facing error message, which
+                                should be in English. Any user-facing error message
+                                should be localized and sent in the google.rpc.Status.details
+                                field, or localized by the client.
+                              type: string
+                          type: object
+                        type: array
+                      indexTime:
+                        description: The time when the document was indexed. If this
+                          field is populated, it means the document has been indexed.
+                          While documents typically become searchable within seconds
+                          of indexing, it can sometimes take up to a few hours.
+                        type: string
+                      pendingMessage:
+                        description: Immutable. The message indicates the document
+                          index is in progress. If this field is populated, the document
+                          index is pending.
+                        type: string
+                    type: object
+                  indexTime:
+                    description: Output only. The time when the document was last
+                      indexed. If this field is populated, it means the document has
+                      been indexed. While documents typically become searchable within
+                      seconds of indexing, it can sometimes take up to a few hours.
+                      If this field is not populated, it means the document has never
+                      been indexed.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
