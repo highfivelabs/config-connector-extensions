@@ -39,7 +39,7 @@ aiplatform.googleapis.com,aiplatform.googleapis.com/LocationDataset,10,VertexAID
 aiplatform.googleapis.com,aiplatform.googleapis.com/LocationDatasetDatasetVersion,1,,0,,0,1,false,api=v1:projects.locations.datasets.datasetVersions,0,0,0,0
 aiplatform.googleapis.com,aiplatform.googleapis.com/LocationReasoningEngine,118,AIPlatformReasoningEngine,24,AIPlatformReasoningEngine,0,94,false,api=v1:projects.locations.reasoningEngines; official-spec-fields-unmatched=3/26; ours-spec-fields-unmatched=3/26,67,20,0,47
 aiplatform.googleapis.com,aiplatform.googleapis.com/LocationReasoningEngineSandboxEnvironment,10,,0,,0,10,false,api=v1:projects.locations.reasoningEngines.sandboxEnvironments,10,0,0,10
-aiplatform.googleapis.com,aiplatform.googleapis.com/LocationReasoningEngineSandboxEnvironmentTemplate,19,,0,AIPlatformSandboxEnvironmentTemplate,19,0,false,api=v1:projects.locations.reasoningEngines.sandboxEnvironmentTemplates; ours-spec-fields-unmatched=4/22,15,0,15,0
+aiplatform.googleapis.com,aiplatform.googleapis.com/LocationReasoningEngineSandboxEnvironmentTemplate,19,,0,AIPlatformSandboxEnvironmentTemplate,19,0,false,api=v1:projects.locations.reasoningEngines.sandboxEnvironmentTemplates; ours-spec-fields-unmatched=5/23,15,0,15,0
 aiplatform.googleapis.com,aiplatform.googleapis.com/MemoryBankMemory,18,,0,,0,18,false,api=v1:projects.locations.memoryBanks.memories,18,0,0,18
 aiplatform.googleapis.com,aiplatform.googleapis.com/MetadataStore,3,VertexAIMetadataStore,3,,0,0,false,api=v1:projects.locations.metadataStores; official-spec-fields-unmatched=3/6,3,3,0,0
 aiplatform.googleapis.com,aiplatform.googleapis.com/MetadataStoreArtifact,8,AIPlatformArtifact,7,,0,1,false,api=v1:projects.locations.metadataStores.artifacts; official-spec-fields-unmatched=2/9,8,7,0,1

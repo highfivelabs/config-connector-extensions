@@ -2276,8 +2276,10 @@
   sweepLocation: us-central1
   refs:
     kmsKey: {target: KMSCryptoKey}
+  softDelete: {field: state, value: STATE_TERMINATED}
+  fakeDefaults: {state: STATE_DEPLOYED}
   presence: ["*"]
-  note: "A Contact Center AI Platform instance. It is a paid service that Google has to enable for the project; deleting the object deletes the contact center."
+  note: "A Contact Center AI Platform instance. It is a paid service that Google has to enable for the project; deleting the object deletes the contact center. The API keeps a deleted one until its purge time, and until then its ID may not be free for another."
 
 - kind: ContainerAnalysisLocationNote
   group: containeranalysis.gcp.hfl.dev
@@ -2334,7 +2336,7 @@
   serverAssignedID: true
   refs:
     instance: {target: LookerInstance}
-  note: "One backup of a Looker instance. It has no settings. Google deletes a backup when it expires, and the object then makes a new one unless it is deleted."
+  note: "One backup of a Looker instance. It has no settings. Google deletes a backup when it expires, and the object then makes a new one unless it is deleted. A create that is cut off while its operation runs (a restart of the manager) is not resumed, and the next reconcile makes another backup."
 
 - kind: SpannerBackup
   group: spanner.gcp.hfl.dev
@@ -2354,7 +2356,9 @@
   sweepLocation: us-central1
   serverAssignedID: true
   locationHost: true
-  note: "What a Vertex AI agent's sandboxes run: the container, its resources and its network access. The API cannot change a template, so every field is immutable."
+  refs:
+    reasoningEngine: {target: AIPlatformReasoningEngine}
+  note: "What a Vertex AI agent's sandboxes run: the container, its resources and its network access. The API cannot change a template, so every field is immutable. A create that is cut off while its operation runs (a restart of the manager) is not resumed, and the next reconcile makes another template."
 
 - kind: AIPlatformServingProfile
   group: aiplatform.gcp.hfl.dev

@@ -122,7 +122,9 @@ type LookerInstanceBackupStatus struct {
 // (https://looker.googleapis.com/v1/{parent}/locations/{location}/instances/{instance}/backups/{id}),
 // from its Discovery document looker.v1 (hack/discokind). One backup of a
 // Looker instance. It has no settings. Google deletes a backup when it
-// expires, and the object then makes a new one unless it is deleted.
+// expires, and the object then makes a new one unless it is deleted. A create
+// that is cut off while its operation runs (a restart of the manager) is not
+// resumed, and the next reconcile makes another backup.
 // +k8s:openapi-gen=true
 type LookerInstanceBackup struct {
 	metav1.TypeMeta   `json:",inline"`

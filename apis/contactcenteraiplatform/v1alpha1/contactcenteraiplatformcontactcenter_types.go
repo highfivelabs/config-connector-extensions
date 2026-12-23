@@ -340,7 +340,8 @@ type ContactCenterAIPlatformContactCenterStatus struct {
 // from its Discovery document contactcenteraiplatform.v1alpha1
 // (hack/discokind). A Contact Center AI Platform instance. It is a paid
 // service that Google has to enable for the project; deleting the object
-// deletes the contact center.
+// deletes the contact center. The API keeps a deleted one until its purge
+// time, and until then its ID may not be free for another.
 // +k8s:openapi-gen=true
 type ContactCenterAIPlatformContactCenter struct {
 	metav1.TypeMeta   `json:",inline"`
