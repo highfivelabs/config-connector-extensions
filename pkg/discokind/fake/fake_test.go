@@ -253,6 +253,17 @@ func TestPatchCreatesAtLocationHost(t *testing.T) {
 	if got, _ = api.Get(ctx, name); got["color"] != "blue" || got["state"] != "ACTIVE" {
 		t.Errorf("after the second patch: %v", got)
 	}
+	// A location whose name has a hyphen has its own host too.
+	regional := "projects/p/locations/us-central1/widgets/w1"
+	if op, err = api.Do(ctx, http.MethodPatch, regional, nil, map[string]any{"color": "green"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := api.Wait(ctx, op); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := api.Get(ctx, regional); err != nil || got["color"] != "green" {
+		t.Errorf("at location us-central1's host: %v, %v", got, err)
+	}
 	// The global host does not serve location us.
 	global := &discokind.API{HTTP: cloud, BaseURL: k.BaseURL}
 	if _, err := global.Get(ctx, name); !direct.HasHTTPCode(err, 400) {

@@ -351,11 +351,11 @@ func kindPath(k *discokind.Kind, full string) (path string, ok, wrongHost bool) 
 		return "", false, false
 	}
 	rest := strings.TrimPrefix(full, "https://")
-	loc, hostRest, found := strings.Cut(rest, "-")
-	if !found || !strings.HasPrefix("https://"+hostRest, k.BaseURL) {
+	// A location can have a hyphen itself (us-central1).
+	loc, path, found := strings.Cut(rest, "-"+strings.TrimPrefix(k.BaseURL, "https://"))
+	if !found || strings.Contains(loc, "/") {
 		return "", false, false
 	}
-	path = strings.TrimPrefix("https://"+hostRest, k.BaseURL)
 	return path, true, discokind.LocationOf(path) != loc
 }
 
