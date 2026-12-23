@@ -2780,7 +2780,7 @@
   parents: [project]
   terraform: google_compute_resize_request
   fakeDefaults: {state: ACCEPTED}
-  cancelBeforeDelete: {method: cancel, field: state, value: ACCEPTED}
+  cancelBeforeDelete: {method: cancel, field: state, values: [ACCEPTED]}
   madeOnce: true
   refs:
     instanceGroupManager: {target: ComputeInstanceGroupManager}
@@ -2794,8 +2794,10 @@
   parents: [project]
   terraform: google_compute_region_resize_request
   fakeDefaults: {state: ACCEPTED}
-  cancelBeforeDelete: {method: cancel, field: state, value: ACCEPTED}
+  cancelBeforeDelete: {method: cancel, field: state, values: [ACCEPTED]}
   madeOnce: true
+  refs:
+    instanceGroupManager: {target: ComputeInstanceGroupManager}
   note: "A request to add resizeBy virtual machines to a managed instance group at once, when the capacity for all of them is there (GPUs and other scarce machines). The API cannot change one, so every field is immutable. Deleting the object takes back a request that still waits. One that has been carried out stays as a record: deleting the object then removes the record and leaves the machines. If the record is removed some other way, the request is not made again. This one is for a regional group."
 
 - kind: BareMetalSolutionVolumeSnapshot
@@ -2861,6 +2863,7 @@
     base_environment: "the API describes it only as a string or any object, so what it may hold, credentials included, is not known"
   refs:
     encryptionSpec.kmsKeyName: {target: KMSCryptoKey}
+  softDelete: {field: status.state, value: DELETED}
   note: "A managed agent on Vertex AI: its base agent, instructions, model and tools. A tool's request headers cannot be set, because they hold credentials, and neither can the base environment, whose fields the API does not describe."
 
 - kind: AgentRegistrySkill
@@ -2939,3 +2942,130 @@
   serverAssignedID: true
   skip: {visibility: "deprecated: the job is only visible to its owner"}
   note: "A job posting in Cloud Talent Solution. The API makes its ID. A posting expires by itself: set postingExpireTime."
+
+# Gaps with full create, read and delete, tenth batch (HFL-1710). Left out,
+# and why: an Application Integration version (the API will not delete a
+# draft, and a new version is one); a Migration Center data file and an
+# Apigee archive (their content goes to a signed address that the API makes
+# once); a Google Health subscriber (its create takes another message than the
+# resource, which the generator cannot express yet); an Audit Manager
+# schedule (Config Connector's main has a kind for it).
+- kind: StorageBatchOperationsJob
+  group: storagebatchoperations.gcp.hfl.dev
+  version: v1alpha1
+  discovery: storagebatchoperations.v1
+  resource: projects.locations.jobs
+  parents: [project]
+  terraform: google_storage_batch_operations_job
+  sweepLocation: global
+  cancelBeforeDelete: {method: cancel, field: state, values: [QUEUED, RUNNING]}
+  deleteQuery: {force: "true"}
+  madeOnce: true
+  skip:
+    deleteObject: "it deletes a bucket's objects, which an object applied twice must never do; a bucket's lifecycle rules delete objects"
+  refs:
+    bucketList.buckets[].bucket: {target: StorageBucket, format: id}
+    rewriteObject.kmsKey: {target: KMSCryptoKey}
+  note: "One change made to many Cloud Storage objects: holds, metadata, access, or a rewrite with another key or storage class. It runs once, when the object is applied, and its location is global. Deleting the object cancels a job that still runs, and undoes nothing. If the job's record is removed some other way, the job is not run again. It cannot delete objects: use a bucket's lifecycle rules."
+
+- kind: BackupDRAutoProtectionPolicyBinding
+  group: backupdr.gcp.hfl.dev
+  version: v1alpha1
+  discovery: backupdr.v1
+  resource: projects.locations.autoProtectionPolicies.bindings
+  parents: [project]
+  sweepLocation: us-central1
+  deleteMethod: initiateDelete
+  softDelete: {field: state, value: DELETION_INITIATED}
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  refs:
+    autoProtectionPolicy: {target: BackupDRAutoProtectionPolicy}
+  note: "Applies a Backup and DR auto protection policy to a project. The API cannot change a binding, so every field is immutable."
+
+- kind: ApigeeAPIMServiceExtension
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.apimServiceExtensions
+  refs:
+    lbForwardingRule: {target: ComputeForwardingRule}
+    network: {target: ComputeNetwork}
+    networkConfigs[].subnet: {target: ComputeSubnetwork}
+  note: "Sends a load balancer's traffic through an Apigee proxy (the Apigee Extension Processor). Google makes the load balancer's traffic extension and the private connection it needs."
+
+- kind: ConnectorsEndUserAuthentication
+  group: connectors.gcp.hfl.dev
+  version: v1alpha1
+  discovery: connectors.v1
+  resource: projects.locations.connections.endUserAuthentications
+  parents: [project]
+  sweepLocation: us-central1
+  skip:
+    status: "the API sets it"
+    configVariables[].secretValue.secretValue: "a credential in plain text; secretVersion names it in Secret Manager"
+    endUserAuthenticationConfig.additionalVariables[].secretValue.secretValue: "as configVariables'"
+    endUserAuthenticationConfig.oauth2AuthCodeFlow.clientSecret.secretValue: "as configVariables'"
+    endUserAuthenticationConfig.oauth2ClientCredentials.clientSecret.secretValue: "as configVariables'"
+    endUserAuthenticationConfig.oauth2JwtBearer.clientKey.secretValue: "as configVariables'"
+    endUserAuthenticationConfig.sshPublicKey.sshClientCert.secretValue: "as configVariables'"
+    endUserAuthenticationConfig.sshPublicKey.sshClientCertPass.secretValue: "as configVariables'"
+    endUserAuthenticationConfig.userPassword.password.secretValue: "as configVariables'"
+    endUserAuthenticationConfig.oauth2AuthCodeFlow.authCode: "a code a person's sign-in gives once"
+    endUserAuthenticationConfig.oauth2AuthCodeFlow.oauthTokenData: "the tokens a sign-in gives, which the service keeps"
+    endUserAuthenticationConfig.oauth2AuthCodeFlow.pkceVerifier: "a secret of one sign-in"
+    endUserAuthenticationConfig.oauth2AuthCodeFlowGoogleManaged.authCode: "a code a person's sign-in gives once"
+    endUserAuthenticationConfig.oauth2AuthCodeFlowGoogleManaged.oauthTokenData: "the tokens a sign-in gives, which the service keeps"
+    notifyEndpointDestination.endpoint.headers: "a header can hold a credential, and it would stand in the object as plain text"
+  secretWaivers:
+    endUserAuthenticationConfig.oauth2AuthCodeFlow.clientSecret: "holds only secretVersion, the name of a Secret Manager version"
+    endUserAuthenticationConfig.oauth2ClientCredentials.clientSecret: "holds only secretVersion, the name of a Secret Manager version"
+    endUserAuthenticationConfig.userPassword.password: "holds only secretVersion, the name of a Secret Manager version"
+  refs:
+    notifyEndpointDestination.serviceAccount: {target: IAMServiceAccount}
+  note: "How one user of an application signs in through a connection. Credentials are named by their Secret Manager version (secretVersion); one in plain text, a sign-in's code or its tokens cannot be set."
+
+- kind: VMMigrationImageImport
+  group: vmmigration.gcp.hfl.dev
+  version: v1alpha1
+  discovery: vmmigration.v1
+  resource: projects.locations.imageImports
+  parents: [project]
+  sweepLocation: us-central1
+  madeOnce: true
+  refs:
+    diskImageTargetDefaults.encryption.kmsKey: {target: KMSCryptoKey}
+    encryption.kmsKey: {target: KMSCryptoKey}
+    machineImageTargetDefaults.encryption.kmsKey: {target: KMSCryptoKey}
+    machineImageTargetDefaults.networkInterfaces[].network: {target: ComputeNetwork}
+    machineImageTargetDefaults.networkInterfaces[].subnetwork: {target: ComputeSubnetwork}
+    machineImageTargetDefaults.serviceAccount.email: {target: IAMServiceAccount}
+  note: "Makes a Compute Engine image or machine image from a disk file in Cloud Storage. The import runs once, when the object is applied, and the API cannot change it. Deleting the object leaves the image. If the import's record is removed some other way, it is not run again."
+
+- kind: VMMigrationDiskMigrationJob
+  group: vmmigration.gcp.hfl.dev
+  version: v1alpha1
+  discovery: vmmigration.v1
+  resource: projects.locations.sources.diskMigrationJobs
+  parents: [project]
+  sweepLocation: us-central1
+  refs:
+    targetDetails.encryption.kmsKey: {target: KMSCryptoKey}
+  note: "Copies an unattached AWS disk to a Compute Engine disk. Applying the object defines the job; running it is an action, in the console or with gcloud. Deleting the object leaves the new disk."
+
+- kind: MigrationCenterAssetsExportJob
+  group: migrationcenter.gcp.hfl.dev
+  version: v1alpha1
+  discovery: migrationcenter.v1
+  resource: projects.locations.assetsExportJobs
+  parents: [project]
+  sweepLocation: us-central1
+  skipOutputs: {recentExecutions: "each has signed addresses that let anyone who holds one read the export"}
+  note: "What an export of Migration Center's assets holds, and in which format. Applying the object defines the export; running it is an action, in the console or with the API. The API cannot change one, so every field is immutable."
+
+- kind: CloudChannelPartnerLinkCustomer
+  group: cloudchannel.gcp.hfl.dev
+  version: v1alpha1
+  discovery: cloudchannel.v1
+  resource: accounts.channelPartnerLinks.customers
+  serverAssignedID: true
+  note: "A customer of one of a distributor's channel partners. The API makes its ID; account and channelPartnerLink are theirs. CloudchannelCustomer is the kind for a reseller's own customer. A customer with entitlements is not deleted."

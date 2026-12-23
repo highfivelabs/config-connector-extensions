@@ -42,6 +42,8 @@ var slotLabelled = map[string]slotguard.LabelSource{
 	"BigQueryDataset":                                 slotguard.Metadata,
 	"RunWorkerPool":                                   slotguard.Spec,
 	"ComputeVPNTunnel":                                slotguard.Spec,
+	"ConnectorsEndUserAuthentication":                 slotguard.Spec,
+	"MigrationCenterAssetsExportJob":                  slotguard.Spec,
 	"ComputeInterconnectAttachment":                   slotguard.Spec,
 	"NetworkSecurityAddressGroup":                     slotguard.Spec,
 	"NetworkSecuritySecurityProfile":                  slotguard.Spec,

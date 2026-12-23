@@ -264,6 +264,18 @@ has been released yet; each release moves its entries out of
   (`docs/kinds/PubSubSubscriptionFields.md`). Application queue row 1's
   second half.
 
+- **Cloud Storage batch jobs, disk and image migration and other kinds**
+  (`v1alpha1`; HFL-1710), generated from Discovery. Config Connector has none
+  of them: `StorageBatchOperationsJob`, which cannot delete objects;
+  `VMMigrationImageImport` and `VMMigrationDiskMigrationJob`;
+  `MigrationCenterAssetsExportJob`; `BackupDRAutoProtectionPolicyBinding`;
+  `ApigeeAPIMServiceExtension`; `ConnectorsEndUserAuthentication`, whose
+  credentials are named by their Secret Manager version; and
+  `CloudChannelPartnerLinkCustomer`. `ComputeRegionResizeRequest` takes its
+  instance group manager by reference. The operator's ClusterRoles gain the
+  `cloudchannel`, `storagebatchoperations` and `vmmigration` API groups. Not
+  yet run against the real API.
+
 - **Security Command Center modules, resize requests, agent skills and other
   kinds** (HFL-1710), generated from Discovery.
   `SecurityCenterSecurityHealthAnalyticsCustomModule` and

@@ -31,6 +31,7 @@ import (
 	accesscontextmanagerv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/accesscontextmanager/v1beta1"
 	apigeev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/apigee/v1beta1"
 	artifactregistryv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/artifactregistry/v1beta1"
+	backupdrv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/backupdr/v1alpha1"
 	certificatemanagerv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/certificatemanager/v1alpha1"
 	certificatemanagerv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/certificatemanager/v1beta1"
 	cloudbuildv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/cloudbuild/v1beta1"
@@ -153,6 +154,7 @@ var refTargets = map[string]refTarget{
 	"AccessContextManagerAccessLevel": {upstream: upstreamRef[accesscontextmanagerv1beta1.AccessLevelRef]()},
 	"ApigeeEnvironment":               {upstream: upstreamRef[apigeev1beta1.ApigeeEnvironmentRef]()},
 	"ArtifactRegistryRepository":      {upstream: upstreamRef[artifactregistryv1beta1.ArtifactRegistryRepositoryRef]()},
+	"BackupDRAutoProtectionPolicy":    {upstream: upstreamRef[backupdrv1alpha1.BackupDRAutoProtectionPolicyRef]()},
 	"CertificateManagerCertificate":   {upstream: upstreamRef[certificatemanagerv1beta1.CertificateManagerCertificateRef]()},
 	"CertificateManagerTrustConfig":   {upstream: upstreamRef[certificatemanagerv1alpha1.CertificateManagerTrustConfigRef]()},
 	"CloudBuildWorkerPool":            {upstream: upstreamRef[cloudbuildv1beta1.CloudBuildWorkerPoolRef]()},

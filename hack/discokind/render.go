@@ -779,7 +779,10 @@ func registryFile(kinds []*built) []byte {
 			fmt.Fprintf(&b, "DisableBeforeDelete: %q,\n", c.DisableBeforeDelete)
 		}
 		if cb := c.CancelBeforeDelete; cb != nil {
-			fmt.Fprintf(&b, "CancelBeforeDelete: &discokind.CancelBeforeDelete{Method: %q, Field: %q, Value: %q},\n", cb.Method, cb.Field, cb.Value)
+			fmt.Fprintf(&b, "CancelBeforeDelete: &discokind.CancelBeforeDelete{Method: %q, Field: %q, Values: %#v},\n", cb.Method, cb.Field, cb.Values)
+		}
+		if len(c.DeleteQuery) > 0 {
+			fmt.Fprintf(&b, "DeleteQuery: %#v,\n", c.DeleteQuery)
 		}
 		if c.MadeOnce {
 			b.WriteString("MadeOnce: true,\n")

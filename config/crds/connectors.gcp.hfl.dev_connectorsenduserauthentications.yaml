@@ -1,0 +1,503 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: connectorsenduserauthentications.connectors.gcp.hfl.dev
+spec:
+  group: connectors.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: ConnectorsEndUserAuthentication
+    listKind: ConnectorsEndUserAuthenticationList
+    plural: connectorsenduserauthentications
+    shortNames:
+    - hflconnectorsenduserauthentication
+    - hflconnectorsenduserauthentications
+    singular: connectorsenduserauthentication
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: ConnectorsEndUserAuthentication is a connectors.v1 resource (https://connectors.googleapis.com/v1/{parent}/locations/{location}/connections/{connection}/endUserAuthentications/{id}),
+          from its Discovery document connectors.v1 (hack/discokind). How one user
+          of an application signs in through a connection. Credentials are named by
+          their Secret Manager version (secretVersion); one in plain text, a sign-in's
+          code or its tokens cannot be set.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              configVariables:
+                description: Optional. Config variables for the EndUserAuthentication.
+                items:
+                  properties:
+                    boolValue:
+                      description: Value is a bool.
+                      type: boolean
+                    intValue:
+                      description: Value is an integer
+                      format: int64
+                      type: integer
+                    key:
+                      description: Required. Key of the config variable.
+                      type: string
+                    secretValue:
+                      description: Value is a secret
+                      properties:
+                        secretVersion:
+                          description: 'Optional. The resource name of the secret
+                            version in the format, format as: `projects/*/secrets/*/versions/*`.'
+                          type: string
+                      type: object
+                    stringValue:
+                      description: Value is a string.
+                      type: string
+                  required:
+                  - key
+                  type: object
+                type: array
+              connection:
+                description: Immutable. The connection, part of the resource's name
+                  ({parent}/locations/{location}/connections/{connection}/endUserAuthentications/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: connection is immutable
+                  rule: self == oldSelf
+              destinationConfigs:
+                description: Optional. Destination configs for the EndUserAuthentication.
+                items:
+                  properties:
+                    destinations:
+                      description: Optional. The destinations for the key.
+                      items:
+                        properties:
+                          host:
+                            description: For publicly routable host.
+                            type: string
+                          port:
+                            description: Optional. The port is the target port number
+                              that is accepted by the destination.
+                            format: int32
+                            type: integer
+                          serviceAttachment:
+                            description: 'PSC service attachments. Format: projects/*/regions/*/serviceAttachments/*'
+                            type: string
+                        type: object
+                      type: array
+                    key:
+                      description: Optional. The key is the destination identifier
+                        that is supported by the Connector.
+                      type: string
+                  type: object
+                type: array
+              endUserAuthenticationConfig:
+                description: Optional. The EndUserAuthenticationConfig for the EndUserAuthentication.
+                properties:
+                  additionalVariables:
+                    description: Optional. List containing additional auth configs.
+                    items:
+                      properties:
+                        boolValue:
+                          description: Value is a bool.
+                          type: boolean
+                        intValue:
+                          description: Value is an integer
+                          format: int64
+                          type: integer
+                        key:
+                          description: Required. Key of the config variable.
+                          type: string
+                        secretValue:
+                          description: Value is a secret
+                          properties:
+                            secretVersion:
+                              description: 'Optional. The resource name of the secret
+                                version in the format, format as: `projects/*/secrets/*/versions/*`.'
+                              type: string
+                          type: object
+                        stringValue:
+                          description: Value is a string.
+                          type: string
+                      required:
+                      - key
+                      type: object
+                    type: array
+                  authKey:
+                    description: Identifier key for auth config
+                    type: string
+                  authType:
+                    description: |-
+                      The type of authentication configured.
+
+                      One of AUTH_TYPE_UNSPECIFIED, USER_PASSWORD, OAUTH2_JWT_BEARER, OAUTH2_CLIENT_CREDENTIALS, SSH_PUBLIC_KEY, OAUTH2_AUTH_CODE_FLOW, GOOGLE_AUTHENTICATION, OAUTH2_AUTH_CODE_FLOW_GOOGLE_MANAGED.
+                    type: string
+                  oauth2AuthCodeFlow:
+                    description: Oauth2AuthCodeFlow.
+                    properties:
+                      authUri:
+                        description: Optional. Auth URL for Authorization Code Flow
+                        type: string
+                      clientId:
+                        description: Optional. Client ID for user-provided OAuth app.
+                        type: string
+                      clientSecret:
+                        description: Optional. Client secret for user-provided OAuth
+                          app.
+                        properties:
+                          secretVersion:
+                            description: 'Optional. The resource name of the secret
+                              version in the format, format as: `projects/*/secrets/*/versions/*`.'
+                            type: string
+                        type: object
+                      enablePkce:
+                        description: Optional. Whether to enable PKCE when the user
+                          performs the auth code flow.
+                        type: boolean
+                      redirectUri:
+                        description: Optional. Redirect URI to be provided during
+                          the auth code exchange.
+                        type: string
+                      scopes:
+                        description: Optional. Scopes the connection will request
+                          when the user performs the auth code flow.
+                        items:
+                          type: string
+                        type: array
+                    type: object
+                  oauth2AuthCodeFlowGoogleManaged:
+                    description: Oauth2AuthCodeFlowGoogleManaged.
+                    properties:
+                      redirectUri:
+                        description: Optional. Redirect URI to be provided during
+                          the auth code exchange.
+                        type: string
+                      scopes:
+                        description: Required. Scopes the connection will request
+                          when the user performs the auth code flow.
+                        items:
+                          type: string
+                        type: array
+                    required:
+                    - scopes
+                    type: object
+                  oauth2ClientCredentials:
+                    description: Oauth2ClientCredentials.
+                    properties:
+                      clientId:
+                        description: The client identifier.
+                        type: string
+                      clientSecret:
+                        description: Required. string value or secret version containing
+                          the client secret.
+                        properties:
+                          secretVersion:
+                            description: 'Optional. The resource name of the secret
+                              version in the format, format as: `projects/*/secrets/*/versions/*`.'
+                            type: string
+                        type: object
+                    required:
+                    - clientSecret
+                    type: object
+                  oauth2JwtBearer:
+                    description: Oauth2JwtBearer.
+                    properties:
+                      clientKey:
+                        description: 'Required. secret version/value reference containing
+                          a PKCS#8 PEM-encoded private key associated with the Client
+                          Certificate. This private key will be used to sign JWTs
+                          used for the jwt-bearer authorization grant. Specified in
+                          the form as: `projects/*/strings/*/versions/*`.'
+                        properties:
+                          secretVersion:
+                            description: 'Optional. The resource name of the secret
+                              version in the format, format as: `projects/*/secrets/*/versions/*`.'
+                            type: string
+                        type: object
+                      jwtClaims:
+                        description: JwtClaims providers fields to generate the token.
+                        properties:
+                          audience:
+                            description: Value for the "aud" claim.
+                            type: string
+                          issuer:
+                            description: Value for the "iss" claim.
+                            type: string
+                          subject:
+                            description: Value for the "sub" claim.
+                            type: string
+                        type: object
+                    required:
+                    - clientKey
+                    type: object
+                  sshPublicKey:
+                    description: SSH Public Key.
+                    properties:
+                      certType:
+                        description: Format of SSH Client cert.
+                        type: string
+                      sshClientCert:
+                        description: Required. SSH Client Cert. It should contain
+                          both public and private key.
+                        properties:
+                          secretVersion:
+                            description: 'Optional. The resource name of the secret
+                              version in the format, format as: `projects/*/secrets/*/versions/*`.'
+                            type: string
+                        type: object
+                      sshClientCertPass:
+                        description: Required. Password (passphrase) for ssh client
+                          certificate if it has one.
+                        properties:
+                          secretVersion:
+                            description: 'Optional. The resource name of the secret
+                              version in the format, format as: `projects/*/secrets/*/versions/*`.'
+                            type: string
+                        type: object
+                      username:
+                        description: The user account used to authenticate.
+                        type: string
+                    required:
+                    - sshClientCert
+                    - sshClientCertPass
+                    type: object
+                  userPassword:
+                    description: UserPassword.
+                    properties:
+                      password:
+                        description: Required. string value or secret version reference
+                          containing the password.
+                        properties:
+                          secretVersion:
+                            description: 'Optional. The resource name of the secret
+                              version in the format, format as: `projects/*/secrets/*/versions/*`.'
+                            type: string
+                        type: object
+                      username:
+                        description: Username.
+                        type: string
+                    required:
+                    - password
+                    type: object
+                type: object
+              labels:
+                description: Optional. Labels for the EndUserAuthentication.
+                items:
+                  type: string
+                type: array
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/connections/{connection}/endUserAuthentications/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              notifyEndpointDestination:
+                description: Optional. The destination to hit when we receive an event
+                properties:
+                  endpoint:
+                    description: 'Optional. OPTION 1: Hit an endpoint when the refresh
+                      token is expired.'
+                    properties:
+                      endpointUri:
+                        description: Required. The URI of the Endpoint.
+                        type: string
+                    required:
+                    - endpointUri
+                    type: object
+                  serviceAccount:
+                    description: Required. Service account needed for runtime plane
+                      to notify the backend.
+                    type: string
+                  serviceAccountRef:
+                    description: 'A reference to the IAMServiceAccount that fills
+                      serviceAccount, in its place: external (the service account''s
+                      email), or the name (and namespace) of an IAMServiceAccount
+                      object, this repository''s kind of that name first, then Config
+                      Connector''s. Set serviceAccount or this, not both.'
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: 'The value itself, as the string field beside
+                          the reference takes it: the resource''s name, or for a service
+                          account its email.'
+                        type: string
+                      name:
+                        description: 'The name of an object of the referenced kind:
+                          this repository''s kind of that name first, then Config
+                          Connector''s. The controller takes the value from the object''s
+                          status.'
+                        type: string
+                      namespace:
+                        description: The object's namespace; the referencing object's
+                          when unset.
+                        type: string
+                    type: object
+                  type:
+                    description: |-
+                      Required. type of the destination
+
+                      One of TYPE_UNSPECIFIED, ENDPOINT.
+                    type: string
+                required:
+                - type
+                type: object
+                x-kubernetes-validations:
+                - message: exactly one of serviceAccount and serviceAccountRef is
+                    required
+                  rule: has(self.serviceAccount) != has(self.serviceAccountRef)
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              roles:
+                description: Optional. Roles for the EndUserAuthentication.
+                items:
+                  type: string
+                type: array
+              userId:
+                description: Optional. The user id of the user.
+                type: string
+            required:
+            - connection
+            - location
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/connections/{connection}/endUserAuthentications/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. Created time.
+                    type: string
+                  updateTime:
+                    description: Output only. Updated time.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

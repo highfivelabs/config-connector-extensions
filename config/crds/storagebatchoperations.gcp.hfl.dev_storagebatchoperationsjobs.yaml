@@ -1,0 +1,749 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: storagebatchoperationsjobs.storagebatchoperations.gcp.hfl.dev
+spec:
+  group: storagebatchoperations.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: StorageBatchOperationsJob
+    listKind: StorageBatchOperationsJobList
+    plural: storagebatchoperationsjobs
+    shortNames:
+    - hflstoragebatchoperationsjob
+    - hflstoragebatchoperationsjobs
+    singular: storagebatchoperationsjob
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: 'StorageBatchOperationsJob is a storagebatchoperations.v1 resource
+          (https://storagebatchoperations.googleapis.com/v1/{parent}/locations/{location}/jobs/{id}),
+          from its Discovery document storagebatchoperations.v1 (hack/discokind).
+          Terraform''s google_storage_batch_operations_job. One change made to many
+          Cloud Storage objects: holds, metadata, access, or a rewrite with another
+          key or storage class. It runs once, when the object is applied, and its
+          location is global. Deleting the object cancels a job that still runs, and
+          undoes nothing. If the job''s record is removed some other way, the job
+          is not run again. It cannot delete objects: use a bucket''s lifecycle rules.'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              bucketList:
+                description: Specifies a list of buckets and their objects to be transformed.
+                properties:
+                  buckets:
+                    description: Required. List of buckets and their objects to be
+                      transformed. You can specify only one bucket per job. If multiple
+                      buckets are specified, an error occurs.
+                    items:
+                      properties:
+                        bucket:
+                          description: Required. Bucket name for the objects to be
+                            transformed.
+                          type: string
+                        bucketRef:
+                          description: 'A reference to the StorageBucket that fills
+                            bucket, in its place: external (the ID bucket takes, or
+                            the resource''s full name), or the name (and namespace)
+                            of a StorageBucket object, this repository''s kind of
+                            that name first, then Config Connector''s. Set bucket
+                            or this, not both.'
+                          oneOf:
+                          - not:
+                              required:
+                              - external
+                            required:
+                            - name
+                          - not:
+                              anyOf:
+                              - required:
+                                - name
+                              - required:
+                                - namespace
+                            required:
+                            - external
+                          properties:
+                            external:
+                              description: 'The value itself, as the string field
+                                beside the reference takes it: the resource''s name,
+                                or for a service account its email.'
+                              type: string
+                            name:
+                              description: 'The name of an object of the referenced
+                                kind: this repository''s kind of that name first,
+                                then Config Connector''s. The controller takes the
+                                value from the object''s status.'
+                              type: string
+                            namespace:
+                              description: The object's namespace; the referencing
+                                object's when unset.
+                              type: string
+                          type: object
+                        manifest:
+                          description: Specifies objects in a manifest file.
+                          properties:
+                            manifestLocation:
+                              description: 'Required. Specify the manifest file location.
+                                The format of manifest location can be an absolute
+                                path to the object in the format of `gs://bucket_name/path/object_name`.
+                                For example, `gs://bucket_name/path/object_name.csv`.
+                                Alternatively, you can specify an absolute path with
+                                a single wildcard character in the file name, for
+                                example `gs://bucket_name/path/file_name*.csv`. If
+                                the manifest location is specified with a wildcard,
+                                objects in all manifest files matching the pattern
+                                will be acted upon. The manifest is a CSV file, uploaded
+                                to Cloud Storage, that contains one object or a list
+                                of objects that you want to process. Each row in the
+                                manifest must include the `bucket` and `name` of the
+                                object. You can optionally specify the `generation`
+                                of the object. If you don''t specify the `generation`,
+                                the current version of the object is used. You can
+                                optionally include a header row with the following
+                                format: `bucket,name,generation`. For example, bucket,name,generation
+                                bucket_1,object_1,generation_1 bucket_1,object_2,generation_2
+                                bucket_1,object_3,generation_3 Note: The manifest
+                                file must specify only objects within the bucket provided
+                                to the job. Rows referencing objects in other buckets
+                                are ignored.'
+                              type: string
+                          required:
+                          - manifestLocation
+                          type: object
+                        prefixList:
+                          description: Specifies objects matching a prefix set.
+                          properties:
+                            includedObjectPrefixes:
+                              description: 'Optional. Specify one or more object prefixes.
+                                For example: * To match one object, use a single prefix,
+                                `prefix1`. * To match multiple objects, use comma-separated
+                                prefixes, `prefix1, prefix2`. * To match all objects,
+                                use an empty prefix, `''''`'
+                              items:
+                                type: string
+                              type: array
+                          type: object
+                      type: object
+                      x-kubernetes-validations:
+                      - message: exactly one of bucket and bucketRef is required
+                        rule: has(self.bucket) != has(self.bucketRef)
+                    type: array
+                required:
+                - buckets
+                type: object
+                x-kubernetes-validations:
+                - message: bucketList is immutable
+                  rule: self == oldSelf
+              description:
+                description: 'Optional. A user-provided description for the job. Maximum
+                  length: 1024 bytes when unicode-encoded.'
+                type: string
+                x-kubernetes-validations:
+                - message: description is immutable
+                  rule: self == oldSelf
+              dryRun:
+                description: Optional. If true, the job runs in dry run mode, returning
+                  the total object count and, if the object configuration is a prefix
+                  list, the bytes found from source. No transformations are performed.
+                type: boolean
+                x-kubernetes-validations:
+                - message: dryRun is immutable
+                  rule: self == oldSelf
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/jobs/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              loggingConfig:
+                description: Optional. Logging configuration.
+                properties:
+                  logActionStates:
+                    description: Required. States in which Action are logged.If empty,
+                      no logs are generated.
+                    items:
+                      type: string
+                    type: array
+                  logActions:
+                    description: Required. Specifies the actions to be logged.
+                    items:
+                      type: string
+                    type: array
+                required:
+                - logActionStates
+                - logActions
+                type: object
+                x-kubernetes-validations:
+                - message: loggingConfig is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              projectSource:
+                description: Specifies a project source and filters to identify objects
+                  to be transformed.
+                properties:
+                  bucketFilters:
+                    description: Optional. Filters expressed in Common Expression
+                      Language (CEL) to apply to buckets to identify buckets with
+                      objects to be transformed.
+                    properties:
+                      description:
+                        description: Optional. Description of the expression. This
+                          is a longer text which describes the expression, e.g. when
+                          hovered over it in a UI.
+                        type: string
+                      expression:
+                        description: Textual representation of an expression in Common
+                          Expression Language syntax.
+                        type: string
+                      location:
+                        description: Optional. String indicating the location of the
+                          expression for error reporting, e.g. a file name and a position
+                          in the file.
+                        type: string
+                      title:
+                        description: Optional. Title for the expression, i.e. a short
+                          string describing its purpose. This can be used e.g. in
+                          UIs which allow to enter the expression.
+                        type: string
+                    type: object
+                  dryRunJobId:
+                    description: 'Optional. The unique identifier of a dry run job
+                      to use as the baseline for the current job. Specifying this
+                      ID ensures the job is executed against the same set of objects
+                      validated during the dry run. The value corresponds to the {job_id}
+                      segment of the resource name: `projects/{project_id}/locations/{location}/jobs/{job_id}`.'
+                    type: string
+                  insightsDatasetConfig:
+                    description: 'Required. The resource identifier of the Storage
+                      Insights dataset configuration. Storage batch operations uses
+                      the latest snapshot from this dataset as the source to list
+                      and filter target objects. Format: `projects/{project_id}/locations/{location}/datasetConfigs/{dataset_config}`.'
+                    type: string
+                  objectFilters:
+                    description: Optional. Filters expressed in Common Expression
+                      Language (CEL) to apply to objects to identify objects to be
+                      transformed.
+                    properties:
+                      description:
+                        description: Optional. Description of the expression. This
+                          is a longer text which describes the expression, e.g. when
+                          hovered over it in a UI.
+                        type: string
+                      expression:
+                        description: Textual representation of an expression in Common
+                          Expression Language syntax.
+                        type: string
+                      location:
+                        description: Optional. String indicating the location of the
+                          expression for error reporting, e.g. a file name and a position
+                          in the file.
+                        type: string
+                      title:
+                        description: Optional. Title for the expression, i.e. a short
+                          string describing its purpose. This can be used e.g. in
+                          UIs which allow to enter the expression.
+                        type: string
+                    type: object
+                  project:
+                    description: Required. Project name of the objects to be transformed.
+                      e.g. projects/my-project or projects/123456.
+                    type: string
+                  targetLocations:
+                    description: Optional. Specifies the Cloud Storage locations to
+                      include in the job. If provided, only buckets and objects within
+                      these locations will be discovered from the Storage Insights
+                      dataset as configured in the `insights_dataset_config`. If omitted,
+                      the job will discover buckets and objects from all locations
+                      configured in the `insights_dataset_config`.
+                    properties:
+                      locations:
+                        description: 'Required. REQUIRED. A list of Cloud Storage
+                          locations (e.g., `us-central1`) to include in the job. If
+                          `snapshot_time` is omitted, the job automatically defaults
+                          to the most recent snapshot timestamp that is successfully
+                          populated in BOTH the `object_attributes_view` and `bucket_attributes_view`
+                          across ALL specified locations. For details on Storage Insights
+                          dataset snapshots and views, see: https://docs.cloud.google.com/storage/docs/insights/dataset-tables-and-schemas#schema'
+                        items:
+                          type: string
+                        type: array
+                      snapshotTime:
+                        description: Optional. OPTIONAL. The exact Storage Insights
+                          snapshot timestamp to use for the job compatible with the
+                          RFC 3339 format (e.g., `2024-01-02T03:04:05Z`). If specified,
+                          this exact snapshot must exist in BOTH the `object_attributes_view`
+                          and `bucket_attributes_view` for every location listed in
+                          `locations`. If the snapshot is missing from either view
+                          in any of the locations, the job fails.
+                        type: string
+                    required:
+                    - locations
+                    type: object
+                required:
+                - insightsDatasetConfig
+                - project
+                type: object
+                x-kubernetes-validations:
+                - message: projectSource is immutable
+                  rule: self == oldSelf
+              putMetadata:
+                description: Updates object metadata. Allows updating fixed-key and
+                  custom metadata. For example, `Cache-Control`, `Content-Disposition`,
+                  `Content-Encoding`, `Content-Language`, `Content-Type`, `Custom-Time`,
+                  and `Retention configuration`.
+                properties:
+                  cacheControl:
+                    description: Optional. Updates the objects `Cache-Control` fixed
+                      metadata. Unset values in the request are ignored. To clear
+                      the metadata, set an empty value. Additionally, the value for
+                      `Custom-Time` can't decrease. For details, see [Cache-Control](https://cloud.google.com/storage/docs/metadata#caching_data).
+                    type: string
+                  contentDisposition:
+                    description: Optional. Updates objects `Content-Disposition` fixed
+                      metadata. Unset values in the request are ignored. To clear
+                      the metadata, set an empty value. For details, see [Content-Disposition](https://cloud.google.com/storage/docs/metadata#content-disposition).
+                    type: string
+                  contentEncoding:
+                    description: Optional. Updates the objects `Content-Encoding`
+                      fixed metadata. Unset values in the request are ignored. To
+                      clear the metadata, set an empty value. For details, see [Content-Encoding](https://cloud.google.com/storage/docs/metadata#content-encoding).
+                    type: string
+                  contentLanguage:
+                    description: Optional. Updates the objects `Content-Language`
+                      fixed metadata. Metadata values must use ISO 639-1 language
+                      codes. The maximum length for metadata values is 100 characters.
+                      Unset values in the request are ignored. To clear the metadata,
+                      set an empty value. For details, see [Content-Language](https://cloud.google.com/storage/docs/metadata#content-language).
+                    type: string
+                  contentType:
+                    description: Optional. Updates objects `Content-Type` fixed metadata.
+                      Unset values in the request are ignored. To clear the metadata,
+                      set an empty value. For details, see [Content-Type](https://cloud.google.com/storage/docs/metadata#content-type).
+                    type: string
+                  customMetadata:
+                    additionalProperties:
+                      type: string
+                    description: Optional. Updates the object's custom metadata. This
+                      operation adds or sets individual custom metadata key-value
+                      pairs. Keys specified with empty values have their values cleared.
+                      Existing custom metadata keys not included in the request remain
+                      unchanged. For details, see [Custom metadata](https://cloud.google.com/storage/docs/metadata#custom-metadata).
+                    type: object
+                  customTime:
+                    description: Optional. Updates the objects `Custom-Time` fixed
+                      metadata. Unset values in the request are ignored. To clear
+                      the metadata, set an empty value. The time must be specified
+                      in RFC 3339 format, for example `YYYY-MM-DD'T'HH:MM:SS'Z'` or
+                      `YYYY-MM-DD'T'HH:MM:SS.SS'Z'`. For details, see [Custom-Time](https://cloud.google.com/storage/docs/metadata#custom-time).
+                    type: string
+                  objectRetention:
+                    description: Optional. Updates an object's retention configuration.
+                      To clear an object's retention, both `retentionMode` and `retainUntilTime`
+                      must be left unset (omitted). Setting `retentionMode` to `RETENTION_MODE_UNSPECIFIED`
+                      is treated as a no-op. Unlike an unset field, it doesn't modify
+                      or clear the retention settings. An object with `LOCKED` retention
+                      mode can't have its retention cleared or its `retainUntilTime`
+                      reduced. For more information, see [Object retention](https://cloud.google.com/storage/docs/batch-operations/create-manage-batch-operation-jobs#retain-until-time).
+                    properties:
+                      retainUntilTime:
+                        description: Required. The object's retention expiration time,
+                          during which, the object is protected from being deleted
+                          or overwritten. The time must be specified in RFC 3339 format,
+                          for example `YYYY-MM-DD'T'HH:MM:SS'Z'` or `YYYY-MM-DD'T'HH:MM:SS.SS'Z'`.
+                          To clear an object's retention, both `retentionMode` and
+                          `retainUntilTime` must be left unset (omitted). Setting
+                          `retentionMode` to `RETENTION_MODE_UNSPECIFIED` is treated
+                          as a no-op. Unlike an unset field, it doesn't modify or
+                          clear the retention settings.
+                        type: string
+                      retentionMode:
+                        description: |-
+                          Required. The retention mode.
+
+                          One of RETENTION_MODE_UNSPECIFIED, LOCKED, UNLOCKED.
+                        type: string
+                    required:
+                    - retainUntilTime
+                    - retentionMode
+                    type: object
+                type: object
+                x-kubernetes-validations:
+                - message: putMetadata is immutable
+                  rule: self == oldSelf
+              putObjectHold:
+                description: Changes object hold status.
+                properties:
+                  eventBasedHold:
+                    description: |-
+                      Required. Updates object event based holds state. When object event based
+                      hold is set, object can't be deleted or replaced. Resets object's time in
+                      the bucket for the purposes of the retention period.
+
+                      One of HOLD_STATUS_UNSPECIFIED, SET, UNSET.
+                    type: string
+                  temporaryHold:
+                    description: |-
+                      Required. Updates object temporary holds state. When object temporary hold
+                      is set, object can't be deleted or replaced.
+
+                      One of HOLD_STATUS_UNSPECIFIED, SET, UNSET.
+                    type: string
+                required:
+                - eventBasedHold
+                - temporaryHold
+                type: object
+                x-kubernetes-validations:
+                - message: putObjectHold is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              rewriteObject:
+                description: Rewrite the object and updates metadata like KMS key.
+                properties:
+                  kmsKey:
+                    description: 'Optional. Resource name of the Cloud KMS key that
+                      is used to encrypt the object. The Cloud KMS key must be located
+                      in same location as the object. For details, see https://cloud.google.com/storage/docs/encryption/using-customer-managed-keys#add-object-key
+                      Format: `projects/{project_id}/locations/{location}/keyRings/{keyring}/cryptoKeys/{key}`
+                      For example: `projects/123456/locations/us-central1/keyRings/my-keyring/cryptoKeys/my-key`.
+                      The object will be rewritten and set with the specified KMS
+                      key.'
+                    type: string
+                  kmsKeyRef:
+                    description: 'A reference to the KMSCryptoKey that fills kmsKey,
+                      in its place: external (the value kmsKey takes), or the name
+                      (and namespace) of a KMSCryptoKey object, this repository''s
+                      kind of that name first, then Config Connector''s. Set kmsKey
+                      or this, not both.'
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: 'The value itself, as the string field beside
+                          the reference takes it: the resource''s name, or for a service
+                          account its email.'
+                        type: string
+                      name:
+                        description: 'The name of an object of the referenced kind:
+                          this repository''s kind of that name first, then Config
+                          Connector''s. The controller takes the value from the object''s
+                          status.'
+                        type: string
+                      namespace:
+                        description: The object's namespace; the referencing object's
+                          when unset.
+                        type: string
+                    type: object
+                  storageClass:
+                    description: |-
+                      Optional. Rewrites the object to the specified storage class. Setting this
+                      field will perform a full byte copy of the object if the storage class is
+                      different from the object's current storage class. If Autoclass is enabled
+                      on the bucket, storage class changes are ignored by Cloud Storage.
+
+                      One of STORAGE_CLASS_UNSPECIFIED, STANDARD, NEARLINE, COLDLINE, ARCHIVE.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: rewriteObject is immutable
+                  rule: self == oldSelf
+                - message: set kmsKey or kmsKeyRef, not both
+                  rule: '!(has(self.kmsKey) && has(self.kmsKeyRef))'
+              setObjectAcls:
+                description: Updates object ACLs.
+                properties:
+                  accessControlsUpdates:
+                    description: Required. Add, update, or remove grants from the
+                      object's existing ACLs.
+                    properties:
+                      grants:
+                        description: Optional. Grants to add or update. If a grant
+                          for same entity exists, its role is updated.
+                        items:
+                          properties:
+                            entity:
+                              description: 'Required. The entity holding the permission,
+                                in one of the following forms: * `allUsers` * `allAuthenticatedUsers`'
+                              type: string
+                            role:
+                              description: 'Required. The role to grant. Acceptable
+                                values are: * `READER` - gives read access to the
+                                object. * `OWNER` - gives owner access to the object.'
+                              type: string
+                          required:
+                          - entity
+                          - role
+                          type: object
+                        type: array
+                      removeEntities:
+                        description: Optional. Entities for which all grants should
+                          be removed. An entity can't be in both `grants` and `remove_entities`.
+                        items:
+                          type: string
+                        type: array
+                    type: object
+                required:
+                - accessControlsUpdates
+                type: object
+                x-kubernetes-validations:
+                - message: setObjectAcls is immutable
+                  rule: self == oldSelf
+              updateObjectCustomContext:
+                description: Update object custom context.
+                properties:
+                  clearAll:
+                    description: If set, must be set to true and all existing object
+                      custom contexts are deleted.
+                    type: boolean
+                  customContextUpdates:
+                    description: A collection of updates to apply to specific custom
+                      contexts. Use this to add, update or delete individual contexts
+                      by key.
+                    properties:
+                      keysToClear:
+                        description: Optional. Custom contexts to clear by key. A
+                          key can't be present in both `updates` and `keys_to_clear`.
+                        items:
+                          type: string
+                        type: array
+                      updates:
+                        description: Optional. Insert or update the existing custom
+                          contexts.
+                        x-kubernetes-preserve-unknown-fields: true
+                    type: object
+                type: object
+                x-kubernetes-validations:
+                - message: updateObjectCustomContext is immutable
+                  rule: self == oldSelf
+            required:
+            - location
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/jobs/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  completeTime:
+                    description: Output only. The time that the job was completed.
+                    type: string
+                  counters:
+                    description: Output only. Information about the progress of the
+                      job.
+                    properties:
+                      failedObjectCount:
+                        description: Output only. The number of objects that failed
+                          due to user errors or service errors.
+                        type: string
+                      objectCustomContextsCreated:
+                        description: Output only. Number of object custom contexts
+                          created. This field is only populated for jobs with the
+                          UpdateObjectCustomContext transformation.
+                        type: string
+                      objectCustomContextsDeleted:
+                        description: Output only. Number of object custom contexts
+                          deleted. This field is only populated for jobs with the
+                          UpdateObjectCustomContext transformation.
+                        type: string
+                      objectCustomContextsUpdated:
+                        description: Output only. Number of object custom contexts
+                          updated. This counter tracks custom contexts where the key
+                          already existed, but the payload was modified. This field
+                          is only populated for jobs with the UpdateObjectCustomContext
+                          transformation.
+                        type: string
+                      succeededObjectCount:
+                        description: Output only. Number of objects completed.
+                        type: string
+                      totalBytesFound:
+                        description: Output only. Number of bytes found from source.
+                          This field is only populated for jobs with a prefix list
+                          object configuration.
+                        type: string
+                      totalBytesTransformed:
+                        description: Output only. The total number of bytes affected
+                          by the transformation. For example, this counts bytes deleted
+                          for `DeleteObject` operations and bytes rewritten for `RewriteObject`
+                          operations.
+                        type: string
+                      totalObjectCount:
+                        description: Output only. Number of objects listed.
+                        type: string
+                    type: object
+                  createTime:
+                    description: Output only. The time that the job was created.
+                    type: string
+                  errorSummaries:
+                    description: Output only. Summarizes errors encountered with sample
+                      error log entries.
+                    items:
+                      properties:
+                        errorCode:
+                          description: Required. The canonical error code.
+                          type: string
+                        errorCount:
+                          description: Required. Number of errors encountered per
+                            `error_code`.
+                          type: string
+                        errorLogEntries:
+                          description: Required. Sample error logs.
+                          items:
+                            properties:
+                              errorDetails:
+                                description: Optional. Output only. At most 5 error
+                                  log entries are recorded for a given error code
+                                  for a job.
+                                items:
+                                  type: string
+                                type: array
+                              objectUri:
+                                description: Required. Output only. Object URL. e.g.
+                                  gs://my_bucket/object.txt
+                                type: string
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  isMultiBucketJob:
+                    description: Output only. If true, this job operates on multiple
+                      buckets. Multi-bucket jobs are subject to different quota limits
+                      than single-bucket jobs.
+                    type: boolean
+                  scheduleTime:
+                    description: Output only. The time that the job was scheduled.
+                    type: string
+                  state:
+                    description: Output only. State of the job.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

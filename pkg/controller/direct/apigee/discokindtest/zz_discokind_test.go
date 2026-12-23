@@ -29,6 +29,9 @@ func TestApigeeAPIKeyValueMap(t *testing.T) { kindtest.Run(t, "ApigeeAPIKeyValue
 // TestApigeeAPIKeyValueMapEntry runs testdata/discokind/ApigeeAPIKeyValueMapEntry/ on the fake cloud, or live.
 func TestApigeeAPIKeyValueMapEntry(t *testing.T) { kindtest.Run(t, "ApigeeAPIKeyValueMapEntry") }
 
+// TestApigeeAPIMServiceExtension runs testdata/discokind/ApigeeAPIMServiceExtension/ on the fake cloud, or live.
+func TestApigeeAPIMServiceExtension(t *testing.T) { kindtest.Run(t, "ApigeeAPIMServiceExtension") }
+
 // TestApigeeAppGroup runs testdata/discokind/ApigeeAppGroup/ on the fake cloud, or live.
 func TestApigeeAppGroup(t *testing.T) { kindtest.Run(t, "ApigeeAppGroup") }
 

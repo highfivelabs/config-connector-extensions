@@ -428,11 +428,7 @@ func (a *adapter) Find(ctx context.Context) (bool, error) {
 }
 
 func (k *Kind) softDeleted(obj map[string]any) bool {
-	if k.SoftDelete == nil {
-		return false
-	}
-	v, _ := obj[k.SoftDelete.Field].(string)
-	return v == k.SoftDelete.Value
+	return k.SoftDelete.In(obj)
 }
 
 func (a *adapter) Create(ctx context.Context, op *directbase.CreateOperation) error {

@@ -23,6 +23,11 @@ import (
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind/kindtest"
 )
 
+// TestMigrationCenterAssetsExportJob runs testdata/discokind/MigrationCenterAssetsExportJob/ on the fake cloud, or live.
+func TestMigrationCenterAssetsExportJob(t *testing.T) {
+	kindtest.Run(t, "MigrationCenterAssetsExportJob")
+}
+
 // TestMigrationCenterDiscoveryClient runs testdata/discokind/MigrationCenterDiscoveryClient/ on the fake cloud, or live.
 func TestMigrationCenterDiscoveryClient(t *testing.T) {
 	kindtest.Run(t, "MigrationCenterDiscoveryClient")

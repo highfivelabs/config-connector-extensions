@@ -76,7 +76,7 @@ type Config struct {
 	// Terraform is the Terraform resource the kind matches, for the docs.
 	Terraform string `json:"terraform,omitempty"`
 	// SoftDelete: a deleted resource still answers get with this field
-	// and value.
+	// (a dotted path inside objects) and value.
 	SoftDelete *struct {
 		Field string `json:"field"`
 		Value string `json:"value"`
@@ -219,13 +219,15 @@ type Config struct {
 	// wants true before a delete (Kind.DisableBeforeDelete).
 	DisableBeforeDelete string `json:"disableBeforeDelete,omitempty"`
 	// CancelBeforeDelete is the method that takes back a resource the API
-	// will not delete while its output field has the value
+	// will not delete while its output field has one of the values
 	// (Kind.CancelBeforeDelete).
 	CancelBeforeDelete *struct {
-		Method string `json:"method"`
-		Field  string `json:"field"`
-		Value  string `json:"value"`
+		Method string   `json:"method"`
+		Field  string   `json:"field"`
+		Values []string `json:"values"`
 	} `json:"cancelBeforeDelete,omitempty"`
+	// DeleteQuery are query parameters every delete sends (Kind.DeleteQuery).
+	DeleteQuery map[string]string `json:"deleteQuery,omitempty"`
 	// MadeOnce: creating it does something once, so one that is gone is not
 	// made again (Kind.MadeOnce).
 	MadeOnce bool `json:"madeOnce,omitempty"`
@@ -927,10 +929,25 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 		return nil, fmt.Errorf("the API never returns [%s] (\"Input only.\"; knownInputOnly has [%s]): list each in inputOnly, secrets, notCompared or skip",
 			strings.Join(fs, ", "), strings.Join(knownInputOnly[c.Kind], ", "))
 	}
+	if sd := c.SoftDelete; sd != nil {
+		if f, _ := fieldAtPath(d, k.schema, sd.Field); f == nil || !contains(f.Enum, sd.Value) {
+			return nil, fmt.Errorf("softDelete: %s is not a field of %s that can be %s", sd.Field, create.Request.Ref, sd.Value)
+		}
+	}
+	for q := range c.DeleteQuery {
+		if del.Parameters[q] == nil {
+			return nil, fmt.Errorf("deleteQuery: the delete of %s takes no %s", c.Resource, q)
+		}
+	}
 	if cb := c.CancelBeforeDelete; cb != nil {
 		f := k.schema.Properties[cb.Field]
-		if f == nil || !isOutput(f) || !contains(f.Enum, cb.Value) {
-			return nil, fmt.Errorf("cancelBeforeDelete: %s is not a top-level read-only field of %s that can be %s", cb.Field, create.Request.Ref, cb.Value)
+		if f == nil || !isOutput(f) || len(cb.Values) == 0 {
+			return nil, fmt.Errorf("cancelBeforeDelete: %s is not a top-level read-only field of %s, or no value is given", cb.Field, create.Request.Ref)
+		}
+		for _, v := range cb.Values {
+			if !contains(f.Enum, v) {
+				return nil, fmt.Errorf("cancelBeforeDelete: %s is never %s", cb.Field, v)
+			}
 		}
 		if r.Methods[cb.Method] == nil {
 			return nil, fmt.Errorf("cancelBeforeDelete: %s has no %s", c.Resource, cb.Method)

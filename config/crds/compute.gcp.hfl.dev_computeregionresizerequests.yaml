@@ -78,6 +78,47 @@ spec:
                 x-kubernetes-validations:
                 - message: instanceGroupManager is immutable
                   rule: self == oldSelf
+              instanceGroupManagerRef:
+                description: 'Immutable. A reference to the ComputeInstanceGroupManager
+                  whose ID is instanceGroupManager, in its place: external (its full
+                  name), or the name (and namespace) of a ComputeInstanceGroupManager
+                  object, this repository''s kind of that name first, then Config
+                  Connector''s. Its name must be the start of this resource''s: the
+                  same project and location. Set instanceGroupManager or this, not
+                  both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: instanceGroupManagerRef is immutable
+                  rule: self == oldSelf
               instances:
                 description: The names of instances to be created by this resize request.
                   The number of names specified determines the number of instances
@@ -211,10 +252,13 @@ spec:
                 - message: resourceID is immutable
                   rule: self == oldSelf
             required:
-            - instanceGroupManager
             - projectRef
             - region
             type: object
+            x-kubernetes-validations:
+            - message: exactly one of instanceGroupManager and instanceGroupManagerRef
+                is required
+              rule: has(self.instanceGroupManager) != has(self.instanceGroupManagerRef)
           status:
             properties:
               conditions:

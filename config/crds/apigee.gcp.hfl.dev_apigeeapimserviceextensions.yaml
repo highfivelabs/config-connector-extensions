@@ -1,0 +1,330 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: apigeeapimserviceextensions.apigee.gcp.hfl.dev
+spec:
+  group: apigee.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: ApigeeAPIMServiceExtension
+    listKind: ApigeeAPIMServiceExtensionList
+    plural: apigeeapimserviceextensions
+    shortNames:
+    - hflapigeeapimserviceextension
+    - hflapigeeapimserviceextensions
+    singular: apigeeapimserviceextension
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: ApigeeAPIMServiceExtension is a apigee.v1 resource (https://apigee.googleapis.com/v1/organizations/{organization}/apimServiceExtensions/{id}),
+          from its Discovery document apigee.v1 (hack/discokind). Sends a load balancer's
+          traffic through an Apigee proxy (the Apigee Extension Processor). Google
+          makes the load balancer's traffic extension and the private connection it
+          needs.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              extensionProcessor:
+                description: Required. Name of the proxy deployed in the Apigee X
+                  instance.
+                type: string
+              extensions:
+                description: Optional. List of extensions that are part of the service
+                  extension. Refer to https://cloud.google.com/service-extensions/docs/quotas#limits
+                  for any limits.
+                items:
+                  properties:
+                    failOpen:
+                      description: Optional. Whether this request should fail open.
+                      type: boolean
+                    hostname:
+                      description: 'Required. One of the hostnames of Apigee EnvGroup
+                        where the proxy is deployed. This hostname (i.e FDQN) will
+                        be used to route traffic from the specified forwarding rule
+                        to the environment in Apigee X instance where the proxy is
+                        deployed for handling extension traffic. Format: ^([a-zA-Z0-9.
+                        _-])+$'
+                      type: string
+                    matchCondition:
+                      description: Optional. Match Condition for CEL expression. Refer
+                        to https://cloud.google.com/service-extensions/docs/cel-matcher-language-reference
+                        for more details.
+                      type: string
+                    name:
+                      description: Required. Name of the `LbTrafficExtension` resource.
+                        The name must conform with RFC-1034, is restricted to lower-cased
+                        letters, numbers and hyphens, and can have a maximum length
+                        of 63 characters. Additionally, the first character must be
+                        a letter and the last a letter or a number.
+                      type: string
+                    supportedEvents:
+                      description: Optional. Supported events for the Service Extension.
+                        If not specified, all events are supported.
+                      items:
+                        type: string
+                      type: array
+                  required:
+                  - hostname
+                  - name
+                  type: object
+                type: array
+              lbForwardingRule:
+                description: 'Required. Name of the Google Cloud LB forwarding rule.
+                  Format: projects/{project}/regions/{region}/forwardingRules/{forwarding_rule}
+                  projects/{project}/global/forwardingRules/{forwarding_rule}'
+                type: string
+              lbForwardingRuleRef:
+                description: 'A reference to the ComputeForwardingRule that fills
+                  lbForwardingRule, in its place: external (the value lbForwardingRule
+                  takes), or the name (and namespace) of a ComputeForwardingRule object,
+                  this repository''s kind of that name first, then Config Connector''s.
+                  Set lbForwardingRule or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+              network:
+                description: 'Required. The network where the forwarding rule is created.
+                  Format: projects/{project}/global/networks/{network}'
+                type: string
+              networkConfigs:
+                description: Required. List of network configurations for the APIM
+                  service extension.
+                items:
+                  properties:
+                    region:
+                      description: Required. The region for the PSC NEG.
+                      type: string
+                    subnet:
+                      description: 'Required. The subnet for the PSC NEG. Format:
+                        projects/{project}/regions/{region}/subnetworks/{subnet}'
+                      type: string
+                    subnetRef:
+                      description: 'A reference to the ComputeSubnetwork that fills
+                        subnet, in its place: external (the value subnet takes), or
+                        the name (and namespace) of a ComputeSubnetwork object, this
+                        repository''s kind of that name first, then Config Connector''s.
+                        Set subnet or this, not both.'
+                      oneOf:
+                      - not:
+                          required:
+                          - external
+                        required:
+                        - name
+                      - not:
+                          anyOf:
+                          - required:
+                            - name
+                          - required:
+                            - namespace
+                        required:
+                        - external
+                      properties:
+                        external:
+                          description: 'The value itself, as the string field beside
+                            the reference takes it: the resource''s name, or for a
+                            service account its email.'
+                          type: string
+                        name:
+                          description: 'The name of an object of the referenced kind:
+                            this repository''s kind of that name first, then Config
+                            Connector''s. The controller takes the value from the
+                            object''s status.'
+                          type: string
+                        namespace:
+                          description: The object's namespace; the referencing object's
+                            when unset.
+                          type: string
+                      type: object
+                  required:
+                  - region
+                  type: object
+                  x-kubernetes-validations:
+                  - message: exactly one of subnet and subnetRef is required
+                    rule: has(self.subnet) != has(self.subnetRef)
+                type: array
+              networkRef:
+                description: 'A reference to the ComputeNetwork that fills network,
+                  in its place: external (the value network takes), or the name (and
+                  namespace) of a ComputeNetwork object, this repository''s kind of
+                  that name first, then Config Connector''s. Set network or this,
+                  not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+              organization:
+                description: Immutable. The organization, part of the resource's name
+                  (organizations/{organization}/apimServiceExtensions/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: organization is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+            required:
+            - extensionProcessor
+            - networkConfigs
+            - organization
+            type: object
+            x-kubernetes-validations:
+            - message: exactly one of lbForwardingRule and lbForwardingRuleRef is
+                required
+              rule: has(self.lbForwardingRule) != has(self.lbForwardingRuleRef)
+            - message: exactly one of network and networkRef is required
+              rule: has(self.network) != has(self.networkRef)
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, organizations/{organization}/apimServiceExtensions/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. The time that this resource was created
+                      on the server.
+                    type: string
+                  state:
+                    description: Output only. State of the APIM service extension.
+                      Values other than `ACTIVE` mean the resource is not ready to
+                      use.
+                    type: string
+                  updateTime:
+                    description: Output only. The time that this resource was updated
+                      on the server.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

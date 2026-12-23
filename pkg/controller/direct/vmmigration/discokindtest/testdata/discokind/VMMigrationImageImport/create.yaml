@@ -1,0 +1,16 @@
+apiVersion: vmmigration.gcp.hfl.dev/v1alpha1
+kind: VMMigrationImageImport
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  cloudStorageUri: gs://${PROJECT}-images/web.vmdk
+  diskImageTargetDefaults:
+    imageName: web
+    familyName: web
+    description: the web server's disk
+    targetProject: projects/${PROJECT}/locations/global/targetProjects/shop
+    osAdaptationParameters:
+      licenseType: COMPUTE_ENGINE_LICENSE_TYPE_DEFAULT

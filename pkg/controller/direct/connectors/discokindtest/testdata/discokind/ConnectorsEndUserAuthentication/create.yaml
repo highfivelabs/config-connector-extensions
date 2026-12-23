@@ -1,0 +1,17 @@
+apiVersion: connectors.gcp.hfl.dev/v1alpha1
+kind: ConnectorsEndUserAuthentication
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  connection: orders
+  userId: robot@example.com
+  roles: [READER]
+  endUserAuthenticationConfig:
+    authType: USER_PASSWORD
+    userPassword:
+      username: robot
+      password:
+        secretVersion: projects/${PROJECT}/secrets/orders-robot/versions/1

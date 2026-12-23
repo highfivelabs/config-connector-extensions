@@ -1,0 +1,1152 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: vmmigrationimageimports.vmmigration.gcp.hfl.dev
+spec:
+  group: vmmigration.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: VMMigrationImageImport
+    listKind: VMMigrationImageImportList
+    plural: vmmigrationimageimports
+    shortNames:
+    - hflvmmigrationimageimport
+    - hflvmmigrationimageimports
+    singular: vmmigrationimageimport
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: VMMigrationImageImport is a vmmigration.v1 resource (https://vmmigration.googleapis.com/v1/{parent}/locations/{location}/imageImports/{id}),
+          from its Discovery document vmmigration.v1 (hack/discokind). Makes a Compute
+          Engine image or machine image from a disk file in Cloud Storage. The import
+          runs once, when the object is applied, and the API cannot change it. Deleting
+          the object leaves the image. If the import's record is removed some other
+          way, it is not run again.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              cloudStorageUri:
+                description: Immutable. The path to the Cloud Storage file from which
+                  the image should be imported.
+                type: string
+                x-kubernetes-validations:
+                - message: cloudStorageUri is immutable
+                  rule: self == oldSelf
+              diskImageTargetDefaults:
+                description: Immutable. Target details for importing a disk image,
+                  will be used by ImageImportJob.
+                properties:
+                  additionalLicenses:
+                    description: 'Optional. Additional licenses to assign to the image.
+                      Format: https://www.googleapis.com/compute/v1/projects/PROJECT_ID/global/licenses/LICENSE_NAME
+                      Or https://www.googleapis.com/compute/beta/projects/PROJECT_ID/global/licenses/LICENSE_NAME'
+                    items:
+                      type: string
+                    type: array
+                  dataDiskImageImport:
+                    description: Optional. Use to skip OS adaptation process.
+                    properties:
+                      guestOsFeatures:
+                        description: Optional. A list of guest OS features to apply
+                          to the imported image. These features are flags that are
+                          used by Compute Engine to enable certain capabilities for
+                          virtual machine instances that are created from the image.
+                          This field does not change the OS of the image; it only
+                          marks the image with the specified features. The user must
+                          ensure that the OS is compatible with the features. For
+                          a list of available features, see https://cloud.google.com/compute/docs/images/create-custom#guest-os-features.
+                        items:
+                          type: string
+                        type: array
+                    type: object
+                  description:
+                    description: Optional. An optional description of the image.
+                    type: string
+                  encryption:
+                    description: Immutable. The encryption to apply to the image.
+                    properties:
+                      kmsKey:
+                        description: Required. The name of the encryption key that
+                          is stored in Google Cloud KMS.
+                        type: string
+                      kmsKeyRef:
+                        description: 'A reference to the KMSCryptoKey that fills kmsKey,
+                          in its place: external (the value kmsKey takes), or the
+                          name (and namespace) of a KMSCryptoKey object, this repository''s
+                          kind of that name first, then Config Connector''s. Set kmsKey
+                          or this, not both.'
+                        oneOf:
+                        - not:
+                            required:
+                            - external
+                          required:
+                          - name
+                        - not:
+                            anyOf:
+                            - required:
+                              - name
+                            - required:
+                              - namespace
+                          required:
+                          - external
+                        properties:
+                          external:
+                            description: 'The value itself, as the string field beside
+                              the reference takes it: the resource''s name, or for
+                              a service account its email.'
+                            type: string
+                          name:
+                            description: 'The name of an object of the referenced
+                              kind: this repository''s kind of that name first, then
+                              Config Connector''s. The controller takes the value
+                              from the object''s status.'
+                            type: string
+                          namespace:
+                            description: The object's namespace; the referencing object's
+                              when unset.
+                            type: string
+                        type: object
+                    type: object
+                    x-kubernetes-validations:
+                    - message: exactly one of kmsKey and kmsKeyRef is required
+                      rule: has(self.kmsKey) != has(self.kmsKeyRef)
+                  familyName:
+                    description: Optional. The name of the image family to which the
+                      new image belongs.
+                    type: string
+                  imageName:
+                    description: Required. The name of the image to be created.
+                    type: string
+                  labels:
+                    additionalProperties:
+                      type: string
+                    description: Optional. A map of labels to associate with the image.
+                    type: object
+                  osAdaptationParameters:
+                    description: Optional. Use to set the parameters relevant for
+                      the OS adaptation process.
+                    properties:
+                      adaptationModifiers:
+                        description: Optional. Modifiers to be used as configuration
+                          of the OS adaptation process.
+                        items:
+                          properties:
+                            modifier:
+                              description: Optional. The modifier name.
+                              type: string
+                            value:
+                              description: Optional. The value of the modifier. The
+                                actual value depends on the modifier and can also
+                                be empty.
+                              type: string
+                          type: object
+                        type: array
+                      bootConversion:
+                        description: |-
+                          Optional. By default the image will keep its existing boot option. Setting
+                          this property will trigger an internal process which will convert the image
+                          from using the existing boot option to another. The size of the boot disk
+                          might be increased to allow the conversion
+
+                          One of BOOT_CONVERSION_UNSPECIFIED, NONE, BIOS_TO_EFI.
+                        type: string
+                      generalize:
+                        description: Optional. Set to true in order to generalize
+                          the imported image. The generalization process enables co-existence
+                          of multiple VMs created from the same image. For Windows,
+                          generalizing the image removes computer-specific information
+                          such as installed drivers and the computer security identifier
+                          (SID).
+                        type: boolean
+                      licenseType:
+                        description: |-
+                          Optional. Choose which type of license to apply to the imported image.
+
+                          One of COMPUTE_ENGINE_LICENSE_TYPE_DEFAULT, COMPUTE_ENGINE_LICENSE_TYPE_PAYG, COMPUTE_ENGINE_LICENSE_TYPE_BYOL.
+                        type: string
+                    type: object
+                  singleRegionStorage:
+                    description: Optional. Set to true to set the image storageLocations
+                      to the single region of the import job. When false, the closest
+                      multi-region is selected.
+                    type: boolean
+                  targetProject:
+                    description: Required. Reference to the TargetProject resource
+                      that represents the target project in which the imported image
+                      will be created.
+                    type: string
+                required:
+                - imageName
+                - targetProject
+                type: object
+                x-kubernetes-validations:
+                - message: diskImageTargetDefaults is immutable
+                  rule: self == oldSelf
+              encryption:
+                description: Immutable. The encryption details used by the image import
+                  process during the image adaptation for Compute Engine.
+                properties:
+                  kmsKey:
+                    description: Required. The name of the encryption key that is
+                      stored in Google Cloud KMS.
+                    type: string
+                  kmsKeyRef:
+                    description: 'A reference to the KMSCryptoKey that fills kmsKey,
+                      in its place: external (the value kmsKey takes), or the name
+                      (and namespace) of a KMSCryptoKey object, this repository''s
+                      kind of that name first, then Config Connector''s. Set kmsKey
+                      or this, not both.'
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: 'The value itself, as the string field beside
+                          the reference takes it: the resource''s name, or for a service
+                          account its email.'
+                        type: string
+                      name:
+                        description: 'The name of an object of the referenced kind:
+                          this repository''s kind of that name first, then Config
+                          Connector''s. The controller takes the value from the object''s
+                          status.'
+                        type: string
+                      namespace:
+                        description: The object's namespace; the referencing object's
+                          when unset.
+                        type: string
+                    type: object
+                type: object
+                x-kubernetes-validations:
+                - message: encryption is immutable
+                  rule: self == oldSelf
+                - message: exactly one of kmsKey and kmsKeyRef is required
+                  rule: has(self.kmsKey) != has(self.kmsKeyRef)
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/imageImports/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              machineImageTargetDefaults:
+                description: Immutable. Target details for importing a machine image,
+                  will be used by ImageImportJob.
+                properties:
+                  additionalLicenses:
+                    description: 'Optional. Additional licenses to assign to the instance
+                      created by the machine image. Format: https://www.googleapis.com/compute/v1/projects/PROJECT_ID/global/licenses/LICENSE_NAME
+                      Or https://www.googleapis.com/compute/beta/projects/PROJECT_ID/global/licenses/LICENSE_NAME'
+                    items:
+                      type: string
+                    type: array
+                  description:
+                    description: Optional. An optional description of the machine
+                      image.
+                    type: string
+                  encryption:
+                    description: Immutable. The encryption to apply to the machine
+                      image. If the Image Import resource has an encryption, this
+                      field must be set to the same encryption key.
+                    properties:
+                      kmsKey:
+                        description: Required. The name of the encryption key that
+                          is stored in Google Cloud KMS.
+                        type: string
+                      kmsKeyRef:
+                        description: 'A reference to the KMSCryptoKey that fills kmsKey,
+                          in its place: external (the value kmsKey takes), or the
+                          name (and namespace) of a KMSCryptoKey object, this repository''s
+                          kind of that name first, then Config Connector''s. Set kmsKey
+                          or this, not both.'
+                        oneOf:
+                        - not:
+                            required:
+                            - external
+                          required:
+                          - name
+                        - not:
+                            anyOf:
+                            - required:
+                              - name
+                            - required:
+                              - namespace
+                          required:
+                          - external
+                        properties:
+                          external:
+                            description: 'The value itself, as the string field beside
+                              the reference takes it: the resource''s name, or for
+                              a service account its email.'
+                            type: string
+                          name:
+                            description: 'The name of an object of the referenced
+                              kind: this repository''s kind of that name first, then
+                              Config Connector''s. The controller takes the value
+                              from the object''s status.'
+                            type: string
+                          namespace:
+                            description: The object's namespace; the referencing object's
+                              when unset.
+                            type: string
+                        type: object
+                    type: object
+                    x-kubernetes-validations:
+                    - message: exactly one of kmsKey and kmsKeyRef is required
+                      rule: has(self.kmsKey) != has(self.kmsKeyRef)
+                  labels:
+                    additionalProperties:
+                      type: string
+                    description: Optional. The labels to apply to the instance created
+                      by the machine image.
+                    type: object
+                  machineImageName:
+                    description: Required. The name of the machine image to be created.
+                    type: string
+                  machineImageParametersOverrides:
+                    description: Optional. Parameters overriding decisions based on
+                      the source machine image configurations.
+                    properties:
+                      machineType:
+                        description: Optional. The machine type to create the MachineImage
+                          with. If empty, the service will choose a relevant machine
+                          type based on the information from the source image. For
+                          more information about machine types, please refer to https://cloud.google.com/compute/docs/machine-resource.
+                        type: string
+                    type: object
+                  networkInterfaces:
+                    description: Optional. The network interfaces to create with the
+                      instance created by the machine image. Internal and external
+                      IP addresses, and network tiers are ignored for machine image
+                      import.
+                    items:
+                      properties:
+                        externalIp:
+                          description: Optional. The external IP to define in the
+                            NIC.
+                          type: string
+                        internalIp:
+                          description: 'Optional. The internal IP to define in the
+                            NIC. The formats accepted are: `ephemeral` \ ipv4 address
+                            \ a named address resource full path.'
+                          type: string
+                        network:
+                          description: Optional. The network to connect the NIC to.
+                          type: string
+                        networkRef:
+                          description: 'A reference to the ComputeNetwork that fills
+                            network, in its place: external (the value network takes),
+                            or the name (and namespace) of a ComputeNetwork object,
+                            this repository''s kind of that name first, then Config
+                            Connector''s. Set network or this, not both.'
+                          oneOf:
+                          - not:
+                              required:
+                              - external
+                            required:
+                            - name
+                          - not:
+                              anyOf:
+                              - required:
+                                - name
+                              - required:
+                                - namespace
+                            required:
+                            - external
+                          properties:
+                            external:
+                              description: 'The value itself, as the string field
+                                beside the reference takes it: the resource''s name,
+                                or for a service account its email.'
+                              type: string
+                            name:
+                              description: 'The name of an object of the referenced
+                                kind: this repository''s kind of that name first,
+                                then Config Connector''s. The controller takes the
+                                value from the object''s status.'
+                              type: string
+                            namespace:
+                              description: The object's namespace; the referencing
+                                object's when unset.
+                              type: string
+                          type: object
+                        networkTier:
+                          description: |-
+                            Optional. The networking tier used for optimizing connectivity between
+                            instances and systems on the internet. Applies only for external ephemeral
+                            IP addresses. If left empty, will default to PREMIUM.
+
+                            One of COMPUTE_ENGINE_NETWORK_TIER_UNSPECIFIED, NETWORK_TIER_STANDARD, NETWORK_TIER_PREMIUM.
+                          type: string
+                        subnetwork:
+                          description: Optional. The subnetwork to connect the NIC
+                            to.
+                          type: string
+                        subnetworkRef:
+                          description: 'A reference to the ComputeSubnetwork that
+                            fills subnetwork, in its place: external (the value subnetwork
+                            takes), or the name (and namespace) of a ComputeSubnetwork
+                            object, this repository''s kind of that name first, then
+                            Config Connector''s. Set subnetwork or this, not both.'
+                          oneOf:
+                          - not:
+                              required:
+                              - external
+                            required:
+                            - name
+                          - not:
+                              anyOf:
+                              - required:
+                                - name
+                              - required:
+                                - namespace
+                            required:
+                            - external
+                          properties:
+                            external:
+                              description: 'The value itself, as the string field
+                                beside the reference takes it: the resource''s name,
+                                or for a service account its email.'
+                              type: string
+                            name:
+                              description: 'The name of an object of the referenced
+                                kind: this repository''s kind of that name first,
+                                then Config Connector''s. The controller takes the
+                                value from the object''s status.'
+                              type: string
+                            namespace:
+                              description: The object's namespace; the referencing
+                                object's when unset.
+                              type: string
+                          type: object
+                      type: object
+                      x-kubernetes-validations:
+                      - message: set network or networkRef, not both
+                        rule: '!(has(self.network) && has(self.networkRef))'
+                      - message: set subnetwork or subnetworkRef, not both
+                        rule: '!(has(self.subnetwork) && has(self.subnetworkRef))'
+                    type: array
+                  osAdaptationParameters:
+                    description: Optional. Use to set the parameters relevant for
+                      the OS adaptation process.
+                    properties:
+                      adaptationModifiers:
+                        description: Optional. Modifiers to be used as configuration
+                          of the OS adaptation process.
+                        items:
+                          properties:
+                            modifier:
+                              description: Optional. The modifier name.
+                              type: string
+                            value:
+                              description: Optional. The value of the modifier. The
+                                actual value depends on the modifier and can also
+                                be empty.
+                              type: string
+                          type: object
+                        type: array
+                      bootConversion:
+                        description: |-
+                          Optional. By default the image will keep its existing boot option. Setting
+                          this property will trigger an internal process which will convert the image
+                          from using the existing boot option to another. The size of the boot disk
+                          might be increased to allow the conversion
+
+                          One of BOOT_CONVERSION_UNSPECIFIED, NONE, BIOS_TO_EFI.
+                        type: string
+                      generalize:
+                        description: Optional. Set to true in order to generalize
+                          the imported image. The generalization process enables co-existence
+                          of multiple VMs created from the same image. For Windows,
+                          generalizing the image removes computer-specific information
+                          such as installed drivers and the computer security identifier
+                          (SID).
+                        type: boolean
+                      licenseType:
+                        description: |-
+                          Optional. Choose which type of license to apply to the imported image.
+
+                          One of COMPUTE_ENGINE_LICENSE_TYPE_DEFAULT, COMPUTE_ENGINE_LICENSE_TYPE_PAYG, COMPUTE_ENGINE_LICENSE_TYPE_BYOL.
+                        type: string
+                    type: object
+                  serviceAccount:
+                    description: Optional. The service account to assign to the instance
+                      created by the machine image.
+                    properties:
+                      email:
+                        description: Required. The email address of the service account.
+                        type: string
+                      emailRef:
+                        description: 'A reference to the IAMServiceAccount that fills
+                          email, in its place: external (the service account''s email),
+                          or the name (and namespace) of an IAMServiceAccount object,
+                          this repository''s kind of that name first, then Config
+                          Connector''s. Set email or this, not both.'
+                        oneOf:
+                        - not:
+                            required:
+                            - external
+                          required:
+                          - name
+                        - not:
+                            anyOf:
+                            - required:
+                              - name
+                            - required:
+                              - namespace
+                          required:
+                          - external
+                        properties:
+                          external:
+                            description: 'The value itself, as the string field beside
+                              the reference takes it: the resource''s name, or for
+                              a service account its email.'
+                            type: string
+                          name:
+                            description: 'The name of an object of the referenced
+                              kind: this repository''s kind of that name first, then
+                              Config Connector''s. The controller takes the value
+                              from the object''s status.'
+                            type: string
+                          namespace:
+                            description: The object's namespace; the referencing object's
+                              when unset.
+                            type: string
+                        type: object
+                      scopes:
+                        description: Optional. The list of scopes to be made available
+                          for this service account.
+                        items:
+                          type: string
+                        type: array
+                    type: object
+                    x-kubernetes-validations:
+                    - message: exactly one of email and emailRef is required
+                      rule: has(self.email) != has(self.emailRef)
+                  shieldedInstanceConfig:
+                    description: Optional. Shielded instance configuration.
+                    properties:
+                      enableIntegrityMonitoring:
+                        description: Optional. Defines whether the instance created
+                          by the machine image has integrity monitoring enabled. This
+                          can be set to true only if the image boot option is EFI,
+                          and vTPM is enabled.
+                        type: boolean
+                      enableVtpm:
+                        description: Optional. Defines whether the instance created
+                          by the machine image has vTPM enabled. This can be set to
+                          true only if the image boot option is EFI.
+                        type: boolean
+                      secureBoot:
+                        description: |-
+                          Optional. Defines whether the instance created by the machine image has
+                          Secure Boot enabled. This can be set to true only if the image boot option
+                          is EFI.
+
+                          One of SECURE_BOOT_UNSPECIFIED, TRUE, FALSE.
+                        type: string
+                    type: object
+                  singleRegionStorage:
+                    description: Optional. Set to true to set the machine image storageLocations
+                      to the single region of the import job. When false, the closest
+                      multi-region is selected.
+                    type: boolean
+                  skipOsAdaptation:
+                    description: Optional. Use to skip OS adaptation process.
+                    type: object
+                    x-kubernetes-preserve-unknown-fields: true
+                  tags:
+                    description: Optional. The tags to apply to the instance created
+                      by the machine image.
+                    items:
+                      type: string
+                    type: array
+                  targetProject:
+                    description: Required. Reference to the TargetProject resource
+                      that represents the target project in which the imported machine
+                      image will be created.
+                    type: string
+                required:
+                - machineImageName
+                - targetProject
+                type: object
+                x-kubernetes-validations:
+                - message: machineImageTargetDefaults is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+            required:
+            - location
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/imageImports/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. The time the image import was created.
+                    type: string
+                  recentImageImportJobs:
+                    description: Output only. The result of the most recent runs for
+                      this ImageImport. All jobs for this ImageImport can be listed
+                      via ListImageImportJobs.
+                    items:
+                      properties:
+                        cloudStorageUri:
+                          description: Output only. The path to the Cloud Storage
+                            file from which the image should be imported.
+                          type: string
+                        createTime:
+                          description: Output only. The time the image import was
+                            created (as an API call, not when it was actually created
+                            in the target).
+                          type: string
+                        createdResources:
+                          description: Output only. The resource paths of the resources
+                            created by the image import job.
+                          items:
+                            type: string
+                          type: array
+                        diskImageTargetDetails:
+                          description: Output only. Target details used to import
+                            a disk image.
+                          properties:
+                            additionalLicenses:
+                              description: 'Optional. Additional licenses to assign
+                                to the image. Format: https://www.googleapis.com/compute/v1/projects/PROJECT_ID/global/licenses/LICENSE_NAME
+                                Or https://www.googleapis.com/compute/beta/projects/PROJECT_ID/global/licenses/LICENSE_NAME'
+                              items:
+                                type: string
+                              type: array
+                            dataDiskImageImport:
+                              description: Optional. Use to skip OS adaptation process.
+                              properties:
+                                guestOsFeatures:
+                                  description: Optional. A list of guest OS features
+                                    to apply to the imported image. These features
+                                    are flags that are used by Compute Engine to enable
+                                    certain capabilities for virtual machine instances
+                                    that are created from the image. This field does
+                                    not change the OS of the image; it only marks
+                                    the image with the specified features. The user
+                                    must ensure that the OS is compatible with the
+                                    features. For a list of available features, see
+                                    https://cloud.google.com/compute/docs/images/create-custom#guest-os-features.
+                                  items:
+                                    type: string
+                                  type: array
+                              type: object
+                            description:
+                              description: Optional. An optional description of the
+                                image.
+                              type: string
+                            encryption:
+                              description: Immutable. The encryption to apply to the
+                                image.
+                              properties:
+                                kmsKey:
+                                  description: Required. The name of the encryption
+                                    key that is stored in Google Cloud KMS.
+                                  type: string
+                              type: object
+                            familyName:
+                              description: Optional. The name of the image family
+                                to which the new image belongs.
+                              type: string
+                            imageName:
+                              description: Required. The name of the image to be created.
+                              type: string
+                            labels:
+                              additionalProperties:
+                                type: string
+                              description: Optional. A map of labels to associate
+                                with the image.
+                              type: object
+                            osAdaptationParameters:
+                              description: Optional. Use to set the parameters relevant
+                                for the OS adaptation process.
+                              properties:
+                                adaptationModifiers:
+                                  description: Optional. Modifiers to be used as configuration
+                                    of the OS adaptation process.
+                                  items:
+                                    properties:
+                                      modifier:
+                                        description: Optional. The modifier name.
+                                        type: string
+                                      value:
+                                        description: Optional. The value of the modifier.
+                                          The actual value depends on the modifier
+                                          and can also be empty.
+                                        type: string
+                                    type: object
+                                  type: array
+                                bootConversion:
+                                  description: Optional. By default the image will
+                                    keep its existing boot option. Setting this property
+                                    will trigger an internal process which will convert
+                                    the image from using the existing boot option
+                                    to another. The size of the boot disk might be
+                                    increased to allow the conversion
+                                  type: string
+                                generalize:
+                                  description: Optional. Set to true in order to generalize
+                                    the imported image. The generalization process
+                                    enables co-existence of multiple VMs created from
+                                    the same image. For Windows, generalizing the
+                                    image removes computer-specific information such
+                                    as installed drivers and the computer security
+                                    identifier (SID).
+                                  type: boolean
+                                licenseType:
+                                  description: Optional. Choose which type of license
+                                    to apply to the imported image.
+                                  type: string
+                              type: object
+                            singleRegionStorage:
+                              description: Optional. Set to true to set the image
+                                storageLocations to the single region of the import
+                                job. When false, the closest multi-region is selected.
+                              type: boolean
+                            targetProject:
+                              description: Required. Reference to the TargetProject
+                                resource that represents the target project in which
+                                the imported image will be created.
+                              type: string
+                          type: object
+                        endTime:
+                          description: Output only. The time the image import was
+                            ended.
+                          type: string
+                        errors:
+                          description: Output only. Provides details on the error
+                            that led to the image import state in case of an error.
+                          items:
+                            properties:
+                              code:
+                                description: The status code, which should be an enum
+                                  value of google.rpc.Code.
+                                format: int32
+                                type: integer
+                              details:
+                                description: A list of messages that carry the error
+                                  details. There is a common set of message types
+                                  for APIs to use.
+                                items:
+                                  additionalProperties:
+                                    x-kubernetes-preserve-unknown-fields: true
+                                  type: object
+                                type: array
+                              message:
+                                description: A developer-facing error message, which
+                                  should be in English. Any user-facing error message
+                                  should be localized and sent in the google.rpc.Status.details
+                                  field, or localized by the client.
+                                type: string
+                            type: object
+                          type: array
+                        machineImageTargetDetails:
+                          description: Output only. Target details used to import
+                            a machine image.
+                          properties:
+                            additionalLicenses:
+                              description: 'Optional. Additional licenses to assign
+                                to the instance created by the machine image. Format:
+                                https://www.googleapis.com/compute/v1/projects/PROJECT_ID/global/licenses/LICENSE_NAME
+                                Or https://www.googleapis.com/compute/beta/projects/PROJECT_ID/global/licenses/LICENSE_NAME'
+                              items:
+                                type: string
+                              type: array
+                            description:
+                              description: Optional. An optional description of the
+                                machine image.
+                              type: string
+                            encryption:
+                              description: Immutable. The encryption to apply to the
+                                machine image. If the Image Import resource has an
+                                encryption, this field must be set to the same encryption
+                                key.
+                              properties:
+                                kmsKey:
+                                  description: Required. The name of the encryption
+                                    key that is stored in Google Cloud KMS.
+                                  type: string
+                              type: object
+                            labels:
+                              additionalProperties:
+                                type: string
+                              description: Optional. The labels to apply to the instance
+                                created by the machine image.
+                              type: object
+                            machineImageName:
+                              description: Required. The name of the machine image
+                                to be created.
+                              type: string
+                            machineImageParametersOverrides:
+                              description: Optional. Parameters overriding decisions
+                                based on the source machine image configurations.
+                              properties:
+                                machineType:
+                                  description: Optional. The machine type to create
+                                    the MachineImage with. If empty, the service will
+                                    choose a relevant machine type based on the information
+                                    from the source image. For more information about
+                                    machine types, please refer to https://cloud.google.com/compute/docs/machine-resource.
+                                  type: string
+                              type: object
+                            networkInterfaces:
+                              description: Optional. The network interfaces to create
+                                with the instance created by the machine image. Internal
+                                and external IP addresses, and network tiers are ignored
+                                for machine image import.
+                              items:
+                                properties:
+                                  externalIp:
+                                    description: Optional. The external IP to define
+                                      in the NIC.
+                                    type: string
+                                  internalIp:
+                                    description: 'Optional. The internal IP to define
+                                      in the NIC. The formats accepted are: `ephemeral`
+                                      \ ipv4 address \ a named address resource full
+                                      path.'
+                                    type: string
+                                  network:
+                                    description: Optional. The network to connect
+                                      the NIC to.
+                                    type: string
+                                  networkTier:
+                                    description: Optional. The networking tier used
+                                      for optimizing connectivity between instances
+                                      and systems on the internet. Applies only for
+                                      external ephemeral IP addresses. If left empty,
+                                      will default to PREMIUM.
+                                    type: string
+                                  subnetwork:
+                                    description: Optional. The subnetwork to connect
+                                      the NIC to.
+                                    type: string
+                                type: object
+                              type: array
+                            osAdaptationParameters:
+                              description: Optional. Use to set the parameters relevant
+                                for the OS adaptation process.
+                              properties:
+                                adaptationModifiers:
+                                  description: Optional. Modifiers to be used as configuration
+                                    of the OS adaptation process.
+                                  items:
+                                    properties:
+                                      modifier:
+                                        description: Optional. The modifier name.
+                                        type: string
+                                      value:
+                                        description: Optional. The value of the modifier.
+                                          The actual value depends on the modifier
+                                          and can also be empty.
+                                        type: string
+                                    type: object
+                                  type: array
+                                bootConversion:
+                                  description: Optional. By default the image will
+                                    keep its existing boot option. Setting this property
+                                    will trigger an internal process which will convert
+                                    the image from using the existing boot option
+                                    to another. The size of the boot disk might be
+                                    increased to allow the conversion
+                                  type: string
+                                generalize:
+                                  description: Optional. Set to true in order to generalize
+                                    the imported image. The generalization process
+                                    enables co-existence of multiple VMs created from
+                                    the same image. For Windows, generalizing the
+                                    image removes computer-specific information such
+                                    as installed drivers and the computer security
+                                    identifier (SID).
+                                  type: boolean
+                                licenseType:
+                                  description: Optional. Choose which type of license
+                                    to apply to the imported image.
+                                  type: string
+                              type: object
+                            serviceAccount:
+                              description: Optional. The service account to assign
+                                to the instance created by the machine image.
+                              properties:
+                                email:
+                                  description: Required. The email address of the
+                                    service account.
+                                  type: string
+                                scopes:
+                                  description: Optional. The list of scopes to be
+                                    made available for this service account.
+                                  items:
+                                    type: string
+                                  type: array
+                              type: object
+                            shieldedInstanceConfig:
+                              description: Optional. Shielded instance configuration.
+                              properties:
+                                enableIntegrityMonitoring:
+                                  description: Optional. Defines whether the instance
+                                    created by the machine image has integrity monitoring
+                                    enabled. This can be set to true only if the image
+                                    boot option is EFI, and vTPM is enabled.
+                                  type: boolean
+                                enableVtpm:
+                                  description: Optional. Defines whether the instance
+                                    created by the machine image has vTPM enabled.
+                                    This can be set to true only if the image boot
+                                    option is EFI.
+                                  type: boolean
+                                secureBoot:
+                                  description: Optional. Defines whether the instance
+                                    created by the machine image has Secure Boot enabled.
+                                    This can be set to true only if the image boot
+                                    option is EFI.
+                                  type: string
+                              type: object
+                            singleRegionStorage:
+                              description: Optional. Set to true to set the machine
+                                image storageLocations to the single region of the
+                                import job. When false, the closest multi-region is
+                                selected.
+                              type: boolean
+                            skipOsAdaptation:
+                              description: Optional. Use to skip OS adaptation process.
+                              type: object
+                              x-kubernetes-preserve-unknown-fields: true
+                            tags:
+                              description: Optional. The tags to apply to the instance
+                                created by the machine image.
+                              items:
+                                type: string
+                              type: array
+                            targetProject:
+                              description: Required. Reference to the TargetProject
+                                resource that represents the target project in which
+                                the imported machine image will be created.
+                              type: string
+                          type: object
+                        name:
+                          description: Output only. The resource path of the ImageImportJob.
+                          type: string
+                        state:
+                          description: Output only. The state of the image import.
+                          type: string
+                        steps:
+                          description: Output only. The image import steps list representing
+                            its progress.
+                          items:
+                            properties:
+                              adaptingOs:
+                                description: Adapting OS step.
+                                type: object
+                                x-kubernetes-preserve-unknown-fields: true
+                              creatingImage:
+                                description: Creating image step.
+                                type: object
+                                x-kubernetes-preserve-unknown-fields: true
+                              endTime:
+                                description: Output only. The time the step has ended.
+                                type: string
+                              initializing:
+                                description: Initializing step.
+                                type: object
+                                x-kubernetes-preserve-unknown-fields: true
+                              loadingSourceFiles:
+                                description: Loading source files step.
+                                type: object
+                                x-kubernetes-preserve-unknown-fields: true
+                              startTime:
+                                description: Output only. The time the step has started.
+                                type: string
+                            type: object
+                          type: array
+                        warnings:
+                          description: Output only. Warnings that occurred during
+                            the image import.
+                          items:
+                            properties:
+                              actionItem:
+                                description: Output only. Suggested action for solving
+                                  the warning.
+                                properties:
+                                  locale:
+                                    description: 'The locale used following the specification
+                                      defined at https://www.rfc-editor.org/rfc/bcp/bcp47.txt.
+                                      Examples are: "en-US", "fr-CH", "es-MX"'
+                                    type: string
+                                  message:
+                                    description: The localized error message in the
+                                      above locale.
+                                    type: string
+                                type: object
+                              code:
+                                description: The warning code.
+                                type: string
+                              helpLinks:
+                                description: Output only. URL(s) pointing to additional
+                                  information on handling the current warning.
+                                items:
+                                  properties:
+                                    description:
+                                      description: Describes what the link offers.
+                                      type: string
+                                    url:
+                                      description: The URL of the link.
+                                      type: string
+                                  type: object
+                                type: array
+                              warningMessage:
+                                description: Output only. The localized warning message.
+                                properties:
+                                  locale:
+                                    description: 'The locale used following the specification
+                                      defined at https://www.rfc-editor.org/rfc/bcp/bcp47.txt.
+                                      Examples are: "en-US", "fr-CH", "es-MX"'
+                                    type: string
+                                  message:
+                                    description: The localized error message in the
+                                      above locale.
+                                    type: string
+                                type: object
+                              warningTime:
+                                description: The time the warning occurred.
+                                type: string
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

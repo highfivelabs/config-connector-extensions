@@ -47,7 +47,8 @@ type API struct {
 	// GetQuery are query parameters Get sends (Kind.GetQuery); an
 	// operation's read sends none.
 	GetQuery map[string]string
-	// DeleteQuery are query parameters Delete sends (Kind.ReadQuery).
+	// DeleteQuery are query parameters Delete sends (Kind.ReadQuery and
+	// Kind.DeleteQuery).
 	DeleteQuery map[string]string
 	// ListField, DeleteVerb and DeleteBatch are the Kind's.
 	ListField   string
@@ -60,7 +61,7 @@ type API struct {
 // alike.
 func NewAPI(client *http.Client, k *Kind) *API {
 	return &API{HTTP: client, BaseURL: k.BaseURL, LocationHost: k.LocationHost,
-		ListField: k.ListField, DeleteVerb: k.DeleteVerb, DeleteBatch: k.DeleteBatch}
+		ListField: k.ListField, DeleteVerb: k.DeleteVerb, DeleteBatch: k.DeleteBatch, DeleteQuery: k.DeleteQuery}
 }
 
 // Cancel takes back a resource that waits (Kind.CancelBeforeDelete), and
@@ -68,7 +69,7 @@ func NewAPI(client *http.Client, k *Kind) *API {
 // the resource is not waiting.
 func (a *API) Cancel(ctx context.Context, k *Kind, name string, got map[string]any) error {
 	c := k.CancelBeforeDelete
-	if c == nil || got == nil || got[c.Field] != c.Value {
+	if !c.Waiting(got) {
 		return nil
 	}
 	sep := ":"

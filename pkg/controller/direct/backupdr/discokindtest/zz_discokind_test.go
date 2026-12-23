@@ -23,6 +23,11 @@ import (
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind/kindtest"
 )
 
+// TestBackupDRAutoProtectionPolicyBinding runs testdata/discokind/BackupDRAutoProtectionPolicyBinding/ on the fake cloud, or live.
+func TestBackupDRAutoProtectionPolicyBinding(t *testing.T) {
+	kindtest.Run(t, "BackupDRAutoProtectionPolicyBinding")
+}
+
 // TestBackupDRManagementServer runs testdata/discokind/BackupDRManagementServer/ on the fake cloud, or live.
 func TestBackupDRManagementServer(t *testing.T) { kindtest.Run(t, "BackupDRManagementServer") }
 

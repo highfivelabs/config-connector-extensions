@@ -38,9 +38,20 @@ import (
 )
 
 // CancelBeforeDelete is Kind.CancelBeforeDelete: a POST to the resource's
-// Method while its output Field has Value.
+// Method while its output Field has one of Values.
 type CancelBeforeDelete struct {
-	Method, Field, Value string
+	Method, Field string
+	Values        []string
+}
+
+// Waiting reports whether got, a read's answer, must be cancelled before it
+// is deleted; nothing must for a nil CancelBeforeDelete.
+func (c *CancelBeforeDelete) Waiting(got map[string]any) bool {
+	if c == nil {
+		return false
+	}
+	v, _ := got[c.Field].(string)
+	return slices.Contains(c.Values, v)
 }
 
 // Kind describes one kind and the API collection behind it.
@@ -217,8 +228,11 @@ type Kind struct {
 	DisableBeforeDelete string
 	// CancelBeforeDelete, when set, is the method that takes back a resource
 	// the API will not delete while it waits (a queued Compute Engine resize
-	// request). The controller calls it first when Field has Value.
+	// request). The controller calls it first when Field has one of Values.
 	CancelBeforeDelete *CancelBeforeDelete
+	// DeleteQuery are query parameters every delete sends (a batch job's
+	// force, which deletes its record for each bucket with it).
+	DeleteQuery map[string]string
 	// MadeOnce: creating the resource does something once (a resize request
 	// adds machines), so one this object made that is then gone is not made
 	// again: the object says so instead.
@@ -247,7 +261,7 @@ const SecretOutputSpec = "secretOutput"
 // ReadQueryOf are the query parameters of a get and of a delete of the
 // resource spec describes (GetQuery, ReadQuery).
 func (k *Kind) ReadQueryOf(spec map[string]any) (get, del map[string]string) {
-	get = maps.Clone(k.GetQuery)
+	get, del = maps.Clone(k.GetQuery), maps.Clone(k.DeleteQuery)
 	for _, f := range k.ReadQuery {
 		v, _ := spec[f].(string)
 		if v == "" {
@@ -327,10 +341,34 @@ func (k *Kind) WriteOnlySet(body map[string]any) []string {
 	return out
 }
 
-// FieldValue is a top-level field and a value of it.
+// FieldValue is a field, a dotted path when it is inside objects
+// (status.state), and a value of it.
 type FieldValue struct {
 	Field string
 	Value string
+}
+
+// In reports whether obj's field has the value; a nil FieldValue has none.
+func (f *FieldValue) In(obj map[string]any) bool {
+	if f == nil {
+		return false
+	}
+	v, _, _ := unstructured.NestedString(obj, strings.Split(f.Field, ".")...)
+	return v == f.Value
+}
+
+// Set gives obj's field the value.
+func (f *FieldValue) Set(obj map[string]any) {
+	path := strings.Split(f.Field, ".")
+	for _, p := range path[:len(path)-1] {
+		m, ok := obj[p].(map[string]any)
+		if !ok {
+			m = map[string]any{}
+			obj[p] = m
+		}
+		obj = m
+	}
+	obj[path[len(path)-1]] = f.Value
 }
 
 var paramRE = regexp.MustCompile(`\{([A-Za-z0-9_]+)\}`)

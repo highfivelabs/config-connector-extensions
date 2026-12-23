@@ -26,6 +26,11 @@ import (
 // TestConnectorsCustomConnector runs testdata/discokind/ConnectorsCustomConnector/ on the fake cloud, or live.
 func TestConnectorsCustomConnector(t *testing.T) { kindtest.Run(t, "ConnectorsCustomConnector") }
 
+// TestConnectorsEndUserAuthentication runs testdata/discokind/ConnectorsEndUserAuthentication/ on the fake cloud, or live.
+func TestConnectorsEndUserAuthentication(t *testing.T) {
+	kindtest.Run(t, "ConnectorsEndUserAuthentication")
+}
+
 // TestConnectorsEndpointAttachment runs testdata/discokind/ConnectorsEndpointAttachment/ on the fake cloud, or live.
 func TestConnectorsEndpointAttachment(t *testing.T) { kindtest.Run(t, "ConnectorsEndpointAttachment") }
 

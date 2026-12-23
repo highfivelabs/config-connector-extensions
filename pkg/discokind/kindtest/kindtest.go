@@ -158,7 +158,7 @@ func run(t *testing.T, kindName, caseName string) {
 		if err != nil {
 			t.Fatalf("reading %s: %v", name, err)
 		}
-		return k.SoftDelete != nil && got[k.SoftDelete.Field] == k.SoftDelete.Value
+		return k.SoftDelete.In(got)
 	}
 	// cleanup deletes the cloud resource if it is still there.
 	cleanup := func(name string) {

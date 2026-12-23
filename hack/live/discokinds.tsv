@@ -4,7 +4,7 @@
 # region us-central1, zone us-central1-a), the list answer's field,
 # soft-delete field=value, the method that deletes when it is not DELETE
 # ([] after it: a POST to the collection with the names in the body).
-AIPlatformAgent	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/agents	agents	-	-
+AIPlatformAgent	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/agents	agents	status.state=DELETED	-
 AIPlatformEvaluationItem	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationItems	evaluationItems	-	-
 AIPlatformEvaluationMetric	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationMetrics	evaluationMetrics	-	-
 AIPlatformEvaluationSet	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationSets	evaluationSets	-	-
@@ -91,6 +91,7 @@ IntegrationsSfdcInstance	https://integrations.googleapis.com/v1/	projects/{proje
 LoggingSavedQuery	https://logging.googleapis.com/v2/	projects/{project}/locations/global/savedQueries	savedQueries	-	-
 LookerInstance	https://looker.googleapis.com/v1/	projects/{project}/locations/global/instances	instances	-	-
 ManagedKafkaConnectCluster	https://managedkafka.googleapis.com/v1/	projects/{project}/locations/us-central1/connectClusters	connectClusters	-	-
+MigrationCenterAssetsExportJob	https://migrationcenter.googleapis.com/v1/	projects/{project}/locations/us-central1/assetsExportJobs	assetsExportJobs	-	-
 MigrationCenterDiscoveryClient	https://migrationcenter.googleapis.com/v1/	projects/{project}/locations/us-central1/discoveryClients	discoveryClients	-	-
 NetAppStoragePool	https://netapp.googleapis.com/v1/	projects/{project}/locations/us-central1/storagePools	storagePools	-	-
 NetAppVolume	https://netapp.googleapis.com/v1/	projects/{project}/locations/us-central1/volumes	volumes	-	-
@@ -125,7 +126,9 @@ SecurityCenterBigQueryExport	https://securitycenter.googleapis.com/v1/	projects/
 SecurityCenterEventThreatDetectionCustomModule	https://securitycenter.googleapis.com/v1/	projects/{project}/eventThreatDetectionSettings/customModules	customModules	-	-
 SecurityCenterNotificationConfig	https://securitycenter.googleapis.com/v1/	projects/{project}/notificationConfigs	notificationConfigs	-	-
 SecurityCenterSecurityHealthAnalyticsCustomModule	https://securitycenter.googleapis.com/v1/	projects/{project}/securityHealthAnalyticsSettings/customModules	customModules	-	-
+StorageBatchOperationsJob	https://storagebatchoperations.googleapis.com/v1/	projects/{project}/locations/global/jobs	jobs	-	-
 TasksQueue	https://cloudtasks.googleapis.com/v2/	projects/{project}/locations/us-central1/queues	queues	-	-
+VMMigrationImageImport	https://vmmigration.googleapis.com/v1/	projects/{project}/locations/us-central1/imageImports	imageImports	-	-
 VMwareEngineDatastore	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/us-central1/datastores	datastores	-	-
 VMwareEngineNetwork	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/global/vmwareEngineNetworks	vmwareEngineNetworks	-	-
 VMwareEngineNetworkPeering	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/global/networkPeerings	networkPeerings	-	-

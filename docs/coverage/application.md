@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 384 | 9888 | 53.1% | 10.0% | 36.9% |
+| Application | 549 | 384 | 9888 | 53.1% | 10.2% | 36.7% |
 
 By service:
 
@@ -19,7 +19,7 @@ By service:
 | application | `aiplatform.googleapis.com` | 62 | 1433 | 54.3% | 10.1% | 35.6% |
 | application | `compute.googleapis.com` | 63 | 1093 | 62.4% | 8.4% | 29.2% |
 | application | `dialogflow.googleapis.com` | 44 | 599 | 47.1% | 19.2% | 33.7% |
-| application | `apigee.googleapis.com` | 55 | 419 | 19.3% | 25.5% | 55.1% |
+| application | `apigee.googleapis.com` | 55 | 419 | 19.3% | 28.2% | 52.5% |
 | application | `dlp.googleapis.com` | 22 | 417 | 71.5% | 9.8% | 18.7% |
 | application | `monitoring.googleapis.com` | 12 | 412 | 56.3% | 2.4% | 41.3% |
 | application | `chronicle.googleapis.com` | 10 | 409 | 18.1% | 0.0% | 81.9% |
@@ -46,7 +46,7 @@ By service:
 | application | `vmwareengine.googleapis.com` | 12 | 80 | 83.8% | 16.2% | 0.0% |
 | application | `eventarc.googleapis.com` | 7 | 78 | 88.5% | 0.0% | 11.5% |
 | application | `redis.googleapis.com` | 3 | 74 | 68.9% | 0.0% | 31.1% |
-| application | `backupdr.googleapis.com` | 9 | 70 | 57.1% | 22.9% | 20.0% |
+| application | `backupdr.googleapis.com` | 9 | 70 | 57.1% | 25.7% | 17.1% |
 | application | `dataform.googleapis.com` | 8 | 67 | 74.6% | 0.0% | 25.4% |
 | application | `artifactregistry.googleapis.com` | 4 | 63 | 68.3% | 27.0% | 4.8% |
 | application | `cloudfunctions.googleapis.com` | 1 | 61 | 80.3% | 19.7% | 0.0% |
@@ -218,6 +218,7 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | APIGatewayGateway | apigateway.googleapis.com/Gateway | 2 | false |
 | ApigeeAPIKeyValueMap | apigee.googleapis.com/ApiKeyvaluemap | 3 | false |
 | ApigeeAPIKeyValueMapEntry | apigee.googleapis.com/ApiKeyvaluemapEntry | 2 | false |
+| ApigeeAPIMServiceExtension | apigee.googleapis.com/ApimServiceExtension | 11 | false |
 | ApigeeAppGroup | apigee.googleapis.com/Appgroup | 8 | false |
 | ApigeeDataCollector | apigee.googleapis.com/Datacollector | 3 | false |
 | ApigeeDeveloper | apigee.googleapis.com/Developer | 5 | false |
@@ -240,6 +241,7 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | AppEngineApplicationURLDispatchRules | appengine.googleapis.com/App | 3 | false |
 | ArtifactRegistryRepository | artifactregistry.googleapis.com/Repository | 15 | true |
 | ArtifactRegistryTag | artifactregistry.googleapis.com/RepositoryPackageTag | 2 | false |
+| BackupDRAutoProtectionPolicyBinding | backupdr.googleapis.com/AutoProtectionPolicyBinding | 2 | false |
 | BackupDRManagementServer | backupdr.googleapis.com/ManagementServer | 0 | false |
 | BackupDRRestoreTemplate | backupdr.googleapis.com/RestoreTemplate | 12 | false |
 | BackupDRRestoreVerificationPlanAssociation | backupdr.googleapis.com/RestoreVerificationPlanAssociation | 4 | false |
@@ -670,7 +672,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `apigee.googleapis.com/Api` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `apigee.googleapis.com/ApiKeyvaluemap` | - | ApigeeAPIKeyValueMap | 3 | 0 | 3 | 0 | - |
 | application | `apigee.googleapis.com/ApiKeyvaluemapEntry` | - | ApigeeAPIKeyValueMapEntry | 2 | 0 | 2 | 0 | - |
-| application | `apigee.googleapis.com/ApimServiceExtension` | - | - | 11 | 0 | 0 | 11 | - |
+| application | `apigee.googleapis.com/ApimServiceExtension` | - | ApigeeAPIMServiceExtension | 11 | 0 | 11 | 0 | - |
 | application | `apigee.googleapis.com/Apiproduct` | ApigeeAPIProduct (alpha) | - | 62 | 52 | 0 | 10 | - |
 | application | `apigee.googleapis.com/ApiproductRateplan` | - | ApigeeRatePlan | 26 | 0 | 26 | 0 | - |
 | application | `apigee.googleapis.com/Appgroup` | - | ApigeeAppGroup | 9 | 0 | 8 | 1 | - |
@@ -733,7 +735,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `artifactregistry.googleapis.com/RepositoryPackageTag` | - | ArtifactRegistryTag | 2 | 0 | 2 | 0 | - |
 | application | `artifactregistry.googleapis.com/RepositoryRule` | ArtifactRegistryRule (alpha) | - | 8 | 8 | 0 | 0 | - |
 | application | `backupdr.googleapis.com/AutoProtectionPolicy` | BackupDRAutoProtectionPolicy (alpha) | - | 5 | 5 | 0 | 0 | - |
-| application | `backupdr.googleapis.com/AutoProtectionPolicyBinding` | - | - | 2 | 0 | 0 | 2 | - |
+| application | `backupdr.googleapis.com/AutoProtectionPolicyBinding` | - | BackupDRAutoProtectionPolicyBinding | 2 | 0 | 2 | 0 | - |
 | application | `backupdr.googleapis.com/BackupPlan` | BackupDRBackupPlan | - | 23 | 15 | 0 | 8 | - |
 | application | `backupdr.googleapis.com/BackupPlanAssociation` | BackupDRBackupPlanAssociation | - | 3 | 3 | 0 | 0 | - |
 | application | `backupdr.googleapis.com/BackupVault` | BackupDRBackupVault | - | 8 | 5 | 0 | 3 | - |

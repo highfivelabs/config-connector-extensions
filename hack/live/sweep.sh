@@ -460,7 +460,7 @@ while IFS=$'\t' read -r dkind base coll field soft verb; do
   coll="${coll//\{project\}/${project}}"
   softf="${soft%%=*}" softv="${soft#*=}"
   rows="$(disco_api GET "${base}${coll}?pageSize=1000" \
-    | jq -r --arg f "${field}" --arg s "${softf}" '.[$f][]? | "\(.name) \(.createTime // "-") \(if $s == "-" then "-" else (.[$s] // "-") end)"')"
+    | jq -r --arg f "${field}" --arg s "${softf}" '.[$f][]? | "\(.name) \(.createTime // "-") \(if $s == "-" then "-" else (getpath($s | split(".")) // "-") end)"')"
   while read -r name made state; do
     [[ -n "${name}" ]] || continue
     [[ "${soft}" == "-" || "${state}" != "${softv}" ]] || continue

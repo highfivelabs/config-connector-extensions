@@ -1,0 +1,21 @@
+apiVersion: apigee.gcp.hfl.dev/v1alpha1
+kind: ApigeeAPIMServiceExtension
+metadata:
+  name: ${NAME}
+spec:
+  organization: ${PROJECT}
+  extensionProcessor: check-token
+  lbForwardingRuleRef:
+    external: projects/${PROJECT}/regions/us-central1/forwardingRules/shop
+  networkRef:
+    external: projects/${PROJECT}/global/networks/default
+  networkConfigs:
+  - region: us-central1
+    subnetRef:
+      external: projects/${PROJECT}/regions/us-central1/subnetworks/default
+  extensions:
+  - name: check-token
+    hostname: api.example.com
+    matchCondition: request.path.startsWith("/orders")
+    supportedEvents: [REQUEST_HEADERS]
+    failOpen: true

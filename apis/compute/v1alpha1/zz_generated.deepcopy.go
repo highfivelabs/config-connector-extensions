@@ -5418,6 +5418,11 @@ func (in *ComputeRegionResizeRequestSpec) DeepCopyInto(out *ComputeRegionResizeR
 		*out = new(v1beta1.ProjectRef)
 		**out = **in
 	}
+	if in.InstanceGroupManagerRef != nil {
+		in, out := &in.InstanceGroupManagerRef, &out.InstanceGroupManagerRef
+		*out = new(commonv1alpha1.ResourceRef)
+		**out = **in
+	}
 	if in.ResourceID != nil {
 		in, out := &in.ResourceID, &out.ResourceID
 		*out = new(string)

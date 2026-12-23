@@ -172,7 +172,7 @@ func (c *Cloud) settle() {
 func (c *Cloud) remove(k *discokind.Kind, key string) {
 	if k.SoftDelete != nil {
 		if obj, ok := c.objects[key]; ok {
-			obj[k.SoftDelete.Field] = k.SoftDelete.Value
+			k.SoftDelete.Set(obj)
 		}
 		return
 	}
@@ -325,7 +325,7 @@ func (c *Cloud) cancel(req *http.Request, full string) (resp *http.Response, ok 
 			resp, err := errorResponse(req, http.StatusNotFound, "NOT_FOUND", fmt.Sprintf("%s was not found", path))
 			return resp, true, err
 		}
-		if obj[cb.Field] != cb.Value {
+		if !cb.Waiting(obj) {
 			resp, err := errorResponse(req, http.StatusBadRequest, "FAILED_PRECONDITION", fmt.Sprintf("%s is not waiting", path))
 			return resp, true, err
 		}
@@ -428,7 +428,7 @@ func (c *Cloud) create(req *http.Request, k *discokind.Kind, coll string) (*http
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if old, ok := c.objects[key]; ok {
-		if k.SoftDelete != nil && old[k.SoftDelete.Field] == k.SoftDelete.Value {
+		if k.SoftDelete.In(old) {
 			return errorResponse(req, http.StatusConflict, "ALREADY_EXISTS", fmt.Sprintf("%s was deleted and its ID cannot be reused yet", name))
 		}
 		return errorResponse(req, http.StatusConflict, "ALREADY_EXISTS", fmt.Sprintf("%s already exists", name))
@@ -606,7 +606,7 @@ func (c *Cloud) serveObject(req *http.Request, k *discokind.Kind, name string) (
 			}
 		}
 	}
-	deleted := k.SoftDelete != nil && obj[k.SoftDelete.Field] == k.SoftDelete.Value
+	deleted := k.SoftDelete.In(obj)
 	switch req.Method {
 	case http.MethodGet:
 		// Input-only fields (Kind.InputOnly, Kind.Secrets) are kept but
@@ -713,9 +713,14 @@ func (c *Cloud) serveObject(req *http.Request, k *discokind.Kind, name string) (
 			// OauthClientCredential, it should first be disabled").
 			return errorResponse(req, http.StatusBadRequest, "FAILED_PRECONDITION", fmt.Sprintf("%s must be disabled (%s: true) before it is deleted", name, f))
 		}
-		if cb := k.CancelBeforeDelete; cb != nil && obj[cb.Field] == cb.Value {
+		if cb := k.CancelBeforeDelete; cb.Waiting(obj) {
 			// "Requests that are still active cannot be deleted."
-			return errorResponse(req, http.StatusBadRequest, "FAILED_PRECONDITION", fmt.Sprintf("%s is still active (%s: %s) and cannot be deleted", name, cb.Field, cb.Value))
+			return errorResponse(req, http.StatusBadRequest, "FAILED_PRECONDITION", fmt.Sprintf("%s is still active (%s: %s) and cannot be deleted", name, cb.Field, obj[cb.Field]))
+		}
+		for q, v := range k.DeleteQuery {
+			if req.URL.Query().Get(q) != v {
+				return errorResponse(req, http.StatusBadRequest, "FAILED_PRECONDITION", fmt.Sprintf("%s is deleted only with %s=%s", name, q, v))
+			}
 		}
 		refused := ""
 		if c.refuseInUse {
@@ -734,7 +739,7 @@ func (c *Cloud) serveObject(req *http.Request, k *discokind.Kind, name string) (
 		}
 		answer := map[string]any{}
 		if k.SoftDelete != nil {
-			obj[k.SoftDelete.Field] = k.SoftDelete.Value
+			k.SoftDelete.Set(obj)
 			answer = readable(k, obj)
 		} else {
 			delete(c.objects, key)

@@ -1,0 +1,19 @@
+apiVersion: vmmigration.gcp.hfl.dev/v1alpha1
+kind: VMMigrationDiskMigrationJob
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  source: aws
+  awsSourceDiskDetails:
+    volumeId: vol-0123456789abcdef0
+  targetDetails:
+    targetProject: projects/${PROJECT}/locations/global/targetProjects/shop
+    targetDisk:
+      diskId: orders
+      zone: projects/${PROJECT}/locations/us-central1-a
+      diskType: COMPUTE_ENGINE_DISK_TYPE_SSD
+    labels:
+      app: shop

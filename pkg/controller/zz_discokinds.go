@@ -37,6 +37,7 @@ import (
 	cesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/ces/v1alpha1"
 	cloudbuildv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/cloudbuild/v1alpha1"
 	cloudbuildv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudbuild/v1beta1"
+	cloudchannelv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/cloudchannel/v1alpha1"
 	clouddeployv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/clouddeploy/v1beta1"
 	cloudfunctions2v1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudfunctions2/v1beta1"
 	cloudnumberregistryv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/cloudnumberregistry/v1alpha1"
@@ -95,6 +96,8 @@ import (
 	securesourcemanagerv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securesourcemanager/v1beta1"
 	securitycenterv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securitycenter/v1beta1"
 	spannerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/spanner/v1alpha1"
+	storagebatchoperationsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/storagebatchoperations/v1alpha1"
+	vmmigrationv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/vmmigration/v1alpha1"
 	vmwareenginev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/vmwareengine/v1alpha1"
 	vmwareenginev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/vmwareengine/v1beta1"
 	workflowsv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/workflows/v1beta1"
@@ -2839,7 +2842,7 @@ var discoKinds = []*discokind.Kind{
 		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
 		Updatable:          false,
 		Output:             []string{"creationTimestamp", "id", "kind", "region", "selfLink", "selfLinkWithId", "state", "status", "zone"},
-		CancelBeforeDelete: &discokind.CancelBeforeDelete{Method: "cancel", Field: "state", Value: "ACCEPTED"},
+		CancelBeforeDelete: &discokind.CancelBeforeDelete{Method: "cancel", Field: "state", Values: []string{"ACCEPTED"}},
 		MadeOnce:           true,
 		Refs: []discokind.Ref{
 			{Path: "instanceGroupManager", NamePart: true, Target: "ComputeInstanceGroupManager"},
@@ -2856,9 +2859,12 @@ var discoKinds = []*discokind.Kind{
 		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
 		Updatable:          false,
 		Output:             []string{"creationTimestamp", "id", "kind", "region", "selfLink", "selfLinkWithId", "state", "status", "zone"},
-		CancelBeforeDelete: &discokind.CancelBeforeDelete{Method: "cancel", Field: "state", Value: "ACCEPTED"},
+		CancelBeforeDelete: &discokind.CancelBeforeDelete{Method: "cancel", Field: "state", Values: []string{"ACCEPTED"}},
 		MadeOnce:           true,
-		FakeDefaults:       map[string]any{"state": "ACCEPTED"},
+		Refs: []discokind.Ref{
+			{Path: "instanceGroupManager", NamePart: true, Target: "ComputeInstanceGroupManager"},
+		},
+		FakeDefaults: map[string]any{"state": "ACCEPTED"},
 	},
 	{
 		GVK:              baremetalsolutionv1alpha1.BareMetalSolutionVolumeSnapshotGVK,
@@ -2914,8 +2920,9 @@ var discoKinds = []*discokind.Kind{
 		IDInBody:     true,
 		IDField:      "id",
 		CreateLRO:    true, UpdateLRO: true, DeleteLRO: true,
-		Updatable: true,
-		Output:    []string{"aiApplication", "created", "effectiveIdentity", "object", "status", "updated"},
+		Updatable:  true,
+		Output:     []string{"aiApplication", "created", "effectiveIdentity", "object", "status", "updated"},
+		SoftDelete: &discokind.FieldValue{Field: "status.state", Value: "DELETED"},
 		Refs: []discokind.Ref{
 			{Path: "encryptionSpec.kmsKeyName", Target: "KMSCryptoKey"},
 		},
@@ -3014,6 +3021,124 @@ var discoKinds = []*discokind.Kind{
 		Updatable: true,
 		Output:    []string{"companyDisplayName", "derivedInfo", "postingCreateTime", "postingUpdateTime"},
 	},
+	{
+		GVK:       storagebatchoperationsv1alpha1.StorageBatchOperationsJobGVK,
+		CRDName:   "storagebatchoperationsjobs.storagebatchoperations.gcp.hfl.dev",
+		BaseURL:   "https://storagebatchoperations.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/jobs/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "jobId",
+		CreateLRO: true, UpdateLRO: false, DeleteLRO: false,
+		Updatable:          false,
+		Output:             []string{"completeTime", "counters", "createTime", "errorSummaries", "isMultiBucketJob", "scheduleTime", "state"},
+		CancelBeforeDelete: &discokind.CancelBeforeDelete{Method: "cancel", Field: "state", Values: []string{"QUEUED", "RUNNING"}},
+		DeleteQuery:        map[string]string{"force": "true"},
+		MadeOnce:           true,
+		Refs: []discokind.Ref{
+			{Path: "bucketList.buckets[].bucket", Target: "StorageBucket", Format: "id"},
+			{Path: "rewriteObject.kmsKey", Target: "KMSCryptoKey"},
+		},
+	},
+	{
+		GVK:        backupdrv1alpha1.BackupDRAutoProtectionPolicyBindingGVK,
+		CRDName:    "backupdrautoprotectionpolicybindings.backupdr.gcp.hfl.dev",
+		BaseURL:    "https://backupdr.googleapis.com/v1/",
+		Name:       "{parent}/locations/{location}/autoProtectionPolicies/{autoProtectionPolicy}/bindings/{id}",
+		Parents:    []string{"project"},
+		IDParam:    "autoProtectionPolicyBindingId",
+		DeleteVerb: "initiateDelete",
+		CreateLRO:  true, UpdateLRO: false, DeleteLRO: true,
+		Updatable:  false,
+		Output:     []string{"bindingEvaluationSummary", "createTime", "name", "state", "updateTime"},
+		SoftDelete: &discokind.FieldValue{Field: "state", Value: "DELETION_INITIATED"},
+		Refs: []discokind.Ref{
+			{Path: "autoProtectionPolicy", NamePart: true, Target: "BackupDRAutoProtectionPolicy"},
+		},
+	},
+	{
+		GVK:       apigeev1alpha1.ApigeeAPIMServiceExtensionGVK,
+		CRDName:   "apigeeapimserviceextensions.apigee.gcp.hfl.dev",
+		BaseURL:   "https://apigee.googleapis.com/v1/",
+		Name:      "organizations/{organization}/apimServiceExtensions/{id}",
+		IDParam:   "apimServiceExtensionId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "state", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "lbForwardingRule", Target: "ComputeForwardingRule"},
+			{Path: "network", Target: "ComputeNetwork"},
+			{Path: "networkConfigs[].subnet", Target: "ComputeSubnetwork"},
+		},
+	},
+	{
+		GVK:       connectorsv1alpha1.ConnectorsEndUserAuthenticationGVK,
+		CRDName:   "connectorsenduserauthentications.connectors.gcp.hfl.dev",
+		BaseURL:   "https://connectors.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/connections/{connection}/endUserAuthentications/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "endUserAuthenticationId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "notifyEndpointDestination.serviceAccount", Target: "IAMServiceAccount"},
+		},
+	},
+	{
+		GVK:       vmmigrationv1alpha1.VMMigrationImageImportGVK,
+		CRDName:   "vmmigrationimageimports.vmmigration.gcp.hfl.dev",
+		BaseURL:   "https://vmmigration.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/imageImports/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "imageImportId",
+		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"createTime", "name", "recentImageImportJobs"},
+		MadeOnce:  true,
+		Refs: []discokind.Ref{
+			{Path: "diskImageTargetDefaults.encryption.kmsKey", Target: "KMSCryptoKey"},
+			{Path: "encryption.kmsKey", Target: "KMSCryptoKey"},
+			{Path: "machineImageTargetDefaults.encryption.kmsKey", Target: "KMSCryptoKey"},
+			{Path: "machineImageTargetDefaults.networkInterfaces[].network", Target: "ComputeNetwork"},
+			{Path: "machineImageTargetDefaults.networkInterfaces[].subnetwork", Target: "ComputeSubnetwork"},
+			{Path: "machineImageTargetDefaults.serviceAccount.email", Target: "IAMServiceAccount"},
+		},
+	},
+	{
+		GVK:       vmmigrationv1alpha1.VMMigrationDiskMigrationJobGVK,
+		CRDName:   "vmmigrationdiskmigrationjobs.vmmigration.gcp.hfl.dev",
+		BaseURL:   "https://vmmigration.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/sources/{source}/diskMigrationJobs/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "diskMigrationJobId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "errors", "name", "state", "steps", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "targetDetails.encryption.kmsKey", Target: "KMSCryptoKey"},
+		},
+	},
+	{
+		GVK:       migrationcenterv1alpha1.MigrationCenterAssetsExportJobGVK,
+		CRDName:   "migrationcenterassetsexportjobs.migrationcenter.gcp.hfl.dev",
+		BaseURL:   "https://migrationcenter.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/assetsExportJobs/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "assetsExportJobId",
+		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"createTime", "name", "updateTime"},
+	},
+	{
+		GVK:              cloudchannelv1alpha1.CloudChannelPartnerLinkCustomerGVK,
+		CRDName:          "cloudchannelpartnerlinkcustomers.cloudchannel.gcp.hfl.dev",
+		BaseURL:          "https://cloudchannel.googleapis.com/v1/",
+		Name:             "accounts/{account}/channelPartnerLinks/{channelPartnerLink}/customers/{id}",
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"cloudIdentityId", "cloudIdentityInfo", "createTime", "name", "updateTime"},
+	},
 }
 
 var discoSchemes = []func(*runtime.Scheme) error{
@@ -3096,6 +3221,9 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	apimv1alpha1.AddToScheme,
 	retailv1alpha1.AddToScheme,
 	cloudtalentsolutionv1alpha1.AddToScheme,
+	storagebatchoperationsv1alpha1.AddToScheme,
+	vmmigrationv1alpha1.AddToScheme,
+	cloudchannelv1alpha1.AddToScheme,
 }
 
 func init() {

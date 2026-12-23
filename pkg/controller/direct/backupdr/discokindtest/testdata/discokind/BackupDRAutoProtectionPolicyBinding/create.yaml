@@ -1,0 +1,12 @@
+apiVersion: backupdr.gcp.hfl.dev/v1alpha1
+kind: BackupDRAutoProtectionPolicyBinding
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  autoProtectionPolicyRef:
+    external: projects/${PROJECT}/locations/us-central1/autoProtectionPolicies/daily
+  scope: projects/${PROJECT}
+  description: protect everything in this project

@@ -23,6 +23,7 @@ resources:
 - apigateway.gcp.hfl.dev_apigatewaygateways.yaml
 - apigee.gcp.hfl.dev_apigeeapikeyvaluemapentries.yaml
 - apigee.gcp.hfl.dev_apigeeapikeyvaluemaps.yaml
+- apigee.gcp.hfl.dev_apigeeapimserviceextensions.yaml
 - apigee.gcp.hfl.dev_apigeeappgroups.yaml
 - apigee.gcp.hfl.dev_apigeedatacollectors.yaml
 - apigee.gcp.hfl.dev_apigeedevelopers.yaml
@@ -49,6 +50,7 @@ resources:
 - artifactregistry.gcp.hfl.dev_artifactregistryrepositories.yaml
 - artifactregistry.gcp.hfl.dev_artifactregistrytags.yaml
 - asset.gcp.hfl.dev_assetfeeds.yaml
+- backupdr.gcp.hfl.dev_backupdrautoprotectionpolicybindings.yaml
 - backupdr.gcp.hfl.dev_backupdrmanagementservers.yaml
 - backupdr.gcp.hfl.dev_backupdrrestoretemplates.yaml
 - backupdr.gcp.hfl.dev_backupdrrestoreverificationplanassociations.yaml
@@ -72,6 +74,7 @@ resources:
 - cloudbuild.gcp.hfl.dev_cloudbuildconnections.yaml
 - cloudbuild.gcp.hfl.dev_cloudbuildgithubenterpriseconfigs.yaml
 - cloudbuild.gcp.hfl.dev_cloudbuildrepositories.yaml
+- cloudchannel.gcp.hfl.dev_cloudchannelpartnerlinkcustomers.yaml
 - clouddeploy.gcp.hfl.dev_clouddeployautomations.yaml
 - clouddeploy.gcp.hfl.dev_clouddeploydeploypolicies.yaml
 - clouddeploy.gcp.hfl.dev_clouddeploytargets.yaml
@@ -136,6 +139,7 @@ resources:
 - compute.gcp.hfl.dev_computezonevmextensionpolicies.yaml
 - connectors.gcp.hfl.dev_connectorscustomconnectors.yaml
 - connectors.gcp.hfl.dev_connectorsendpointattachments.yaml
+- connectors.gcp.hfl.dev_connectorsenduserauthentications.yaml
 - connectors.gcp.hfl.dev_connectorseventsubscriptions.yaml
 - connectors.gcp.hfl.dev_connectorsmanagedzones.yaml
 - contactcenteraiplatform.gcp.hfl.dev_contactcenteraiplatformcontactcenters.yaml
@@ -237,6 +241,7 @@ resources:
 - managedidentities.gcp.hfl.dev_activedirectorypeerings.yaml
 - managedkafka.gcp.hfl.dev_managedkafkaconnectclusters.yaml
 - managedkafka.gcp.hfl.dev_managedkafkaconnectors.yaml
+- migrationcenter.gcp.hfl.dev_migrationcenterassetsexportjobs.yaml
 - migrationcenter.gcp.hfl.dev_migrationcenterdiscoveryclients.yaml
 - monitoring.gcp.hfl.dev_monitoringalertpolicyfields.yaml
 - monitoring.gcp.hfl.dev_monitoringuptimecheckconfigfields.yaml
@@ -310,6 +315,9 @@ resources:
 - storage.gcp.hfl.dev_storagebucketfields.yaml
 - storage.gcp.hfl.dev_storagebucketobjects.yaml
 - storage.gcp.hfl.dev_storageobjectaccesscontrols.yaml
+- storagebatchoperations.gcp.hfl.dev_storagebatchoperationsjobs.yaml
+- vmmigration.gcp.hfl.dev_vmmigrationdiskmigrationjobs.yaml
+- vmmigration.gcp.hfl.dev_vmmigrationimageimports.yaml
 - vmwareengine.gcp.hfl.dev_vmwareengineclusters.yaml
 - vmwareengine.gcp.hfl.dev_vmwareenginedatastores.yaml
 - vmwareengine.gcp.hfl.dev_vmwareenginenetworkpeerings.yaml

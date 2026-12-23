@@ -792,6 +792,29 @@ whose ID the API makes, until a create that is cut off can be resumed. The
 CRD check (`hack/crdcheck`) now also runs each kind's test objects through the
 API server's validation, the update as a change to the create. Proven on the
 fake; none has run live.
+Then eight more (2026-12-23, HFL-1710), all `v1alpha1`: a Cloud Storage batch
+job, a VM migration image import and disk migration job, a Migration Center
+export, the binding of a Backup and DR auto protection policy, Apigee's load
+balancer extension, a connection's end user sign-in, and a channel partner's
+customer. A batch job and an image import do their work once (`madeOnce`). A
+batch job leaves out `deleteObject`: an object applied to a second cluster
+would delete a bucket's objects again, and a lifecycle rule does that work. Its
+delete sends `force` (`deleteQuery`), as the API recommends, and cancels a job
+that waits or runs. An export's status leaves out its executions, whose signed
+addresses would let a reader of the object fetch the export. A soft-deleted
+resource can now say so inside an object (`status.state` of the managed
+agent). Five resources have a recorded reason: three belong to services Google
+shut down in 2025, and two to Google's sample API. Proven on the fake; none
+has run live.
+
+Checked the same day against Config Connector's 1.163.0 (2026-12-01) and its
+`master` (`8d2c507d`): the coverage still counts 1.162.0, so some of its open
+gaps are kinds upstream has now (`FTPUser`, `MigrationCenterImportDataFile`,
+the Design Center, Lustre and BigLake Hive kinds). Of the kinds added under
+HFL-1710, upstream's 1.163.0 serves three (`NetAppStoragePool`,
+`NetAppVolume`, `DialogflowCXTool`), and its `master` eight more. They retire
+with the pin move (HFL-1563; section 3.4). It has the CRDs of others
+with no controller (the resize request), which ours still serve.
 
 Then `IAMPolicyBinding` (`iam.gcp.hfl.dev/v1alpha1`, 2026-11-13),
 hand-written: an IAM v3 policy binding, which binds a principal access

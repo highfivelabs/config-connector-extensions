@@ -88,7 +88,7 @@ apigee.googleapis.com,apigee.googleapis.com/AnalyticDatastore,7,,0,,0,7,false,ap
 apigee.googleapis.com,apigee.googleapis.com/Api,3,,0,,0,3,false,api=v1:organizations.apis,3,0,0,3
 apigee.googleapis.com,apigee.googleapis.com/ApiKeyvaluemap,3,,0,ApigeeAPIKeyValueMap,3,0,false,api=v1:organizations.apis.keyvaluemaps; ours-spec-fields-unmatched=3/5,3,0,3,0
 apigee.googleapis.com,apigee.googleapis.com/ApiKeyvaluemapEntry,2,,0,ApigeeAPIKeyValueMapEntry,2,0,false,api=v1:organizations.apis.keyvaluemaps.entries; ours-spec-fields-unmatched=5/6,2,0,2,0
-apigee.googleapis.com,apigee.googleapis.com/ApimServiceExtension,11,,0,,0,11,false,api=v1:organizations.apimServiceExtensions,11,0,0,11
+apigee.googleapis.com,apigee.googleapis.com/ApimServiceExtension,11,,0,ApigeeAPIMServiceExtension,11,0,false,api=v1:organizations.apimServiceExtensions; ours-spec-fields-unmatched=5/15,11,0,11,0
 apigee.googleapis.com,apigee.googleapis.com/Apiproduct,62,ApigeeAPIProduct,52,,0,10,false,api=v1:organizations.apiproducts; official-spec-fields-unmatched=2/53,62,52,0,10
 apigee.googleapis.com,apigee.googleapis.com/ApiproductRateplan,26,,0,ApigeeRatePlan,26,0,false,api=v1:organizations.apiproducts.rateplans; ours-spec-fields-unmatched=2/28,26,0,26,0
 apigee.googleapis.com,apigee.googleapis.com/Appgroup,9,,0,ApigeeAppGroup,8,1,false,api=v1:organizations.appgroups; ours-spec-fields-unmatched=1/8,9,0,8,1
@@ -179,7 +179,7 @@ auditmanager.googleapis.com,auditmanager.googleapis.com/projects.locations.audit
 automl.googleapis.com,automl.googleapis.com/Dataset,12,AutoMLDataset,9,,0,3,false,api=v1:google.cloud.automl.v1.AutoMl.CreateDataset; official-spec-fields-unmatched=5/13,12,9,0,3
 automl.googleapis.com,automl.googleapis.com/Model,17,,0,,0,17,false,api=v1:google.cloud.automl.v1.AutoMl.CreateModel,17,0,0,17
 backupdr.googleapis.com,backupdr.googleapis.com/AutoProtectionPolicy,5,BackupDRAutoProtectionPolicy,5,,0,0,false,api=v1:projects.locations.autoProtectionPolicies; official-spec-fields-unmatched=3/8,5,5,0,0
-backupdr.googleapis.com,backupdr.googleapis.com/AutoProtectionPolicyBinding,2,,0,,0,2,false,api=v1:projects.locations.autoProtectionPolicies.bindings,2,0,0,2
+backupdr.googleapis.com,backupdr.googleapis.com/AutoProtectionPolicyBinding,2,,0,BackupDRAutoProtectionPolicyBinding,2,0,false,api=v1:projects.locations.autoProtectionPolicies.bindings; ours-spec-fields-unmatched=5/7,2,0,2,0
 backupdr.googleapis.com,backupdr.googleapis.com/BackupPlan,23,BackupDRBackupPlan,15,,0,8,false,api=v1:projects.locations.backupPlans; official-spec-fields-unmatched=3/18,23,15,0,8
 backupdr.googleapis.com,backupdr.googleapis.com/BackupPlanAssociation,3,BackupDRBackupPlanAssociation,3,,0,0,false,api=v1:projects.locations.backupPlanAssociations; official-spec-fields-unmatched=4/7,3,3,0,0
 backupdr.googleapis.com,backupdr.googleapis.com/BackupVault,8,BackupDRBackupVault,5,,0,3,false,api=v1:projects.locations.backupVaults; official-spec-fields-unmatched=4/9,8,5,0,3
@@ -269,7 +269,7 @@ cloudbuild.googleapis.com,cloudbuild.googleapis.com/Trigger,182,CloudBuildTrigge
 cloudbuild.googleapis.com,cloudbuild.googleapis.com/WorkerPool,13,CloudBuildWorkerPool,6,,0,7,false,api=v1:projects.locations.workerPools; official-spec-fields-unmatched=3/9,13,6,0,7
 cloudchannel.googleapis.com,cloudchannel.googleapis.com/AccountChannelPartnerLink,2,CloudchannelChannelPartnerLink,2,,0,0,false,api=v1:accounts.channelPartnerLinks; official-spec-fields-unmatched=1/3,2,2,0,0
 cloudchannel.googleapis.com,cloudchannel.googleapis.com/AccountChannelPartnerLinkChannelPartnerRepricingConfig,10,CloudchannelChannelPartnerRepricingConfig,10,,0,0,false,api=v1:accounts.channelPartnerLinks.channelPartnerRepricingConfigs; official-spec-fields-unmatched=1/11,10,10,0,0
-cloudchannel.googleapis.com,cloudchannel.googleapis.com/AccountChannelPartnerLinkCustomer,23,,0,,0,23,false,api=v1:accounts.channelPartnerLinks.customers,23,23,0,0
+cloudchannel.googleapis.com,cloudchannel.googleapis.com/AccountChannelPartnerLinkCustomer,23,,0,CloudChannelPartnerLinkCustomer,23,0,false,api=v1:accounts.channelPartnerLinks.customers; ours-spec-fields-unmatched=3/26,23,23,0,0
 cloudchannel.googleapis.com,cloudchannel.googleapis.com/AccountCustomer,23,CloudchannelCustomer,23,,0,0,false,api=v1:accounts.customers; official-spec-fields-unmatched=1/24,0,0,0,0
 cloudchannel.googleapis.com,cloudchannel.googleapis.com/AccountCustomerCustomerRepricingConfig,10,CloudchannelCustomerRepricingConfig,10,,0,0,false,api=v1:accounts.customers.customerRepricingConfigs; official-spec-fields-unmatched=1/11,0,0,0,0
 cloudchannel.googleapis.com,cloudchannel.googleapis.com/AccountCustomerEntitlement,17,,0,,0,17,false,api=v1:accounts.customers.entitlements; request-wrapper=GoogleCloudChannelV1CreateEntitlementRequest,17,0,0,17
@@ -399,7 +399,7 @@ compute.googleapis.com,compute.googleapis.com/RegionHealthCheck,49,ComputeHealth
 compute.googleapis.com,compute.googleapis.com/RegionHealthCheckService,6,ComputeHealthCheckService,6,ComputeRegionHealthCheckService,0,0,false,api=v1:regionHealthCheckServices; official-spec-fields-unmatched=4/9; ours-spec-fields-unmatched=3/8,6,6,0,0
 compute.googleapis.com,compute.googleapis.com/RegionHealthSource,5,ComputeHealthSource,5,ComputeRegionHealthSource,0,0,false,api=v1:regionHealthSources; official-spec-fields-unmatched=4/8; ours-spec-fields-unmatched=3/7,5,5,0,0
 compute.googleapis.com,compute.googleapis.com/RegionInstanceGroupManager,85,ComputeInstanceGroupManager,26,,0,59,false,api=v1:regionInstanceGroupManagers; official-spec-fields-unmatched=9/34,0,0,0,0
-compute.googleapis.com,compute.googleapis.com/RegionInstanceGroupManagerResizeRequest,17,,0,ComputeRegionResizeRequest,6,11,false,api=v1:regionInstanceGroupManagerResizeRequests; request-wrapper=InstanceGroupManagerResizeRequest; ours-spec-fields-unmatched=9/14,0,0,0,0
+compute.googleapis.com,compute.googleapis.com/RegionInstanceGroupManagerResizeRequest,17,,0,ComputeRegionResizeRequest,6,11,false,api=v1:regionInstanceGroupManagerResizeRequests; request-wrapper=InstanceGroupManagerResizeRequest; ours-spec-fields-unmatched=10/15,0,0,0,0
 compute.googleapis.com,compute.googleapis.com/RegionInstanceTemplate,150,ComputeInstanceTemplate,65,ComputeRegionInstanceTemplate,79,6,false,api=v1:regionInstanceTemplates; official-spec-fields-unmatched=19/83; ours-spec-fields-unmatched=3/146,0,0,0,0
 compute.googleapis.com,compute.googleapis.com/RegionInstantSnapshot,5,ComputeInstantSnapshot,3,,0,2,false,api=v1:regionInstantSnapshots; official-spec-fields-unmatched=3/5,0,0,0,0
 compute.googleapis.com,compute.googleapis.com/RegionInstantSnapshotGroup,3,ComputeInstantSnapshotGroup,3,,0,0,false,api=v1:regionInstantSnapshotGroups; official-spec-fields-unmatched=3/5,0,0,0,0
@@ -448,7 +448,7 @@ configdelivery.googleapis.com,configdelivery.googleapis.com/Release,5,ConfigDeli
 configdelivery.googleapis.com,configdelivery.googleapis.com/ResourceBundle,3,ConfigDeliveryResourceBundle,2,,0,1,false,api=v1:google.cloud.configdelivery.v1.ConfigDelivery.CreateResourceBundle; official-spec-fields-unmatched=3/4,3,2,0,1
 configdelivery.googleapis.com,configdelivery.googleapis.com/Variant,3,ConfigdeliveryVariant,2,,0,1,false,api=v1:google.cloud.configdelivery.v1.ConfigDelivery.CreateVariant; official-spec-fields-unmatched=2/3,3,2,0,1
 connectors.googleapis.com,connectors.googleapis.com/Connection,216,ConnectorsConnection,38,,0,178,false,api=v1:projects.locations.connections; official-spec-fields-unmatched=15/53,110,30,3,77
-connectors.googleapis.com,connectors.googleapis.com/ConnectionEndUserAuthentication,68,,0,,0,68,false,api=v1:projects.locations.connections.endUserAuthentications,52,0,0,52
+connectors.googleapis.com,connectors.googleapis.com/ConnectionEndUserAuthentication,68,,0,ConnectorsEndUserAuthentication,43,25,false,api=v1:projects.locations.connections.endUserAuthentications; ours-spec-fields-unmatched=5/47,52,0,34,18
 connectors.googleapis.com,connectors.googleapis.com/ConnectionEntityTypeEntity,2,,0,,0,2,false,"api=v2:projects.locations.connections.entityTypes.entities; no-kind: An application's data (a patient record, a message, a queued task, a row of the connected system), not the store that holds it, which has a kind or can have one",2,0,0,2
 connectors.googleapis.com,connectors.googleapis.com/ConnectionEventSubscription,29,,0,ConnectorsEventSubscription,27,2,false,api=v1:projects.locations.connections.eventSubscriptions; ours-spec-fields-unmatched=4/30,15,0,13,2
 connectors.googleapis.com,connectors.googleapis.com/CustomConnector,6,,0,ConnectorsCustomConnector,6,0,false,api=v1:projects.locations.global.customConnectors; ours-spec-fields-unmatched=2/7,6,0,6,0
@@ -487,7 +487,7 @@ containeranalysis.googleapis.com,containeranalysis.googleapis.com/LocationOccurr
 containeranalysis.googleapis.com,containeranalysis.googleapis.com/Note,183,ContainerAnalysisNote;GrafeasNote,152,,0,31,false,api=v1:projects.notes,0,0,0,0
 containeranalysis.googleapis.com,containeranalysis.googleapis.com/Occurrence,419,ContainerAnalysisOccurrence,6,,0,413,false,api=v1:projects.occurrences; official-spec-fields-unmatched=2/8,0,0,0,0
 contentwarehouse.googleapis.com,contentwarehouse.googleapis.com/Document,496,ContentWarehouseDocument,1,,0,495,false,api=v1:google.cloud.contentwarehouse.v1.DocumentService.CreateDocument; recursive-cut=7; official-spec-fields-unmatched=3/3,260,1,0,259
-contentwarehouse.googleapis.com,contentwarehouse.googleapis.com/DocumentLink,15,,0,,0,15,false,api=v1:google.cloud.contentwarehouse.v1.DocumentLinkService.CreateDocumentLink,15,0,0,15
+contentwarehouse.googleapis.com,contentwarehouse.googleapis.com/DocumentLink,15,,0,,0,15,false,"api=v1:google.cloud.contentwarehouse.v1.DocumentLinkService.CreateDocumentLink; no-kind: Its service has been shut down (Document AI Warehouse, AI Platform Data Labeling and legacy AI Platform Prediction, all in 2025); the API's description is still published",15,0,0,15
 contentwarehouse.googleapis.com,contentwarehouse.googleapis.com/DocumentSchema,17,ContentWarehouseDocumentSchema,16,,0,1,false,api=v1:google.cloud.contentwarehouse.v1.DocumentSchemaService.CreateDocumentSchema; recursive-cut=1; official-spec-fields-unmatched=9/24,17,16,0,1
 contentwarehouse.googleapis.com,contentwarehouse.googleapis.com/RuleSet,28,ContentWarehouseRuleSet,27,,0,1,false,api=v1:google.cloud.contentwarehouse.v1.RuleSetService.CreateRuleSet; official-spec-fields-unmatched=3/29,28,27,0,1
 contentwarehouse.googleapis.com,contentwarehouse.googleapis.com/SynonymSet,3,ContentWarehouseSynonymSet,3,,0,0,false,api=v1:google.cloud.contentwarehouse.v1.SynonymSetService.CreateSynonymSet; official-spec-fields-unmatched=3/5,3,3,0,0
@@ -512,7 +512,7 @@ dataform.googleapis.com,dataform.googleapis.com/TeamFolder,2,DataformTeamFolder,
 datafusion.googleapis.com,datafusion.googleapis.com/Instance,31,DataFusionInstance,12,,0,19,false,api=v1:projects.locations.instances; official-spec-fields-unmatched=2/14,31,12,0,19
 datafusion.googleapis.com,datafusion.googleapis.com/InstanceDnsPeering,5,,0,DataFusionDNSPeering,5,0,false,api=v1:projects.locations.instances.dnsPeerings; ours-spec-fields-unmatched=4/8,5,0,5,0
 datalabeling.googleapis.com,datalabeling.googleapis.com/AnnotationSpecSet,6,DataLabelingAnnotationSpecSet,5,,0,1,false,api=v1beta1:google.cloud.datalabeling.v1beta1.DataLabelingService.CreateAnnotationSpecSet; official-spec-fields-unmatched=2/6,6,5,0,1
-datalabeling.googleapis.com,datalabeling.googleapis.com/Dataset,13,,0,,0,13,false,api=v1beta1:google.cloud.datalabeling.v1beta1.DataLabelingService.CreateDataset,13,7,0,6
+datalabeling.googleapis.com,datalabeling.googleapis.com/Dataset,13,,0,,0,13,false,"api=v1beta1:google.cloud.datalabeling.v1beta1.DataLabelingService.CreateDataset; no-kind: Its service has been shut down (Document AI Warehouse, AI Platform Data Labeling and legacy AI Platform Prediction, all in 2025); the API's description is still published",13,7,0,6
 datalabeling.googleapis.com,datalabeling.googleapis.com/EvaluationJob,42,DataLabelingEvaluationJob,36,,0,6,false,api=v1beta1:google.cloud.datalabeling.v1beta1.DataLabelingService.CreateEvaluationJob; official-spec-fields-unmatched=2/37,35,29,0,6
 datalabeling.googleapis.com,datalabeling.googleapis.com/Instruction,9,DataLabelingInstruction,6,,0,3,false,api=v1beta1:google.cloud.datalabeling.v1beta1.DataLabelingService.CreateInstruction; official-spec-fields-unmatched=2/7,9,6,0,3
 datalineage.googleapis.com,datalineage.googleapis.com/Process,5,DataLineageProcess,5,,0,0,false,api=v1:projects.locations.processes; official-spec-fields-unmatched=3/7,5,5,0,0
@@ -841,8 +841,8 @@ jobs.googleapis.com,jobs.googleapis.com/Tenant,2,CloudTalentSolutionTenant,2,,0,
 jobs.googleapis.com,jobs.googleapis.com/TenantClientEvent,6,,0,,0,6,false,"api=v4:projects.tenants.clientEvents; no-kind: Measurements, events and findings a program writes as it runs, many a minute; they describe what happened and are not a desired state",6,0,0,6
 jobs.googleapis.com,jobs.googleapis.com/TenantCompany,11,CloudTalentSolutionCompany,11,,0,0,false,api=v4:projects.tenants.companies; official-spec-fields-unmatched=3/13,11,11,0,0
 jobs.googleapis.com,jobs.googleapis.com/TenantJob,44,,0,CloudTalentSolutionJob,39,5,false,api=v4:projects.tenants.jobs; ours-spec-fields-unmatched=4/42,44,0,39,5
-library-example.googleapis.com,library-example.googleapis.com/Book,4,,0,,0,4,false,api=v1:google.example.library.v1.LibraryService.CreateBook,4,0,0,4
-library-example.googleapis.com,library-example.googleapis.com/Shelf,2,,0,,0,2,false,api=v1:google.example.library.v1.LibraryService.CreateShelf,2,0,0,2
+library-example.googleapis.com,library-example.googleapis.com/Book,4,,0,,0,4,false,"api=v1:google.example.library.v1.LibraryService.CreateBook; no-kind: Google's sample API, which shows how to design one; no service runs behind it",4,0,0,4
+library-example.googleapis.com,library-example.googleapis.com/Shelf,2,,0,,0,2,false,"api=v1:google.example.library.v1.LibraryService.CreateShelf; no-kind: Google's sample API, which shows how to design one; no service runs behind it",2,0,0,2
 licensemanager.googleapis.com,licensemanager.googleapis.com/Configuration,7,LicenseManagerConfiguration,7,,0,0,false,api=v1:google.cloud.licensemanager.v1.LicenseManager.CreateConfiguration; official-spec-fields-unmatched=3/9,7,7,0,0
 livestream.googleapis.com,livestream.googleapis.com/Asset,5,LiveStreamAsset,5,,0,0,false,api=v1:google.cloud.video.livestream.v1.LivestreamService.CreateAsset; official-spec-fields-unmatched=3/7,5,5,0,0
 livestream.googleapis.com,livestream.googleapis.com/Channel,99,LiveStreamChannel,70,,0,29,false,api=v1:google.cloud.video.livestream.v1.LivestreamService.CreateChannel; official-spec-fields-unmatched=9/78,99,70,0,29
@@ -907,7 +907,7 @@ metastore.googleapis.com,metastore.googleapis.com/Federation,6,MetastoreFederati
 metastore.googleapis.com,metastore.googleapis.com/Service,32,MetastoreService,20,,0,12,false,api=v1:projects.locations.services; official-spec-fields-unmatched=3/22,32,20,0,12
 metastore.googleapis.com,metastore.googleapis.com/ServiceBackup,2,MetastoreBackup,2,,0,0,false,api=v1:projects.locations.services.backups; official-spec-fields-unmatched=2/3,2,2,0,0
 metastore.googleapis.com,metastore.googleapis.com/ServiceMetadataImport,6,,0,,0,6,false,"api=v1:projects.locations.services.metadataImports; no-kind: One run of a build, job, test, query, export or simulation: its create starts the work, it ends by itself, and the API has no delete, so there is no state to keep and making the object again would run it again",6,0,0,6
-migrationcenter.googleapis.com,migrationcenter.googleapis.com/AssetsExportJob,7,,0,,0,7,false,api=v1:projects.locations.assetsExportJobs,7,0,0,7
+migrationcenter.googleapis.com,migrationcenter.googleapis.com/AssetsExportJob,7,,0,MigrationCenterAssetsExportJob,7,0,false,api=v1:projects.locations.assetsExportJobs; ours-spec-fields-unmatched=3/10,7,0,7,0
 migrationcenter.googleapis.com,migrationcenter.googleapis.com/DiscoveryClient,7,,0,MigrationCenterDiscoveryClient,6,1,false,api=v1:projects.locations.discoveryClients; ours-spec-fields-unmatched=4/10,7,0,6,1
 migrationcenter.googleapis.com,migrationcenter.googleapis.com/Group,3,MigrationCenterGroup,3,,0,0,false,api=v1:projects.locations.groups; official-spec-fields-unmatched=3/6,3,3,0,0
 migrationcenter.googleapis.com,migrationcenter.googleapis.com/ImportJob,3,MigrationCenterImportJob,3,,0,0,false,api=v1:projects.locations.importJobs; official-spec-fields-unmatched=3/6,3,3,0,0
@@ -918,7 +918,7 @@ migrationcenter.googleapis.com,migrationcenter.googleapis.com/ReportConfigReport
 migrationcenter.googleapis.com,migrationcenter.googleapis.com/Source,5,MigrationCenterSource,5,,0,0,false,api=v1:projects.locations.sources; official-spec-fields-unmatched=3/8,5,5,0,0
 ml.googleapis.com,ml.googleapis.com/Job,109,,0,,0,109,false,"api=v1:projects.jobs; no-kind: One run of a build, job, test, query, export or simulation: its create starts the work, it ends by itself, and the API has no delete, so there is no state to keep and making the object again would run it again",105,0,0,105
 ml.googleapis.com,ml.googleapis.com/Model,6,MLEngineModel,5,,0,1,false,api=v1:projects.models; official-spec-fields-unmatched=3/7,6,5,0,1
-ml.googleapis.com,ml.googleapis.com/ModelVersion,31,,0,,0,31,false,api=v1:projects.models.versions,31,0,0,31
+ml.googleapis.com,ml.googleapis.com/ModelVersion,31,,0,,0,31,false,"api=v1:projects.models.versions; no-kind: Its service has been shut down (Document AI Warehouse, AI Platform Data Labeling and legacy AI Platform Prediction, all in 2025); the API's description is still published",31,0,0,31
 ml.googleapis.com,ml.googleapis.com/Study,18,,0,,0,18,false,api=v1:projects.locations.studies; recursive-cut=1,18,0,0,18
 ml.googleapis.com,ml.googleapis.com/StudyTrial,11,,0,,0,11,false,api=v1:projects.locations.studies.trials,11,0,0,11
 modelarmor.googleapis.com,modelarmor.googleapis.com/Template,29,ModelArmorTemplate,19,,0,10,false,api=v1:google.cloud.modelarmor.v1.ModelArmor.CreateTemplate; official-spec-fields-unmatched=3/21,29,19,0,10
@@ -1171,7 +1171,7 @@ storage.googleapis.com,storage.googleapis.com/Notification,6,StorageNotification
 storage.googleapis.com,storage.googleapis.com/Object,45,,0,StorageBucketObject,8,37,false,api=v1:objects; embedded-child=storage.googleapis.com/DefaultObjectAccessControl:9; ours-spec-fields-unmatched=6/13,36,0,8,28
 storage.googleapis.com,storage.googleapis.com/ObjectAccessControl,9,,0,StorageObjectAccessControl,4,5,false,api=v1:objectAccessControls; ours-spec-fields-unmatched=1/5,0,0,0,0
 storage.googleapis.com,storage.googleapis.com/RapidCach,12,StorageRapidCache,4,,0,8,false,api=v1:rapidCaches; official-spec-fields-unmatched=2/6,12,4,0,8
-storagebatchoperations.googleapis.com,storagebatchoperations.googleapis.com/Job,41,,0,,0,41,false,api=v1:projects.locations.jobs,41,0,0,41
+storagebatchoperations.googleapis.com,storagebatchoperations.googleapis.com/Job,41,,0,StorageBatchOperationsJob,40,1,false,api=v1:projects.locations.jobs; ours-spec-fields-unmatched=5/44,41,0,40,1
 storageinsights.googleapis.com,storageinsights.googleapis.com/DatasetConfig,18,StorageInsightsDatasetConfig,17,,0,1,false,api=v1:google.cloud.storageinsights.v1.StorageInsights.CreateDatasetConfig; official-spec-fields-unmatched=5/21,18,17,0,1
 storageinsights.googleapis.com,storageinsights.googleapis.com/ReportConfig,13,StorageInsightsReportConfig,13,,0,0,false,api=v1:google.cloud.storageinsights.v1.StorageInsights.CreateReportConfig; official-spec-fields-unmatched=8/20,13,13,0,0
 storagetransfer.googleapis.com,storagetransfer.googleapis.com/AgentPool,3,StorageTransferAgentPool,3,,0,0,false,api=v1:projects.agentPools; official-spec-fields-unmatched=2/4,3,3,0,0
@@ -1224,10 +1224,10 @@ visionai.googleapis.com,visionai.googleapis.com/Processor,14,VisionAIProcessor,1
 visionai.googleapis.com,visionai.googleapis.com/Series,5,,0,,0,5,false,api=v1:google.cloud.visionai.v1.StreamsService.CreateSeries,5,0,0,5
 visionai.googleapis.com,visionai.googleapis.com/Stream,6,VisionAIStream,6,,0,0,false,api=v1:google.cloud.visionai.v1.StreamsService.CreateStream; official-spec-fields-unmatched=3/8,6,6,0,0
 vmmigration.googleapis.com,vmmigration.googleapis.com/Group,3,VMMigrationGroup,2,,0,1,false,api=v1:projects.locations.groups; official-spec-fields-unmatched=3/5,3,2,0,1
-vmmigration.googleapis.com,vmmigration.googleapis.com/ImageImport,41,,0,,0,41,false,api=v1:projects.locations.imageImports,36,4,0,32
+vmmigration.googleapis.com,vmmigration.googleapis.com/ImageImport,41,,0,VMMigrationImageImport,41,0,false,api=v1:projects.locations.imageImports; ours-spec-fields-unmatched=9/50,36,4,32,0
 vmmigration.googleapis.com,vmmigration.googleapis.com/Source,22,VMMigrationSource,13,,0,9,false,api=v1:projects.locations.sources; official-spec-fields-unmatched=3/16,22,13,0,9
 vmmigration.googleapis.com,vmmigration.googleapis.com/SourceDatacenterConnector,3,VMMigrationDatacenterConnector,3,,0,0,false,api=v1:projects.locations.sources.datacenterConnectors; official-spec-fields-unmatched=3/6,3,3,0,0
-vmmigration.googleapis.com,vmmigration.googleapis.com/SourceDiskMigrationJob,8,,0,,0,8,false,api=v1:projects.locations.sources.diskMigrationJobs,8,0,0,8
+vmmigration.googleapis.com,vmmigration.googleapis.com/SourceDiskMigrationJob,8,,0,VMMigrationDiskMigrationJob,8,0,false,api=v1:projects.locations.sources.diskMigrationJobs; ours-spec-fields-unmatched=5/13,8,0,8,0
 vmmigration.googleapis.com,vmmigration.googleapis.com/SourceMigratingVm,83,VMMigrationMigratingVM,30,,0,53,false,api=v1:projects.locations.sources.migratingVms; official-spec-fields-unmatched=3/33,61,26,0,35
 vmmigration.googleapis.com,vmmigration.googleapis.com/SourceMigratingVmCloneJob,0,,0,,0,0,false,"api=v1:projects.locations.sources.migratingVms.cloneJobs; no-kind: One run of a build, job, test, query, export or simulation: its create starts the work, it ends by itself, and the API has no delete, so there is no state to keep and making the object again would run it again",0,0,0,0
 vmmigration.googleapis.com,vmmigration.googleapis.com/SourceMigratingVmCutoverJob,0,,0,,0,0,false,"api=v1:projects.locations.sources.migratingVms.cutoverJobs; no-kind: One run of a build, job, test, query, export or simulation: its create starts the work, it ends by itself, and the API has no delete, so there is no state to keep and making the object again would run it again",0,0,0,0

@@ -20,12 +20,14 @@ package v1alpha1
 import (
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	commonv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 var ComputeRegionResizeRequestGVK = GroupVersion.WithKind("ComputeRegionResizeRequest")
 
+// +kubebuilder:validation:XValidation:rule="has(self.instanceGroupManager) != has(self.instanceGroupManagerRef)",message="exactly one of instanceGroupManager and instanceGroupManagerRef is required"
 type ComputeRegionResizeRequestSpec struct {
 	// Immutable. The project the resource belongs to.
 	// +kubebuilder:validation:Required
@@ -38,9 +40,19 @@ type ComputeRegionResizeRequestSpec struct {
 	Region string `json:"region"`
 
 	// Immutable. The instanceGroupManager, part of the resource's name ({parent}/regions/{region}/instanceGroupManagers/{instanceGroupManager}/resizeRequests/{id}).
-	// +kubebuilder:validation:Required
+	// +optional
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="instanceGroupManager is immutable"
-	InstanceGroupManager string `json:"instanceGroupManager"`
+	InstanceGroupManager string `json:"instanceGroupManager,omitempty"`
+
+	// Immutable. A reference to the ComputeInstanceGroupManager whose ID is
+	// instanceGroupManager, in its place: external (its full name), or the name
+	// (and namespace) of a ComputeInstanceGroupManager object, this repository's
+	// kind of that name first, then Config Connector's. Its name must be the
+	// start of this resource's: the same project and location. Set
+	// instanceGroupManager or this, not both.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="instanceGroupManagerRef is immutable"
+	InstanceGroupManagerRef *commonv1alpha1.ResourceRef `json:"instanceGroupManagerRef,omitempty"`
 
 	// Immutable. The resource's ID, the last part of its name. When unset,
 	// metadata.name is used.
