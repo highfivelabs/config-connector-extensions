@@ -1140,9 +1140,40 @@ spec:
                     description: Properties for an HDFS connection.
                     properties:
                       coreSiteXml:
-                        description: Optional. The content of the Hadoop Distributed
-                          File System configuration file (core-site.xml).
-                        type: string
+                        description: |-
+                          Optional. The content of the Hadoop Distributed File System configuration
+                          file (core-site.xml).
+
+                          Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the
+                          object's namespace, which the controller reads and sends; the API never
+                          returns it.
+                        properties:
+                          value:
+                            description: Value of the field. Cannot be used if 'valueFrom'
+                              is specified.
+                            type: string
+                          valueFrom:
+                            description: Source for the field's value. Cannot be used
+                              if 'value' is specified.
+                            properties:
+                              secretKeyRef:
+                                description: Reference to a value with the given key
+                                  in the given Secret in the resource's namespace.
+                                properties:
+                                  key:
+                                    description: Key that identifies the value to
+                                      be extracted.
+                                    type: string
+                                  name:
+                                    description: Name of the Secret to extract a value
+                                      from.
+                                    type: string
+                                required:
+                                - key
+                                - name
+                                type: object
+                            type: object
+                        type: object
                       technologyType:
                         description: Optional. The technology type of HdfsConnection.
                         type: string
@@ -1241,10 +1272,41 @@ spec:
                             description: The REST Iceberg catalog.
                             properties:
                               properties:
-                                description: Optional. The base64 encoded content
-                                  of the configuration file containing additional
-                                  properties for the REST catalog.
-                                type: string
+                                description: |-
+                                  Optional. The base64 encoded content of the configuration file containing
+                                  additional properties for the REST catalog.
+
+                                  Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the
+                                  object's namespace, which the controller reads and sends; the API never
+                                  returns it.
+                                properties:
+                                  value:
+                                    description: Value of the field. Cannot be used
+                                      if 'valueFrom' is specified.
+                                    type: string
+                                  valueFrom:
+                                    description: Source for the field's value. Cannot
+                                      be used if 'value' is specified.
+                                    properties:
+                                      secretKeyRef:
+                                        description: Reference to a value with the
+                                          given key in the given Secret in the resource's
+                                          namespace.
+                                        properties:
+                                          key:
+                                            description: Key that identifies the value
+                                              to be extracted.
+                                            type: string
+                                          name:
+                                            description: Name of the Secret to extract
+                                              a value from.
+                                            type: string
+                                        required:
+                                        - key
+                                        - name
+                                        type: object
+                                    type: object
+                                type: object
                               uri:
                                 description: Required. The REST uri.
                                 type: string
@@ -1779,9 +1841,39 @@ spec:
                           referenced from OCI Streaming with Apache Kafka.
                         type: string
                       consumerPropertiesFile:
-                        description: Optional. The base64 encoded content of the consumer.properties
-                          file.
-                        type: string
+                        description: |-
+                          Optional. The base64 encoded content of the consumer.properties file.
+
+                          Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the
+                          object's namespace, which the controller reads and sends; the API never
+                          returns it.
+                        properties:
+                          value:
+                            description: Value of the field. Cannot be used if 'valueFrom'
+                              is specified.
+                            type: string
+                          valueFrom:
+                            description: Source for the field's value. Cannot be used
+                              if 'value' is specified.
+                            properties:
+                              secretKeyRef:
+                                description: Reference to a value with the given key
+                                  in the given Secret in the resource's namespace.
+                                properties:
+                                  key:
+                                    description: Key that identifies the value to
+                                      be extracted.
+                                    type: string
+                                  name:
+                                    description: Name of the Secret to extract a value
+                                      from.
+                                    type: string
+                                required:
+                                - key
+                                - name
+                                type: object
+                            type: object
+                        type: object
                       keyStoreFile:
                         description: |-
                           Optional. The base64 encoded content of the KeyStore file.
@@ -1903,9 +1995,39 @@ spec:
                           change made in the cloud is not seen.
                         type: string
                       producerPropertiesFile:
-                        description: Optional. The base64 encoded content of the producer.properties
-                          file.
-                        type: string
+                        description: |-
+                          Optional. The base64 encoded content of the producer.properties file.
+
+                          Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the
+                          object's namespace, which the controller reads and sends; the API never
+                          returns it.
+                        properties:
+                          value:
+                            description: Value of the field. Cannot be used if 'valueFrom'
+                              is specified.
+                            type: string
+                          valueFrom:
+                            description: Source for the field's value. Cannot be used
+                              if 'value' is specified.
+                            properties:
+                              secretKeyRef:
+                                description: Reference to a value with the given key
+                                  in the given Secret in the resource's namespace.
+                                properties:
+                                  key:
+                                    description: Key that identifies the value to
+                                      be extracted.
+                                    type: string
+                                  name:
+                                    description: Name of the Secret to extract a value
+                                      from.
+                                    type: string
+                                required:
+                                - key
+                                - name
+                                type: object
+                            type: object
+                        type: object
                       securityProtocol:
                         description: |-
                           Optional. Security Type for Kafka.
@@ -3706,10 +3828,13 @@ spec:
                   properties.redisConnectionProperties.keyStoreFile, properties.redisConnectionProperties.keyStorePassword,
                   properties.redisConnectionProperties.password, properties.redisConnectionProperties.trustStorePassword,
                   properties.snowflakeConnectionProperties.password, properties.snowflakeConnectionProperties.privateKeyFile,
-                  properties.snowflakeConnectionProperties.privateKeyPassphraseSecret):
-                  their values, and each Secret''s name, key and resourceVersion,
-                  never its value. The API never returns these fields, so they are
-                  sent again when it changes, except properties.amazonRedshiftConnectionProperties.passwordSecretVersion,
+                  properties.snowflakeConnectionProperties.privateKeyPassphraseSecret,
+                  properties.icebergConnectionProperties.catalog.restIcebergCatalog.properties,
+                  properties.kafkaConnectionProperties.consumerPropertiesFile, properties.kafkaConnectionProperties.producerPropertiesFile,
+                  properties.hdfsConnectionProperties.coreSiteXml): their values,
+                  and each Secret''s name, key and resourceVersion, never its value.
+                  The API never returns these fields, so they are sent again when
+                  it changes, except properties.amazonRedshiftConnectionProperties.passwordSecretVersion,
                   properties.azureSynapseAnalyticsConnectionProperties.passwordSecretVersion,
                   properties.databricksConnectionProperties.passwordSecretVersion,
                   properties.db2ConnectionProperties.passwordSecretVersion, properties.elasticsearchConnectionProperties.passwordSecretVersion,
@@ -3773,9 +3898,12 @@ spec:
                   properties.redisConnectionProperties.keyStoreFile, properties.redisConnectionProperties.keyStorePassword,
                   properties.redisConnectionProperties.password, properties.redisConnectionProperties.trustStorePassword,
                   properties.snowflakeConnectionProperties.password, properties.snowflakeConnectionProperties.privateKeyFile,
-                  properties.snowflakeConnectionProperties.privateKeyPassphraseSecret:
-                  the API takes those on create only, so a later change to them, or
-                  to a Secret they come from, is not applied, though this digest changes.'
+                  properties.snowflakeConnectionProperties.privateKeyPassphraseSecret,
+                  properties.icebergConnectionProperties.catalog.restIcebergCatalog.properties,
+                  properties.kafkaConnectionProperties.consumerPropertiesFile, properties.kafkaConnectionProperties.producerPropertiesFile,
+                  properties.hdfsConnectionProperties.coreSiteXml: the API takes those
+                  on create only, so a later change to them, or to a Secret they come
+                  from, is not applied, though this digest changes.'
                 type: string
               observedGeneration:
                 description: ObservedGeneration is the generation of the resource

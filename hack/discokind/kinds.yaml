@@ -2568,6 +2568,10 @@
     - properties.snowflakeConnectionProperties.password
     - properties.snowflakeConnectionProperties.privateKeyFile
     - properties.snowflakeConnectionProperties.privateKeyPassphraseSecret
+    - properties.icebergConnectionProperties.catalog.restIcebergCatalog.properties
+    - properties.kafkaConnectionProperties.consumerPropertiesFile
+    - properties.kafkaConnectionProperties.producerPropertiesFile
+    - properties.hdfsConnectionProperties.coreSiteXml
   inputOnly:
     - properties.amazonRedshiftConnectionProperties.passwordSecretVersion
     - properties.azureSynapseAnalyticsConnectionProperties.passwordSecretVersion
@@ -2732,5 +2736,10 @@
   parents: [project]
   locationHost: true
   sweepLocation: us-central1
-  inputOnly: [disableMemoryRevisions, revisionExpireTime, revisionLabels, revisionTtl, ttl]
+  inputOnly: [ttl]
+  notCompared:
+    disableMemoryRevisions: "it says what to do with the revision that this one request makes"
+    revisionExpireTime: "it says what to do with the revision that this one request makes"
+    revisionLabels: "it says what to do with the revision that this one request makes"
+    revisionTtl: "it says what to do with the revision that this one request makes"
   note: "A fact that a Vertex AI memory bank gives an agent about the user or the scope it works for; memoryBank is the bank's ID."

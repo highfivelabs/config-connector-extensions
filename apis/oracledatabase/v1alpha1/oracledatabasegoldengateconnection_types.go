@@ -577,8 +577,12 @@ type OracleDatabaseGoldengateConnectionGoldengateGooglePubsubConnectionPropertie
 type OracleDatabaseGoldengateConnectionGoldengateHdfsConnectionProperties struct {
 	// Optional. The content of the Hadoop Distributed File System configuration
 	// file (core-site.xml).
+	//
+	// Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the
+	// object's namespace, which the controller reads and sends; the API never
+	// returns it.
 	// +optional
-	CoreSiteXml *string `json:"coreSiteXml,omitempty"`
+	CoreSiteXml *secret.Legacy `json:"coreSiteXml,omitempty"`
 
 	// Optional. The technology type of HdfsConnection.
 	// +optional
@@ -630,8 +634,12 @@ type OracleDatabaseGoldengateConnectionPolarisIcebergCatalog struct {
 type OracleDatabaseGoldengateConnectionRestIcebergCatalog struct {
 	// Optional. The base64 encoded content of the configuration file containing
 	// additional properties for the REST catalog.
+	//
+	// Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the
+	// object's namespace, which the controller reads and sends; the API never
+	// returns it.
 	// +optional
-	Properties *string `json:"properties,omitempty"`
+	Properties *secret.Legacy `json:"properties,omitempty"`
 
 	// Required. The REST uri.
 	// +kubebuilder:validation:Required
@@ -952,8 +960,12 @@ type OracleDatabaseGoldengateConnectionGoldengateKafkaConnectionProperties struc
 	ClusterID *string `json:"clusterId,omitempty"`
 
 	// Optional. The base64 encoded content of the consumer.properties file.
+	//
+	// Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the
+	// object's namespace, which the controller reads and sends; the API never
+	// returns it.
 	// +optional
-	ConsumerPropertiesFile *string `json:"consumerPropertiesFile,omitempty"`
+	ConsumerPropertiesFile *secret.Legacy `json:"consumerPropertiesFile,omitempty"`
 
 	// Optional. The base64 encoded content of the KeyStore file.
 	//
@@ -998,8 +1010,12 @@ type OracleDatabaseGoldengateConnectionGoldengateKafkaConnectionProperties struc
 	PasswordSecretVersion *string `json:"passwordSecretVersion,omitempty"`
 
 	// Optional. The base64 encoded content of the producer.properties file.
+	//
+	// Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the
+	// object's namespace, which the controller reads and sends; the API never
+	// returns it.
 	// +optional
-	ProducerPropertiesFile *string `json:"producerPropertiesFile,omitempty"`
+	ProducerPropertiesFile *secret.Legacy `json:"producerPropertiesFile,omitempty"`
 
 	// Optional. Security Type for Kafka.
 	//
@@ -2123,10 +2139,14 @@ type OracleDatabaseGoldengateConnectionStatus struct {
 	// properties.redisConnectionProperties.trustStorePassword,
 	// properties.snowflakeConnectionProperties.password,
 	// properties.snowflakeConnectionProperties.privateKeyFile,
-	// properties.snowflakeConnectionProperties.privateKeyPassphraseSecret): their
-	// values, and each Secret's name, key and resourceVersion, never its value.
-	// The API never returns these fields, so they are sent again when it changes,
-	// except properties.amazonRedshiftConnectionProperties.passwordSecretVersion,
+	// properties.snowflakeConnectionProperties.privateKeyPassphraseSecret,
+	// properties.icebergConnectionProperties.catalog.restIcebergCatalog.properties,
+	// properties.kafkaConnectionProperties.consumerPropertiesFile,
+	// properties.kafkaConnectionProperties.producerPropertiesFile,
+	// properties.hdfsConnectionProperties.coreSiteXml): their values, and each
+	// Secret's name, key and resourceVersion, never its value. The API never
+	// returns these fields, so they are sent again when it changes, except
+	// properties.amazonRedshiftConnectionProperties.passwordSecretVersion,
 	// properties.azureSynapseAnalyticsConnectionProperties.passwordSecretVersion,
 	// properties.databricksConnectionProperties.passwordSecretVersion,
 	// properties.db2ConnectionProperties.passwordSecretVersion,
@@ -2214,9 +2234,13 @@ type OracleDatabaseGoldengateConnectionStatus struct {
 	// properties.redisConnectionProperties.trustStorePassword,
 	// properties.snowflakeConnectionProperties.password,
 	// properties.snowflakeConnectionProperties.privateKeyFile,
-	// properties.snowflakeConnectionProperties.privateKeyPassphraseSecret: the
-	// API takes those on create only, so a later change to them, or to a Secret
-	// they come from, is not applied, though this digest changes.
+	// properties.snowflakeConnectionProperties.privateKeyPassphraseSecret,
+	// properties.icebergConnectionProperties.catalog.restIcebergCatalog.properties,
+	// properties.kafkaConnectionProperties.consumerPropertiesFile,
+	// properties.kafkaConnectionProperties.producerPropertiesFile,
+	// properties.hdfsConnectionProperties.coreSiteXml: the API takes those on
+	// create only, so a later change to them, or to a Secret they come from, is
+	// not applied, though this digest changes.
 	// +optional
 	InputVersion *string `json:"inputVersion,omitempty"`
 }

@@ -114,8 +114,7 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 	if err != nil {
 		return nil, err
 	}
-	api := &API{HTTP: httpClient, BaseURL: m.kind.BaseURL, LocationHost: m.kind.LocationHost,
-		ListField: m.kind.ListField, DeleteVerb: m.kind.DeleteVerb, DeleteBatch: m.kind.DeleteBatch}
+	api := NewAPI(httpClient, m.kind)
 	spec, _, _ := unstructured.NestedMap(u.Object, "spec")
 	api.GetQuery, api.DeleteQuery = m.kind.ReadQueryOf(spec)
 	deleting := !u.GetDeletionTimestamp().IsZero()

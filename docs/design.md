@@ -763,8 +763,8 @@ generator learnt two shapes. An API with no get is read through its list
 (`listRead`), every page of it; a list that says it could not reach a location
 is an error, not "not found", which would make the resource again. An API with
 no delete is deleted with its own method (`deleteMethod`): Firebase's `remove`,
-Dialogflow CX's `batchDelete`. A GoldenGate connection has 61 fields that hold
-a credential, and the API says of only some that it never returns them: each
+Dialogflow CX's `batchDelete`. A GoldenGate connection has 65 fields that can
+hold a credential, whole configuration files among them, and the API says of only some that it never returns them: each
 can come from a Secret, is sent once and is never compared or put in status.
 An evaluation item leaves out the recorded run of an agent, whose tools can
 hold API keys. Three parents stay plain IDs although Config Connector has

@@ -357,15 +357,20 @@ done <<<"${rows}"
 # collection under the project, by the run's name; an ID that takes no
 # dashes (cce11091530a3f2...) is read as the run's name with them. A
 # soft-deleted resource is already gone.
-disco_api() { # disco_api METHOD URL
-  local body
-  body="$(curl -sS --fail-with-body -X "$1" -H "Authorization: Bearer $("${G[@]}" auth print-access-token)" "$2")" \
+disco_api() { # disco_api METHOD URL [JSON]
+  local body data=()
+  [[ -z "${3:-}" ]] || data=(-H "Content-Type: application/json" -d "$3")
+  body="$(curl -sS --fail-with-body -X "$1" -H "Authorization: Bearer $("${G[@]}" auth print-access-token)" ${data[@]+"${data[@]}"} "$2")" \
     || { printf '%s\n' "${body}"; echo "sweep: $1 $2 failed: ${body}" >&2; return 22; }
   printf '%s\n' "${body}"
 }
-disco_delete() { # disco_delete BASE NAME: delete, and wait if it answers an operation
-  local op name self fin
-  op="$(disco_api DELETE "$1$2")" || return 1
+disco_delete() { # disco_delete BASE NAME [VERB]: delete, and wait if it answers an operation
+  local op name self fin verb="${3:--}"
+  case "${verb}" in
+    -) op="$(disco_api DELETE "$1$2")" || return 1 ;;
+    *'[]') op="$(disco_api POST "$1${2%/*}:${verb%\[\]}" "$(jq -nc --arg n "$2" '{names: [$n]}')")" || return 1 ;;
+    *) op="$(disco_api POST "$1$2:${verb}" '{}')" || return 1 ;;
+  esac
   # A Compute Engine operation: status until DONE, at its selfLink.
   self="$(jq -r 'if (.kind == "compute#operation" and .status != "DONE") then .selfLink else "" end' <<<"${op}")"
   if [[ -n "${self}" ]]; then
@@ -443,7 +448,7 @@ if ! compgen -G "${HERE}/../../pkg/controller/direct/binaryauthorization/discoki
     act "Binary Authorization platform policy" "${name}" disco_delete "${bina}" "${name}"
   done <<<"${rows}"
 fi
-while IFS=$'\t' read -r dkind base coll field soft; do
+while IFS=$'\t' read -r dkind base coll field soft verb; do
   [[ -n "${dkind}" && "${dkind}" != \#* ]] || continue
   # A kind whose test never runs live (its fixtures' live-skip) makes
   # nothing to sweep, and listing its collection may need a permission the
@@ -465,7 +470,7 @@ while IFS=$'\t' read -r dkind base coll field soft; do
     # A Compute Engine name is the bare ID; the item's path is its collection's.
     # (Its creationTimestamp has a local offset, so its age is the run ID's.)
     [[ "${name}" == */* ]] || name="${coll}/${name}"
-    act "${dkind}" "${name}" disco_delete "${base}" "${name}"
+    act "${dkind}" "${name}" disco_delete "${base}" "${name}" "${verb}"
   done <<<"${rows}"
 done <"${HERE}/discokinds.tsv"
 # Regional Cloud Armor security policies (ComputeRegionSecurityPolicy, a

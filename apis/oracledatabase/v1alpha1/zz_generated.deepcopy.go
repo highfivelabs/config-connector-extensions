@@ -2088,8 +2088,8 @@ func (in *OracleDatabaseGoldengateConnectionGoldengateHdfsConnectionProperties) 
 	*out = *in
 	if in.CoreSiteXml != nil {
 		in, out := &in.CoreSiteXml, &out.CoreSiteXml
-		*out = new(string)
-		**out = **in
+		*out = new(secret.Legacy)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.TechnologyType != nil {
 		in, out := &in.TechnologyType, &out.TechnologyType
@@ -2280,8 +2280,8 @@ func (in *OracleDatabaseGoldengateConnectionGoldengateKafkaConnectionProperties)
 	}
 	if in.ConsumerPropertiesFile != nil {
 		in, out := &in.ConsumerPropertiesFile, &out.ConsumerPropertiesFile
-		*out = new(string)
-		**out = **in
+		*out = new(secret.Legacy)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.KeyStoreFile != nil {
 		in, out := &in.KeyStoreFile, &out.KeyStoreFile
@@ -2310,8 +2310,8 @@ func (in *OracleDatabaseGoldengateConnectionGoldengateKafkaConnectionProperties)
 	}
 	if in.ProducerPropertiesFile != nil {
 		in, out := &in.ProducerPropertiesFile, &out.ProducerPropertiesFile
-		*out = new(string)
-		**out = **in
+		*out = new(secret.Legacy)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.SecurityProtocol != nil {
 		in, out := &in.SecurityProtocol, &out.SecurityProtocol
@@ -3488,8 +3488,8 @@ func (in *OracleDatabaseGoldengateConnectionRestIcebergCatalog) DeepCopyInto(out
 	*out = *in
 	if in.Properties != nil {
 		in, out := &in.Properties, &out.Properties
-		*out = new(string)
-		**out = **in
+		*out = new(secret.Legacy)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.URI != nil {
 		in, out := &in.URI, &out.URI

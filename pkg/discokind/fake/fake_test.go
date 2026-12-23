@@ -459,7 +459,7 @@ func TestListReadAndDeleteVerb(t *testing.T) {
 		k           *discokind.Kind
 		coll, param string
 	}{{key, "projects/p/keys", "keyId"}, {app, "projects/p/apps", "appId"}, {test, "projects/p/tests", "testId"}} {
-		api := &discokind.API{HTTP: transport, BaseURL: base, ListField: c.k.ListField, DeleteVerb: c.k.DeleteVerb, DeleteBatch: c.k.DeleteBatch}
+		api := discokind.NewAPI(transport, c.k)
 		for _, id := range []string{"a", "b"} {
 			if _, err := api.Do(ctx, http.MethodPost, c.coll, map[string]string{c.param: id}, map[string]any{"text": id}); err != nil {
 				t.Fatal(err)

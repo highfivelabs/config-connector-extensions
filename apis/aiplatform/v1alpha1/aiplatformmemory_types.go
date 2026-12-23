@@ -59,8 +59,8 @@ type AIPlatformMemorySpec struct {
 	// Optional. Input only. Indicates whether no revision will be created for
 	// this request.
 	//
-	// The API never returns it: it is sent when the spec changes, and a
-	// change made in the cloud is not seen.
+	// Sent with every change of the spec, and not compared with the cloud: it
+	// says what to do with the revision that this one request makes.
 	// +optional
 	DisableMemoryRevisions *bool `json:"disableMemoryRevisions,omitempty"`
 
@@ -90,24 +90,24 @@ type AIPlatformMemorySpec struct {
 	// considered expired. If not set, the memory revision will be kept until
 	// manually deleted.
 	//
-	// The API never returns it: it is sent when the spec changes, and a
-	// change made in the cloud is not seen.
+	// Sent with every change of the spec, and not compared with the cloud: it
+	// says what to do with the revision that this one request makes.
 	// +optional
 	RevisionExpireTime *string `json:"revisionExpireTime,omitempty"`
 
 	// Optional. Input only. Represents the labels to apply to the Memory Revision
 	// created as a result of this request.
 	//
-	// The API never returns it: it is sent when the spec changes, and a
-	// change made in the cloud is not seen.
+	// Sent with every change of the spec, and not compared with the cloud: it
+	// says what to do with the revision that this one request makes.
 	// +optional
 	RevisionLabels map[string]string `json:"revisionLabels,omitempty"`
 
 	// Optional. Input only. Represents the TTL for the revision. The expiration
 	// time is computed: now + TTL.
 	//
-	// The API never returns it: it is sent when the spec changes, and a
-	// change made in the cloud is not seen.
+	// Sent with every change of the spec, and not compared with the cloud: it
+	// says what to do with the revision that this one request makes.
 	// +optional
 	RevisionTtl *string `json:"revisionTtl,omitempty"`
 
@@ -172,10 +172,11 @@ type AIPlatformMemoryStatus struct {
 	// +optional
 	ObservedState *AIPlatformMemoryObservedState `json:"observedState,omitempty"`
 
-	// A digest of the input-only fields last sent (disableMemoryRevisions,
-	// revisionExpireTime, revisionLabels, revisionTtl, ttl): their values, and
-	// each Secret's name, key and resourceVersion, never its value. The API never
-	// returns these fields, so they are sent again when it changes.
+	// A digest of the input-only fields last sent (ttl, disableMemoryRevisions,
+	// revisionExpireTime, revisionLabels, revisionTtl): their values, and each
+	// Secret's name, key and resourceVersion, never its value. The API never
+	// returns these fields, or can answer them with another value, so they are
+	// sent again when it changes.
 	// +optional
 	InputVersion *string `json:"inputVersion,omitempty"`
 }

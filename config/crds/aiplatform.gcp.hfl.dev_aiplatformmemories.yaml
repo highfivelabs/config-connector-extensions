@@ -71,8 +71,8 @@ spec:
                   Optional. Input only. Indicates whether no revision will be created for
                   this request.
 
-                  The API never returns it: it is sent when the spec changes, and a
-                  change made in the cloud is not seen.
+                  Sent with every change of the spec, and not compared with the cloud: it
+                  says what to do with the revision that this one request makes.
                 type: boolean
               displayName:
                 description: Optional. Represents the display name of the Memory.
@@ -154,8 +154,8 @@ spec:
                   considered expired. If not set, the memory revision will be kept until
                   manually deleted.
 
-                  The API never returns it: it is sent when the spec changes, and a
-                  change made in the cloud is not seen.
+                  Sent with every change of the spec, and not compared with the cloud: it
+                  says what to do with the revision that this one request makes.
                 type: string
               revisionLabels:
                 additionalProperties:
@@ -164,16 +164,16 @@ spec:
                   Optional. Input only. Represents the labels to apply to the Memory Revision
                   created as a result of this request.
 
-                  The API never returns it: it is sent when the spec changes, and a
-                  change made in the cloud is not seen.
+                  Sent with every change of the spec, and not compared with the cloud: it
+                  says what to do with the revision that this one request makes.
                 type: object
               revisionTtl:
                 description: |-
                   Optional. Input only. Represents the TTL for the revision. The expiration
                   time is computed: now + TTL.
 
-                  The API never returns it: it is sent when the spec changes, and a
-                  change made in the cloud is not seen.
+                  Sent with every change of the spec, and not compared with the cloud: it
+                  says what to do with the revision that this one request makes.
                 type: string
               scope:
                 additionalProperties:
@@ -247,11 +247,11 @@ spec:
                 description: The resource's name, {parent}/locations/{location}/memoryBanks/{memoryBank}/memories/{id}.
                 type: string
               inputVersion:
-                description: 'A digest of the input-only fields last sent (disableMemoryRevisions,
-                  revisionExpireTime, revisionLabels, revisionTtl, ttl): their values,
+                description: 'A digest of the input-only fields last sent (ttl, disableMemoryRevisions,
+                  revisionExpireTime, revisionLabels, revisionTtl): their values,
                   and each Secret''s name, key and resourceVersion, never its value.
-                  The API never returns these fields, so they are sent again when
-                  it changes.'
+                  The API never returns these fields, or can answer them with another
+                  value, so they are sent again when it changes.'
                 type: string
               observedGeneration:
                 description: ObservedGeneration is the generation of the resource

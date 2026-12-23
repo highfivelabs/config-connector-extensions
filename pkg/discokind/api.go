@@ -55,6 +55,14 @@ type API struct {
 	DeleteBatch bool
 }
 
+// NewAPI is a client for one of k's resources: every way the kind's API
+// differs from the usual one is set here, for the controller and the tests
+// alike.
+func NewAPI(client *http.Client, k *Kind) *API {
+	return &API{HTTP: client, BaseURL: k.BaseURL, LocationHost: k.LocationHost,
+		ListField: k.ListField, DeleteVerb: k.DeleteVerb, DeleteBatch: k.DeleteBatch}
+}
+
 // Get reads a resource, from a list of its collection where the API has no
 // get (ListField): not found, as a get answers, when no page has it.
 func (a *API) Get(ctx context.Context, name string) (map[string]any, error) {

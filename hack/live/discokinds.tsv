@@ -2,127 +2,128 @@
 # What hack/live/sweep.sh lists for the discokind kinds under a project:
 # kind, base URL, collection (location global or the kind's sweepLocation,
 # region us-central1, zone us-central1-a), the list answer's field,
-# soft-delete field=value.
-AIPlatformEvaluationItem	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationItems	evaluationItems	-
-AIPlatformEvaluationMetric	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationMetrics	evaluationMetrics	-
-AIPlatformEvaluationSet	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationSets	evaluationSets	-
-AIPlatformSemanticGovernancePolicy	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/semanticGovernancePolicies	semanticGovernancePolicies	-
-AIPlatformServingProfile	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/servingProfiles	servingProfiles	-
-APIGatewayGateway	https://apigateway.googleapis.com/v1/	projects/{project}/locations/us-central1/gateways	gateways	-
-ActiveDirectoryDomain	https://managedidentities.googleapis.com/v1/	projects/{project}/locations/global/domains	domains	-
-ActiveDirectoryPeering	https://managedidentities.googleapis.com/v1/	projects/{project}/locations/global/peerings	peerings	-
-BackupDRManagementServer	https://backupdr.googleapis.com/v1/	projects/{project}/locations/global/managementServers	managementServers	-
-BackupDRRestoreTemplate	https://backupdr.googleapis.com/v1/	projects/{project}/locations/us-central1/restoreTemplates	restoreTemplates	-
-BareMetalSolutionSSHKey	https://baremetalsolution.googleapis.com/v2/	projects/{project}/locations/global/sshKeys	sshKeys	-
-BeyondCorpSecurityGateway	https://beyondcorp.googleapis.com/v1/	projects/{project}/locations/global/securityGateways	securityGateways	-
-BigLakeCatalog	https://biglake.googleapis.com/v1/	projects/{project}/locations/us/catalogs	catalogs	-
-CCInsightsAssessmentRule	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/assessmentRules	assessmentRules	-
-CCInsightsAuthorizedViewSet	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/authorizedViewSets	authorizedViewSets	-
-CCInsightsAutoLabelingRule	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/autoLabelingRules	autoLabelingRules	-
-CCInsightsDashboard	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/dashboards	dashboards	-
-CCInsightsDataset	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/datasets	datasets	-
-CCInsightsQAQuestionTag	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/qaQuestionTags	qaQuestionTags	-
-CertificateManagerCertificateIssuanceConfig	https://certificatemanager.googleapis.com/v1/	projects/{project}/locations/global/certificateIssuanceConfigs	certificateIssuanceConfigs	-
-CertificateManagerTrustConfig	https://certificatemanager.googleapis.com/v1/	projects/{project}/locations/global/trustConfigs	trustConfigs	-
-CloudBuildBitbucketServerConfig	https://cloudbuild.googleapis.com/v1/	projects/{project}/locations/us-central1/bitbucketServerConfigs	bitbucketServerConfigs	-
-CloudBuildConnection	https://cloudbuild.googleapis.com/v2/	projects/{project}/locations/global/connections	connections	-
-CloudBuildGitHubEnterpriseConfig	https://cloudbuild.googleapis.com/v1/	projects/{project}/locations/us-central1/githubEnterpriseConfigs	githubEnterpriseConfigs	-
-CloudDeployDeployPolicy	https://clouddeploy.googleapis.com/v1/	projects/{project}/locations/global/deployPolicies	deployPolicies	-
-CloudDeployTarget	https://clouddeploy.googleapis.com/v1/	projects/{project}/locations/global/targets	targets	-
-CloudFunctions2Function	https://cloudfunctions.googleapis.com/v2/	projects/{project}/locations/us-central1/functions	functions	-
-CloudNumberRegistryCustomRange	https://cloudnumberregistry.googleapis.com/v1alpha/	projects/{project}/locations/global/customRanges	customRanges	-
-CloudNumberRegistryRealm	https://cloudnumberregistry.googleapis.com/v1alpha/	projects/{project}/locations/global/realms	realms	-
-ComputeCrossSiteNetwork	https://compute.googleapis.com/compute/v1/	projects/{project}/global/crossSiteNetworks	items	-
-ComputeGlobalNetworkEndpointGroup	https://compute.googleapis.com/compute/v1/	projects/{project}/global/networkEndpointGroups	items	-
-ComputeGlobalPublicDelegatedPrefix	https://compute.googleapis.com/compute/v1/	projects/{project}/global/publicDelegatedPrefixes	items	-
-ComputeGlobalVmExtensionPolicy	https://compute.googleapis.com/compute/v1/	projects/{project}/global/vmExtensionPolicies	items	-
-ComputeInterconnectAttachment	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/interconnectAttachments	items	-
-ComputeInterconnectAttachmentGroup	https://compute.googleapis.com/compute/v1/	projects/{project}/global/interconnectAttachmentGroups	items	-
-ComputeInterconnectGroup	https://compute.googleapis.com/compute/v1/	projects/{project}/global/interconnectGroups	items	-
-ComputeNetworkAttachment	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/networkAttachments	items	-
-ComputePublicAdvertisedPrefix	https://compute.googleapis.com/compute/v1/	projects/{project}/global/publicAdvertisedPrefixes	items	-
-ComputePublicDelegatedPrefix	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/publicDelegatedPrefixes	items	-
-ComputeRegionBackendBucket	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/backendBuckets	items	-
-ComputeRegionCompositeHealthCheck	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/compositeHealthChecks	items	-
-ComputeRegionHealthAggregationPolicy	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/healthAggregationPolicies	items	-
-ComputeRegionHealthCheckService	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/healthCheckServices	items	-
-ComputeRegionHealthSource	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/healthSources	items	-
-ComputeRegionInstanceTemplate	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/instanceTemplates	items	-
-ComputeRegionNotificationEndpoint	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/notificationEndpoints	items	-
-ComputeRolloutPlan	https://compute.googleapis.com/compute/v1/	projects/{project}/global/rolloutPlans	items	-
-ComputeZoneVmExtensionPolicy	https://compute.googleapis.com/compute/v1/	projects/{project}/zones/us-central1-a/vmExtensionPolicies	items	-
-ConnectorsCustomConnector	https://connectors.googleapis.com/v1/	projects/{project}/locations/global/customConnectors	customConnectors	-
-ConnectorsEndpointAttachment	https://connectors.googleapis.com/v1/	projects/{project}/locations/us-central1/endpointAttachments	endpointAttachments	-
-ConnectorsManagedZone	https://connectors.googleapis.com/v1/	projects/{project}/locations/global/managedZones	managedZones	-
-ContactCenterAIPlatformContactCenter	https://contactcenteraiplatform.googleapis.com/v1alpha1/	projects/{project}/locations/us-central1/contactCenters	contactCenters	state=STATE_TERMINATED
-ContainerAnalysisLocationNote	https://containeranalysis.googleapis.com/v1/	projects/{project}/locations/us-central1/notes	notes	-
-ContainerAnalysisLocationOccurrence	https://containeranalysis.googleapis.com/v1/	projects/{project}/locations/us-central1/occurrences	occurrences	-
-DNSOutboundEndpoint	https://dns.googleapis.com/dns/v1/	projects/{project}/locations/us-central1/outboundEndpoints	outboundEndpoints	-
-DataPipelinesPipeline	https://datapipelines.googleapis.com/v1/	projects/{project}/locations/us-central1/pipelines	pipelines	-
-DataflowConfigStoreSetting	https://dataflow.googleapis.com/v1b3/	projects/{project}/locations/us-central1/configStoreSettings	configStoreSettings	-
-DataplexAspectType	https://dataplex.googleapis.com/v1/	projects/{project}/locations/global/aspectTypes	aspectTypes	-
-DataplexDataDomain	https://dataplex.googleapis.com/v1/	projects/{project}/locations/us-central1/dataDomains	dataDomains	-
-DataplexDataScan	https://dataplex.googleapis.com/v1/	projects/{project}/locations/global/dataScans	dataScans	-
-DataplexLake	https://dataplex.googleapis.com/v1/	projects/{project}/locations/us-central1/lakes	lakes	-
-DiscoveryEngineCmekConfig	https://us-discoveryengine.googleapis.com/v1/	projects/{project}/locations/us/cmekConfigs	cmekConfigs	-
-DocumentAISchema	https://us-documentai.googleapis.com/v1/	projects/{project}/locations/us/schemas	schemas	-
-FirebaseAppDistributionGroup	https://firebaseappdistribution.googleapis.com/v1/	projects/{project}/groups	groups	-
-FirebaseAppHostingBackend	https://firebaseapphosting.googleapis.com/v1/	projects/{project}/locations/us-central1/backends	backends	-
-FirebaseAppleApp	https://firebase.googleapis.com/v1beta1/	projects/{project}/iosApps	iosApps	state=DELETED
-FirebaseDataConnectService	https://firebasedataconnect.googleapis.com/v1/	projects/{project}/locations/us-central1/services	services	-
-FirebaseRulesRelease	https://firebaserules.googleapis.com/v1/	projects/{project}/releases	releases	-
-FirebaseRulesRuleset	https://firebaserules.googleapis.com/v1/	projects/{project}/rulesets	rulesets	-
-GKEBackupBackupChannel	https://gkebackup.googleapis.com/v1/	projects/{project}/locations/global/backupChannels	backupChannels	-
-GKEBackupBackupPlan	https://gkebackup.googleapis.com/v1/	projects/{project}/locations/global/backupPlans	backupPlans	-
-GKEBackupRestoreChannel	https://gkebackup.googleapis.com/v1/	projects/{project}/locations/global/restoreChannels	restoreChannels	-
-GKEBackupRestorePlan	https://gkebackup.googleapis.com/v1/	projects/{project}/locations/global/restorePlans	restorePlans	-
-GKEHubRolloutSequence	https://gkehub.googleapis.com/v1/	projects/{project}/locations/global/rolloutSequences	rolloutSequences	-
-GKEOnPremBareMetalCluster	https://gkeonprem.googleapis.com/v1/	projects/{project}/locations/us-west1/bareMetalClusters	bareMetalClusters	-
-GKEOnPremVMwareCluster	https://gkeonprem.googleapis.com/v1/	projects/{project}/locations/us-west1/vmwareClusters	vmwareClusters	-
-IAMOauthClient	https://iam.googleapis.com/v1/	projects/{project}/locations/global/oauthClients	oauthClients	state=DELETED
-IntegrationsAuthConfig	https://integrations.googleapis.com/v1/	projects/{project}/locations/us-central1/authConfigs	authConfigs	-
-IntegrationsCertificate	https://integrations.googleapis.com/v1/	projects/{project}/locations/us-central1/certificates	certificates	-
-IntegrationsSfdcInstance	https://integrations.googleapis.com/v1/	projects/{project}/locations/us-central1/sfdcInstances	sfdcInstances	-
-LoggingSavedQuery	https://logging.googleapis.com/v2/	projects/{project}/locations/global/savedQueries	savedQueries	-
-LookerInstance	https://looker.googleapis.com/v1/	projects/{project}/locations/global/instances	instances	-
-ManagedKafkaConnectCluster	https://managedkafka.googleapis.com/v1/	projects/{project}/locations/us-central1/connectClusters	connectClusters	-
-MigrationCenterDiscoveryClient	https://migrationcenter.googleapis.com/v1/	projects/{project}/locations/us-central1/discoveryClients	discoveryClients	-
-NetAppStoragePool	https://netapp.googleapis.com/v1/	projects/{project}/locations/us-central1/storagePools	storagePools	-
-NetAppVolume	https://netapp.googleapis.com/v1/	projects/{project}/locations/us-central1/volumes	volumes	-
-NetworkConnectivityAutomatedDnsRecord	https://networkconnectivity.googleapis.com/v1/	projects/{project}/locations/global/automatedDnsRecords	automatedDnsRecords	-
-NetworkConnectivityPscAuthorizationPolicy	https://networkconnectivity.googleapis.com/v1/	projects/{project}/locations/global/pscAuthorizationPolicies	pscAuthorizationPolicies	-
-NetworkManagementNetworkMonitoringProvider	https://networkmanagement.googleapis.com/v1/	projects/{project}/locations/global/networkMonitoringProviders	networkMonitoringProviders	-
-NetworkSecurityAuthzPolicy	https://networksecurity.googleapis.com/v1/	projects/{project}/locations/us-central1/authzPolicies	authzPolicies	-
-NetworkSecurityDNSThreatDetector	https://networksecurity.googleapis.com/v1/	projects/{project}/locations/global/dnsThreatDetectors	dnsThreatDetectors	-
-NetworkSecurityGatewaySecurityPolicy	https://networksecurity.googleapis.com/v1/	projects/{project}/locations/us-central1/gatewaySecurityPolicies	gatewaySecurityPolicies	-
-NetworkSecuritySACAttachment	https://networksecurity.googleapis.com/v1/	projects/{project}/locations/us-central1/sacAttachments	sacAttachments	-
-NetworkSecurityTLSInspectionPolicy	https://networksecurity.googleapis.com/v1/	projects/{project}/locations/us-central1/tlsInspectionPolicies	tlsInspectionPolicies	-
-NetworkSecurityURLList	https://networksecurity.googleapis.com/v1/	projects/{project}/locations/us-central1/urlLists	urlLists	-
-NetworkServicesAgentConnectivityTemplate	https://networkservices.googleapis.com/v1/	projects/{project}/locations/global/agentConnectivityTemplates	agentConnectivityTemplates	-
-NetworkServicesAgentGateway	https://networkservices.googleapis.com/v1/	projects/{project}/locations/global/agentGateways	agentGateways	-
-NetworkServicesAuthzExtension	https://networkservices.googleapis.com/v1/	projects/{project}/locations/us-central1/authzExtensions	authzExtensions	-
-NetworkServicesExtensionBinding	https://networkservices.googleapis.com/v1/	projects/{project}/locations/us-central1/extensionBindings	extensionBindings	-
-NetworkServicesGateway	https://networkservices.googleapis.com/v1/	projects/{project}/locations/us-central1/gateways	gateways	-
-NetworkServicesMulticastConsumerAssociation	https://networkservices.googleapis.com/v1/	projects/{project}/locations/us-central1-a/multicastConsumerAssociations	multicastConsumerAssociations	-
-NetworkServicesMulticastGroupConsumerActivation	https://networkservices.googleapis.com/v1/	projects/{project}/locations/us-central1-a/multicastGroupConsumerActivations	multicastGroupConsumerActivations	-
-NetworkServicesProducerExtension	https://networkservices.googleapis.com/v1/	projects/{project}/locations/us-central1/producerExtensions	producerExtensions	-
-OSConfigPolicyOrchestrator	https://osconfig.googleapis.com/v2/	projects/{project}/locations/global/policyOrchestrators	policyOrchestrators	-
-OracleDatabaseDBSystem	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/dbSystems	dbSystems	-
-OracleDatabaseDatabaseConnection	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/databaseConnections	databaseConnections	-
-OracleDatabaseExascaleDBStorageVault	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/exascaleDbStorageVaults	exascaleDbStorageVaults	-
-OracleDatabaseGoldengateConnection	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/goldengateConnections	goldengateConnections	-
-OracleDatabaseGoldengateConnectionAssignment	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/goldengateConnectionAssignments	goldengateConnectionAssignments	-
-OracleDatabaseGoldengateDeployment	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/goldengateDeployments	goldengateDeployments	-
-OracleDatabaseODBNetwork	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/odbNetworks	odbNetworks	-
-ResourceManagerCapabilityConfig	https://cloudresourcemanager.googleapis.com/v3/	projects/{project}/capabilityConfigs	capabilityConfigs	-
-RunInstance	https://run.googleapis.com/v2/	projects/{project}/locations/us-central1/instances	instances	-
-SecurityCenterBigQueryExport	https://securitycenter.googleapis.com/v1/	projects/{project}/bigQueryExports	bigQueryExports	-
-SecurityCenterNotificationConfig	https://securitycenter.googleapis.com/v1/	projects/{project}/notificationConfigs	notificationConfigs	-
-TasksQueue	https://cloudtasks.googleapis.com/v2/	projects/{project}/locations/us-central1/queues	queues	-
-VMwareEngineDatastore	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/us-central1/datastores	datastores	-
-VMwareEngineNetwork	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/global/vmwareEngineNetworks	vmwareEngineNetworks	-
-VMwareEngineNetworkPeering	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/global/networkPeerings	networkPeerings	-
-VMwareEngineNetworkPolicy	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/us-central1/networkPolicies	networkPolicies	-
-VMwareEnginePrivateCloud	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/us-central1-a/privateClouds	privateClouds	state=DELETED
-WorkflowsWorkflow	https://workflows.googleapis.com/v1/	projects/{project}/locations/us-central1/workflows	workflows	-
-WorkloadManagerDeployment	https://workloadmanager.googleapis.com/v1/	projects/{project}/locations/us-central1/deployments	deployments	-
+# soft-delete field=value, the method that deletes when it is not DELETE
+# ([] after it: a POST to the collection with the names in the body).
+AIPlatformEvaluationItem	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationItems	evaluationItems	-	-
+AIPlatformEvaluationMetric	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationMetrics	evaluationMetrics	-	-
+AIPlatformEvaluationSet	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationSets	evaluationSets	-	-
+AIPlatformSemanticGovernancePolicy	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/semanticGovernancePolicies	semanticGovernancePolicies	-	-
+AIPlatformServingProfile	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/servingProfiles	servingProfiles	-	-
+APIGatewayGateway	https://apigateway.googleapis.com/v1/	projects/{project}/locations/us-central1/gateways	gateways	-	-
+ActiveDirectoryDomain	https://managedidentities.googleapis.com/v1/	projects/{project}/locations/global/domains	domains	-	-
+ActiveDirectoryPeering	https://managedidentities.googleapis.com/v1/	projects/{project}/locations/global/peerings	peerings	-	-
+BackupDRManagementServer	https://backupdr.googleapis.com/v1/	projects/{project}/locations/global/managementServers	managementServers	-	-
+BackupDRRestoreTemplate	https://backupdr.googleapis.com/v1/	projects/{project}/locations/us-central1/restoreTemplates	restoreTemplates	-	-
+BareMetalSolutionSSHKey	https://baremetalsolution.googleapis.com/v2/	projects/{project}/locations/global/sshKeys	sshKeys	-	-
+BeyondCorpSecurityGateway	https://beyondcorp.googleapis.com/v1/	projects/{project}/locations/global/securityGateways	securityGateways	-	-
+BigLakeCatalog	https://biglake.googleapis.com/v1/	projects/{project}/locations/us/catalogs	catalogs	-	-
+CCInsightsAssessmentRule	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/assessmentRules	assessmentRules	-	-
+CCInsightsAuthorizedViewSet	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/authorizedViewSets	authorizedViewSets	-	-
+CCInsightsAutoLabelingRule	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/autoLabelingRules	autoLabelingRules	-	-
+CCInsightsDashboard	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/dashboards	dashboards	-	-
+CCInsightsDataset	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/datasets	datasets	-	-
+CCInsightsQAQuestionTag	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/qaQuestionTags	qaQuestionTags	-	-
+CertificateManagerCertificateIssuanceConfig	https://certificatemanager.googleapis.com/v1/	projects/{project}/locations/global/certificateIssuanceConfigs	certificateIssuanceConfigs	-	-
+CertificateManagerTrustConfig	https://certificatemanager.googleapis.com/v1/	projects/{project}/locations/global/trustConfigs	trustConfigs	-	-
+CloudBuildBitbucketServerConfig	https://cloudbuild.googleapis.com/v1/	projects/{project}/locations/us-central1/bitbucketServerConfigs	bitbucketServerConfigs	-	-
+CloudBuildConnection	https://cloudbuild.googleapis.com/v2/	projects/{project}/locations/global/connections	connections	-	-
+CloudBuildGitHubEnterpriseConfig	https://cloudbuild.googleapis.com/v1/	projects/{project}/locations/us-central1/githubEnterpriseConfigs	githubEnterpriseConfigs	-	-
+CloudDeployDeployPolicy	https://clouddeploy.googleapis.com/v1/	projects/{project}/locations/global/deployPolicies	deployPolicies	-	-
+CloudDeployTarget	https://clouddeploy.googleapis.com/v1/	projects/{project}/locations/global/targets	targets	-	-
+CloudFunctions2Function	https://cloudfunctions.googleapis.com/v2/	projects/{project}/locations/us-central1/functions	functions	-	-
+CloudNumberRegistryCustomRange	https://cloudnumberregistry.googleapis.com/v1alpha/	projects/{project}/locations/global/customRanges	customRanges	-	-
+CloudNumberRegistryRealm	https://cloudnumberregistry.googleapis.com/v1alpha/	projects/{project}/locations/global/realms	realms	-	-
+ComputeCrossSiteNetwork	https://compute.googleapis.com/compute/v1/	projects/{project}/global/crossSiteNetworks	items	-	-
+ComputeGlobalNetworkEndpointGroup	https://compute.googleapis.com/compute/v1/	projects/{project}/global/networkEndpointGroups	items	-	-
+ComputeGlobalPublicDelegatedPrefix	https://compute.googleapis.com/compute/v1/	projects/{project}/global/publicDelegatedPrefixes	items	-	-
+ComputeGlobalVmExtensionPolicy	https://compute.googleapis.com/compute/v1/	projects/{project}/global/vmExtensionPolicies	items	-	-
+ComputeInterconnectAttachment	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/interconnectAttachments	items	-	-
+ComputeInterconnectAttachmentGroup	https://compute.googleapis.com/compute/v1/	projects/{project}/global/interconnectAttachmentGroups	items	-	-
+ComputeInterconnectGroup	https://compute.googleapis.com/compute/v1/	projects/{project}/global/interconnectGroups	items	-	-
+ComputeNetworkAttachment	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/networkAttachments	items	-	-
+ComputePublicAdvertisedPrefix	https://compute.googleapis.com/compute/v1/	projects/{project}/global/publicAdvertisedPrefixes	items	-	-
+ComputePublicDelegatedPrefix	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/publicDelegatedPrefixes	items	-	-
+ComputeRegionBackendBucket	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/backendBuckets	items	-	-
+ComputeRegionCompositeHealthCheck	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/compositeHealthChecks	items	-	-
+ComputeRegionHealthAggregationPolicy	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/healthAggregationPolicies	items	-	-
+ComputeRegionHealthCheckService	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/healthCheckServices	items	-	-
+ComputeRegionHealthSource	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/healthSources	items	-	-
+ComputeRegionInstanceTemplate	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/instanceTemplates	items	-	-
+ComputeRegionNotificationEndpoint	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/notificationEndpoints	items	-	-
+ComputeRolloutPlan	https://compute.googleapis.com/compute/v1/	projects/{project}/global/rolloutPlans	items	-	-
+ComputeZoneVmExtensionPolicy	https://compute.googleapis.com/compute/v1/	projects/{project}/zones/us-central1-a/vmExtensionPolicies	items	-	-
+ConnectorsCustomConnector	https://connectors.googleapis.com/v1/	projects/{project}/locations/global/customConnectors	customConnectors	-	-
+ConnectorsEndpointAttachment	https://connectors.googleapis.com/v1/	projects/{project}/locations/us-central1/endpointAttachments	endpointAttachments	-	-
+ConnectorsManagedZone	https://connectors.googleapis.com/v1/	projects/{project}/locations/global/managedZones	managedZones	-	-
+ContactCenterAIPlatformContactCenter	https://contactcenteraiplatform.googleapis.com/v1alpha1/	projects/{project}/locations/us-central1/contactCenters	contactCenters	state=STATE_TERMINATED	-
+ContainerAnalysisLocationNote	https://containeranalysis.googleapis.com/v1/	projects/{project}/locations/us-central1/notes	notes	-	-
+ContainerAnalysisLocationOccurrence	https://containeranalysis.googleapis.com/v1/	projects/{project}/locations/us-central1/occurrences	occurrences	-	-
+DNSOutboundEndpoint	https://dns.googleapis.com/dns/v1/	projects/{project}/locations/us-central1/outboundEndpoints	outboundEndpoints	-	-
+DataPipelinesPipeline	https://datapipelines.googleapis.com/v1/	projects/{project}/locations/us-central1/pipelines	pipelines	-	-
+DataflowConfigStoreSetting	https://dataflow.googleapis.com/v1b3/	projects/{project}/locations/us-central1/configStoreSettings	configStoreSettings	-	-
+DataplexAspectType	https://dataplex.googleapis.com/v1/	projects/{project}/locations/global/aspectTypes	aspectTypes	-	-
+DataplexDataDomain	https://dataplex.googleapis.com/v1/	projects/{project}/locations/us-central1/dataDomains	dataDomains	-	-
+DataplexDataScan	https://dataplex.googleapis.com/v1/	projects/{project}/locations/global/dataScans	dataScans	-	-
+DataplexLake	https://dataplex.googleapis.com/v1/	projects/{project}/locations/us-central1/lakes	lakes	-	-
+DiscoveryEngineCmekConfig	https://us-discoveryengine.googleapis.com/v1/	projects/{project}/locations/us/cmekConfigs	cmekConfigs	-	-
+DocumentAISchema	https://us-documentai.googleapis.com/v1/	projects/{project}/locations/us/schemas	schemas	-	-
+FirebaseAppDistributionGroup	https://firebaseappdistribution.googleapis.com/v1/	projects/{project}/groups	groups	-	-
+FirebaseAppHostingBackend	https://firebaseapphosting.googleapis.com/v1/	projects/{project}/locations/us-central1/backends	backends	-	-
+FirebaseAppleApp	https://firebase.googleapis.com/v1beta1/	projects/{project}/iosApps	iosApps	state=DELETED	remove
+FirebaseDataConnectService	https://firebasedataconnect.googleapis.com/v1/	projects/{project}/locations/us-central1/services	services	-	-
+FirebaseRulesRelease	https://firebaserules.googleapis.com/v1/	projects/{project}/releases	releases	-	-
+FirebaseRulesRuleset	https://firebaserules.googleapis.com/v1/	projects/{project}/rulesets	rulesets	-	-
+GKEBackupBackupChannel	https://gkebackup.googleapis.com/v1/	projects/{project}/locations/global/backupChannels	backupChannels	-	-
+GKEBackupBackupPlan	https://gkebackup.googleapis.com/v1/	projects/{project}/locations/global/backupPlans	backupPlans	-	-
+GKEBackupRestoreChannel	https://gkebackup.googleapis.com/v1/	projects/{project}/locations/global/restoreChannels	restoreChannels	-	-
+GKEBackupRestorePlan	https://gkebackup.googleapis.com/v1/	projects/{project}/locations/global/restorePlans	restorePlans	-	-
+GKEHubRolloutSequence	https://gkehub.googleapis.com/v1/	projects/{project}/locations/global/rolloutSequences	rolloutSequences	-	-
+GKEOnPremBareMetalCluster	https://gkeonprem.googleapis.com/v1/	projects/{project}/locations/us-west1/bareMetalClusters	bareMetalClusters	-	-
+GKEOnPremVMwareCluster	https://gkeonprem.googleapis.com/v1/	projects/{project}/locations/us-west1/vmwareClusters	vmwareClusters	-	-
+IAMOauthClient	https://iam.googleapis.com/v1/	projects/{project}/locations/global/oauthClients	oauthClients	state=DELETED	-
+IntegrationsAuthConfig	https://integrations.googleapis.com/v1/	projects/{project}/locations/us-central1/authConfigs	authConfigs	-	-
+IntegrationsCertificate	https://integrations.googleapis.com/v1/	projects/{project}/locations/us-central1/certificates	certificates	-	-
+IntegrationsSfdcInstance	https://integrations.googleapis.com/v1/	projects/{project}/locations/us-central1/sfdcInstances	sfdcInstances	-	-
+LoggingSavedQuery	https://logging.googleapis.com/v2/	projects/{project}/locations/global/savedQueries	savedQueries	-	-
+LookerInstance	https://looker.googleapis.com/v1/	projects/{project}/locations/global/instances	instances	-	-
+ManagedKafkaConnectCluster	https://managedkafka.googleapis.com/v1/	projects/{project}/locations/us-central1/connectClusters	connectClusters	-	-
+MigrationCenterDiscoveryClient	https://migrationcenter.googleapis.com/v1/	projects/{project}/locations/us-central1/discoveryClients	discoveryClients	-	-
+NetAppStoragePool	https://netapp.googleapis.com/v1/	projects/{project}/locations/us-central1/storagePools	storagePools	-	-
+NetAppVolume	https://netapp.googleapis.com/v1/	projects/{project}/locations/us-central1/volumes	volumes	-	-
+NetworkConnectivityAutomatedDnsRecord	https://networkconnectivity.googleapis.com/v1/	projects/{project}/locations/global/automatedDnsRecords	automatedDnsRecords	-	-
+NetworkConnectivityPscAuthorizationPolicy	https://networkconnectivity.googleapis.com/v1/	projects/{project}/locations/global/pscAuthorizationPolicies	pscAuthorizationPolicies	-	-
+NetworkManagementNetworkMonitoringProvider	https://networkmanagement.googleapis.com/v1/	projects/{project}/locations/global/networkMonitoringProviders	networkMonitoringProviders	-	-
+NetworkSecurityAuthzPolicy	https://networksecurity.googleapis.com/v1/	projects/{project}/locations/us-central1/authzPolicies	authzPolicies	-	-
+NetworkSecurityDNSThreatDetector	https://networksecurity.googleapis.com/v1/	projects/{project}/locations/global/dnsThreatDetectors	dnsThreatDetectors	-	-
+NetworkSecurityGatewaySecurityPolicy	https://networksecurity.googleapis.com/v1/	projects/{project}/locations/us-central1/gatewaySecurityPolicies	gatewaySecurityPolicies	-	-
+NetworkSecuritySACAttachment	https://networksecurity.googleapis.com/v1/	projects/{project}/locations/us-central1/sacAttachments	sacAttachments	-	-
+NetworkSecurityTLSInspectionPolicy	https://networksecurity.googleapis.com/v1/	projects/{project}/locations/us-central1/tlsInspectionPolicies	tlsInspectionPolicies	-	-
+NetworkSecurityURLList	https://networksecurity.googleapis.com/v1/	projects/{project}/locations/us-central1/urlLists	urlLists	-	-
+NetworkServicesAgentConnectivityTemplate	https://networkservices.googleapis.com/v1/	projects/{project}/locations/global/agentConnectivityTemplates	agentConnectivityTemplates	-	-
+NetworkServicesAgentGateway	https://networkservices.googleapis.com/v1/	projects/{project}/locations/global/agentGateways	agentGateways	-	-
+NetworkServicesAuthzExtension	https://networkservices.googleapis.com/v1/	projects/{project}/locations/us-central1/authzExtensions	authzExtensions	-	-
+NetworkServicesExtensionBinding	https://networkservices.googleapis.com/v1/	projects/{project}/locations/us-central1/extensionBindings	extensionBindings	-	-
+NetworkServicesGateway	https://networkservices.googleapis.com/v1/	projects/{project}/locations/us-central1/gateways	gateways	-	-
+NetworkServicesMulticastConsumerAssociation	https://networkservices.googleapis.com/v1/	projects/{project}/locations/us-central1-a/multicastConsumerAssociations	multicastConsumerAssociations	-	-
+NetworkServicesMulticastGroupConsumerActivation	https://networkservices.googleapis.com/v1/	projects/{project}/locations/us-central1-a/multicastGroupConsumerActivations	multicastGroupConsumerActivations	-	-
+NetworkServicesProducerExtension	https://networkservices.googleapis.com/v1/	projects/{project}/locations/us-central1/producerExtensions	producerExtensions	-	-
+OSConfigPolicyOrchestrator	https://osconfig.googleapis.com/v2/	projects/{project}/locations/global/policyOrchestrators	policyOrchestrators	-	-
+OracleDatabaseDBSystem	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/dbSystems	dbSystems	-	-
+OracleDatabaseDatabaseConnection	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/databaseConnections	databaseConnections	-	-
+OracleDatabaseExascaleDBStorageVault	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/exascaleDbStorageVaults	exascaleDbStorageVaults	-	-
+OracleDatabaseGoldengateConnection	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/goldengateConnections	goldengateConnections	-	-
+OracleDatabaseGoldengateConnectionAssignment	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/goldengateConnectionAssignments	goldengateConnectionAssignments	-	-
+OracleDatabaseGoldengateDeployment	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/goldengateDeployments	goldengateDeployments	-	-
+OracleDatabaseODBNetwork	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/odbNetworks	odbNetworks	-	-
+ResourceManagerCapabilityConfig	https://cloudresourcemanager.googleapis.com/v3/	projects/{project}/capabilityConfigs	capabilityConfigs	-	-
+RunInstance	https://run.googleapis.com/v2/	projects/{project}/locations/us-central1/instances	instances	-	-
+SecurityCenterBigQueryExport	https://securitycenter.googleapis.com/v1/	projects/{project}/bigQueryExports	bigQueryExports	-	-
+SecurityCenterNotificationConfig	https://securitycenter.googleapis.com/v1/	projects/{project}/notificationConfigs	notificationConfigs	-	-
+TasksQueue	https://cloudtasks.googleapis.com/v2/	projects/{project}/locations/us-central1/queues	queues	-	-
+VMwareEngineDatastore	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/us-central1/datastores	datastores	-	-
+VMwareEngineNetwork	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/global/vmwareEngineNetworks	vmwareEngineNetworks	-	-
+VMwareEngineNetworkPeering	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/global/networkPeerings	networkPeerings	-	-
+VMwareEngineNetworkPolicy	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/us-central1/networkPolicies	networkPolicies	-	-
+VMwareEnginePrivateCloud	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/us-central1-a/privateClouds	privateClouds	state=DELETED	-
+WorkflowsWorkflow	https://workflows.googleapis.com/v1/	projects/{project}/locations/us-central1/workflows	workflows	-	-
+WorkloadManagerDeployment	https://workloadmanager.googleapis.com/v1/	projects/{project}/locations/us-central1/deployments	deployments	-	-
