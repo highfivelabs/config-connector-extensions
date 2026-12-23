@@ -47,6 +47,7 @@ ComputeZoneVmExtensionPolicy	https://compute.googleapis.com/compute/v1/	projects
 ConnectorsEndpointAttachment	https://connectors.googleapis.com/v1/	projects/{project}/locations/us-central1/endpointAttachments	endpointAttachments	-
 ConnectorsManagedZone	https://connectors.googleapis.com/v1/	projects/{project}/locations/global/managedZones	managedZones	-
 DNSOutboundEndpoint	https://dns.googleapis.com/dns/v1/	projects/{project}/locations/us-central1/outboundEndpoints	outboundEndpoints	-
+DataPipelinesPipeline	https://datapipelines.googleapis.com/v1/	projects/{project}/locations/us-central1/pipelines	pipelines	-
 DataplexAspectType	https://dataplex.googleapis.com/v1/	projects/{project}/locations/global/aspectTypes	aspectTypes	-
 DataplexDataDomain	https://dataplex.googleapis.com/v1/	projects/{project}/locations/us-central1/dataDomains	dataDomains	-
 DataplexDataScan	https://dataplex.googleapis.com/v1/	projects/{project}/locations/global/dataScans	dataScans	-
@@ -61,6 +62,8 @@ GKEBackupBackupPlan	https://gkebackup.googleapis.com/v1/	projects/{project}/loca
 GKEBackupRestoreChannel	https://gkebackup.googleapis.com/v1/	projects/{project}/locations/global/restoreChannels	restoreChannels	-
 GKEBackupRestorePlan	https://gkebackup.googleapis.com/v1/	projects/{project}/locations/global/restorePlans	restorePlans	-
 GKEHubRolloutSequence	https://gkehub.googleapis.com/v1/	projects/{project}/locations/global/rolloutSequences	rolloutSequences	-
+GKEOnPremBareMetalCluster	https://gkeonprem.googleapis.com/v1/	projects/{project}/locations/us-west1/bareMetalClusters	bareMetalClusters	-
+GKEOnPremVMwareCluster	https://gkeonprem.googleapis.com/v1/	projects/{project}/locations/us-west1/vmwareClusters	vmwareClusters	-
 IAMOauthClient	https://iam.googleapis.com/v1/	projects/{project}/locations/global/oauthClients	oauthClients	state=DELETED
 LoggingSavedQuery	https://logging.googleapis.com/v2/	projects/{project}/locations/global/savedQueries	savedQueries	-
 LookerInstance	https://looker.googleapis.com/v1/	projects/{project}/locations/global/instances	instances	-
@@ -99,3 +102,4 @@ VMwareEngineNetworkPeering	https://vmwareengine.googleapis.com/v1/	projects/{pro
 VMwareEngineNetworkPolicy	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/us-central1/networkPolicies	networkPolicies	-
 VMwareEnginePrivateCloud	https://vmwareengine.googleapis.com/v1/	projects/{project}/locations/us-central1-a/privateClouds	privateClouds	state=DELETED
 WorkflowsWorkflow	https://workflows.googleapis.com/v1/	projects/{project}/locations/us-central1/workflows	workflows	-
+WorkloadManagerDeployment	https://workloadmanager.googleapis.com/v1/	projects/{project}/locations/us-central1/deployments	deployments	-

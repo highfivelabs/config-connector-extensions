@@ -697,6 +697,9 @@ func registryFile(kinds []*built) []byte {
 		}
 		if c.IDInBody {
 			b.WriteString("IDInBody: true,\n")
+			if c.IDField != "" {
+				fmt.Fprintf(&b, "IDField: %q,\n", c.IDField)
+			}
 		}
 		if c.ProjectNumber {
 			b.WriteString("ProjectNumber: true,\n")

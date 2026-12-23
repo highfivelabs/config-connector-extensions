@@ -1,0 +1,37 @@
+apiVersion: gkeonprem.gcp.hfl.dev/v1alpha1
+kind: GKEOnPremBareMetalCluster
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-west1
+  adminClusterMembership: projects/${PROJECT}/locations/global/memberships/admin
+  description: cce test
+  bareMetalVersion: 1.33.100-gke.89
+  networkConfig:
+    islandModeCidr:
+      podAddressCidrBlocks: [192.168.0.0/16]
+      serviceAddressCidrBlocks: [10.96.0.0/20]
+  controlPlane:
+    controlPlaneNodePoolConfig:
+      nodePoolConfig:
+        nodeConfigs:
+        - nodeIp: 10.0.0.2
+  loadBalancer:
+    portConfig:
+      controlPlaneLoadBalancerPort: 443
+    vipConfig:
+      controlPlaneVip: 10.0.0.10
+      ingressVip: 10.0.0.11
+    manualLbConfig:
+      enabled: true
+  storage:
+    lvpNodeMountsConfig:
+      path: /mnt/localpv-disk
+      storageClass: local-disks
+    lvpShareConfig:
+      sharedPathPvCount: 5
+      lvpConfig:
+        path: /mnt/localpv-share
+        storageClass: local-shared

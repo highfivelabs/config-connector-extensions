@@ -1,0 +1,8 @@
+apiVersion: apigee.gcp.hfl.dev/v1alpha1
+kind: ApigeeKeyValueMap
+metadata:
+  name: ${NAME}
+spec:
+  organization: cce-test
+  encrypted: true
+  maskedValues: false

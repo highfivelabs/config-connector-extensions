@@ -1,0 +1,321 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: apigeerateplans.apigee.gcp.hfl.dev
+spec:
+  group: apigee.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: ApigeeRatePlan
+    listKind: ApigeeRatePlanList
+    plural: apigeerateplans
+    shortNames:
+    - hflapigeerateplan
+    - hflapigeerateplans
+    singular: apigeerateplan
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: ApigeeRatePlan is a apigee.v1 resource (https://apigee.googleapis.com/v1/organizations/{organization}/apiproducts/{apiproduct}/rateplans/{id}),
+          from its Discovery document apigee.v1 (hack/discokind). What developers
+          pay for an Apigee API product. The API makes its ID; apiproduct is the product's
+          name.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              apiproduct:
+                description: Immutable. The apiproduct, part of the resource's name
+                  (organizations/{organization}/apiproducts/{apiproduct}/rateplans/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: apiproduct is immutable
+                  rule: self == oldSelf
+              billingPeriod:
+                description: |-
+                  Frequency at which the customer will be billed.
+
+                  One of BILLING_PERIOD_UNSPECIFIED, WEEKLY, MONTHLY.
+                type: string
+              consumptionPricingRates:
+                description: 'API call volume ranges and the fees charged when the
+                  total number of API calls is within a given range. The method used
+                  to calculate the final fee depends on the selected pricing model.
+                  For example, if the pricing model is `BANDED` and the ranges are
+                  defined as follows: ``` { "start": 1, "end": 100, "fee": 2 }, {
+                  "start": 101, "end": 200, "fee": 1.50 }, { "start": 201, "end":
+                  0, "fee": 1 }, } ``` Then the following fees would be charged based
+                  on the total number of API calls (assuming the currency selected
+                  is `USD`): * 50 calls cost 50 x $2 = $100 * 150 calls cost 100 x
+                  $2 + 50 x $1.5 = $275 * 250 calls cost 100 x $2 + 100 x $1.5 + 50
+                  x $1 = $400 * 500 calls cost 100 x $2 + 100 x $1.5 + 300 x $1 =
+                  $650'
+                items:
+                  properties:
+                    end:
+                      description: Ending value of the range. Set to 0 or `null` for
+                        the last range of values.
+                      format: int64
+                      type: integer
+                    fee:
+                      description: Fee to charge when total number of API calls falls
+                        within this range.
+                      properties:
+                        currencyCode:
+                          description: The three-letter currency code defined in ISO
+                            4217.
+                          type: string
+                        nanos:
+                          description: Number of nano (10^-9) units of the amount.
+                            The value must be between -999,999,999 and +999,999,999
+                            inclusive. If `units` is positive, `nanos` must be positive
+                            or zero. If `units` is zero, `nanos` can be positive,
+                            zero, or negative. If `units` is negative, `nanos` must
+                            be negative or zero. For example $-1.75 is represented
+                            as `units`=-1 and `nanos`=-750,000,000.
+                          format: int32
+                          type: integer
+                        units:
+                          description: The whole units of the amount. For example
+                            if `currencyCode` is `"USD"`, then 1 unit is one US dollar.
+                          format: int64
+                          type: integer
+                      type: object
+                    start:
+                      description: Starting value of the range. Set to 0 or `null`
+                        for the initial range of values.
+                      format: int64
+                      type: integer
+                  type: object
+                type: array
+              consumptionPricingType:
+                description: |-
+                  Pricing model used for consumption-based charges.
+
+                  One of CONSUMPTION_PRICING_TYPE_UNSPECIFIED, FIXED_PER_UNIT, BANDED, TIERED, STAIRSTEP.
+                type: string
+              currencyCode:
+                description: Currency to be used for billing. Consists of a three-letter
+                  code as defined by the [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217)
+                  standard.
+                type: string
+              description:
+                description: Description of the rate plan.
+                type: string
+              displayName:
+                description: Display name of the rate plan.
+                type: string
+              endTime:
+                description: Time when the rate plan will expire in milliseconds since
+                  epoch. Set to 0 or `null` to indicate that the rate plan should
+                  never expire.
+                format: int64
+                type: integer
+              fixedFeeFrequency:
+                description: Frequency at which the fixed fee is charged.
+                format: int32
+                type: integer
+              fixedRecurringFee:
+                description: Fixed amount that is charged at a defined interval and
+                  billed in advance of use of the API product. The fee will be prorated
+                  for the first billing period.
+                properties:
+                  currencyCode:
+                    description: The three-letter currency code defined in ISO 4217.
+                    type: string
+                  nanos:
+                    description: Number of nano (10^-9) units of the amount. The value
+                      must be between -999,999,999 and +999,999,999 inclusive. If
+                      `units` is positive, `nanos` must be positive or zero. If `units`
+                      is zero, `nanos` can be positive, zero, or negative. If `units`
+                      is negative, `nanos` must be negative or zero. For example $-1.75
+                      is represented as `units`=-1 and `nanos`=-750,000,000.
+                    format: int32
+                    type: integer
+                  units:
+                    description: The whole units of the amount. For example if `currencyCode`
+                      is `"USD"`, then 1 unit is one US dollar.
+                    format: int64
+                    type: integer
+                type: object
+              organization:
+                description: Immutable. The organization, part of the resource's name
+                  (organizations/{organization}/apiproducts/{apiproduct}/rateplans/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: organization is immutable
+                  rule: self == oldSelf
+              paymentFundingModel:
+                description: |-
+                  DEPRECATED: This field is no longer supported and will eventually be
+                  removed when Apigee Hybrid 1.5/1.6 is no longer supported. Instead, use the
+                  `billingType` field inside `DeveloperMonetizationConfig` resource. Flag
+                  that specifies the billing account type, prepaid or postpaid.
+
+                  One of PAYMENT_FUNDING_MODEL_UNSPECIFIED, PREPAID, POSTPAID.
+                type: string
+              resourceID:
+                description: Immutable. The ID of an existing resource to acquire,
+                  the last part of its name. When unset, the API makes the resource
+                  and its ID, and status.externalRef records its name.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              revenueShareRates:
+                description: Details of the revenue sharing model.
+                items:
+                  properties:
+                    end:
+                      description: Ending value of the range. Set to 0 or `null` for
+                        the last range of values.
+                      format: int64
+                      type: integer
+                    sharePercentage:
+                      description: Percentage of the revenue to be shared with the
+                        developer. For example, to share 21 percent of the total revenue
+                        with the developer, set this value to 21. Specify a decimal
+                        number with a maximum of two digits following the decimal
+                        point.
+                      type: number
+                    start:
+                      description: Starting value of the range. Set to 0 or `null`
+                        for the initial range of values.
+                      format: int64
+                      type: integer
+                  type: object
+                type: array
+              revenueShareType:
+                description: |-
+                  Method used to calculate the revenue that is shared with developers.
+
+                  One of REVENUE_SHARE_TYPE_UNSPECIFIED, FIXED, VOLUME_BANDED.
+                type: string
+              setupFee:
+                description: Initial, one-time fee paid when purchasing the API product.
+                properties:
+                  currencyCode:
+                    description: The three-letter currency code defined in ISO 4217.
+                    type: string
+                  nanos:
+                    description: Number of nano (10^-9) units of the amount. The value
+                      must be between -999,999,999 and +999,999,999 inclusive. If
+                      `units` is positive, `nanos` must be positive or zero. If `units`
+                      is zero, `nanos` can be positive, zero, or negative. If `units`
+                      is negative, `nanos` must be negative or zero. For example $-1.75
+                      is represented as `units`=-1 and `nanos`=-750,000,000.
+                    format: int32
+                    type: integer
+                  units:
+                    description: The whole units of the amount. For example if `currencyCode`
+                      is `"USD"`, then 1 unit is one US dollar.
+                    format: int64
+                    type: integer
+                type: object
+              startTime:
+                description: Time when the rate plan becomes active in milliseconds
+                  since epoch.
+                format: int64
+                type: integer
+              state:
+                description: |-
+                  Current state of the rate plan (draft or published).
+
+                  One of STATE_UNSPECIFIED, DRAFT, PUBLISHED.
+                type: string
+            required:
+            - apiproduct
+            - organization
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, organizations/{organization}/apiproducts/{apiproduct}/rateplans/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createdAt:
+                    description: Output only. Time that the rate plan was created
+                      in milliseconds since epoch.
+                    type: string
+                  lastModifiedAt:
+                    description: Output only. Time the rate plan was last modified
+                      in milliseconds since epoch.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

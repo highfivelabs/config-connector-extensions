@@ -40,6 +40,7 @@ import (
 	computev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1beta1"
 	connectorsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/connectors/v1alpha1"
 	contactcenterinsightsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/contactcenterinsights/v1alpha1"
+	datapipelinesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/datapipelines/v1alpha1"
 	dataplexv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dataplex/v1alpha1"
 	dataplexv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/dataplex/v1beta1"
 	dialogflowv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dialogflow/v1alpha1"
@@ -54,6 +55,7 @@ import (
 	gkebackupv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/gkebackup/v1beta1"
 	gkehubv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/gkehub/v1alpha1"
 	gkehubv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/gkehub/v1beta1"
+	gkeonpremv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/gkeonprem/v1alpha1"
 	healthcarev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/healthcare/v1alpha1"
 	iamv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/iam/v1alpha1"
 	iamv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/iam/v1beta1"
@@ -77,6 +79,7 @@ import (
 	vmwareenginev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/vmwareengine/v1alpha1"
 	vmwareenginev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/vmwareengine/v1beta1"
 	workflowsv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/workflows/v1beta1"
+	workloadmanagerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/workloadmanager/v1alpha1"
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind"
 )
 
@@ -1984,6 +1987,191 @@ var discoKinds = []*discokind.Kind{
 		Updatable: true,
 		Output:    []string{"updateTime"},
 	},
+	{
+		GVK:       apigeev1alpha1.ApigeeDeveloperGVK,
+		CRDName:   "apigeedevelopers.apigee.gcp.hfl.dev",
+		BaseURL:   "https://apigee.googleapis.com/v1/",
+		Name:      "organizations/{organization}/developers/{id}",
+		UpdatePUT: true,
+		IDInBody:  true,
+		IDField:   "email",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createdAt", "lastModifiedAt", "organizationName", "status"},
+	},
+	{
+		GVK:       apigeev1alpha1.ApigeeAppGroupGVK,
+		CRDName:   "apigeeappgroups.apigee.gcp.hfl.dev",
+		BaseURL:   "https://apigee.googleapis.com/v1/",
+		Name:      "organizations/{organization}/appgroups/{id}",
+		UpdatePUT: true,
+		IDInBody:  true,
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"appGroupId", "createdAt", "lastModifiedAt"},
+	},
+	{
+		GVK:       apigeev1alpha1.ApigeeKeyValueMapGVK,
+		CRDName:   "apigeekeyvaluemaps.apigee.gcp.hfl.dev",
+		BaseURL:   "https://apigee.googleapis.com/v1/",
+		Name:      "organizations/{organization}/keyvaluemaps/{id}",
+		UpdatePUT: true,
+		IDInBody:  true,
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+	},
+	{
+		GVK:       apigeev1alpha1.ApigeeEnvKeyValueMapGVK,
+		CRDName:   "apigeeenvkeyvaluemaps.apigee.gcp.hfl.dev",
+		BaseURL:   "https://apigee.googleapis.com/v1/",
+		Name:      "organizations/{organization}/environments/{environment}/keyvaluemaps/{id}",
+		UpdatePUT: true,
+		IDInBody:  true,
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Refs: []discokind.Ref{
+			{Path: "environment", NamePart: true, Target: "ApigeeEnvironment"},
+		},
+	},
+	{
+		GVK:       apigeev1alpha1.ApigeeAPIKeyValueMapGVK,
+		CRDName:   "apigeeapikeyvaluemaps.apigee.gcp.hfl.dev",
+		BaseURL:   "https://apigee.googleapis.com/v1/",
+		Name:      "organizations/{organization}/apis/{api}/keyvaluemaps/{id}",
+		UpdatePUT: true,
+		IDInBody:  true,
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+	},
+	{
+		GVK:       apigeev1alpha1.ApigeeKeyValueMapEntryGVK,
+		CRDName:   "apigeekeyvaluemapentries.apigee.gcp.hfl.dev",
+		BaseURL:   "https://apigee.googleapis.com/v1/",
+		Name:      "organizations/{organization}/keyvaluemaps/{keyvaluemap}/entries/{id}",
+		UpdatePUT: true,
+		IDInBody:  true,
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Secrets:   []string{"value"},
+		Refs: []discokind.Ref{
+			{Path: "keyvaluemap", NamePart: true, Target: "ApigeeKeyValueMap"},
+		},
+	},
+	{
+		GVK:       apigeev1alpha1.ApigeeEnvKeyValueMapEntryGVK,
+		CRDName:   "apigeeenvkeyvaluemapentries.apigee.gcp.hfl.dev",
+		BaseURL:   "https://apigee.googleapis.com/v1/",
+		Name:      "organizations/{organization}/environments/{environment}/keyvaluemaps/{keyvaluemap}/entries/{id}",
+		UpdatePUT: true,
+		IDInBody:  true,
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Secrets:   []string{"value"},
+	},
+	{
+		GVK:       apigeev1alpha1.ApigeeAPIKeyValueMapEntryGVK,
+		CRDName:   "apigeeapikeyvaluemapentries.apigee.gcp.hfl.dev",
+		BaseURL:   "https://apigee.googleapis.com/v1/",
+		Name:      "organizations/{organization}/apis/{api}/keyvaluemaps/{keyvaluemap}/entries/{id}",
+		UpdatePUT: true,
+		IDInBody:  true,
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Secrets:   []string{"value"},
+	},
+	{
+		GVK:              apigeev1alpha1.ApigeeRatePlanGVK,
+		CRDName:          "apigeerateplans.apigee.gcp.hfl.dev",
+		BaseURL:          "https://apigee.googleapis.com/v1/",
+		Name:             "organizations/{organization}/apiproducts/{apiproduct}/rateplans/{id}",
+		UpdatePUT:        true,
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createdAt", "lastModifiedAt", "name"},
+	},
+	{
+		GVK:       apigeev1alpha1.ApigeeSecurityFeedbackGVK,
+		CRDName:   "apigeesecurityfeedbacks.apigee.gcp.hfl.dev",
+		BaseURL:   "https://apigee.googleapis.com/v1/",
+		Name:      "organizations/{organization}/securityFeedback/{id}",
+		IDParam:   "securityFeedbackId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "name", "updateTime"},
+	},
+	{
+		GVK:       gkeonpremv1alpha1.GKEOnPremVMwareClusterGVK,
+		CRDName:   "gkeonpremvmwareclusters.gkeonprem.gcp.hfl.dev",
+		BaseURL:   "https://gkeonprem.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/vmwareClusters/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "vmwareClusterId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"adminClusterName", "createTime", "deleteTime", "endpoint", "fleet", "localName", "reconciling", "state", "status", "uid", "updateTime", "validationCheck"},
+	},
+	{
+		GVK:       gkeonpremv1alpha1.GKEOnPremVMwareNodePoolGVK,
+		CRDName:   "gkeonpremvmwarenodepools.gkeonprem.gcp.hfl.dev",
+		BaseURL:   "https://gkeonprem.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/vmwareClusters/{vmwareCluster}/vmwareNodePools/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "vmwareNodePoolId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "deleteTime", "reconciling", "state", "status", "uid", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "vmwareCluster", NamePart: true, Target: "GKEOnPremVMwareCluster"},
+		},
+	},
+	{
+		GVK:       gkeonpremv1alpha1.GKEOnPremBareMetalClusterGVK,
+		CRDName:   "gkeonprembaremetalclusters.gkeonprem.gcp.hfl.dev",
+		BaseURL:   "https://gkeonprem.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/bareMetalClusters/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "bareMetalClusterId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"adminClusterName", "createTime", "deleteTime", "endpoint", "etag", "fleet", "localName", "localNamespace", "maintenanceStatus", "reconciling", "state", "status", "uid", "updateTime", "validationCheck"},
+	},
+	{
+		GVK:       gkeonpremv1alpha1.GKEOnPremBareMetalNodePoolGVK,
+		CRDName:   "gkeonprembaremetalnodepools.gkeonprem.gcp.hfl.dev",
+		BaseURL:   "https://gkeonprem.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/bareMetalClusters/{bareMetalCluster}/bareMetalNodePools/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "bareMetalNodePoolId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "deleteTime", "reconciling", "state", "status", "uid", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "bareMetalCluster", NamePart: true, Target: "GKEOnPremBareMetalCluster"},
+		},
+	},
+	{
+		GVK:        datapipelinesv1alpha1.DataPipelinesPipelineGVK,
+		CRDName:    "datapipelinespipelines.datapipelines.gcp.hfl.dev",
+		BaseURL:    "https://datapipelines.googleapis.com/v1/",
+		Name:       "{parent}/locations/{location}/pipelines/{id}",
+		Parents:    []string{"project"},
+		NameInBody: true,
+		CreateLRO:  false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "jobCount", "lastUpdateTime"},
+	},
+	{
+		GVK:       workloadmanagerv1alpha1.WorkloadManagerDeploymentGVK,
+		CRDName:   "workloadmanagerdeployments.workloadmanager.gcp.hfl.dev",
+		BaseURL:   "https://workloadmanager.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/deployments/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "deploymentId",
+		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"createTime", "state", "updateTime"},
+	},
 }
 
 var discoSchemes = []func(*runtime.Scheme) error{
@@ -2044,6 +2232,9 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	dialogflowv1alpha1.AddToScheme,
 	healthcarev1alpha1.AddToScheme,
 	firebaseappcheckv1alpha1.AddToScheme,
+	gkeonpremv1alpha1.AddToScheme,
+	datapipelinesv1alpha1.AddToScheme,
+	workloadmanagerv1alpha1.AddToScheme,
 }
 
 func init() {

@@ -1,0 +1,22 @@
+apiVersion: gkeonprem.gcp.hfl.dev/v1alpha1
+kind: GKEOnPremVMwareNodePool
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-west1
+  vmwareClusterRef:
+    external: projects/${PROJECT}/locations/us-west1/vmwareClusters/user
+  displayName: cce test
+  config:
+    imageType: ubuntu_containerd
+    cpus: 4
+    memoryMb: 8192
+    replicas: 3
+    bootDiskSizeGb: 40
+    labels:
+      pool: general
+  nodePoolAutoscaling:
+    minReplicas: 3
+    maxReplicas: 5

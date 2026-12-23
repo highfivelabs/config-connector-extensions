@@ -28,7 +28,9 @@
 # mask); idParam (the create's query parameter that carries the ID, where
 # its name does not end in Id: Apigee's name); idInBody (the create takes
 # the ID itself, not the full name, as the body's name, and has no ID
-# parameter: Apigee's environment references); serverAssignedID (the API
+# parameter: Apigee's environment references); idField (with idInBody, the
+# body field the ID goes in when it is not name: a developer's email);
+# serverAssignedID (the API
 # makes the ID and the create takes none; the name it answers goes to
 # status.externalRef, and spec.resourceID acquires one); projectNumber (the API
 # answers the name with the project's number, so the fake does too); patchWrapper (the
@@ -1867,3 +1869,188 @@
   serverAssignedID: true
   skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
   note: "Whether App Check is enforced for one resource of a service, over the service's own setting; service is the service's ID, such as oauth2.googleapis.com."
+
+# Apigee, on-premises GKE clusters, Data Pipelines and Workload Manager
+# (HFL-1710): Config Connector has no kind for them on master (read
+# 2026-12-23). Apigee's developer apps and their keys are not here: the API
+# makes another key when an update adds a product, which a repeated update
+# could do again and again.
+
+- kind: ApigeeDeveloper
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.developers
+  terraform: google_apigee_developer
+  idInBody: true
+  idField: email
+  updateMethod: update
+  skip:
+    apps: "the developer's apps, which the API lists"
+    companies: "the developer's companies, which the API lists"
+    developerId: "the API makes it"
+    accessType: "the API sets it"
+    appFamily: "belongs to an app, not to the developer"
+  note: "A developer who registers apps in an Apigee organization. The email address, in lower case, is the resource's ID, so set resourceID to it. Deleting the object deletes the developer's apps and their keys."
+
+- kind: ApigeeAppGroup
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.appgroups
+  terraform: google_apigee_app_group
+  idInBody: true
+  updateMethod: update
+  skip:
+    status: "it changes only through the update method's action parameter, not its body"
+  note: "A group that owns apps in an Apigee organization, in place of one developer. Deleting the object deletes its apps and their keys."
+
+- kind: ApigeeKeyValueMap
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.keyvaluemaps
+  idInBody: true
+  updateMethod: update
+  note: "A key value map of an Apigee organization. Its entries are ApigeeKeyValueMapEntry objects; deleting the map deletes them."
+
+- kind: ApigeeEnvKeyValueMap
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.environments.keyvaluemaps
+  terraform: google_apigee_environment_keyvaluemaps
+  idInBody: true
+  updateMethod: update
+  note: "A key value map of an Apigee environment. Its entries are ApigeeEnvKeyValueMapEntry objects; deleting the map deletes them."
+  refs:
+    environment: {target: ApigeeEnvironment}
+
+- kind: ApigeeAPIKeyValueMap
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.apis.keyvaluemaps
+  idInBody: true
+  updateMethod: update
+  note: "A key value map of one Apigee API proxy; api is the proxy's name. Its entries are ApigeeAPIKeyValueMapEntry objects; deleting the map deletes them."
+
+- kind: ApigeeKeyValueMapEntry
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.keyvaluemaps.entries
+  idInBody: true
+  updateMethod: update
+  secrets: [value]
+  note: "One key and its value in an organization's key value map. The value can come from a Secret; a change made to it in Apigee is not seen."
+  refs:
+    keyvaluemap: {target: ApigeeKeyValueMap}
+
+- kind: ApigeeEnvKeyValueMapEntry
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.environments.keyvaluemaps.entries
+  terraform: google_apigee_environment_keyvaluemaps_entries
+  idInBody: true
+  updateMethod: update
+  secrets: [value]
+  note: "One key and its value in an environment's key value map. The value can come from a Secret; a change made to it in Apigee is not seen."
+
+- kind: ApigeeAPIKeyValueMapEntry
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.apis.keyvaluemaps.entries
+  idInBody: true
+  updateMethod: update
+  secrets: [value]
+  note: "One key and its value in an API proxy's key value map. The value can come from a Secret; a change made to it in Apigee is not seen."
+
+- kind: ApigeeRatePlan
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.apiproducts.rateplans
+  serverAssignedID: true
+  updateMethod: update
+  note: "What developers pay for an Apigee API product. The API makes its ID; apiproduct is the product's name."
+
+- kind: ApigeeSecurityFeedback
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.securityFeedback
+  note: "Tells Apigee's abuse detection to leave out traffic you trust, such as a penetration test or an internal system."
+
+- kind: GKEOnPremVMwareCluster
+  group: gkeonprem.gcp.hfl.dev
+  version: v1alpha1
+  discovery: gkeonprem.v1
+  resource: projects.locations.vmwareClusters
+  parents: [project]
+  terraform: google_gkeonprem_vmware_cluster
+  sweepLocation: us-west1
+  immutable: [adminClusterMembership]
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  note: "A GKE user cluster on VMware, made through its admin cluster. Deleting the object deletes the cluster unless its deletion policy is abandon; the API refuses while the cluster has node pools."
+
+- kind: GKEOnPremVMwareNodePool
+  group: gkeonprem.gcp.hfl.dev
+  version: v1alpha1
+  discovery: gkeonprem.v1
+  resource: projects.locations.vmwareClusters.vmwareNodePools
+  parents: [project]
+  terraform: google_gkeonprem_vmware_node_pool
+  sweepLocation: us-west1
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  note: "A node pool of a GKE user cluster on VMware."
+  refs:
+    vmwareCluster: {target: GKEOnPremVMwareCluster}
+
+- kind: GKEOnPremBareMetalCluster
+  group: gkeonprem.gcp.hfl.dev
+  version: v1alpha1
+  discovery: gkeonprem.v1
+  resource: projects.locations.bareMetalClusters
+  parents: [project]
+  terraform: google_gkeonprem_bare_metal_cluster
+  sweepLocation: us-west1
+  immutable: [adminClusterMembership]
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  note: "A GKE user cluster on bare metal, made through its admin cluster. Deleting the object deletes the cluster unless its deletion policy is abandon; the API refuses while the cluster has node pools."
+
+- kind: GKEOnPremBareMetalNodePool
+  group: gkeonprem.gcp.hfl.dev
+  version: v1alpha1
+  discovery: gkeonprem.v1
+  resource: projects.locations.bareMetalClusters.bareMetalNodePools
+  parents: [project]
+  terraform: google_gkeonprem_bare_metal_node_pool
+  sweepLocation: us-west1
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  note: "A node pool of a GKE user cluster on bare metal."
+  refs:
+    bareMetalCluster: {target: GKEOnPremBareMetalCluster}
+
+- kind: DataPipelinesPipeline
+  group: datapipelines.gcp.hfl.dev
+  version: v1alpha1
+  discovery: datapipelines.v1
+  resource: projects.locations.pipelines
+  parents: [project]
+  terraform: google_data_pipeline_pipeline
+  nameInBody: true
+  sweepLocation: us-central1
+  immutable: [state]
+  note: "A Dataflow pipeline that runs a template on a schedule. The API changes state only through its stop and run methods, so an object whose pipeline was stopped elsewhere is not Ready."
+
+- kind: WorkloadManagerDeployment
+  group: workloadmanager.gcp.hfl.dev
+  version: v1alpha1
+  discovery: workloadmanager.v1
+  resource: projects.locations.deployments
+  parents: [project]
+  sweepLocation: us-central1
+  note: "The description of an SAP or SQL Server deployment that Workload Manager can run. Making it deploys nothing: a run is an actuation, which this kind does not make. The API refuses to delete one that has actuations."

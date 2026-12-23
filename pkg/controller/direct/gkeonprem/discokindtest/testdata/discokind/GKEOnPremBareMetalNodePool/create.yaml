@@ -1,0 +1,17 @@
+apiVersion: gkeonprem.gcp.hfl.dev/v1alpha1
+kind: GKEOnPremBareMetalNodePool
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-west1
+  bareMetalClusterRef:
+    external: projects/${PROJECT}/locations/us-west1/bareMetalClusters/user
+  displayName: cce test
+  nodePoolConfig:
+    operatingSystem: LINUX
+    nodeConfigs:
+    - nodeIp: 10.0.0.20
+    labels:
+      pool: general

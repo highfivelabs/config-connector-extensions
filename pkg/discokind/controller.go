@@ -479,7 +479,7 @@ func (a *adapter) Create(ctx context.Context, op *directbase.CreateOperation) er
 		body["name"] = id
 	} else if a.kind.IDInBody {
 		body = runtime.DeepCopyJSON(a.desired)
-		body["name"] = id
+		body[a.kind.BodyIDField()] = id
 	} else if a.kind.IDParam != "" || a.kind.NameInBody {
 		if a.kind.IDParam != "" {
 			query[a.kind.IDParam] = id
@@ -567,7 +567,7 @@ func (a *adapter) Update(ctx context.Context, op *directbase.UpdateOperation) er
 			if a.kind.IDInBody || a.kind.IDParam == "name" {
 				// Apigee's replace takes the whole resource, its required
 				// name the ID, as its create did (HFL-909 review).
-				body["name"] = a.name[len(CollectionOf(a.name))+1:]
+				body[a.kind.BodyIDField()] = a.name[len(CollectionOf(a.name))+1:]
 			}
 		}
 		if a.kind.InsertStyle {

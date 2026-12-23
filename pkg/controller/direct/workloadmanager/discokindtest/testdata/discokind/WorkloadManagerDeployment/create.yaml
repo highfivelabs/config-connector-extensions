@@ -1,0 +1,37 @@
+apiVersion: workloadmanager.gcp.hfl.dev/v1alpha1
+kind: WorkloadManagerDeployment
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  description: cce test
+  workloadType: SQL_SERVER
+  sqlServerWorkload:
+    deploymentModel: SINGLE_INSTANCE
+    environmentType: NON_PRODUCTION
+    operatingSystemType: WINDOWS
+    osImageType: WINDOWS
+    osImage: projects/windows-sql-cloud/global/images/family/sql-std-2022-win-2022
+    isSqlPayg: true
+    vmPrefix: ccetest
+    mediaBucket: ${PROJECT}-cce-test
+    activeDirectory:
+      type: GCP_MANAGED
+      domain: ad.example.com
+      secretManagerSecret: projects/${PROJECT}/secrets/ad-admin
+    database:
+      secretManagerSecret: projects/${PROJECT}/secrets/sql-admin
+      diskType: hyperdisk-balanced
+      machineType: n2-standard-8
+      smt: true
+      tempdbOnSsd: false
+      tenancyModel: SHARED
+    location:
+      gcpProjectId: ${PROJECT}
+      region: us-central1
+      primaryZone: us-central1-a
+      network: default
+      subnetwork: default
+      internetAccess: CONFIGURE_NAT

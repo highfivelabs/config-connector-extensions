@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 384 | 9888 | 53.1% | 6.2% | 40.6% |
+| Application | 549 | 384 | 9888 | 53.1% | 6.7% | 40.1% |
 
 By service:
 
@@ -19,7 +19,7 @@ By service:
 | application | `aiplatform.googleapis.com` | 62 | 1433 | 54.3% | 0.8% | 44.9% |
 | application | `compute.googleapis.com` | 63 | 1093 | 62.4% | 7.9% | 29.7% |
 | application | `dialogflow.googleapis.com` | 44 | 599 | 47.1% | 10.5% | 42.4% |
-| application | `apigee.googleapis.com` | 55 | 419 | 19.3% | 10.0% | 70.6% |
+| application | `apigee.googleapis.com` | 55 | 419 | 19.3% | 22.0% | 58.7% |
 | application | `dlp.googleapis.com` | 22 | 417 | 71.5% | 0.0% | 28.5% |
 | application | `monitoring.googleapis.com` | 12 | 412 | 56.3% | 2.4% | 41.3% |
 | application | `chronicle.googleapis.com` | 10 | 409 | 18.1% | 0.0% | 81.9% |
@@ -207,11 +207,21 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | AIPlatformSemanticGovernancePolicy | aiplatform.googleapis.com/SemanticGovernancePolicy | 9 | false |
 | APIGatewayAPIConfig | apigateway.googleapis.com/ApiConfig | 2 | false |
 | APIGatewayGateway | apigateway.googleapis.com/Gateway | 2 | false |
+| ApigeeAPIKeyValueMap | apigee.googleapis.com/ApiKeyvaluemap | 3 | false |
+| ApigeeAPIKeyValueMapEntry | apigee.googleapis.com/ApiKeyvaluemapEntry | 2 | false |
+| ApigeeAppGroup | apigee.googleapis.com/Appgroup | 8 | false |
 | ApigeeDataCollector | apigee.googleapis.com/Datacollector | 3 | false |
+| ApigeeDeveloper | apigee.googleapis.com/Developer | 5 | false |
 | ApigeeDnsZone | apigee.googleapis.com/DnsZone | 5 | false |
+| ApigeeEnvKeyValueMap | apigee.googleapis.com/EnvironmentKeyvaluemap | 3 | false |
+| ApigeeEnvKeyValueMapEntry | apigee.googleapis.com/EnvironmentKeyvaluemapEntry | 2 | false |
 | ApigeeEnvKeystore | apigee.googleapis.com/EnvironmentKeystore | 1 | false |
 | ApigeeEnvReference | apigee.googleapis.com/EnvironmentReference | 4 | false |
+| ApigeeKeyValueMap | apigee.googleapis.com/Keyvaluemap | 3 | false |
+| ApigeeKeyValueMapEntry | apigee.googleapis.com/KeyvaluemapEntry | 2 | false |
 | ApigeeNATAddress | apigee.googleapis.com/InstanceNatAddress | 0 | false |
+| ApigeeRatePlan | apigee.googleapis.com/ApiproductRateplan | 26 | false |
+| ApigeeSecurityFeedback | apigee.googleapis.com/SecurityFeedback | 6 | false |
 | ApigeeSecurityMonitoringCondition | apigee.googleapis.com/SecurityMonitoringCondition | 8 | false |
 | ApigeeSecurityProfileV2 | apigee.googleapis.com/SecurityProfilesV2 | 3 | false |
 | ApigeeSpace | apigee.googleapis.com/Space | 1 | false |
@@ -631,17 +641,17 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `apigateway.googleapis.com/Gateway` | APIGatewayGateway (alpha) | APIGatewayGateway | 5 | 3 | 2 | 0 | - |
 | application | `apigee.googleapis.com/AnalyticDatastore` | - | - | 7 | 0 | 0 | 7 | - |
 | application | `apigee.googleapis.com/Api` | - | - | 3 | 0 | 0 | 3 | - |
-| application | `apigee.googleapis.com/ApiKeyvaluemap` | - | - | 3 | 0 | 0 | 3 | - |
-| application | `apigee.googleapis.com/ApiKeyvaluemapEntry` | - | - | 2 | 0 | 0 | 2 | - |
+| application | `apigee.googleapis.com/ApiKeyvaluemap` | - | ApigeeAPIKeyValueMap | 3 | 0 | 3 | 0 | - |
+| application | `apigee.googleapis.com/ApiKeyvaluemapEntry` | - | ApigeeAPIKeyValueMapEntry | 2 | 0 | 2 | 0 | - |
 | application | `apigee.googleapis.com/ApimServiceExtension` | - | - | 11 | 0 | 0 | 11 | - |
 | application | `apigee.googleapis.com/Apiproduct` | ApigeeAPIProduct (alpha) | - | 62 | 52 | 0 | 10 | - |
-| application | `apigee.googleapis.com/ApiproductRateplan` | - | - | 26 | 0 | 0 | 26 | - |
-| application | `apigee.googleapis.com/Appgroup` | - | - | 9 | 0 | 0 | 9 | - |
+| application | `apigee.googleapis.com/ApiproductRateplan` | - | ApigeeRatePlan | 26 | 0 | 26 | 0 | - |
+| application | `apigee.googleapis.com/Appgroup` | - | ApigeeAppGroup | 9 | 0 | 8 | 1 | - |
 | application | `apigee.googleapis.com/AppgroupApp` | - | - | 10 | 0 | 0 | 10 | - |
 | application | `apigee.googleapis.com/AppgroupAppKey` | - | - | 7 | 0 | 0 | 7 | - |
 | application | `apigee.googleapis.com/AppgroupSubscription` | - | - | 1 | 0 | 0 | 1 | - |
 | application | `apigee.googleapis.com/Datacollector` | - | ApigeeDataCollector | 3 | 0 | 3 | 0 | - |
-| application | `apigee.googleapis.com/Developer` | - | - | 11 | 0 | 0 | 11 | - |
+| application | `apigee.googleapis.com/Developer` | - | ApigeeDeveloper | 11 | 0 | 5 | 6 | - |
 | application | `apigee.googleapis.com/DeveloperApp` | - | - | 11 | 0 | 0 | 11 | - |
 | application | `apigee.googleapis.com/DeveloperAppKey` | - | - | 10 | 0 | 0 | 10 | - |
 | application | `apigee.googleapis.com/DeveloperAppKeyCreate` | - | - | 10 | 0 | 0 | 10 | - |
@@ -656,8 +666,8 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `apigee.googleapis.com/EnvironmentArchiveDeployment` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `apigee.googleapis.com/EnvironmentKeystore` | - | ApigeeEnvKeystore | 1 | 0 | 1 | 0 | - |
 | application | `apigee.googleapis.com/EnvironmentKeystoreAliase` | - | - | 3 | 0 | 0 | 3 | - |
-| application | `apigee.googleapis.com/EnvironmentKeyvaluemap` | - | - | 3 | 0 | 0 | 3 | - |
-| application | `apigee.googleapis.com/EnvironmentKeyvaluemapEntry` | - | - | 2 | 0 | 0 | 2 | - |
+| application | `apigee.googleapis.com/EnvironmentKeyvaluemap` | - | ApigeeEnvKeyValueMap | 3 | 0 | 3 | 0 | - |
+| application | `apigee.googleapis.com/EnvironmentKeyvaluemapEntry` | - | ApigeeEnvKeyValueMapEntry | 2 | 0 | 2 | 0 | - |
 | application | `apigee.googleapis.com/EnvironmentQuery` | - | - | 15 | 0 | 0 | 15 | - |
 | application | `apigee.googleapis.com/EnvironmentReference` | - | ApigeeEnvReference | 4 | 0 | 4 | 0 | - |
 | application | `apigee.googleapis.com/EnvironmentResourcefile` | - | - | 3 | 0 | 0 | 3 | - |
@@ -671,11 +681,11 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `apigee.googleapis.com/InstanceAttachment` | ApigeeInstanceAttachment | - | 1 | 1 | 0 | 0 | - |
 | application | `apigee.googleapis.com/InstanceCanaryevaluation` | - | - | 7 | 0 | 0 | 7 | - |
 | application | `apigee.googleapis.com/InstanceNatAddress` | ApigeeNATAddress (alpha) | ApigeeNATAddress | 1 | 1 | 0 | 0 | - |
-| application | `apigee.googleapis.com/Keyvaluemap` | - | - | 3 | 0 | 0 | 3 | - |
-| application | `apigee.googleapis.com/KeyvaluemapEntry` | - | - | 2 | 0 | 0 | 2 | - |
+| application | `apigee.googleapis.com/Keyvaluemap` | - | ApigeeKeyValueMap | 3 | 0 | 3 | 0 | - |
+| application | `apigee.googleapis.com/KeyvaluemapEntry` | - | ApigeeKeyValueMapEntry | 2 | 0 | 2 | 0 | - |
 | application | `apigee.googleapis.com/Organization` | ApigeeOrganization | - | 24 | 8 | 0 | 16 | - |
 | application | `apigee.googleapis.com/Report` | - | - | 20 | 0 | 0 | 20 | - |
-| application | `apigee.googleapis.com/SecurityFeedback` | - | - | 6 | 0 | 0 | 6 | - |
+| application | `apigee.googleapis.com/SecurityFeedback` | - | ApigeeSecurityFeedback | 6 | 0 | 6 | 0 | - |
 | application | `apigee.googleapis.com/SecurityMonitoringCondition` | - | ApigeeSecurityMonitoringCondition | 8 | 0 | 8 | 0 | - |
 | application | `apigee.googleapis.com/SecurityProfile` | - | - | 12 | 0 | 0 | 12 | - |
 | application | `apigee.googleapis.com/SecurityProfileEnvironment` | - | - | 2 | 0 | 0 | 2 | - |
