@@ -40,6 +40,9 @@ func repoRoot(*testing.T) string {
 	return filepath.Join(filepath.Dir(file), "..", "..", "..")
 }
 
+// placeholders fills in what the end-to-end and live tests do.
+var placeholders = strings.NewReplacer("${PROJECT}", "mock-project", "${NAME}", "cce-11111111-abcd-kind", "${ID}", "cce11111111abcdkind", "${RUN_ID}", "cce-11111111-abcd", "${ORGANIZATION}", "123456789", "${KIND_NAME}", "cce-11111111-abcd-kind")
+
 func TestFixturesMatchTheirCRDs(t *testing.T) {
 	root := repoRoot(t)
 	schemas := map[string]*apiextensionsv1.JSONSchemaProps{} // kind -> schema
@@ -69,9 +72,8 @@ func TestFixturesMatchTheirCRDs(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			s := strings.NewReplacer("${PROJECT}", "mock-project", "${NAME}", "cce-11111111-abcd-kind", "${ID}", "cce11111111abcdkind", "${RUN_ID}", "cce-11111111-abcd", "${ORGANIZATION}", "123456789", "${KIND_NAME}", "cce-11111111-abcd-kind").Replace(string(b))
 			obj := map[string]any{}
-			if err := yaml.Unmarshal([]byte(s), &obj); err != nil {
+			if err := yaml.Unmarshal([]byte(placeholders.Replace(string(b))), &obj); err != nil {
 				t.Fatal(err)
 			}
 			kind, _ := obj["kind"].(string)
@@ -100,7 +102,7 @@ func TestUpdatesChangeTheSpec(t *testing.T) {
 			t.Fatal(err)
 		}
 		obj := map[string]any{}
-		if err := yaml.Unmarshal(b, &obj); err != nil {
+		if err := yaml.Unmarshal([]byte(placeholders.Replace(string(b))), &obj); err != nil {
 			t.Fatal(err)
 		}
 		return obj["spec"]
