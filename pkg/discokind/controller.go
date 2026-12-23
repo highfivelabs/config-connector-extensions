@@ -489,7 +489,7 @@ func (a *adapter) Create(ctx context.Context, op *directbase.CreateOperation) er
 			body["name"] = a.name
 		}
 	}
-	resp, err := a.api.Do(ctx, http.MethodPost, coll, query, body)
+	resp, err := a.api.Do(ctx, http.MethodPost, coll, query, a.kind.WrapCreate(body, id))
 	if err != nil {
 		return fmt.Errorf("creating %s %s: %w", a.kind.GVK.Kind, a.name, err)
 	}
@@ -629,7 +629,7 @@ func (a *adapter) writeSecrets(ctx context.Context, got map[string]any) error {
 // (Kind.ServerAssignedID): the create goes to the collection with no ID,
 // and the name it answers is the object's from then on.
 func (a *adapter) createAssigned(ctx context.Context, op *directbase.CreateOperation) error {
-	resp, err := a.api.Do(ctx, http.MethodPost, a.pending, nil, a.desired)
+	resp, err := a.api.Do(ctx, http.MethodPost, a.pending, nil, a.kind.WrapCreate(a.desired, ""))
 	if err != nil {
 		return fmt.Errorf("creating %s in %s: %w", a.kind.GVK.Kind, a.pending, err)
 	}

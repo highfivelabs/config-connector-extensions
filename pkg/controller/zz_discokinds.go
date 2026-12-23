@@ -46,8 +46,11 @@ import (
 	dialogflowv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dialogflow/v1alpha1"
 	dialogflowcxv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dialogflowcx/v1alpha1"
 	discoveryenginev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/discoveryengine/v1alpha1"
+	dlpv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dlp/v1alpha1"
 	dnsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dns/v1alpha1"
+	documentaiv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/documentai/v1alpha1"
 	firebaseappcheckv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebaseappcheck/v1alpha1"
+	firebaseappdistributionv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebaseappdistribution/v1alpha1"
 	firebaseapphostingv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebaseapphosting/v1alpha1"
 	firebasedataconnectv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebasedataconnect/v1alpha1"
 	firebaserulesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebaserules/v1alpha1"
@@ -59,6 +62,7 @@ import (
 	healthcarev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/healthcare/v1alpha1"
 	iamv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/iam/v1alpha1"
 	iamv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/iam/v1beta1"
+	integrationsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/integrations/v1alpha1"
 	loggingv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/logging/v1beta1"
 	lookerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/looker/v1alpha1"
 	managedidentitiesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/managedidentities/v1alpha1"
@@ -74,6 +78,7 @@ import (
 	osconfigv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/osconfig/v1alpha1"
 	parametermanagerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/parametermanager/v1alpha1"
 	resourcemanagerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/resourcemanager/v1alpha1"
+	runv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/run/v1alpha1"
 	securesourcemanagerv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securesourcemanager/v1beta1"
 	securitycenterv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securitycenter/v1beta1"
 	vmwareenginev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/vmwareengine/v1alpha1"
@@ -2172,6 +2177,170 @@ var discoKinds = []*discokind.Kind{
 		Updatable: false,
 		Output:    []string{"createTime", "state", "updateTime"},
 	},
+	{
+		GVK:             dlpv1alpha1.DLPOrganizationDiscoveryConfigGVK,
+		CRDName:         "dlporganizationdiscoveryconfigs.dlp.gcp.hfl.dev",
+		BaseURL:         "https://dlp.googleapis.com/v2/",
+		Name:            "{parent}/locations/{location}/discoveryConfigs/{id}",
+		Parents:         []string{"organization"},
+		CreateWrapper:   "discoveryConfig",
+		CreateWrapperID: "configId",
+		PatchWrapper:    "discoveryConfig",
+		CreateLRO:       false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "errors", "lastRunTime", "name", "updateTime"},
+	},
+	{
+		GVK:             dlpv1alpha1.DLPOrganizationJobTriggerGVK,
+		CRDName:         "dlporganizationjobtriggers.dlp.gcp.hfl.dev",
+		BaseURL:         "https://dlp.googleapis.com/v2/",
+		Name:            "{parent}/locations/{location}/jobTriggers/{id}",
+		Parents:         []string{"organization"},
+		CreateWrapper:   "jobTrigger",
+		CreateWrapperID: "triggerId",
+		PatchWrapper:    "jobTrigger",
+		CreateLRO:       false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "errors", "lastRunTime", "name", "updateTime"},
+	},
+	{
+		GVK:              dlpv1alpha1.DLPOrganizationConnectionGVK,
+		CRDName:          "dlporganizationconnections.dlp.gcp.hfl.dev",
+		BaseURL:          "https://dlp.googleapis.com/v2/",
+		Name:             "{parent}/locations/{location}/connections/{id}",
+		Parents:          []string{"organization"},
+		CreateWrapper:    "connection",
+		ServerAssignedID: true,
+		PatchWrapper:     "connection",
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"errors", "name"},
+	},
+	{
+		GVK:       runv1alpha1.RunInstanceGVK,
+		CRDName:   "runinstances.run.gcp.hfl.dev",
+		BaseURL:   "https://run.googleapis.com/v2/",
+		Name:      "{parent}/locations/{location}/instances/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "instanceId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"conditions", "containerStatuses", "createTime", "creator", "deleteTime", "expireTime", "generation", "lastModifier", "logUri", "observedGeneration", "reconciling", "satisfiesPzs", "terminalCondition", "uid", "updateTime", "urls"},
+		Refs: []discokind.Ref{
+			{Path: "encryptionKey", Target: "KMSCryptoKey"},
+		},
+	},
+	{
+		GVK:       connectorsv1alpha1.ConnectorsCustomConnectorGVK,
+		CRDName:   "connectorscustomconnectors.connectors.gcp.hfl.dev",
+		BaseURL:   "https://connectors.googleapis.com/v1/",
+		Name:      "{parent}/locations/global/customConnectors/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "customConnectorId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"activeConnectorVersions", "allConnectorVersions", "allMarketplaceVersions", "createTime", "publishedMarketplaceVersions", "updateTime"},
+	},
+	{
+		GVK:       connectorsv1alpha1.ConnectorsEventSubscriptionGVK,
+		CRDName:   "connectorseventsubscriptions.connectors.gcp.hfl.dev",
+		BaseURL:   "https://connectors.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/connections/{connection}/eventSubscriptions/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "eventSubscriptionId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "updateTime"},
+	},
+	{
+		GVK:              integrationsv1alpha1.IntegrationsCertificateGVK,
+		CRDName:          "integrationscertificates.integrations.gcp.hfl.dev",
+		BaseURL:          "https://integrations.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/certificates/{id}",
+		Parents:          []string{"project"},
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"name", "validEndTime", "validStartTime"},
+		Secrets:   []string{"rawCertificate.encryptedPrivateKey", "rawCertificate.passphrase"},
+		InputOnly: []string{"rawCertificate"},
+	},
+	{
+		GVK:              integrationsv1alpha1.IntegrationsSfdcInstanceGVK,
+		CRDName:          "integrationssfdcinstances.integrations.gcp.hfl.dev",
+		BaseURL:          "https://integrations.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/sfdcInstances/{id}",
+		Parents:          []string{"project"},
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "deleteTime", "updateTime"},
+	},
+	{
+		GVK:              integrationsv1alpha1.IntegrationsSfdcChannelGVK,
+		CRDName:          "integrationssfdcchannels.integrations.gcp.hfl.dev",
+		BaseURL:          "https://integrations.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/sfdcInstances/{sfdcInstance}/sfdcChannels/{id}",
+		Parents:          []string{"project"},
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "deleteTime", "isActive", "lastReplayId", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "sfdcInstance", NamePart: true, Target: "IntegrationsSfdcInstance"},
+		},
+	},
+	{
+		GVK:              documentaiv1alpha1.DocumentAISchemaGVK,
+		CRDName:          "documentaischemas.documentai.gcp.hfl.dev",
+		BaseURL:          "https://documentai.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/schemas/{id}",
+		Parents:          []string{"project"},
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "updateTime"},
+	},
+	{
+		GVK:              documentaiv1alpha1.DocumentAISchemaVersionGVK,
+		CRDName:          "documentaischemaversions.documentai.gcp.hfl.dev",
+		BaseURL:          "https://documentai.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/schemas/{parentSchema}/schemaVersions/{id}",
+		Parents:          []string{"project"},
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime"},
+		Refs: []discokind.Ref{
+			{Path: "parentSchema", NamePart: true, Target: "DocumentAISchema"},
+		},
+	},
+	{
+		GVK:           firebaseappdistributionv1alpha1.FirebaseAppDistributionGroupGVK,
+		CRDName:       "firebaseappdistributiongroups.firebaseappdistribution.gcp.hfl.dev",
+		BaseURL:       "https://firebaseappdistribution.googleapis.com/v1/",
+		Name:          "{parent}/groups/{id}",
+		Parents:       []string{"project"},
+		IDParam:       "groupId",
+		ProjectNumber: true,
+		CreateLRO:     false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"inviteLinkCount", "releaseCount", "testerCount"},
+	},
+	{
+		GVK:       managedidentitiesv1alpha1.ActiveDirectoryDomainBackupGVK,
+		CRDName:   "activedirectorydomainbackups.managedidentities.gcp.hfl.dev",
+		BaseURL:   "https://managedidentities.googleapis.com/v1/",
+		Name:      "{parent}/locations/global/domains/{domain}/backups/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "backupId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "name", "state", "statusMessage", "type", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "domain", NamePart: true, Target: "ActiveDirectoryDomain"},
+		},
+	},
 }
 
 var discoSchemes = []func(*runtime.Scheme) error{
@@ -2235,6 +2404,11 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	gkeonpremv1alpha1.AddToScheme,
 	datapipelinesv1alpha1.AddToScheme,
 	workloadmanagerv1alpha1.AddToScheme,
+	dlpv1alpha1.AddToScheme,
+	runv1alpha1.AddToScheme,
+	integrationsv1alpha1.AddToScheme,
+	documentaiv1alpha1.AddToScheme,
+	firebaseappdistributionv1alpha1.AddToScheme,
 }
 
 func init() {

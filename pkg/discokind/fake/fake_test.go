@@ -370,6 +370,25 @@ func TestIDInBody(t *testing.T) {
 		t.Errorf("an update with the ID in the body: %v", err)
 	}
 
+	// The resource and its ID inside a request message (Kind.CreateWrapper).
+	k = &discokind.Kind{
+		BaseURL: "https://example.googleapis.com/v2/", Name: "organizations/{organization}/locations/{location}/configs/{id}",
+		CreateWrapper: "config", CreateWrapperID: "configId", Updatable: true,
+	}
+	api = &discokind.API{HTTP: &http.Client{Transport: New(unreachable{}, []*discokind.Kind{k})}, BaseURL: k.BaseURL, PollInterval: time.Millisecond}
+	coll = "organizations/o/locations/global/configs"
+	for _, bad := range []map[string]any{{"status": "RUNNING"}, {"config": map[string]any{"status": "RUNNING"}}} {
+		if _, err := api.Do(ctx, http.MethodPost, coll, nil, bad); !direct.HasHTTPCode(err, 400) {
+			t.Errorf("a create with body %v: err = %v, want 400", bad, err)
+		}
+	}
+	if _, err := api.Do(ctx, http.MethodPost, coll, nil, k.WrapCreate(map[string]any{"status": "RUNNING"}, "c1")); err != nil {
+		t.Fatalf("a wrapped create: %v", err)
+	}
+	if got, err = api.Get(ctx, coll+"/c1"); err != nil || got["status"] != "RUNNING" || got["config"] != nil {
+		t.Errorf("a resource made by a wrapped create: %v, %v", got, err)
+	}
+
 	// The ID in another field (an Apigee developer's email).
 	k = &discokind.Kind{
 		BaseURL: "https://example.googleapis.com/v1/", Name: "organizations/{organization}/developers/{id}",

@@ -106,6 +106,10 @@ type Kind struct {
 	// IDField is the body field an IDInBody kind's ID goes in, when it is
 	// not name (an Apigee developer's email).
 	IDField string
+	// CreateWrapper: create's body is a request message holding the resource
+	// under this field (Data Loss Prevention's {discoveryConfig: ...}), with
+	// the ID, unless the API makes it, in the CreateWrapperID field beside it.
+	CreateWrapper, CreateWrapperID string
 	// ProjectNumber: the API names the resource under its project's number,
 	// whatever the request had (Firebase App Check). Only the fake reads it,
 	// to answer as the API does.
@@ -345,6 +349,19 @@ func (k *Kind) QueryOf(spec map[string]any) map[string]string {
 		if v, ok := spec[f]; ok && v != nil {
 			out[f] = fmt.Sprint(v)
 		}
+	}
+	return out
+}
+
+// WrapCreate is the body a create of the resource with this ID sends: body
+// itself, or the request message that holds it (CreateWrapper).
+func (k *Kind) WrapCreate(body map[string]any, id string) map[string]any {
+	if k.CreateWrapper == "" {
+		return body
+	}
+	out := map[string]any{k.CreateWrapper: body}
+	if k.CreateWrapperID != "" {
+		out[k.CreateWrapperID] = id
 	}
 	return out
 }

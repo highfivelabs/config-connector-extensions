@@ -296,7 +296,20 @@ func (c *Cloud) create(req *http.Request, k *discokind.Kind, coll string) (*http
 		return errorResponse(req, http.StatusBadRequest, "INVALID_ARGUMENT", err.Error())
 	}
 	id := ""
+	if k.CreateWrapper != "" {
+		// {<wrapper>: resource, <id field>: "id"} (Kind.CreateWrapper).
+		inner, ok := body[k.CreateWrapper].(map[string]any)
+		if !ok {
+			return errorResponse(req, http.StatusBadRequest, "INVALID_ARGUMENT", fmt.Sprintf("the body has no %s", k.CreateWrapper))
+		}
+		if k.CreateWrapperID != "" {
+			id, _ = body[k.CreateWrapperID].(string)
+		}
+		body = inner
+	}
 	switch {
+	case k.CreateWrapperID != "":
+		// Read above.
 	case k.InsertStyle:
 		id, _ = body["name"].(string)
 	case k.IDParam != "":

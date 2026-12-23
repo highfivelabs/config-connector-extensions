@@ -701,6 +701,12 @@ func registryFile(kinds []*built) []byte {
 				fmt.Fprintf(&b, "IDField: %q,\n", c.IDField)
 			}
 		}
+		if c.CreateWrapper != "" {
+			fmt.Fprintf(&b, "CreateWrapper: %q,\n", c.CreateWrapper)
+		}
+		if c.CreateWrapperID != "" {
+			fmt.Fprintf(&b, "CreateWrapperID: %q,\n", c.CreateWrapperID)
+		}
 		if c.ProjectNumber {
 			b.WriteString("ProjectNumber: true,\n")
 		}

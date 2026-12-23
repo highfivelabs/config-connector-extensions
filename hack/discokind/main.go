@@ -142,6 +142,16 @@ type Config struct {
 	// create answers goes to status.externalRef. spec.resourceID acquires
 	// an existing resource.
 	ServerAssignedID bool `json:"serverAssignedID,omitempty"`
+	// CreateWrapper: the create's body is a request message holding the
+	// resource under this field (Data Loss Prevention's discoveryConfig),
+	// and CreateWrapperID the field beside it for the ID; without that, set
+	// serverAssignedID (Kind.CreateWrapper).
+	CreateWrapper   string `json:"createWrapper,omitempty"`
+	CreateWrapperID string `json:"createWrapperID,omitempty"`
+	// PathNames renames a part of the resource's name in the spec, by the
+	// name it would have, where a field has that name (the schema of a
+	// Document AI schema's version).
+	PathNames map[string]string `json:"pathNames,omitempty"`
 	// PatchWrapper: the patch's body is a request message holding the
 	// resource under this field, with the update mask beside it in the
 	// body, not a query parameter (Firebase Rules' UpdateReleaseRequest).
@@ -625,7 +635,10 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 		if c.ServerAssignedID && (k.idParam != "" || c.NameInBody || c.IDInBody) {
 			return nil, fmt.Errorf("serverAssignedID: %s.create takes an ID, or nameInBody or idInBody is set", c.Resource)
 		}
-		if k.idParam == "" && !c.NameInBody && !c.IDInBody && !c.ServerAssignedID {
+		if c.CreateWrapperID != "" && (c.CreateWrapper == "" || k.idParam != "" || c.NameInBody || c.IDInBody || c.ServerAssignedID) {
+			return nil, fmt.Errorf("createWrapperID: %s.create takes the ID another way, or createWrapper is not set", c.Resource)
+		}
+		if k.idParam == "" && !c.NameInBody && !c.IDInBody && !c.ServerAssignedID && c.CreateWrapperID == "" {
 			return nil, fmt.Errorf("%s.create has no ID query parameter (nameInBody, if it takes the name in the body)", c.Resource)
 		}
 	}
@@ -662,6 +675,9 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 			out = append(out, coll, "{id}")
 		default:
 			p := singular(coll)
+			if n := c.PathNames[p]; n != "" {
+				p = n
+			}
 			k.pathParams = append(k.pathParams, p)
 			out = append(out, coll, "{"+p+"}")
 		}
@@ -680,8 +696,20 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 		return nil, fmt.Errorf("%s.create has no request schema", c.Resource)
 	}
 	k.schema = d.Schemas[create.Request.Ref]
+	if c.CreateWrapper != "" && k.schema != nil {
+		wrapped, id := k.schema.Properties[c.CreateWrapper], k.schema.Properties[c.CreateWrapperID]
+		if wrapped == nil || d.Schemas[wrapped.Ref] == nil || (c.CreateWrapperID != "" && (id == nil || id.Type != "string")) {
+			return nil, fmt.Errorf("createWrapper: %s is not an object field of %s, or createWrapperID %s not a string", c.CreateWrapper, create.Request.Ref, c.CreateWrapperID)
+		}
+		k.schema = d.Schemas[wrapped.Ref]
+	}
 	if k.schema == nil {
 		return nil, fmt.Errorf("no schema %s", create.Request.Ref)
+	}
+	for from, to := range c.PathNames {
+		if !contains(k.pathParams, to) || contains(k.pathParams, from) || k.schema.Properties[to] != nil {
+			return nil, fmt.Errorf("pathNames: %s is not a part of the name of %s, or a field is called %s too", from, c.Resource, to)
+		}
 	}
 	for _, p := range append(append([]string(nil), c.Secrets...), c.InputOnly...) {
 		f := fieldAt(d, k.schema, p)
@@ -754,7 +782,11 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 				k.output = append(k.output, f)
 			}
 		} else if contains(k.pathParams, f) || (len(c.Parents) > 0 && f == c.Parents[0]) {
-			// The name's parts are the spec's own fields.
+			// The name's parts are the spec's own fields, which are
+			// strings; anything else is another field of the same name.
+			if s.Type != "string" {
+				return nil, fmt.Errorf("%s: field %s has the name of a part of the resource's name; give that part another with pathNames", c.Resource, f)
+			}
 			if c.Skip == nil {
 				c.Skip = map[string]string{}
 			}
