@@ -124,6 +124,9 @@ type RunInstanceSpec struct {
 	// only `BETA` and `GA`-level features are used, this field will be `BETA` on
 	// output.
 	//
+	// Sent when the spec changes, and not compared with the cloud: the API
+	// answers the stage of the preview features in use, which can be another.
+	//
 	// One of LAUNCH_STAGE_UNSPECIFIED, UNIMPLEMENTED, PRELAUNCH, EARLY_ACCESS, ALPHA, BETA, GA, DEPRECATED.
 	// +optional
 	LaunchStage *string `json:"launchStage,omitempty"`
@@ -960,6 +963,13 @@ type RunInstanceStatus struct {
 	// The API's read-only fields.
 	// +optional
 	ObservedState *RunInstanceObservedState `json:"observedState,omitempty"`
+
+	// A digest of the input-only fields last sent (launchStage): their values,
+	// and each Secret's name, key and resourceVersion, never its value. The API
+	// never returns these fields, or can answer them with another value, so they
+	// are sent again when it changes.
+	// +optional
+	InputVersion *string `json:"inputVersion,omitempty"`
 }
 
 // +genclient

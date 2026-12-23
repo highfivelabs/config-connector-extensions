@@ -40,4 +40,30 @@ func TestPresence(t *testing.T) {
 			t.Errorf("%s: Diff = %v, want %v", name, got, c.want)
 		}
 	}
+
+	// Inside a list's elements: a discovery target disabled with {}.
+	k = &Kind{Presence: []string{"targets[].table.disabled", "cloudSql.iam"}}
+	target := func(set ...string) map[string]any {
+		table := map[string]any{"filter": "all"}
+		for _, f := range set {
+			table[f] = empty
+		}
+		return map[string]any{"table": table}
+	}
+	list := func(targets ...any) map[string]any { return map[string]any{"targets": targets} }
+	for name, c := range map[string]struct {
+		desired, actual map[string]any
+		want            []string
+	}{
+		"disabled in the second target":   {list(target(), target("disabled")), list(target(), target()), []string{"targets"}},
+		"disabled already":                {list(target("disabled")), list(target("disabled")), nil},
+		"another empty field of a target": {list(target("other")), list(target()), nil},
+		"no targets":                      {list(), list(), nil},
+		"nested, no list": {map[string]any{"cloudSql": map[string]any{"iam": empty}},
+			map[string]any{"cloudSql": map[string]any{"password": "p"}}, []string{"cloudSql"}},
+	} {
+		if got := k.Diff(c.desired, c.actual); !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: Diff = %v, want %v", name, got, c.want)
+		}
+	}
 }

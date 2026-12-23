@@ -75,6 +75,7 @@ type WorkloadManagerDeploymentSpec struct {
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="terraformVariables is immutable"
 	// +kubebuilder:pruning:PreserveUnknownFields
 	// +kubebuilder:validation:Schemaless
+	// +kubebuilder:validation:Type=object
 	TerraformVariables map[string]apiextensionsv1.JSON `json:"terraformVariables,omitempty"`
 
 	// Optional. The user-specified Cloud Build worker pool resource in which the

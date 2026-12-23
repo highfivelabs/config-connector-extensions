@@ -626,7 +626,7 @@ func (c *Cloud) serveObject(req *http.Request, k *discokind.Kind, name string) (
 		updated := map[string]any{}
 		for f, v := range obj {
 			// update (PUT) replaces every writable field.
-			if req.Method == http.MethodPut && !contains(k.Output, f) && f != "name" {
+			if req.Method == http.MethodPut && !contains(k.Output, f) && f != "name" && f != k.BodyIDField() {
 				continue
 			}
 			updated[f] = v

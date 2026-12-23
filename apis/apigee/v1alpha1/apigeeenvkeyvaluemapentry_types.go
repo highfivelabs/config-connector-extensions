@@ -20,11 +20,14 @@ package v1alpha1
 import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1/secret"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	commonv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 var ApigeeEnvKeyValueMapEntryGVK = GroupVersion.WithKind("ApigeeEnvKeyValueMapEntry")
 
+// +kubebuilder:validation:XValidation:rule="has(self.environment) != has(self.environmentRef)",message="exactly one of environment and environmentRef is required"
+// +kubebuilder:validation:XValidation:rule="has(self.keyvaluemap) != has(self.keyvaluemapRef)",message="exactly one of keyvaluemap and keyvaluemapRef is required"
 type ApigeeEnvKeyValueMapEntrySpec struct {
 	// Immutable. The organization, part of the resource's name (organizations/{organization}/environments/{environment}/keyvaluemaps/{keyvaluemap}/entries/{id}).
 	// +kubebuilder:validation:Required
@@ -32,14 +35,32 @@ type ApigeeEnvKeyValueMapEntrySpec struct {
 	Organization string `json:"organization"`
 
 	// Immutable. The environment, part of the resource's name (organizations/{organization}/environments/{environment}/keyvaluemaps/{keyvaluemap}/entries/{id}).
-	// +kubebuilder:validation:Required
+	// +optional
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="environment is immutable"
-	Environment string `json:"environment"`
+	Environment string `json:"environment,omitempty"`
+
+	// Immutable. A reference to the ApigeeEnvironment whose ID is environment, in
+	// its place: external (its full name), or the name (and namespace) of an
+	// ApigeeEnvironment object, this repository's kind of that name first, then
+	// Config Connector's. Its name must be the start of this resource's: the same
+	// project and location. Set environment or this, not both.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="environmentRef is immutable"
+	EnvironmentRef *commonv1alpha1.ResourceRef `json:"environmentRef,omitempty"`
 
 	// Immutable. The keyvaluemap, part of the resource's name (organizations/{organization}/environments/{environment}/keyvaluemaps/{keyvaluemap}/entries/{id}).
-	// +kubebuilder:validation:Required
+	// +optional
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="keyvaluemap is immutable"
-	Keyvaluemap string `json:"keyvaluemap"`
+	Keyvaluemap string `json:"keyvaluemap,omitempty"`
+
+	// Immutable. A reference to the ApigeeEnvKeyValueMap whose ID is keyvaluemap,
+	// in its place: external (its full name), or the name (and namespace) of an
+	// ApigeeEnvKeyValueMap object, this repository's kind of that name first,
+	// then Config Connector's. Its name must be the start of this resource's: the
+	// same project and location. Set keyvaluemap or this, not both.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="keyvaluemapRef is immutable"
+	KeyvaluemapRef *commonv1alpha1.ResourceRef `json:"keyvaluemapRef,omitempty"`
 
 	// Immutable. The resource's ID, the last part of its name. When unset,
 	// metadata.name is used.
