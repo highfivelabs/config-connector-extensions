@@ -1,0 +1,9 @@
+apiVersion: baremetalsolution.gcp.hfl.dev/v1alpha1
+kind: BareMetalSolutionSSHKey
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: global
+  publicKey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8g cce-test-2

@@ -182,6 +182,16 @@ kinds:
   ContainerAnalysisLocationNote: [containeranalysis.googleapis.com/LocationNote]
   # Not the collection without a project, which this kind cannot name.
   AIPlatformSandboxEnvironmentTemplate: [aiplatform.googleapis.com/LocationReasoningEngineSandboxEnvironmentTemplate]
+  # A region's; Config Connector's own kind is a global one.
+  ContainerAnalysisLocationOccurrence: [containeranalysis.googleapis.com/LocationOccurrence]
+  # Not the collections without a project or under a reasoning engine or a
+  # product, which these kinds cannot name.
+  AIPlatformDatasetVersion: [aiplatform.googleapis.com/LocationDatasetDatasetVersion]
+  AIPlatformMemory: [aiplatform.googleapis.com/MemoryBankMemory]
+  IntegrationsAuthConfig: [integrations.googleapis.com/AuthConfig]
+  AIPlatformTensorboardRun: [aiplatform.googleapis.com/TensorboardExperimentRun]
+  FirebaseAppleApp: [firebase.googleapis.com/IosApp]
+  FirebaseAndroidAppSHACertificate: [firebase.googleapis.com/AndroidAppSha]
   # An organization's; Config Connector's own kinds are a project's.
   DLPOrganizationConnection: [dlp.googleapis.com/Connection]
   DLPOrganizationDiscoveryConfig: [dlp.googleapis.com/DiscoveryConfig]

@@ -66,11 +66,14 @@ func (a *API) Get(ctx context.Context, name string) (map[string]any, error) {
 	for k, v := range a.GetQuery {
 		query[k] = v
 	}
+	var unreachable []any
 	for page := 0; page < maxListPages; page++ {
 		out, err := a.Do(ctx, http.MethodGet, coll, query, nil)
 		if err != nil {
 			return nil, err
 		}
+		u, _ := out["unreachable"].([]any)
+		unreachable = append(unreachable, u...)
 		items, _ := out[a.ListField].([]any)
 		for _, it := range items {
 			obj, _ := it.(map[string]any)
@@ -81,6 +84,10 @@ func (a *API) Get(ctx context.Context, name string) (map[string]any, error) {
 		}
 		token, _ := out["nextPageToken"].(string)
 		if token == "" {
+			if len(unreachable) > 0 {
+				// Not "not found": that would make it again, or end its delete.
+				return nil, fmt.Errorf("listing %s: the list is incomplete, %v could not be reached", coll, unreachable)
+			}
 			return nil, &googleapi.Error{Code: http.StatusNotFound, Message: name + " is not in its collection's list"}
 		}
 		query["pageToken"] = token

@@ -36,6 +36,11 @@ func TestOracleDatabaseExascaleDBStorageVault(t *testing.T) {
 	kindtest.Run(t, "OracleDatabaseExascaleDBStorageVault")
 }
 
+// TestOracleDatabaseGoldengateConnection runs testdata/discokind/OracleDatabaseGoldengateConnection/ on the fake cloud, or live.
+func TestOracleDatabaseGoldengateConnection(t *testing.T) {
+	kindtest.Run(t, "OracleDatabaseGoldengateConnection")
+}
+
 // TestOracleDatabaseGoldengateConnectionAssignment runs testdata/discokind/OracleDatabaseGoldengateConnectionAssignment/ on the fake cloud, or live.
 func TestOracleDatabaseGoldengateConnectionAssignment(t *testing.T) {
 	kindtest.Run(t, "OracleDatabaseGoldengateConnectionAssignment")

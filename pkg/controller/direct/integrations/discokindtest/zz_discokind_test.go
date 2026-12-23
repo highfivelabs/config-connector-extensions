@@ -23,6 +23,9 @@ import (
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind/kindtest"
 )
 
+// TestIntegrationsAuthConfig runs testdata/discokind/IntegrationsAuthConfig/ on the fake cloud, or live.
+func TestIntegrationsAuthConfig(t *testing.T) { kindtest.Run(t, "IntegrationsAuthConfig") }
+
 // TestIntegrationsCertificate runs testdata/discokind/IntegrationsCertificate/ on the fake cloud, or live.
 func TestIntegrationsCertificate(t *testing.T) { kindtest.Run(t, "IntegrationsCertificate") }
 

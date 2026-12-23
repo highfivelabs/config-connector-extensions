@@ -71,6 +71,46 @@ spec:
                 x-kubernetes-validations:
                 - message: environment is immutable
                   rule: self == oldSelf
+              environmentRef:
+                description: 'Immutable. A reference to the ApigeeEnvironment whose
+                  ID is environment, in its place: external (its full name), or the
+                  name (and namespace) of an ApigeeEnvironment object, this repository''s
+                  kind of that name first, then Config Connector''s. Its name must
+                  be the start of this resource''s: the same project and location.
+                  Set environment or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: environmentRef is immutable
+                  rule: self == oldSelf
               organization:
                 description: Immutable. The organization, part of the resource's name
                   (organizations/{organization}/environments/{environment}/traceConfig/overrides/{id}).
@@ -102,9 +142,11 @@ spec:
                     type: number
                 type: object
             required:
-            - environment
             - organization
             type: object
+            x-kubernetes-validations:
+            - message: exactly one of environment and environmentRef is required
+              rule: has(self.environment) != has(self.environmentRef)
           status:
             properties:
               conditions:

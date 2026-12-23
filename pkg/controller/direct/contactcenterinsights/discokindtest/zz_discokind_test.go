@@ -43,3 +43,6 @@ func TestCCInsightsDataset(t *testing.T) { kindtest.Run(t, "CCInsightsDataset") 
 
 // TestCCInsightsQAQuestionTag runs testdata/discokind/CCInsightsQAQuestionTag/ on the fake cloud, or live.
 func TestCCInsightsQAQuestionTag(t *testing.T) { kindtest.Run(t, "CCInsightsQAQuestionTag") }
+
+// TestContactCenterInsightsIssue runs testdata/discokind/ContactCenterInsightsIssue/ on the fake cloud, or live.
+func TestContactCenterInsightsIssue(t *testing.T) { kindtest.Run(t, "ContactCenterInsightsIssue") }

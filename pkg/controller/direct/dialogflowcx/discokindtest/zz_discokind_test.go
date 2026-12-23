@@ -26,6 +26,9 @@ import (
 // TestDialogflowCXPlaybookExample runs testdata/discokind/DialogflowCXPlaybookExample/ on the fake cloud, or live.
 func TestDialogflowCXPlaybookExample(t *testing.T) { kindtest.Run(t, "DialogflowCXPlaybookExample") }
 
+// TestDialogflowCXTestCase runs testdata/discokind/DialogflowCXTestCase/ on the fake cloud, or live.
+func TestDialogflowCXTestCase(t *testing.T) { kindtest.Run(t, "DialogflowCXTestCase") }
+
 // TestDialogflowCXTool runs testdata/discokind/DialogflowCXTool/ on the fake cloud, or live.
 func TestDialogflowCXTool(t *testing.T) { kindtest.Run(t, "DialogflowCXTool") }
 

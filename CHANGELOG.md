@@ -264,6 +264,20 @@ has been released yet; each release moves its entries out of
   (`docs/kinds/PubSubSubscriptionFields.md`). Application queue row 1's
   second half.
 
+- **Firebase app, GoldenGate connection, test and credential kinds**
+  (`v1alpha1`; HFL-1710), generated from Discovery. Config Connector has none
+  of them: `FirebaseAppleApp` and `FirebaseAndroidAppSHACertificate`;
+  `OracleDatabaseGoldengateConnection` and `IntegrationsAuthConfig`, whose
+  passwords and keys can come from Secrets; `DialogflowCXTestCase`,
+  `CESAppExample` and `ContactCenterInsightsIssue`;
+  `AIPlatformTensorboardRun`, `AIPlatformEvaluationItem`,
+  `AIPlatformDatasetVersion` and `AIPlatformMemory`; `DataFusionDNSPeering`;
+  `BareMetalSolutionSSHKey`; `ContainerAnalysisLocationOccurrence`; and
+  `HealthcareUserDataMapping`. `SpannerBackup` takes an `instanceRef` and
+  `ApigeeTraceConfigOverride` an `environmentRef`. The operator's
+  ClusterRoles gain the `firebase`, `datafusion` and `baremetalsolution` API
+  groups. Not yet run against the real API.
+
 - **Backup, evaluation, address registry and other kinds** (`v1alpha1`;
   HFL-1710), generated from Discovery. Config Connector has none of them:
   `BackupDRRestoreVerificationPlanAssociation`, `LookerInstanceBackup` and

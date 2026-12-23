@@ -124,6 +124,12 @@ func (g *typeGen) goType(s *Schema, typeName, path string) string {
 			fatalf("%s: no schema %s", g.k.c.Kind, s.Ref)
 		}
 		name := g.k.c.Kind + s.Ref
+		switch s.Ref {
+		case "Spec", "Status", "List", "ObservedState":
+			// The kind's own types have these names (Container Analysis
+			// has a message Status).
+			name += "Message"
+		}
 		if g.status {
 			name = g.k.c.Kind + "Observed" + s.Ref
 		}

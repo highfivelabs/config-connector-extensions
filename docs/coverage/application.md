@@ -10,15 +10,15 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 384 | 9888 | 53.1% | 8.6% | 38.3% |
+| Application | 549 | 384 | 9888 | 53.1% | 9.4% | 37.5% |
 
 By service:
 
 | Category | Service | Resources | Attributes | Official | Ours beyond | Uncovered |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| application | `aiplatform.googleapis.com` | 62 | 1433 | 54.3% | 5.9% | 39.8% |
+| application | `aiplatform.googleapis.com` | 62 | 1433 | 54.3% | 8.3% | 37.4% |
 | application | `compute.googleapis.com` | 63 | 1093 | 62.4% | 7.9% | 29.7% |
-| application | `dialogflow.googleapis.com` | 44 | 599 | 47.1% | 10.5% | 42.4% |
+| application | `dialogflow.googleapis.com` | 44 | 599 | 47.1% | 17.0% | 35.9% |
 | application | `apigee.googleapis.com` | 55 | 419 | 19.3% | 22.9% | 57.8% |
 | application | `dlp.googleapis.com` | 22 | 417 | 71.5% | 9.8% | 18.7% |
 | application | `monitoring.googleapis.com` | 12 | 412 | 56.3% | 2.4% | 41.3% |
@@ -59,7 +59,7 @@ By service:
 | application | `tpu.googleapis.com` | 2 | 42 | 95.2% | 0.0% | 4.8% |
 | application | `bigqueryconnection.googleapis.com` | 1 | 41 | 39.0% | 0.0% | 61.0% |
 | application | `firestore.googleapis.com` | 5 | 38 | 34.2% | 10.5% | 55.3% |
-| application | `datafusion.googleapis.com` | 2 | 36 | 33.3% | 0.0% | 66.7% |
+| application | `datafusion.googleapis.com` | 2 | 36 | 33.3% | 13.9% | 52.8% |
 | application | `bigqueryreservation.googleapis.com` | 4 | 32 | 53.1% | 0.0% | 46.9% |
 | application | `modelarmor.googleapis.com` | 1 | 29 | 65.5% | 0.0% | 34.5% |
 | application | `cloudscheduler.googleapis.com` | 1 | 28 | 100.0% | 0.0% | 0.0% |
@@ -201,14 +201,18 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 
 | Kind | Resource | Ours beyond official | From an open PR |
 | --- | --- | ---: | :-: |
+| AIPlatformDatasetVersion | aiplatform.googleapis.com/LocationDatasetDatasetVersion | 1 | false |
+| AIPlatformEvaluationItem | aiplatform.googleapis.com/EvaluationItem | 16 | false |
 | AIPlatformEvaluationMetric | aiplatform.googleapis.com/EvaluationMetric | 225 | false |
 | AIPlatformEvaluationSet | aiplatform.googleapis.com/EvaluationSet | 5 | false |
 | AIPlatformFeatureGroupFeature | aiplatform.googleapis.com/FeatureGroupFeature | 5 | false |
+| AIPlatformMemory | aiplatform.googleapis.com/MemoryBankMemory | 14 | false |
 | AIPlatformReasoningEngine | aiplatform.googleapis.com/LocationReasoningEngine | 0 | false |
 | AIPlatformReasoningEngine | aiplatform.googleapis.com/ReasoningEngine | 0 | false |
 | AIPlatformSandboxEnvironmentTemplate | aiplatform.googleapis.com/LocationReasoningEngineSandboxEnvironmentTemplate | 19 | false |
 | AIPlatformSemanticGovernancePolicy | aiplatform.googleapis.com/SemanticGovernancePolicy | 9 | false |
 | AIPlatformServingProfile | aiplatform.googleapis.com/ServingProfile | 5 | false |
+| AIPlatformTensorboardRun | aiplatform.googleapis.com/TensorboardExperimentRun | 3 | false |
 | APIGatewayAPIConfig | apigateway.googleapis.com/ApiConfig | 2 | false |
 | APIGatewayGateway | apigateway.googleapis.com/Gateway | 2 | false |
 | ApigeeAPIKeyValueMap | apigee.googleapis.com/ApiKeyvaluemap | 3 | false |
@@ -245,8 +249,8 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | ChronicleRule | chronicle.googleapis.com/Rule | 0 | false |
 | CloudBuildBitbucketServerConfig | cloudbuild.googleapis.com/BitbucketServerConfig | 10 | false |
 | CloudBuildConnection | cloudbuild.googleapis.com/Connection | 0 | false |
-| CloudBuildGitHubEnterpriseConfig | cloudbuild.googleapis.com/GithubEnterpriseConfig | 15 | false |
 | CloudBuildGitHubEnterpriseConfig | cloudbuild.googleapis.com/LocationGithubEnterpriseConfig | 15 | false |
+| CloudBuildGitHubEnterpriseConfig | cloudbuild.googleapis.com/GithubEnterpriseConfig | 15 | false |
 | CloudBuildRepository | cloudbuild.googleapis.com/ConnectionRepository | 3 | false |
 | CloudDeployAutomation | clouddeploy.googleapis.com/DeliveryPipelineAutomation | 2 | false |
 | CloudDeployDeployPolicy | clouddeploy.googleapis.com/DeployPolicy | 3 | false |
@@ -268,6 +272,7 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | DLPOrganizationConnection | dlp.googleapis.com/Connection | 7 | false |
 | DLPOrganizationDiscoveryConfig | dlp.googleapis.com/DiscoveryConfig | 101 | false |
 | DLPOrganizationJobTrigger | dlp.googleapis.com/OrganizationLocationJobTrigger | 131 | false |
+| DataFusionDNSPeering | datafusion.googleapis.com/InstanceDnsPeering | 5 | false |
 | DataflowConfigStoreSetting | dataflow.googleapis.com/ConfigStoreSetting | 3 | false |
 | DataflowConfigStoreSetting | dataflow.googleapis.com/organizations.locations.configStoreSettings | 3 | false |
 | DataflowConfigStoreSetting | dataflow.googleapis.com/projects.locations.configStoreSettings | 3 | false |
@@ -278,9 +283,10 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | DataplexLake | dataplex.googleapis.com/Lake | 1 | false |
 | DataplexZone | dataplex.googleapis.com/LakeZone | 1 | false |
 | DialogflowCXPlaybookExample | dialogflow.googleapis.com/AgentPlaybookExample | 21 | false |
+| DialogflowCXTestCase | dialogflow.googleapis.com/AgentTestCase | 424 | false |
 | DialogflowCXTool | dialogflow.googleapis.com/AgentTool | 27 | false |
-| DialogflowCXVersion | dialogflow.googleapis.com/AgentPlaybookVersion | 2 | false |
 | DialogflowCXVersion | dialogflow.googleapis.com/AgentToolVersion | 3 | false |
+| DialogflowCXVersion | dialogflow.googleapis.com/AgentPlaybookVersion | 2 | false |
 | DialogflowCXVersion | dialogflow.googleapis.com/AgentFlowVersion | 3 | false |
 | DialogflowKnowledgeBaseDocument | dialogflow.googleapis.com/KnowledgeBaseDocument | 8 | false |
 | DialogflowKnowledgeBaseDocument | dialogflow.googleapis.com/LocationKnowledgeBaseDocument | 8 | false |
@@ -591,7 +597,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `aiplatform.googleapis.com/DatasetDatasetVersion` | - | - | 1 | 0 | 0 | 1 | - |
 | application | `aiplatform.googleapis.com/DeploymentResourcePool` | VertexAIDeploymentResourcePool (alpha) | - | 19 | 18 | 0 | 1 | - |
 | application | `aiplatform.googleapis.com/Endpoint` | VertexAIEndpoint | - | 19 | 6 | 0 | 13 | - |
-| application | `aiplatform.googleapis.com/EvaluationItem` | - | - | 924 | 0 | 0 | 924 | - |
+| application | `aiplatform.googleapis.com/EvaluationItem` | - | AIPlatformEvaluationItem | 924 | 0 | 16 | 908 | - |
 | application | `aiplatform.googleapis.com/EvaluationMetric` | - | AIPlatformEvaluationMetric | 225 | 0 | 225 | 0 | - |
 | application | `aiplatform.googleapis.com/EvaluationRun` | - | - | 1136 | 0 | 0 | 1136 | - |
 | application | `aiplatform.googleapis.com/EvaluationSet` | - | AIPlatformEvaluationSet | 124 | 0 | 5 | 119 | - |
@@ -609,11 +615,11 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `aiplatform.googleapis.com/InteractionsHttp` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `aiplatform.googleapis.com/LocationBatchPredictionJob` | AIPlatformBatchPredictionJob (alpha) | - | 142 | 140 | 0 | 2 | - |
 | application | `aiplatform.googleapis.com/LocationDataset` | VertexAIDataset | - | 10 | 3 | 0 | 7 | - |
-| application | `aiplatform.googleapis.com/LocationDatasetDatasetVersion` | - | - | 1 | 0 | 0 | 1 | - |
+| application | `aiplatform.googleapis.com/LocationDatasetDatasetVersion` | - | AIPlatformDatasetVersion | 1 | 0 | 1 | 0 | - |
 | application | `aiplatform.googleapis.com/LocationReasoningEngine` | AIPlatformReasoningEngine (alpha) | AIPlatformReasoningEngine | 118 | 24 | 0 | 94 | - |
 | application | `aiplatform.googleapis.com/LocationReasoningEngineSandboxEnvironment` | - | - | 10 | 0 | 0 | 10 | - |
 | application | `aiplatform.googleapis.com/LocationReasoningEngineSandboxEnvironmentTemplate` | - | AIPlatformSandboxEnvironmentTemplate | 19 | 0 | 19 | 0 | - |
-| application | `aiplatform.googleapis.com/MemoryBankMemory` | - | - | 18 | 0 | 0 | 18 | - |
+| application | `aiplatform.googleapis.com/MemoryBankMemory` | - | AIPlatformMemory | 18 | 0 | 14 | 4 | - |
 | application | `aiplatform.googleapis.com/MetadataStore` | VertexAIMetadataStore | - | 3 | 3 | 0 | 0 | - |
 | application | `aiplatform.googleapis.com/MetadataStoreArtifact` | AIPlatformArtifact (alpha) | - | 8 | 7 | 0 | 1 | - |
 | application | `aiplatform.googleapis.com/MetadataStoreContext` | AIPlatformContext (alpha) | - | 7 | 6 | 0 | 1 | - |
@@ -640,7 +646,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `aiplatform.googleapis.com/StudyTrial` | - | - | 0 | 0 | 0 | 0 | - |
 | application | `aiplatform.googleapis.com/Tensorboard` | VertexAITensorboard (alpha) | - | 5 | 4 | 0 | 1 | - |
 | application | `aiplatform.googleapis.com/TensorboardExperiment` | VertexAITensorboardExperiment (alpha) | - | 4 | 4 | 0 | 0 | - |
-| application | `aiplatform.googleapis.com/TensorboardExperimentRun` | - | - | 3 | 0 | 0 | 3 | - |
+| application | `aiplatform.googleapis.com/TensorboardExperimentRun` | - | AIPlatformTensorboardRun | 3 | 0 | 3 | 0 | - |
 | application | `aiplatform.googleapis.com/TensorboardExperimentRunTimeSery` | - | - | 5 | 0 | 0 | 5 | - |
 | application | `aiplatform.googleapis.com/TrainingPipeline` | VertexAITrainingPipeline (alpha) | - | 160 | 156 | 0 | 4 | - |
 | application | `aiplatform.googleapis.com/TuningJob` | VertexAITuningJob (alpha) | - | 424 | 12 | 0 | 412 | - |
@@ -867,7 +873,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `dataform.googleapis.com/RepositoryWorkspace` | DataformWorkspace (alpha) | - | 2 | 2 | 0 | 0 | - |
 | application | `dataform.googleapis.com/TeamFolder` | DataformTeamFolder (alpha) | - | 2 | 2 | 0 | 0 | - |
 | application | `datafusion.googleapis.com/Instance` | DataFusionInstance | - | 31 | 12 | 0 | 19 | - |
-| application | `datafusion.googleapis.com/InstanceDnsPeering` | - | - | 5 | 0 | 0 | 5 | - |
+| application | `datafusion.googleapis.com/InstanceDnsPeering` | - | DataFusionDNSPeering | 5 | 0 | 5 | 0 | - |
 | application | `dataplex.googleapis.com/AspectType` | DataplexAspectType (alpha) | DataplexAspectType | 23 | 21 | 2 | 0 | - |
 | application | `dataplex.googleapis.com/DataDomain` | - | DataplexDataDomain | 8 | 0 | 8 | 0 | - |
 | application | `dataplex.googleapis.com/DataDomainBinding` | DataplexDataAttributeBinding (alpha) | - | 2 | 2 | 0 | 0 | - |
@@ -919,7 +925,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `dialogflow.googleapis.com/AgentPlaybookVersion` | - | DialogflowCXVersion | 2 | 0 | 2 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentSessionContext` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `dialogflow.googleapis.com/AgentSessionEntityType` | - | - | 4 | 0 | 0 | 4 | - |
-| application | `dialogflow.googleapis.com/AgentTestCase` | - | - | 845 | 0 | 0 | 845 | - |
+| application | `dialogflow.googleapis.com/AgentTestCase` | - | DialogflowCXTestCase | 845 | 0 | 424 | 421 | - |
 | application | `dialogflow.googleapis.com/AgentTool` | - | DialogflowCXTool | 27 | 0 | 27 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentToolVersion` | - | DialogflowCXVersion | 29 | 0 | 3 | 26 | - |
 | application | `dialogflow.googleapis.com/AgentTransitionRouteGroup` | DialogflowTransitionRouteGroup (alpha) | - | 60 | 60 | 0 | 0 | - |

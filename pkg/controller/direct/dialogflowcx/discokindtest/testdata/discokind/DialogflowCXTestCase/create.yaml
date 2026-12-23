@@ -1,0 +1,23 @@
+apiVersion: dialogflowcx.gcp.hfl.dev/v1alpha1
+kind: DialogflowCXTestCase
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  agent: 01234567-89ab-cdef-0123-456789abcdef
+  displayName: cce test
+  tags: ["#greeting"]
+  notes: The agent greets the caller.
+  testConfig:
+    trackingParameters: [language]
+  testCaseConversationTurns:
+  - userInput:
+      input:
+        text:
+          text: hello
+        languageCode: en
+    virtualAgentOutput:
+      textResponses:
+      - text: ["Good day!"]

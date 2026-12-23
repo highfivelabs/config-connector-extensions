@@ -1,0 +1,10 @@
+apiVersion: firebase.gcp.hfl.dev/v1alpha1
+kind: FirebaseAndroidAppSHACertificate
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  androidApp: "1:123456789012:android:0123456789abcdef"
+  certType: SHA_256
+  shaHash: fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210

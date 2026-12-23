@@ -751,9 +751,26 @@ one backup of a Looker instance and of a Spanner database; the Vertex AI
 sandbox template, serving profile, evaluation metric and evaluation set; an
 Apigee proxy's tracing override; and Cloud Number Registry's realm, range and
 organization registry. Proven on the fake; none has run live. Not built: the
-GoldenGate connection, some thirty of whose fields hold a credential that the
-API does not say it hides; the Vertex AI sandbox environment, which expires;
-and the Dialogflow CX test case, which only a batch method deletes.
+Vertex AI sandbox environment, which expires.
+Then fifteen more (`v1alpha1`, 2026-12-23, HFL-1710): the Firebase Apple app
+and the SHA certificate of a Firebase Android app; the GoldenGate connection
+and the Application Integration credential; the Dialogflow CX test case, the
+Customer Engagement Suite example and the Customer Experience Insights topic;
+a Vertex AI TensorBoard run, evaluation item, dataset version and memory; the
+Data Fusion DNS peering; the Bare Metal Solution SSH key; the Container
+Analysis occurrence of a region; and the Healthcare user data mapping. The
+generator learnt two shapes. An API with no get is read through its list
+(`listRead`), every page of it; a list that says it could not reach a location
+is an error, not "not found", which would make the resource again. An API with
+no delete is deleted with its own method (`deleteMethod`): Firebase's `remove`,
+Dialogflow CX's `batchDelete`. A GoldenGate connection has 61 fields that hold
+a credential, and the API says of only some that it never returns them: each
+can come from a Secret, is sent once and is never compared or put in status.
+An evaluation item leaves out the recorded run of an agent, whose tools can
+hold API keys. Three parents stay plain IDs although Config Connector has
+their kind (the Firebase Android app, the issue model, the Customer Engagement
+Suite app): a reference would let the manager read another API group. Proven
+on the fake; none has run live.
 
 Then `IAMPolicyBinding` (`iam.gcp.hfl.dev/v1alpha1`, 2026-11-13),
 hand-written: an IAM v3 policy binding, which binds a principal access

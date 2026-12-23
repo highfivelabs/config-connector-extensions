@@ -56,8 +56,8 @@ Tier 1, 16 services, most covered attributes first:
 
 | Tier | Category | Service | Coverage | Official | Ours beyond | Uncovered | Attributes | Paths | Terraform `google-beta` | Terraform `google` |
 | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2 | application | `aiplatform.googleapis.com` | ![aiplatform.googleapis.com](docs/coverage/bars/aiplatform.googleapis.com.svg) | 54.3% | 5.9% | 39.8% | 1433 | 5625 | 10.0% | 9.8% |
-| 2 | application | `dialogflow.googleapis.com` | ![dialogflow.googleapis.com](docs/coverage/bars/dialogflow.googleapis.com.svg) | 47.1% | 10.5% | 42.4% | 599 | 2455 | 33.1% | 32.5% |
+| 2 | application | `aiplatform.googleapis.com` | ![aiplatform.googleapis.com](docs/coverage/bars/aiplatform.googleapis.com.svg) | 54.3% | 8.3% | 37.4% | 1433 | 5625 | 10.0% | 9.8% |
+| 2 | application | `dialogflow.googleapis.com` | ![dialogflow.googleapis.com](docs/coverage/bars/dialogflow.googleapis.com.svg) | 47.1% | 17.0% | 35.9% | 599 | 2455 | 33.1% | 32.5% |
 | 2 | application | `dlp.googleapis.com` | ![dlp.googleapis.com](docs/coverage/bars/dlp.googleapis.com.svg) | 71.5% | 9.8% | 18.7% | 417 | 3138 | 83.7% | 83.7% |
 | 2 | application | `networkservices.googleapis.com` | ![networkservices.googleapis.com](docs/coverage/bars/networkservices.googleapis.com.svg) | 54.5% | 35.0% | 10.5% | 314 | 356 | 75.3% | 74.7% |
 | 2 | application | `dataplex.googleapis.com` | ![dataplex.googleapis.com](docs/coverage/bars/dataplex.googleapis.com.svg) | 83.1% | 11.2% | 5.8% | 295 | 308 | 70.1% | 70.1% |
@@ -110,11 +110,11 @@ Tier 1, 16 services, most covered attributes first:
 | 2 | security | `securitycentermanagement.googleapis.com` | ![securitycentermanagement.googleapis.com](docs/coverage/bars/securitycentermanagement.googleapis.com.svg) | 100.0% | 0.0% | 0.0% | 18 | 22 | 86.4% | 86.4% |
 | 2 | security | `websecurityscanner.googleapis.com` | ![websecurityscanner.googleapis.com](docs/coverage/bars/websecurityscanner.googleapis.com.svg) | 90.0% | 0.0% | 10.0% | 20 | 20 | 80.0% | 0.0% |
 | 2 | application | `bigqueryreservation.googleapis.com` | ![bigqueryreservation.googleapis.com](docs/coverage/bars/bigqueryreservation.googleapis.com.svg) | 53.1% | 0.0% | 46.9% | 32 | 32 | 71.9% | 65.6% |
+| 2 | application | `datafusion.googleapis.com` | ![datafusion.googleapis.com](docs/coverage/bars/datafusion.googleapis.com.svg) | 33.3% | 13.9% | 52.8% | 36 | 36 | 69.4% | 69.4% |
 | 2 | application | `firestore.googleapis.com` | ![firestore.googleapis.com](docs/coverage/bars/firestore.googleapis.com.svg) | 34.2% | 10.5% | 55.3% | 38 | 38 | 94.7% | 94.7% |
 | 2 | application | `bigqueryconnection.googleapis.com` | ![bigqueryconnection.googleapis.com](docs/coverage/bars/bigqueryconnection.googleapis.com.svg) | 39.0% | 0.0% | 61.0% | 41 | 46 | 67.4% | 67.4% |
 | 2 | application | `memcache.googleapis.com` | ![memcache.googleapis.com](docs/coverage/bars/memcache.googleapis.com.svg) | 76.2% | 0.0% | 23.8% | 21 | 21 | 81.0% | 81.0% |
 | 2 | security | `secretmanager.googleapis.com` | ![secretmanager.googleapis.com](docs/coverage/bars/secretmanager.googleapis.com.svg) | 66.7% | 20.0% | 13.3% | 15 | 30 | 100.0% | 100.0% |
-| 2 | application | `datafusion.googleapis.com` | ![datafusion.googleapis.com](docs/coverage/bars/datafusion.googleapis.com.svg) | 33.3% | 0.0% | 66.7% | 36 | 36 | 69.4% | 69.4% |
 | 2 | application | `privilegedaccessmanager.googleapis.com` | ![privilegedaccessmanager.googleapis.com](docs/coverage/bars/privilegedaccessmanager.googleapis.com.svg) | 61.1% | 0.0% | 38.9% | 18 | 18 | 66.7% | 66.7% |
 | 2 | application | `biglake.googleapis.com` | ![biglake.googleapis.com](docs/coverage/bars/biglake.googleapis.com.svg) | 100.0% | 0.0% | 0.0% | 10 | 10 | 100.0% | 100.0% |
 | 2 | application | `workflows.googleapis.com` | ![workflows.googleapis.com](docs/coverage/bars/workflows.googleapis.com.svg) | 70.0% | 30.0% | 0.0% | 10 | 10 | 100.0% | 100.0% |
@@ -127,18 +127,18 @@ Tier 1, 16 services, most covered attributes first:
 
 </details>
 
-<details><summary>Tier 3: 96 other services where something is covered</summary>
+<details><summary>Tier 3: 97 other services where something is covered</summary>
 
 | Tier | Category | Service | Coverage | Official | Ours beyond | Uncovered | Attributes | Paths | Terraform `google-beta` | Terraform `google` |
 | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 3 | other | `ces.googleapis.com` | ![ces.googleapis.com](docs/coverage/bars/ces.googleapis.com.svg) | 76.7% | 0.6% | 22.7% | 484 | 611 | 71.8% | 71.8% |
-| 3 | other | `oracledatabase.googleapis.com` | ![oracledatabase.googleapis.com](docs/coverage/bars/oracledatabase.googleapis.com.svg) | 24.1% | 20.1% | 55.8% | 518 | 518 | 90.9% | 90.9% |
+| 3 | other | `oracledatabase.googleapis.com` | ![oracledatabase.googleapis.com](docs/coverage/bars/oracledatabase.googleapis.com.svg) | 24.1% | 74.7% | 1.2% | 518 | 518 | 90.9% | 90.9% |
+| 3 | other | `containeranalysis.googleapis.com` | ![containeranalysis.googleapis.com](docs/coverage/bars/containeranalysis.googleapis.com.svg) | 31.9% | 67.2% | 0.9% | 464 | 1204 | 2.3% | 2.3% |
+| 3 | other | `ces.googleapis.com` | ![ces.googleapis.com](docs/coverage/bars/ces.googleapis.com.svg) | 76.7% | 6.2% | 17.1% | 484 | 611 | 71.8% | 71.8% |
 | 3 | other | `osconfig.googleapis.com` | ![osconfig.googleapis.com](docs/coverage/bars/osconfig.googleapis.com.svg) | 62.1% | 31.8% | 6.2% | 195 | 449 | 98.2% | 98.2% |
-| 3 | other | `containeranalysis.googleapis.com` | ![containeranalysis.googleapis.com](docs/coverage/bars/containeranalysis.googleapis.com.svg) | 31.9% | 6.7% | 61.4% | 464 | 1204 | 2.3% | 2.3% |
 | 3 | other | `transcoder.googleapis.com` | ![transcoder.googleapis.com](docs/coverage/bars/transcoder.googleapis.com.svg) | 99.4% | 0.0% | 0.6% | 173 | 334 | 34.4% | 34.4% |
 | 3 | other | `datamigration.googleapis.com` | ![datamigration.googleapis.com](docs/coverage/bars/datamigration.googleapis.com.svg) | 67.9% | 0.0% | 32.1% | 252 | 291 | 43.0% | 43.0% |
 | 3 | other | `netapp.googleapis.com` | ![netapp.googleapis.com](docs/coverage/bars/netapp.googleapis.com.svg) | 30.2% | 62.0% | 7.8% | 179 | 179 | 94.4% | 94.4% |
-| 3 | other | `contactcenterinsights.googleapis.com` | ![contactcenterinsights.googleapis.com](docs/coverage/bars/contactcenterinsights.googleapis.com.svg) | 44.6% | 35.3% | 20.1% | 184 | 272 | 21.0% | 21.0% |
+| 3 | other | `contactcenterinsights.googleapis.com` | ![contactcenterinsights.googleapis.com](docs/coverage/bars/contactcenterinsights.googleapis.com.svg) | 44.6% | 37.0% | 18.5% | 184 | 272 | 21.0% | 21.0% |
 | 3 | other | `apihub.googleapis.com` | ![apihub.googleapis.com](docs/coverage/bars/apihub.googleapis.com.svg) | 62.0% | 0.0% | 38.0% | 229 | 342 | 14.6% | 14.6% |
 | 3 | other | `gkeonprem.googleapis.com` | ![gkeonprem.googleapis.com](docs/coverage/bars/gkeonprem.googleapis.com.svg) | 0.0% | 62.1% | 37.9% | 214 | 280 | 95.7% | 95.7% |
 | 3 | other | `workloadmanager.googleapis.com` | ![workloadmanager.googleapis.com](docs/coverage/bars/workloadmanager.googleapis.com.svg) | 11.6% | 86.6% | 1.8% | 112 | 112 | 0.0% | 0.0% |
@@ -148,6 +148,7 @@ Tier 1, 16 services, most covered attributes first:
 | 3 | other | `livestream.googleapis.com` | ![livestream.googleapis.com](docs/coverage/bars/livestream.googleapis.com.svg) | 66.0% | 0.0% | 34.0% | 141 | 141 | 0.0% | 0.0% |
 | 3 | other | `batch.googleapis.com` | ![batch.googleapis.com](docs/coverage/bars/batch.googleapis.com.svg) | 89.3% | 0.0% | 10.7% | 84 | 97 | 0.0% | 0.0% |
 | 3 | other | `warehouse-visionai.googleapis.com` | ![warehouse-visionai.googleapis.com](docs/coverage/bars/warehouse-visionai.googleapis.com.svg) | 100.0% | 0.0% | 0.0% | 74 | 94 | 0.0% | 0.0% |
+| 3 | other | `integrations.googleapis.com` | ![integrations.googleapis.com](docs/coverage/bars/integrations.googleapis.com.svg) | 0.0% | 16.3% | 83.7% | 449 | 2353 | 3.0% | 3.0% |
 | 3 | other | `commerceproducer.googleapis.com` | ![commerceproducer.googleapis.com](docs/coverage/bars/commerceproducer.googleapis.com.svg) | 93.9% | 0.0% | 6.1% | 66 | 85 | 0.0% | 0.0% |
 | 3 | other | `connectors.googleapis.com` | ![connectors.googleapis.com](docs/coverage/bars/connectors.googleapis.com.svg) | 11.4% | 11.8% | 76.8% | 263 | 461 | 36.2% | 36.2% |
 | 3 | other | `hypercomputecluster.googleapis.com` | ![hypercomputecluster.googleapis.com](docs/coverage/bars/hypercomputecluster.googleapis.com.svg) | 98.4% | 0.0% | 1.6% | 61 | 61 | 98.4% | 98.4% |
@@ -162,10 +163,10 @@ Tier 1, 16 services, most covered attributes first:
 | 3 | other | `contentwarehouse.googleapis.com` | ![contentwarehouse.googleapis.com](docs/coverage/bars/contentwarehouse.googleapis.com.svg) | 14.6% | 0.0% | 85.4% | 323 | 559 | 0.0% | 0.0% |
 | 3 | other | `datalabeling.googleapis.com` | ![datalabeling.googleapis.com](docs/coverage/bars/datalabeling.googleapis.com.svg) | 74.6% | 0.0% | 25.4% | 63 | 70 | 0.0% | 0.0% |
 | 3 | other | `networkmanagement.googleapis.com` | ![networkmanagement.googleapis.com](docs/coverage/bars/networkmanagement.googleapis.com.svg) | 68.9% | 4.9% | 26.2% | 61 | 76 | 80.3% | 80.3% |
+| 3 | other | `healthcare.googleapis.com` | ![healthcare.googleapis.com](docs/coverage/bars/healthcare.googleapis.com.svg) | 19.1% | 6.8% | 74.1% | 162 | 162 | 29.0% | 25.9% |
 | 3 | other | `migrationcenter.googleapis.com` | ![migrationcenter.googleapis.com](docs/coverage/bars/migrationcenter.googleapis.com.svg) | 65.4% | 11.5% | 23.1% | 52 | 52 | 94.2% | 94.2% |
 | 3 | other | `edgenetwork.googleapis.com` | ![edgenetwork.googleapis.com](docs/coverage/bars/edgenetwork.googleapis.com.svg) | 95.0% | 0.0% | 5.0% | 40 | 40 | 37.5% | 37.5% |
 | 3 | other | `firebaseapphosting.googleapis.com` | ![firebaseapphosting.googleapis.com](docs/coverage/bars/firebaseapphosting.googleapis.com.svg) | 0.0% | 84.1% | 15.9% | 44 | 44 | 38.6% | 38.6% |
-| 3 | other | `healthcare.googleapis.com` | ![healthcare.googleapis.com](docs/coverage/bars/healthcare.googleapis.com.svg) | 19.1% | 3.7% | 77.2% | 162 | 162 | 29.0% | 25.9% |
 | 3 | other | `cloudchannel.googleapis.com` | ![cloudchannel.googleapis.com](docs/coverage/bars/cloudchannel.googleapis.com.svg) | 67.3% | 0.0% | 32.7% | 52 | 85 | 0.0% | 0.0% |
 | 3 | other | `contactcenteraiplatform.googleapis.com` | ![contactcenteraiplatform.googleapis.com](docs/coverage/bars/contactcenteraiplatform.googleapis.com.svg) | 0.0% | 100.0% | 0.0% | 35 | 35 | 0.0% | 0.0% |
 | 3 | other | `edgecontainer.googleapis.com` | ![edgecontainer.googleapis.com](docs/coverage/bars/edgecontainer.googleapis.com.svg) | 77.8% | 0.0% | 22.2% | 45 | 45 | 84.4% | 84.4% |
@@ -188,9 +189,9 @@ Tier 1, 16 services, most covered attributes first:
 | 3 | other | `configdelivery.googleapis.com` | ![configdelivery.googleapis.com](docs/coverage/bars/configdelivery.googleapis.com.svg) | 76.9% | 0.0% | 23.1% | 26 | 26 | 0.0% | 0.0% |
 | 3 | other | `vectorsearch.googleapis.com` | ![vectorsearch.googleapis.com](docs/coverage/bars/vectorsearch.googleapis.com.svg) | 71.4% | 0.0% | 28.6% | 28 | 28 | 89.3% | 89.3% |
 | 3 | other | `agentregistry.googleapis.com` | ![agentregistry.googleapis.com](docs/coverage/bars/agentregistry.googleapis.com.svg) | 57.6% | 0.0% | 42.4% | 33 | 33 | 48.5% | 48.5% |
+| 3 | other | `firebase.googleapis.com` | ![firebase.googleapis.com](docs/coverage/bars/firebase.googleapis.com.svg) | 47.4% | 47.4% | 5.3% | 19 | 19 | 63.2% | 0.0% |
 | 3 | other | `bigquerydatatransfer.googleapis.com` | ![bigquerydatatransfer.googleapis.com](docs/coverage/bars/bigquerydatatransfer.googleapis.com.svg) | 73.9% | 0.0% | 26.1% | 23 | 46 | 60.9% | 60.9% |
 | 3 | other | `file.googleapis.com` | ![file.googleapis.com](docs/coverage/bars/file.googleapis.com.svg) | 41.5% | 0.0% | 58.5% | 41 | 41 | 90.2% | 90.2% |
-| 3 | other | `integrations.googleapis.com` | ![integrations.googleapis.com](docs/coverage/bars/integrations.googleapis.com.svg) | 0.0% | 3.8% | 96.2% | 449 | 2353 | 3.0% | 3.0% |
 | 3 | other | `agentidentity.googleapis.com` | ![agentidentity.googleapis.com](docs/coverage/bars/agentidentity.googleapis.com.svg) | 51.6% | 0.0% | 48.4% | 31 | 31 | 48.4% | 48.4% |
 | 3 | other | `vision.googleapis.com` | ![vision.googleapis.com](docs/coverage/bars/vision.googleapis.com.svg) | 100.0% | 0.0% | 0.0% | 14 | 14 | 0.0% | 0.0% |
 | 3 | other | `jobs.googleapis.com` | ![jobs.googleapis.com](docs/coverage/bars/jobs.googleapis.com.svg) | 20.6% | 0.0% | 79.4% | 63 | 63 | 0.0% | 0.0% |
@@ -200,7 +201,6 @@ Tier 1, 16 services, most covered attributes first:
 | 3 | other | `parametermanager.googleapis.com` | ![parametermanager.googleapis.com](docs/coverage/bars/parametermanager.googleapis.com.svg) | 53.3% | 20.0% | 26.7% | 15 | 15 | 53.3% | 40.0% |
 | 3 | other | `apikeys.googleapis.com` | ![apikeys.googleapis.com](docs/coverage/bars/apikeys.googleapis.com.svg) | 81.8% | 0.0% | 18.2% | 11 | 11 | 90.9% | 90.9% |
 | 3 | other | `automl.googleapis.com` | ![automl.googleapis.com](docs/coverage/bars/automl.googleapis.com.svg) | 31.0% | 0.0% | 69.0% | 29 | 29 | 0.0% | 0.0% |
-| 3 | other | `firebase.googleapis.com` | ![firebase.googleapis.com](docs/coverage/bars/firebase.googleapis.com.svg) | 47.4% | 0.0% | 52.6% | 19 | 19 | 63.2% | 0.0% |
 | 3 | other | `parallelstore.googleapis.com` | ![parallelstore.googleapis.com](docs/coverage/bars/parallelstore.googleapis.com.svg) | 100.0% | 0.0% | 0.0% | 9 | 9 | 88.9% | 88.9% |
 | 3 | other | `rapidmigrationassessment.googleapis.com` | ![rapidmigrationassessment.googleapis.com](docs/coverage/bars/rapidmigrationassessment.googleapis.com.svg) | 72.7% | 0.0% | 27.3% | 11 | 11 | 0.0% | 0.0% |
 | 3 | other | `devicestreaming.googleapis.com` | ![devicestreaming.googleapis.com](docs/coverage/bars/devicestreaming.googleapis.com.svg) | 77.8% | 0.0% | 22.2% | 9 | 9 | 0.0% | 0.0% |
@@ -226,6 +226,7 @@ Tier 1, 16 services, most covered attributes first:
 | 3 | other | `firebaseappdistribution.googleapis.com` | ![firebaseappdistribution.googleapis.com](docs/coverage/bars/firebaseappdistribution.googleapis.com.svg) | 0.0% | 100.0% | 0.0% | 2 | 2 | 0.0% | 0.0% |
 | 3 | other | `firebasedatabase.googleapis.com` | ![firebasedatabase.googleapis.com](docs/coverage/bars/firebasedatabase.googleapis.com.svg) | 100.0% | 0.0% | 0.0% | 2 | 2 | 50.0% | 0.0% |
 | 3 | other | `oslogin.googleapis.com` | ![oslogin.googleapis.com](docs/coverage/bars/oslogin.googleapis.com.svg) | 100.0% | 0.0% | 0.0% | 2 | 2 | 100.0% | 100.0% |
+| 3 | other | `baremetalsolution.googleapis.com` | ![baremetalsolution.googleapis.com](docs/coverage/bars/baremetalsolution.googleapis.com.svg) | 0.0% | 1.3% | 98.7% | 76 | 76 | 0.0% | 0.0% |
 | 3 | other | `firebasestorage.googleapis.com` | ![firebasestorage.googleapis.com](docs/coverage/bars/firebasestorage.googleapis.com.svg) | 33.3% | 0.0% | 66.7% | 3 | 3 | 33.3% | 0.0% |
 
 </details>

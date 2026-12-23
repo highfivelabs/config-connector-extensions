@@ -20,12 +20,14 @@ package v1alpha1
 import (
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	commonv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 var SpannerBackupGVK = GroupVersion.WithKind("SpannerBackup")
 
+// +kubebuilder:validation:XValidation:rule="has(self.instance) != has(self.instanceRef)",message="exactly one of instance and instanceRef is required"
 type SpannerBackupSpec struct {
 	// Immutable. The project the resource belongs to.
 	// +kubebuilder:validation:Required
@@ -33,9 +35,18 @@ type SpannerBackupSpec struct {
 	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef,omitempty"`
 
 	// Immutable. The instance, part of the resource's name ({parent}/instances/{instance}/backups/{id}).
-	// +kubebuilder:validation:Required
+	// +optional
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="instance is immutable"
-	Instance string `json:"instance"`
+	Instance string `json:"instance,omitempty"`
+
+	// Immutable. A reference to the SpannerInstance whose ID is instance, in its
+	// place: external (its full name), or the name (and namespace) of a
+	// SpannerInstance object, this repository's kind of that name first, then
+	// Config Connector's. Its name must be the start of this resource's: the same
+	// project and location. Set instance or this, not both.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="instanceRef is immutable"
+	InstanceRef *commonv1alpha1.ResourceRef `json:"instanceRef,omitempty"`
 
 	// Immutable. The resource's ID, the last part of its name. When unset,
 	// metadata.name is used.

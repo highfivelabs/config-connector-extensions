@@ -1,0 +1,17 @@
+apiVersion: containeranalysis.gcp.hfl.dev/v1alpha1
+kind: ContainerAnalysisLocationOccurrence
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  noteNameRef:
+    external: projects/${PROJECT}/locations/us-central1/notes/checked
+  resourceUri: https://us-docker.pkg.dev/${PROJECT}/apps/orders@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+  remediation: none
+  attestation:
+    serializedPayload: b3JkZXJz
+    signatures:
+    - publicKeyId: https://keys.example.com/checker
+      signature: c2lnbmF0dXJl

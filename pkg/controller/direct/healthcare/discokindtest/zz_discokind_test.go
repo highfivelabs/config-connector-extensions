@@ -27,3 +27,6 @@ import (
 func TestHealthcareConsentStoreAttributeDefinition(t *testing.T) {
 	kindtest.Run(t, "HealthcareConsentStoreAttributeDefinition")
 }
+
+// TestHealthcareUserDataMapping runs testdata/discokind/HealthcareUserDataMapping/ on the fake cloud, or live.
+func TestHealthcareUserDataMapping(t *testing.T) { kindtest.Run(t, "HealthcareUserDataMapping") }

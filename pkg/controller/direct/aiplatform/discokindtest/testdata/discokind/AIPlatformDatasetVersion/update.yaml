@@ -1,0 +1,11 @@
+apiVersion: aiplatform.gcp.hfl.dev/v1alpha1
+kind: AIPlatformDatasetVersion
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  datasetRef:
+    external: projects/${PROJECT}/locations/us-central1/datasets/1234567890
+  displayName: cce test 2

@@ -1,0 +1,13 @@
+apiVersion: aiplatform.gcp.hfl.dev/v1alpha1
+kind: AIPlatformMemory
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  memoryBank: "1234567890"
+  scope:
+    team: support
+  fact: Refunds over 100 euros need an approval.
+  displayName: cce test

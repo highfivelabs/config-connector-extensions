@@ -5,13 +5,17 @@ resources:
 - accesscontextmanager.gcp.hfl.dev_accesscontextmanagerauthorizedorgsdescs.yaml
 - accesscontextmanager.gcp.hfl.dev_accesscontextmanagergcpuseraccessbindings.yaml
 - accesscontextmanager.gcp.hfl.dev_accesscontextmanagerserviceperimeters.yaml
+- aiplatform.gcp.hfl.dev_aiplatformdatasetversions.yaml
+- aiplatform.gcp.hfl.dev_aiplatformevaluationitems.yaml
 - aiplatform.gcp.hfl.dev_aiplatformevaluationmetrics.yaml
 - aiplatform.gcp.hfl.dev_aiplatformevaluationsets.yaml
 - aiplatform.gcp.hfl.dev_aiplatformfeaturegroupfeatures.yaml
+- aiplatform.gcp.hfl.dev_aiplatformmemories.yaml
 - aiplatform.gcp.hfl.dev_aiplatformreasoningengines.yaml
 - aiplatform.gcp.hfl.dev_aiplatformsandboxenvironmenttemplates.yaml
 - aiplatform.gcp.hfl.dev_aiplatformsemanticgovernancepolicies.yaml
 - aiplatform.gcp.hfl.dev_aiplatformservingprofiles.yaml
+- aiplatform.gcp.hfl.dev_aiplatformtensorboardruns.yaml
 - apigateway.gcp.hfl.dev_apigatewayapiconfigs.yaml
 - apigateway.gcp.hfl.dev_apigatewaygateways.yaml
 - apigee.gcp.hfl.dev_apigeeapikeyvaluemapentries.yaml
@@ -41,6 +45,7 @@ resources:
 - backupdr.gcp.hfl.dev_backupdrmanagementservers.yaml
 - backupdr.gcp.hfl.dev_backupdrrestoretemplates.yaml
 - backupdr.gcp.hfl.dev_backupdrrestoreverificationplanassociations.yaml
+- baremetalsolution.gcp.hfl.dev_baremetalsolutionsshkeys.yaml
 - beyondcorp.gcp.hfl.dev_beyondcorpsecuritygatewayapplications.yaml
 - beyondcorp.gcp.hfl.dev_beyondcorpsecuritygateways.yaml
 - biglake.gcp.hfl.dev_biglakecatalogs.yaml
@@ -50,6 +55,7 @@ resources:
 - binaryauthorization.gcp.hfl.dev_binaryauthorizationplatformpolicies.yaml
 - certificatemanager.gcp.hfl.dev_certificatemanagercertificateissuanceconfigs.yaml
 - certificatemanager.gcp.hfl.dev_certificatemanagertrustconfigs.yaml
+- ces.gcp.hfl.dev_cesappexamples.yaml
 - ces.gcp.hfl.dev_cesappversions.yaml
 - chronicle.gcp.hfl.dev_chroniclereferencelists.yaml
 - chronicle.gcp.hfl.dev_chronicleruledeployments.yaml
@@ -129,11 +135,14 @@ resources:
 - contactcenterinsights.gcp.hfl.dev_ccinsightsdashboards.yaml
 - contactcenterinsights.gcp.hfl.dev_ccinsightsdatasets.yaml
 - contactcenterinsights.gcp.hfl.dev_ccinsightsqaquestiontags.yaml
+- contactcenterinsights.gcp.hfl.dev_contactcenterinsightsissues.yaml
 - container.gcp.hfl.dev_containerclusterfields.yaml
 - container.gcp.hfl.dev_containernodepoolfields.yaml
 - containeranalysis.gcp.hfl.dev_containeranalysislocationnotes.yaml
+- containeranalysis.gcp.hfl.dev_containeranalysislocationoccurrences.yaml
 - datacatalog.gcp.hfl.dev_datacatalogtags.yaml
 - dataflow.gcp.hfl.dev_dataflowconfigstoresettings.yaml
+- datafusion.gcp.hfl.dev_datafusiondnspeerings.yaml
 - datapipelines.gcp.hfl.dev_datapipelinespipelines.yaml
 - dataplex.gcp.hfl.dev_dataplexaspecttypes.yaml
 - dataplex.gcp.hfl.dev_dataplexassets.yaml
@@ -143,6 +152,7 @@ resources:
 - dataplex.gcp.hfl.dev_dataplexzones.yaml
 - dialogflow.gcp.hfl.dev_dialogflowknowledgebasedocuments.yaml
 - dialogflowcx.gcp.hfl.dev_dialogflowcxplaybookexamples.yaml
+- dialogflowcx.gcp.hfl.dev_dialogflowcxtestcases.yaml
 - dialogflowcx.gcp.hfl.dev_dialogflowcxtools.yaml
 - dialogflowcx.gcp.hfl.dev_dialogflowcxversions.yaml
 - discoveryengine.gcp.hfl.dev_discoveryenginecmekconfigs.yaml
@@ -155,6 +165,8 @@ resources:
 - dns.gcp.hfl.dev_dnsresponsepolicyrules.yaml
 - documentai.gcp.hfl.dev_documentaischemas.yaml
 - documentai.gcp.hfl.dev_documentaischemaversions.yaml
+- firebase.gcp.hfl.dev_firebaseandroidappshacertificates.yaml
+- firebase.gcp.hfl.dev_firebaseappleapps.yaml
 - firebaseappcheck.gcp.hfl.dev_firebaseappcheckdebugtokens.yaml
 - firebaseappcheck.gcp.hfl.dev_firebaseappcheckresourcepolicies.yaml
 - firebaseappdistribution.gcp.hfl.dev_firebaseappdistributiongroups.yaml
@@ -179,6 +191,7 @@ resources:
 - gkeonprem.gcp.hfl.dev_gkeonpremvmwareclusters.yaml
 - gkeonprem.gcp.hfl.dev_gkeonpremvmwarenodepools.yaml
 - healthcare.gcp.hfl.dev_healthcareconsentstoreattributedefinitions.yaml
+- healthcare.gcp.hfl.dev_healthcareuserdatamappings.yaml
 - iam.gcp.hfl.dev_iamaccesspolicies.yaml
 - iam.gcp.hfl.dev_iambindings.yaml
 - iam.gcp.hfl.dev_iamdenypolicies.yaml
@@ -193,6 +206,7 @@ resources:
 - iam.gcp.hfl.dev_iamworkloadidentitypoolmanagedidentities.yaml
 - iam.gcp.hfl.dev_iamworkloadidentitypoolnamespaces.yaml
 - iam.gcp.hfl.dev_iamworkloadidentitypoolproviderkeys.yaml
+- integrations.gcp.hfl.dev_integrationsauthconfigs.yaml
 - integrations.gcp.hfl.dev_integrationscertificates.yaml
 - integrations.gcp.hfl.dev_integrationssfdcchannels.yaml
 - integrations.gcp.hfl.dev_integrationssfdcinstances.yaml
@@ -245,6 +259,7 @@ resources:
 - oracledatabase.gcp.hfl.dev_oracledatabasedbsystems.yaml
 - oracledatabase.gcp.hfl.dev_oracledatabaseexascaledbstoragevaults.yaml
 - oracledatabase.gcp.hfl.dev_oracledatabasegoldengateconnectionassignments.yaml
+- oracledatabase.gcp.hfl.dev_oracledatabasegoldengateconnections.yaml
 - oracledatabase.gcp.hfl.dev_oracledatabasegoldengatedeployments.yaml
 - oracledatabase.gcp.hfl.dev_oracledatabaseodbdnszones.yaml
 - oracledatabase.gcp.hfl.dev_oracledatabaseodbnetworks.yaml

@@ -4,7 +4,8 @@ metadata:
   name: ${NAME}
 spec:
   organization: cce-test
-  environment: test
+  environmentRef:
+    external: organizations/cce-test/environments/test
   apiProxy: orders
   samplingConfig:
     sampler: PROBABILITY

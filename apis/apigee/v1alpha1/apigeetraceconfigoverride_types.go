@@ -19,11 +19,13 @@ package v1alpha1
 
 import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	commonv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 var ApigeeTraceConfigOverrideGVK = GroupVersion.WithKind("ApigeeTraceConfigOverride")
 
+// +kubebuilder:validation:XValidation:rule="has(self.environment) != has(self.environmentRef)",message="exactly one of environment and environmentRef is required"
 type ApigeeTraceConfigOverrideSpec struct {
 	// Immutable. The organization, part of the resource's name (organizations/{organization}/environments/{environment}/traceConfig/overrides/{id}).
 	// +kubebuilder:validation:Required
@@ -31,9 +33,18 @@ type ApigeeTraceConfigOverrideSpec struct {
 	Organization string `json:"organization"`
 
 	// Immutable. The environment, part of the resource's name (organizations/{organization}/environments/{environment}/traceConfig/overrides/{id}).
-	// +kubebuilder:validation:Required
+	// +optional
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="environment is immutable"
-	Environment string `json:"environment"`
+	Environment string `json:"environment,omitempty"`
+
+	// Immutable. A reference to the ApigeeEnvironment whose ID is environment, in
+	// its place: external (its full name), or the name (and namespace) of an
+	// ApigeeEnvironment object, this repository's kind of that name first, then
+	// Config Connector's. Its name must be the start of this resource's: the same
+	// project and location. Set environment or this, not both.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="environmentRef is immutable"
+	EnvironmentRef *commonv1alpha1.ResourceRef `json:"environmentRef,omitempty"`
 
 	// Immutable. The ID of an existing resource to acquire, the last part of its
 	// name. When unset, the API makes the resource and its ID, and

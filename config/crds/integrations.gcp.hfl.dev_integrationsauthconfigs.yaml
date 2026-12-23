@@ -1,0 +1,1225 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: integrationsauthconfigs.integrations.gcp.hfl.dev
+spec:
+  group: integrations.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: IntegrationsAuthConfig
+    listKind: IntegrationsAuthConfigList
+    plural: integrationsauthconfigs
+    shortNames:
+    - hflintegrationsauthconfig
+    - hflintegrationsauthconfigs
+    singular: integrationsauthconfig
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: IntegrationsAuthConfig is a integrations.v1 resource (https://integrations.googleapis.com/v1/{parent}/locations/{location}/authConfigs/{id}),
+          from its Discovery document integrations.v1 (hack/discokind). Terraform's
+          google_integrations_auth_config. A credential that Application Integration's
+          tasks sign in to other services with. The API makes its ID. Passwords, tokens
+          and client secrets can come from Secrets, and a change made to them in Google
+          Cloud is not seen. A client certificate cannot be given here, and an OAuth
+          authorization code needs a person to sign in once.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              credentialType:
+                description: |-
+                  Required. Credential type of the encrypted credential.
+
+                  One of CREDENTIAL_TYPE_UNSPECIFIED, USERNAME_AND_PASSWORD, API_KEY, OAUTH2_AUTHORIZATION_CODE, OAUTH2_IMPLICIT, OAUTH2_CLIENT_CREDENTIALS, OAUTH2_RESOURCE_OWNER_CREDENTIALS, JWT, AUTH_TOKEN, SERVICE_ACCOUNT, CLIENT_CERTIFICATE_ONLY, OIDC_TOKEN.
+                type: string
+              decryptedCredential:
+                description: Raw auth credentials.
+                properties:
+                  authToken:
+                    description: Auth token credential
+                    properties:
+                      token:
+                        description: |-
+                          The token for the auth type.
+
+                          Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the
+                          object's namespace, which the controller reads and sends; the API never
+                          returns it.
+                        properties:
+                          value:
+                            description: Value of the field. Cannot be used if 'valueFrom'
+                              is specified.
+                            type: string
+                          valueFrom:
+                            description: Source for the field's value. Cannot be used
+                              if 'value' is specified.
+                            properties:
+                              secretKeyRef:
+                                description: Reference to a value with the given key
+                                  in the given Secret in the resource's namespace.
+                                properties:
+                                  key:
+                                    description: Key that identifies the value to
+                                      be extracted.
+                                    type: string
+                                  name:
+                                    description: Name of the Secret to extract a value
+                                      from.
+                                    type: string
+                                required:
+                                - key
+                                - name
+                                type: object
+                            type: object
+                        type: object
+                      type:
+                        description: Authentication type, e.g. "Basic", "Bearer",
+                          etc.
+                        type: string
+                    type: object
+                  credentialType:
+                    description: |-
+                      Credential type associated with auth config.
+
+                      One of CREDENTIAL_TYPE_UNSPECIFIED, USERNAME_AND_PASSWORD, API_KEY, OAUTH2_AUTHORIZATION_CODE, OAUTH2_IMPLICIT, OAUTH2_CLIENT_CREDENTIALS, OAUTH2_RESOURCE_OWNER_CREDENTIALS, JWT, AUTH_TOKEN, SERVICE_ACCOUNT, CLIENT_CERTIFICATE_ONLY, OIDC_TOKEN.
+                    type: string
+                  jwt:
+                    description: JWT credential
+                    properties:
+                      jwtHeader:
+                        description: Identifies which algorithm is used to generate
+                          the signature.
+                        type: string
+                      jwtPayload:
+                        description: Contains a set of claims. The JWT specification
+                          defines seven Registered Claim Names which are the standard
+                          fields commonly included in tokens. Custom claims are usually
+                          also included, depending on the purpose of the token.
+                        type: string
+                      secret:
+                        description: |-
+                          User's pre-shared secret to sign the token.
+
+                          Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the
+                          object's namespace, which the controller reads and sends; the API never
+                          returns it.
+                        properties:
+                          value:
+                            description: Value of the field. Cannot be used if 'valueFrom'
+                              is specified.
+                            type: string
+                          valueFrom:
+                            description: Source for the field's value. Cannot be used
+                              if 'value' is specified.
+                            properties:
+                              secretKeyRef:
+                                description: Reference to a value with the given key
+                                  in the given Secret in the resource's namespace.
+                                properties:
+                                  key:
+                                    description: Key that identifies the value to
+                                      be extracted.
+                                    type: string
+                                  name:
+                                    description: Name of the Secret to extract a value
+                                      from.
+                                    type: string
+                                required:
+                                - key
+                                - name
+                                type: object
+                            type: object
+                        type: object
+                    type: object
+                  oauth2AuthorizationCode:
+                    description: The api_key and oauth2_implicit are not covered in
+                      v1 and will be picked up once v1 is implemented. ApiKey api_key
+                      = 3; OAuth2 authorization code credential
+                    properties:
+                      applyReauthPolicy:
+                        description: Indicates if the user has opted in Google Reauth
+                          Policy. If opted in, the refresh token will be valid for
+                          20 hours, after which time users must re-authenticate in
+                          order to obtain a new one.
+                        type: boolean
+                      authEndpoint:
+                        description: The auth url endpoint to send the auth code request
+                          to.
+                        type: string
+                      authParams:
+                        description: The auth parameters sent along with the auth
+                          code request.
+                        properties:
+                          entries:
+                            description: A list of parameter map entries.
+                            items:
+                              properties:
+                                key:
+                                  description: Key of the map entry.
+                                  properties:
+                                    literalValue:
+                                      description: Passing a literal value.
+                                      properties:
+                                        booleanArray:
+                                          description: Boolean Array.
+                                          properties:
+                                            booleanValues:
+                                              description: Boolean array.
+                                              items:
+                                                type: boolean
+                                              type: array
+                                          type: object
+                                        booleanValue:
+                                          description: Boolean.
+                                          type: boolean
+                                        doubleArray:
+                                          description: Double Number Array.
+                                          properties:
+                                            doubleValues:
+                                              description: Double number array.
+                                              items:
+                                                type: number
+                                              type: array
+                                          type: object
+                                        doubleValue:
+                                          description: Double Number.
+                                          type: number
+                                        intArray:
+                                          description: Integer Array.
+                                          properties:
+                                            intValues:
+                                              description: Integer array.
+                                              items:
+                                                format: int64
+                                                type: integer
+                                              type: array
+                                          type: object
+                                        intValue:
+                                          description: Integer.
+                                          format: int64
+                                          type: integer
+                                        jsonValue:
+                                          description: Json.
+                                          type: string
+                                        stringArray:
+                                          description: String Array.
+                                          properties:
+                                            stringValues:
+                                              description: String array.
+                                              items:
+                                                type: string
+                                              type: array
+                                          type: object
+                                        stringValue:
+                                          description: String.
+                                          type: string
+                                      type: object
+                                    referenceKey:
+                                      description: Referencing one of the Integration
+                                        variables.
+                                      type: string
+                                  type: object
+                                value:
+                                  description: Value of the map entry.
+                                  properties:
+                                    literalValue:
+                                      description: Passing a literal value.
+                                      properties:
+                                        booleanArray:
+                                          description: Boolean Array.
+                                          properties:
+                                            booleanValues:
+                                              description: Boolean array.
+                                              items:
+                                                type: boolean
+                                              type: array
+                                          type: object
+                                        booleanValue:
+                                          description: Boolean.
+                                          type: boolean
+                                        doubleArray:
+                                          description: Double Number Array.
+                                          properties:
+                                            doubleValues:
+                                              description: Double number array.
+                                              items:
+                                                type: number
+                                              type: array
+                                          type: object
+                                        doubleValue:
+                                          description: Double Number.
+                                          type: number
+                                        intArray:
+                                          description: Integer Array.
+                                          properties:
+                                            intValues:
+                                              description: Integer array.
+                                              items:
+                                                format: int64
+                                                type: integer
+                                              type: array
+                                          type: object
+                                        intValue:
+                                          description: Integer.
+                                          format: int64
+                                          type: integer
+                                        jsonValue:
+                                          description: Json.
+                                          type: string
+                                        stringArray:
+                                          description: String Array.
+                                          properties:
+                                            stringValues:
+                                              description: String array.
+                                              items:
+                                                type: string
+                                              type: array
+                                          type: object
+                                        stringValue:
+                                          description: String.
+                                          type: string
+                                      type: object
+                                    referenceKey:
+                                      description: Referencing one of the Integration
+                                        variables.
+                                      type: string
+                                  type: object
+                              type: object
+                            type: array
+                          keyType:
+                            description: |-
+                              Option to specify key type for all entries of the map. If provided then
+                              field types for all entries must conform to this.
+
+                              One of INTEGRATION_PARAMETER_DATA_TYPE_UNSPECIFIED, STRING_VALUE, INT_VALUE, DOUBLE_VALUE, BOOLEAN_VALUE, STRING_ARRAY, INT_ARRAY, DOUBLE_ARRAY, BOOLEAN_ARRAY, JSON_VALUE, PROTO_VALUE, PROTO_ARRAY, NON_SERIALIZABLE_OBJECT, PROTO_ENUM, SERIALIZED_OBJECT_VALUE, PROTO_ENUM_ARRAY, BYTES, BYTES_ARRAY.
+                            type: string
+                          valueType:
+                            description: |-
+                              Option to specify value type for all entries of the map. If provided then
+                              field types for all entries must conform to this.
+
+                              One of INTEGRATION_PARAMETER_DATA_TYPE_UNSPECIFIED, STRING_VALUE, INT_VALUE, DOUBLE_VALUE, BOOLEAN_VALUE, STRING_ARRAY, INT_ARRAY, DOUBLE_ARRAY, BOOLEAN_ARRAY, JSON_VALUE, PROTO_VALUE, PROTO_ARRAY, NON_SERIALIZABLE_OBJECT, PROTO_ENUM, SERIALIZED_OBJECT_VALUE, PROTO_ENUM_ARRAY, BYTES, BYTES_ARRAY.
+                            type: string
+                        type: object
+                      clientId:
+                        description: The client's id.
+                        type: string
+                      clientSecret:
+                        description: |-
+                          The client's secret.
+
+                          Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the
+                          object's namespace, which the controller reads and sends; the API never
+                          returns it.
+                        properties:
+                          value:
+                            description: Value of the field. Cannot be used if 'valueFrom'
+                              is specified.
+                            type: string
+                          valueFrom:
+                            description: Source for the field's value. Cannot be used
+                              if 'value' is specified.
+                            properties:
+                              secretKeyRef:
+                                description: Reference to a value with the given key
+                                  in the given Secret in the resource's namespace.
+                                properties:
+                                  key:
+                                    description: Key that identifies the value to
+                                      be extracted.
+                                    type: string
+                                  name:
+                                    description: Name of the Secret to extract a value
+                                      from.
+                                    type: string
+                                required:
+                                - key
+                                - name
+                                type: object
+                            type: object
+                        type: object
+                      requestType:
+                        description: |-
+                          Represent how to pass parameters to fetch access token
+
+                          One of REQUEST_TYPE_UNSPECIFIED, REQUEST_BODY, QUERY_PARAMETERS, ENCODED_HEADER.
+                        type: string
+                      scope:
+                        description: A space-delimited list of requested scope permissions.
+                        type: string
+                      tokenEndpoint:
+                        description: The token url endpoint to send the token request
+                          to.
+                        type: string
+                      tokenParams:
+                        description: The token parameters sent along with the token
+                          request.
+                        properties:
+                          entries:
+                            description: A list of parameter map entries.
+                            items:
+                              properties:
+                                key:
+                                  description: Key of the map entry.
+                                  properties:
+                                    literalValue:
+                                      description: Passing a literal value.
+                                      properties:
+                                        booleanArray:
+                                          description: Boolean Array.
+                                          properties:
+                                            booleanValues:
+                                              description: Boolean array.
+                                              items:
+                                                type: boolean
+                                              type: array
+                                          type: object
+                                        booleanValue:
+                                          description: Boolean.
+                                          type: boolean
+                                        doubleArray:
+                                          description: Double Number Array.
+                                          properties:
+                                            doubleValues:
+                                              description: Double number array.
+                                              items:
+                                                type: number
+                                              type: array
+                                          type: object
+                                        doubleValue:
+                                          description: Double Number.
+                                          type: number
+                                        intArray:
+                                          description: Integer Array.
+                                          properties:
+                                            intValues:
+                                              description: Integer array.
+                                              items:
+                                                format: int64
+                                                type: integer
+                                              type: array
+                                          type: object
+                                        intValue:
+                                          description: Integer.
+                                          format: int64
+                                          type: integer
+                                        jsonValue:
+                                          description: Json.
+                                          type: string
+                                        stringArray:
+                                          description: String Array.
+                                          properties:
+                                            stringValues:
+                                              description: String array.
+                                              items:
+                                                type: string
+                                              type: array
+                                          type: object
+                                        stringValue:
+                                          description: String.
+                                          type: string
+                                      type: object
+                                    referenceKey:
+                                      description: Referencing one of the Integration
+                                        variables.
+                                      type: string
+                                  type: object
+                                value:
+                                  description: Value of the map entry.
+                                  properties:
+                                    literalValue:
+                                      description: Passing a literal value.
+                                      properties:
+                                        booleanArray:
+                                          description: Boolean Array.
+                                          properties:
+                                            booleanValues:
+                                              description: Boolean array.
+                                              items:
+                                                type: boolean
+                                              type: array
+                                          type: object
+                                        booleanValue:
+                                          description: Boolean.
+                                          type: boolean
+                                        doubleArray:
+                                          description: Double Number Array.
+                                          properties:
+                                            doubleValues:
+                                              description: Double number array.
+                                              items:
+                                                type: number
+                                              type: array
+                                          type: object
+                                        doubleValue:
+                                          description: Double Number.
+                                          type: number
+                                        intArray:
+                                          description: Integer Array.
+                                          properties:
+                                            intValues:
+                                              description: Integer array.
+                                              items:
+                                                format: int64
+                                                type: integer
+                                              type: array
+                                          type: object
+                                        intValue:
+                                          description: Integer.
+                                          format: int64
+                                          type: integer
+                                        jsonValue:
+                                          description: Json.
+                                          type: string
+                                        stringArray:
+                                          description: String Array.
+                                          properties:
+                                            stringValues:
+                                              description: String array.
+                                              items:
+                                                type: string
+                                              type: array
+                                          type: object
+                                        stringValue:
+                                          description: String.
+                                          type: string
+                                      type: object
+                                    referenceKey:
+                                      description: Referencing one of the Integration
+                                        variables.
+                                      type: string
+                                  type: object
+                              type: object
+                            type: array
+                          keyType:
+                            description: |-
+                              Option to specify key type for all entries of the map. If provided then
+                              field types for all entries must conform to this.
+
+                              One of INTEGRATION_PARAMETER_DATA_TYPE_UNSPECIFIED, STRING_VALUE, INT_VALUE, DOUBLE_VALUE, BOOLEAN_VALUE, STRING_ARRAY, INT_ARRAY, DOUBLE_ARRAY, BOOLEAN_ARRAY, JSON_VALUE, PROTO_VALUE, PROTO_ARRAY, NON_SERIALIZABLE_OBJECT, PROTO_ENUM, SERIALIZED_OBJECT_VALUE, PROTO_ENUM_ARRAY, BYTES, BYTES_ARRAY.
+                            type: string
+                          valueType:
+                            description: |-
+                              Option to specify value type for all entries of the map. If provided then
+                              field types for all entries must conform to this.
+
+                              One of INTEGRATION_PARAMETER_DATA_TYPE_UNSPECIFIED, STRING_VALUE, INT_VALUE, DOUBLE_VALUE, BOOLEAN_VALUE, STRING_ARRAY, INT_ARRAY, DOUBLE_ARRAY, BOOLEAN_ARRAY, JSON_VALUE, PROTO_VALUE, PROTO_ARRAY, NON_SERIALIZABLE_OBJECT, PROTO_ENUM, SERIALIZED_OBJECT_VALUE, PROTO_ENUM_ARRAY, BYTES, BYTES_ARRAY.
+                            type: string
+                        type: object
+                    type: object
+                  oauth2ClientCredentials:
+                    description: OAuth2Implicit oauth2_implicit = 5; OAuth2 client
+                      credentials
+                    properties:
+                      clientId:
+                        description: The client's ID.
+                        type: string
+                      clientSecret:
+                        description: |-
+                          The client's secret.
+
+                          Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the
+                          object's namespace, which the controller reads and sends; the API never
+                          returns it.
+                        properties:
+                          value:
+                            description: Value of the field. Cannot be used if 'valueFrom'
+                              is specified.
+                            type: string
+                          valueFrom:
+                            description: Source for the field's value. Cannot be used
+                              if 'value' is specified.
+                            properties:
+                              secretKeyRef:
+                                description: Reference to a value with the given key
+                                  in the given Secret in the resource's namespace.
+                                properties:
+                                  key:
+                                    description: Key that identifies the value to
+                                      be extracted.
+                                    type: string
+                                  name:
+                                    description: Name of the Secret to extract a value
+                                      from.
+                                    type: string
+                                required:
+                                - key
+                                - name
+                                type: object
+                            type: object
+                        type: object
+                      requestType:
+                        description: |-
+                          Represent how to pass parameters to fetch access token
+
+                          One of REQUEST_TYPE_UNSPECIFIED, REQUEST_BODY, QUERY_PARAMETERS, ENCODED_HEADER.
+                        type: string
+                      scope:
+                        description: A space-delimited list of requested scope permissions.
+                        type: string
+                      tokenEndpoint:
+                        description: The token endpoint is used by the client to obtain
+                          an access token by presenting its authorization grant or
+                          refresh token.
+                        type: string
+                      tokenParams:
+                        description: Token parameters for the auth request.
+                        properties:
+                          entries:
+                            description: A list of parameter map entries.
+                            items:
+                              properties:
+                                key:
+                                  description: Key of the map entry.
+                                  properties:
+                                    literalValue:
+                                      description: Passing a literal value.
+                                      properties:
+                                        booleanArray:
+                                          description: Boolean Array.
+                                          properties:
+                                            booleanValues:
+                                              description: Boolean array.
+                                              items:
+                                                type: boolean
+                                              type: array
+                                          type: object
+                                        booleanValue:
+                                          description: Boolean.
+                                          type: boolean
+                                        doubleArray:
+                                          description: Double Number Array.
+                                          properties:
+                                            doubleValues:
+                                              description: Double number array.
+                                              items:
+                                                type: number
+                                              type: array
+                                          type: object
+                                        doubleValue:
+                                          description: Double Number.
+                                          type: number
+                                        intArray:
+                                          description: Integer Array.
+                                          properties:
+                                            intValues:
+                                              description: Integer array.
+                                              items:
+                                                format: int64
+                                                type: integer
+                                              type: array
+                                          type: object
+                                        intValue:
+                                          description: Integer.
+                                          format: int64
+                                          type: integer
+                                        jsonValue:
+                                          description: Json.
+                                          type: string
+                                        stringArray:
+                                          description: String Array.
+                                          properties:
+                                            stringValues:
+                                              description: String array.
+                                              items:
+                                                type: string
+                                              type: array
+                                          type: object
+                                        stringValue:
+                                          description: String.
+                                          type: string
+                                      type: object
+                                    referenceKey:
+                                      description: Referencing one of the Integration
+                                        variables.
+                                      type: string
+                                  type: object
+                                value:
+                                  description: Value of the map entry.
+                                  properties:
+                                    literalValue:
+                                      description: Passing a literal value.
+                                      properties:
+                                        booleanArray:
+                                          description: Boolean Array.
+                                          properties:
+                                            booleanValues:
+                                              description: Boolean array.
+                                              items:
+                                                type: boolean
+                                              type: array
+                                          type: object
+                                        booleanValue:
+                                          description: Boolean.
+                                          type: boolean
+                                        doubleArray:
+                                          description: Double Number Array.
+                                          properties:
+                                            doubleValues:
+                                              description: Double number array.
+                                              items:
+                                                type: number
+                                              type: array
+                                          type: object
+                                        doubleValue:
+                                          description: Double Number.
+                                          type: number
+                                        intArray:
+                                          description: Integer Array.
+                                          properties:
+                                            intValues:
+                                              description: Integer array.
+                                              items:
+                                                format: int64
+                                                type: integer
+                                              type: array
+                                          type: object
+                                        intValue:
+                                          description: Integer.
+                                          format: int64
+                                          type: integer
+                                        jsonValue:
+                                          description: Json.
+                                          type: string
+                                        stringArray:
+                                          description: String Array.
+                                          properties:
+                                            stringValues:
+                                              description: String array.
+                                              items:
+                                                type: string
+                                              type: array
+                                          type: object
+                                        stringValue:
+                                          description: String.
+                                          type: string
+                                      type: object
+                                    referenceKey:
+                                      description: Referencing one of the Integration
+                                        variables.
+                                      type: string
+                                  type: object
+                              type: object
+                            type: array
+                          keyType:
+                            description: |-
+                              Option to specify key type for all entries of the map. If provided then
+                              field types for all entries must conform to this.
+
+                              One of INTEGRATION_PARAMETER_DATA_TYPE_UNSPECIFIED, STRING_VALUE, INT_VALUE, DOUBLE_VALUE, BOOLEAN_VALUE, STRING_ARRAY, INT_ARRAY, DOUBLE_ARRAY, BOOLEAN_ARRAY, JSON_VALUE, PROTO_VALUE, PROTO_ARRAY, NON_SERIALIZABLE_OBJECT, PROTO_ENUM, SERIALIZED_OBJECT_VALUE, PROTO_ENUM_ARRAY, BYTES, BYTES_ARRAY.
+                            type: string
+                          valueType:
+                            description: |-
+                              Option to specify value type for all entries of the map. If provided then
+                              field types for all entries must conform to this.
+
+                              One of INTEGRATION_PARAMETER_DATA_TYPE_UNSPECIFIED, STRING_VALUE, INT_VALUE, DOUBLE_VALUE, BOOLEAN_VALUE, STRING_ARRAY, INT_ARRAY, DOUBLE_ARRAY, BOOLEAN_ARRAY, JSON_VALUE, PROTO_VALUE, PROTO_ARRAY, NON_SERIALIZABLE_OBJECT, PROTO_ENUM, SERIALIZED_OBJECT_VALUE, PROTO_ENUM_ARRAY, BYTES, BYTES_ARRAY.
+                            type: string
+                        type: object
+                    type: object
+                  oauth2ResourceOwnerCredentials:
+                    description: OAuth2 resource owner credentials
+                    properties:
+                      clientId:
+                        description: The client's ID.
+                        type: string
+                      clientSecret:
+                        description: |-
+                          The client's secret.
+
+                          Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the
+                          object's namespace, which the controller reads and sends; the API never
+                          returns it.
+                        properties:
+                          value:
+                            description: Value of the field. Cannot be used if 'valueFrom'
+                              is specified.
+                            type: string
+                          valueFrom:
+                            description: Source for the field's value. Cannot be used
+                              if 'value' is specified.
+                            properties:
+                              secretKeyRef:
+                                description: Reference to a value with the given key
+                                  in the given Secret in the resource's namespace.
+                                properties:
+                                  key:
+                                    description: Key that identifies the value to
+                                      be extracted.
+                                    type: string
+                                  name:
+                                    description: Name of the Secret to extract a value
+                                      from.
+                                    type: string
+                                required:
+                                - key
+                                - name
+                                type: object
+                            type: object
+                        type: object
+                      password:
+                        description: |-
+                          The user's password.
+
+                          Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the
+                          object's namespace, which the controller reads and sends; the API never
+                          returns it.
+                        properties:
+                          value:
+                            description: Value of the field. Cannot be used if 'valueFrom'
+                              is specified.
+                            type: string
+                          valueFrom:
+                            description: Source for the field's value. Cannot be used
+                              if 'value' is specified.
+                            properties:
+                              secretKeyRef:
+                                description: Reference to a value with the given key
+                                  in the given Secret in the resource's namespace.
+                                properties:
+                                  key:
+                                    description: Key that identifies the value to
+                                      be extracted.
+                                    type: string
+                                  name:
+                                    description: Name of the Secret to extract a value
+                                      from.
+                                    type: string
+                                required:
+                                - key
+                                - name
+                                type: object
+                            type: object
+                        type: object
+                      requestType:
+                        description: |-
+                          Represent how to pass parameters to fetch access token
+
+                          One of REQUEST_TYPE_UNSPECIFIED, REQUEST_BODY, QUERY_PARAMETERS, ENCODED_HEADER.
+                        type: string
+                      scope:
+                        description: A space-delimited list of requested scope permissions.
+                        type: string
+                      tokenEndpoint:
+                        description: The token endpoint is used by the client to obtain
+                          an access token by presenting its authorization grant or
+                          refresh token.
+                        type: string
+                      tokenParams:
+                        description: Token parameters for the auth request.
+                        properties:
+                          entries:
+                            description: A list of parameter map entries.
+                            items:
+                              properties:
+                                key:
+                                  description: Key of the map entry.
+                                  properties:
+                                    literalValue:
+                                      description: Passing a literal value.
+                                      properties:
+                                        booleanArray:
+                                          description: Boolean Array.
+                                          properties:
+                                            booleanValues:
+                                              description: Boolean array.
+                                              items:
+                                                type: boolean
+                                              type: array
+                                          type: object
+                                        booleanValue:
+                                          description: Boolean.
+                                          type: boolean
+                                        doubleArray:
+                                          description: Double Number Array.
+                                          properties:
+                                            doubleValues:
+                                              description: Double number array.
+                                              items:
+                                                type: number
+                                              type: array
+                                          type: object
+                                        doubleValue:
+                                          description: Double Number.
+                                          type: number
+                                        intArray:
+                                          description: Integer Array.
+                                          properties:
+                                            intValues:
+                                              description: Integer array.
+                                              items:
+                                                format: int64
+                                                type: integer
+                                              type: array
+                                          type: object
+                                        intValue:
+                                          description: Integer.
+                                          format: int64
+                                          type: integer
+                                        jsonValue:
+                                          description: Json.
+                                          type: string
+                                        stringArray:
+                                          description: String Array.
+                                          properties:
+                                            stringValues:
+                                              description: String array.
+                                              items:
+                                                type: string
+                                              type: array
+                                          type: object
+                                        stringValue:
+                                          description: String.
+                                          type: string
+                                      type: object
+                                    referenceKey:
+                                      description: Referencing one of the Integration
+                                        variables.
+                                      type: string
+                                  type: object
+                                value:
+                                  description: Value of the map entry.
+                                  properties:
+                                    literalValue:
+                                      description: Passing a literal value.
+                                      properties:
+                                        booleanArray:
+                                          description: Boolean Array.
+                                          properties:
+                                            booleanValues:
+                                              description: Boolean array.
+                                              items:
+                                                type: boolean
+                                              type: array
+                                          type: object
+                                        booleanValue:
+                                          description: Boolean.
+                                          type: boolean
+                                        doubleArray:
+                                          description: Double Number Array.
+                                          properties:
+                                            doubleValues:
+                                              description: Double number array.
+                                              items:
+                                                type: number
+                                              type: array
+                                          type: object
+                                        doubleValue:
+                                          description: Double Number.
+                                          type: number
+                                        intArray:
+                                          description: Integer Array.
+                                          properties:
+                                            intValues:
+                                              description: Integer array.
+                                              items:
+                                                format: int64
+                                                type: integer
+                                              type: array
+                                          type: object
+                                        intValue:
+                                          description: Integer.
+                                          format: int64
+                                          type: integer
+                                        jsonValue:
+                                          description: Json.
+                                          type: string
+                                        stringArray:
+                                          description: String Array.
+                                          properties:
+                                            stringValues:
+                                              description: String array.
+                                              items:
+                                                type: string
+                                              type: array
+                                          type: object
+                                        stringValue:
+                                          description: String.
+                                          type: string
+                                      type: object
+                                    referenceKey:
+                                      description: Referencing one of the Integration
+                                        variables.
+                                      type: string
+                                  type: object
+                              type: object
+                            type: array
+                          keyType:
+                            description: |-
+                              Option to specify key type for all entries of the map. If provided then
+                              field types for all entries must conform to this.
+
+                              One of INTEGRATION_PARAMETER_DATA_TYPE_UNSPECIFIED, STRING_VALUE, INT_VALUE, DOUBLE_VALUE, BOOLEAN_VALUE, STRING_ARRAY, INT_ARRAY, DOUBLE_ARRAY, BOOLEAN_ARRAY, JSON_VALUE, PROTO_VALUE, PROTO_ARRAY, NON_SERIALIZABLE_OBJECT, PROTO_ENUM, SERIALIZED_OBJECT_VALUE, PROTO_ENUM_ARRAY, BYTES, BYTES_ARRAY.
+                            type: string
+                          valueType:
+                            description: |-
+                              Option to specify value type for all entries of the map. If provided then
+                              field types for all entries must conform to this.
+
+                              One of INTEGRATION_PARAMETER_DATA_TYPE_UNSPECIFIED, STRING_VALUE, INT_VALUE, DOUBLE_VALUE, BOOLEAN_VALUE, STRING_ARRAY, INT_ARRAY, DOUBLE_ARRAY, BOOLEAN_ARRAY, JSON_VALUE, PROTO_VALUE, PROTO_ARRAY, NON_SERIALIZABLE_OBJECT, PROTO_ENUM, SERIALIZED_OBJECT_VALUE, PROTO_ENUM_ARRAY, BYTES, BYTES_ARRAY.
+                            type: string
+                        type: object
+                      username:
+                        description: The user's username.
+                        type: string
+                    type: object
+                  oidcToken:
+                    description: Google OIDC ID Token
+                    properties:
+                      audience:
+                        description: Audience to be used when generating OIDC token.
+                          The audience claim identifies the recipients that the JWT
+                          is intended for.
+                        type: string
+                      serviceAccountEmail:
+                        description: The service account email to be used as the identity
+                          for the token.
+                        type: string
+                    type: object
+                  serviceAccountCredentials:
+                    description: Service account credential
+                    properties:
+                      scope:
+                        description: A space-delimited list of requested scope permissions.
+                        type: string
+                      serviceAccount:
+                        description: Name of the service account that has the permission
+                          to make the request.
+                        type: string
+                    type: object
+                  usernameAndPassword:
+                    description: Username and password credential
+                    properties:
+                      password:
+                        description: |-
+                          Password to be used
+
+                          Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the
+                          object's namespace, which the controller reads and sends; the API never
+                          returns it.
+                        properties:
+                          value:
+                            description: Value of the field. Cannot be used if 'valueFrom'
+                              is specified.
+                            type: string
+                          valueFrom:
+                            description: Source for the field's value. Cannot be used
+                              if 'value' is specified.
+                            properties:
+                              secretKeyRef:
+                                description: Reference to a value with the given key
+                                  in the given Secret in the resource's namespace.
+                                properties:
+                                  key:
+                                    description: Key that identifies the value to
+                                      be extracted.
+                                    type: string
+                                  name:
+                                    description: Name of the Secret to extract a value
+                                      from.
+                                    type: string
+                                required:
+                                - key
+                                - name
+                                type: object
+                            type: object
+                        type: object
+                      username:
+                        description: Username to be used
+                        type: string
+                    type: object
+                type: object
+              description:
+                description: Optional. A description of the auth config.
+                type: string
+              displayName:
+                description: Required. The name of the auth config.
+                type: string
+              expiryNotificationDuration:
+                description: Optional. User can define the time to receive notification
+                  after which the auth config becomes invalid. Support up to 30 days.
+                  Support granularity in hours.
+                items:
+                  type: string
+                type: array
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/authConfigs/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              overrideValidTime:
+                description: Optional. User provided expiry time to override. For
+                  the example of Salesforce, username/password credentials can be
+                  valid for 6 months depending on the instance settings.
+                type: string
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The ID of an existing resource to acquire,
+                  the last part of its name. When unset, the API makes the resource
+                  and its ID, and status.externalRef records its name.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              validTime:
+                description: Optional. The time until the auth config is valid. Empty
+                  or max value is considered the auth config won't expire.
+                type: string
+              visibility:
+                description: |-
+                  Optional. The visibility of the auth config.
+
+                  One of AUTH_CONFIG_VISIBILITY_UNSPECIFIED, PRIVATE, CLIENT_VISIBLE.
+                type: string
+            required:
+            - credentialType
+            - displayName
+            - location
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/authConfigs/{id}.
+                type: string
+              inputVersion:
+                description: 'A digest of the input-only fields last sent (decryptedCredential.usernameAndPassword.password,
+                  decryptedCredential.authToken.token, decryptedCredential.jwt.secret,
+                  decryptedCredential.oauth2AuthorizationCode.clientSecret, decryptedCredential.oauth2ClientCredentials.clientSecret,
+                  decryptedCredential.oauth2ResourceOwnerCredentials.clientSecret,
+                  decryptedCredential.oauth2ResourceOwnerCredentials.password): their
+                  values, and each Secret''s name, key and resourceVersion, never
+                  its value. The API never returns these fields, so they are sent
+                  again when it changes.'
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. The timestamp when the auth config is
+                      created.
+                    type: string
+                  reason:
+                    description: Output only. The reason / details of the current
+                      status.
+                    type: string
+                  state:
+                    description: Output only. The status of the auth config.
+                    type: string
+                  updateTime:
+                    description: Output only. The timestamp when the auth config is
+                      modified.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

@@ -511,7 +511,7 @@ func optionalObjects(c *Config, d *Discovery, s *Schema) []string {
 	walk = func(s *Schema, path string, seen []string) {
 		for f, p := range s.Properties {
 			at := path + f
-			if isOutput(p) || c.Skip[strings.ReplaceAll(at, "[]", "")] != "" {
+			if isOutput(p) || c.Skip[at] != "" {
 				continue
 			}
 			ref := p.Ref
@@ -955,9 +955,11 @@ func upperFirst(s string) string {
 	return strings.ToUpper(s[:1]) + s[1:]
 }
 
-// goName is a Go field name for a JSON field: initialisms as Go writes them.
+// goName is a Go field name for a JSON field: initialisms as Go writes them,
+// and no leading underscore (in-toto's _type), which would leave the field
+// unexported and out of the CRD.
 func goName(s string) string {
-	n := upperFirst(s)
+	n := upperFirst(strings.TrimLeft(s, "_"))
 	for _, r := range []struct{ from, to string }{{"Id", "ID"}, {"Uri", "URI"}, {"Url", "URL"}, {"Ip", "IP"}} {
 		if strings.HasSuffix(n, r.from) {
 			n = strings.TrimSuffix(n, r.from) + r.to

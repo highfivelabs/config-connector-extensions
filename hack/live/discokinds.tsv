@@ -3,6 +3,7 @@
 # kind, base URL, collection (location global or the kind's sweepLocation,
 # region us-central1, zone us-central1-a), the list answer's field,
 # soft-delete field=value.
+AIPlatformEvaluationItem	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationItems	evaluationItems	-
 AIPlatformEvaluationMetric	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationMetrics	evaluationMetrics	-
 AIPlatformEvaluationSet	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/evaluationSets	evaluationSets	-
 AIPlatformSemanticGovernancePolicy	https://us-central1-aiplatform.googleapis.com/v1/	projects/{project}/locations/us-central1/semanticGovernancePolicies	semanticGovernancePolicies	-
@@ -12,6 +13,7 @@ ActiveDirectoryDomain	https://managedidentities.googleapis.com/v1/	projects/{pro
 ActiveDirectoryPeering	https://managedidentities.googleapis.com/v1/	projects/{project}/locations/global/peerings	peerings	-
 BackupDRManagementServer	https://backupdr.googleapis.com/v1/	projects/{project}/locations/global/managementServers	managementServers	-
 BackupDRRestoreTemplate	https://backupdr.googleapis.com/v1/	projects/{project}/locations/us-central1/restoreTemplates	restoreTemplates	-
+BareMetalSolutionSSHKey	https://baremetalsolution.googleapis.com/v2/	projects/{project}/locations/global/sshKeys	sshKeys	-
 BeyondCorpSecurityGateway	https://beyondcorp.googleapis.com/v1/	projects/{project}/locations/global/securityGateways	securityGateways	-
 BigLakeCatalog	https://biglake.googleapis.com/v1/	projects/{project}/locations/us/catalogs	catalogs	-
 CCInsightsAssessmentRule	https://contactcenterinsights.googleapis.com/v1/	projects/{project}/locations/us-central1/assessmentRules	assessmentRules	-
@@ -54,6 +56,7 @@ ConnectorsEndpointAttachment	https://connectors.googleapis.com/v1/	projects/{pro
 ConnectorsManagedZone	https://connectors.googleapis.com/v1/	projects/{project}/locations/global/managedZones	managedZones	-
 ContactCenterAIPlatformContactCenter	https://contactcenteraiplatform.googleapis.com/v1alpha1/	projects/{project}/locations/us-central1/contactCenters	contactCenters	state=STATE_TERMINATED
 ContainerAnalysisLocationNote	https://containeranalysis.googleapis.com/v1/	projects/{project}/locations/us-central1/notes	notes	-
+ContainerAnalysisLocationOccurrence	https://containeranalysis.googleapis.com/v1/	projects/{project}/locations/us-central1/occurrences	occurrences	-
 DNSOutboundEndpoint	https://dns.googleapis.com/dns/v1/	projects/{project}/locations/us-central1/outboundEndpoints	outboundEndpoints	-
 DataPipelinesPipeline	https://datapipelines.googleapis.com/v1/	projects/{project}/locations/us-central1/pipelines	pipelines	-
 DataflowConfigStoreSetting	https://dataflow.googleapis.com/v1b3/	projects/{project}/locations/us-central1/configStoreSettings	configStoreSettings	-
@@ -65,6 +68,7 @@ DiscoveryEngineCmekConfig	https://us-discoveryengine.googleapis.com/v1/	projects
 DocumentAISchema	https://us-documentai.googleapis.com/v1/	projects/{project}/locations/us/schemas	schemas	-
 FirebaseAppDistributionGroup	https://firebaseappdistribution.googleapis.com/v1/	projects/{project}/groups	groups	-
 FirebaseAppHostingBackend	https://firebaseapphosting.googleapis.com/v1/	projects/{project}/locations/us-central1/backends	backends	-
+FirebaseAppleApp	https://firebase.googleapis.com/v1beta1/	projects/{project}/iosApps	iosApps	state=DELETED
 FirebaseDataConnectService	https://firebasedataconnect.googleapis.com/v1/	projects/{project}/locations/us-central1/services	services	-
 FirebaseRulesRelease	https://firebaserules.googleapis.com/v1/	projects/{project}/releases	releases	-
 FirebaseRulesRuleset	https://firebaserules.googleapis.com/v1/	projects/{project}/rulesets	rulesets	-
@@ -76,6 +80,7 @@ GKEHubRolloutSequence	https://gkehub.googleapis.com/v1/	projects/{project}/locat
 GKEOnPremBareMetalCluster	https://gkeonprem.googleapis.com/v1/	projects/{project}/locations/us-west1/bareMetalClusters	bareMetalClusters	-
 GKEOnPremVMwareCluster	https://gkeonprem.googleapis.com/v1/	projects/{project}/locations/us-west1/vmwareClusters	vmwareClusters	-
 IAMOauthClient	https://iam.googleapis.com/v1/	projects/{project}/locations/global/oauthClients	oauthClients	state=DELETED
+IntegrationsAuthConfig	https://integrations.googleapis.com/v1/	projects/{project}/locations/us-central1/authConfigs	authConfigs	-
 IntegrationsCertificate	https://integrations.googleapis.com/v1/	projects/{project}/locations/us-central1/certificates	certificates	-
 IntegrationsSfdcInstance	https://integrations.googleapis.com/v1/	projects/{project}/locations/us-central1/sfdcInstances	sfdcInstances	-
 LoggingSavedQuery	https://logging.googleapis.com/v2/	projects/{project}/locations/global/savedQueries	savedQueries	-
@@ -105,6 +110,7 @@ OSConfigPolicyOrchestrator	https://osconfig.googleapis.com/v2/	projects/{project
 OracleDatabaseDBSystem	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/dbSystems	dbSystems	-
 OracleDatabaseDatabaseConnection	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/databaseConnections	databaseConnections	-
 OracleDatabaseExascaleDBStorageVault	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/exascaleDbStorageVaults	exascaleDbStorageVaults	-
+OracleDatabaseGoldengateConnection	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/goldengateConnections	goldengateConnections	-
 OracleDatabaseGoldengateConnectionAssignment	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/goldengateConnectionAssignments	goldengateConnectionAssignments	-
 OracleDatabaseGoldengateDeployment	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/goldengateDeployments	goldengateDeployments	-
 OracleDatabaseODBNetwork	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/odbNetworks	odbNetworks	-

@@ -26,6 +26,7 @@ import (
 	apigeev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/apigee/v1alpha1"
 	backupdrv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/backupdr/v1alpha1"
 	backupdrv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/backupdr/v1beta1"
+	baremetalsolutionv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/baremetalsolution/v1alpha1"
 	beyondcorpv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/beyondcorp/v1alpha1"
 	biglakev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/biglake/v1beta1"
 	binaryauthorizationv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/binaryauthorization/v1beta1"
@@ -44,6 +45,7 @@ import (
 	contactcenterinsightsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/contactcenterinsights/v1alpha1"
 	containeranalysisv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/containeranalysis/v1alpha1"
 	dataflowv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dataflow/v1alpha1"
+	datafusionv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/datafusion/v1alpha1"
 	datapipelinesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/datapipelines/v1alpha1"
 	dataplexv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dataplex/v1alpha1"
 	dataplexv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/dataplex/v1beta1"
@@ -53,6 +55,7 @@ import (
 	dlpv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dlp/v1alpha1"
 	dnsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dns/v1alpha1"
 	documentaiv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/documentai/v1alpha1"
+	firebasev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebase/v1alpha1"
 	firebaseappcheckv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebaseappcheck/v1alpha1"
 	firebaseappdistributionv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebaseappdistribution/v1alpha1"
 	firebaseapphostingv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebaseapphosting/v1alpha1"
@@ -2485,6 +2488,9 @@ var discoKinds = []*discokind.Kind{
 		CreateLRO: true, UpdateLRO: false, DeleteLRO: false,
 		Updatable: true,
 		Output:    []string{"backupSchedules", "createTime", "databaseDialect", "encryptionInfo", "encryptionInformation", "exclusiveSizeBytes", "freeableSizeBytes", "incrementalBackupChainId", "instancePartitions", "maxExpireTime", "minimumRestorableEdition", "name", "oldestVersionTime", "referencingBackups", "referencingDatabases", "sizeBytes", "state"},
+		Refs: []discokind.Ref{
+			{Path: "instance", NamePart: true, Target: "SpannerInstance"},
+		},
 	},
 	{
 		GVK:              aiplatformv1alpha1.AIPlatformSandboxEnvironmentTemplateGVK,
@@ -2552,6 +2558,9 @@ var discoKinds = []*discokind.Kind{
 		ServerAssignedID: true,
 		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
 		Updatable: true,
+		Refs: []discokind.Ref{
+			{Path: "environment", NamePart: true, Target: "ApigeeEnvironment"},
+		},
 	},
 	{
 		GVK:       cloudnumberregistryv1alpha1.CloudNumberRegistryRealmGVK,
@@ -2589,6 +2598,205 @@ var discoKinds = []*discokind.Kind{
 		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
 		Updatable: false,
 		Output:    []string{"createTime", "updateTime"},
+	},
+	{
+		GVK:              firebasev1alpha1.FirebaseAppleAppGVK,
+		CRDName:          "firebaseappleapps.firebase.gcp.hfl.dev",
+		BaseURL:          "https://firebase.googleapis.com/v1beta1/",
+		Name:             "{parent}/iosApps/{id}",
+		Parents:          []string{"project"},
+		DeleteVerb:       "remove",
+		ServerAssignedID: true,
+		CreateLRO:        true, UpdateLRO: false, DeleteLRO: true,
+		Updatable:    true,
+		Output:       []string{"appId", "expireTime", "projectId", "state"},
+		SoftDelete:   &discokind.FieldValue{Field: "state", Value: "DELETED"},
+		FakeDefaults: map[string]any{"state": "ACTIVE"},
+	},
+	{
+		GVK:              firebasev1alpha1.FirebaseAndroidAppSHACertificateGVK,
+		CRDName:          "firebaseandroidappshacertificates.firebase.gcp.hfl.dev",
+		BaseURL:          "https://firebase.googleapis.com/v1beta1/",
+		Name:             "{parent}/androidApps/{androidApp}/sha/{id}",
+		Parents:          []string{"project"},
+		ListField:        "certificates",
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: false,
+	},
+	{
+		GVK:       datafusionv1alpha1.DataFusionDNSPeeringGVK,
+		CRDName:   "datafusiondnspeerings.datafusion.gcp.hfl.dev",
+		BaseURL:   "https://datafusion.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/instances/{instance}/dnsPeerings/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "dnsPeeringId",
+		ListField: "dnsPeerings",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: false,
+	},
+	{
+		GVK:       baremetalsolutionv1alpha1.BareMetalSolutionSSHKeyGVK,
+		CRDName:   "baremetalsolutionsshkeys.baremetalsolution.gcp.hfl.dev",
+		BaseURL:   "https://baremetalsolution.googleapis.com/v2/",
+		Name:      "{parent}/locations/{location}/sshKeys/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "sshKeyId",
+		ListField: "sshKeys",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: false,
+		Output:    []string{"name"},
+	},
+	{
+		GVK:              dialogflowcxv1alpha1.DialogflowCXTestCaseGVK,
+		CRDName:          "dialogflowcxtestcases.dialogflowcx.gcp.hfl.dev",
+		BaseURL:          "https://dialogflow.googleapis.com/v3/",
+		Name:             "{parent}/locations/{location}/agents/{agent}/testCases/{id}",
+		Parents:          []string{"project"},
+		LocationHost:     true,
+		DeleteVerb:       "batchDelete",
+		DeleteBatch:      true,
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"creationTime"},
+	},
+	{
+		GVK:       oracledatabasev1alpha1.OracleDatabaseGoldengateConnectionGVK,
+		CRDName:   "oracledatabasegoldengateconnections.oracledatabase.gcp.hfl.dev",
+		BaseURL:   "https://oracledatabase.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/goldengateConnections/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "goldengateConnectionId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable:  true,
+		Output:     []string{"createTime", "entitlementId", "ociUrl"},
+		Secrets:    []string{"properties.amazonKinesisConnectionProperties.secretAccessKeySecret", "properties.amazonRedshiftConnectionProperties.password", "properties.amazonS3ConnectionProperties.secretAccessKeySecret", "properties.azureDataLakeStorageConnectionProperties.accountKeySecret", "properties.azureDataLakeStorageConnectionProperties.clientSecret", "properties.azureDataLakeStorageConnectionProperties.sasTokenSecret", "properties.azureSynapseAnalyticsConnectionProperties.password", "properties.databricksConnectionProperties.clientSecret", "properties.databricksConnectionProperties.password", "properties.db2ConnectionProperties.password", "properties.db2ConnectionProperties.sslClientKeystashFile", "properties.db2ConnectionProperties.sslClientKeystoredbFile", "properties.elasticsearchConnectionProperties.password", "properties.goldengateConnectionProperties.password", "properties.googleBigQueryConnectionProperties.serviceAccountKeyFile", "properties.googleCloudStorageConnectionProperties.serviceAccountKeyFile", "properties.googlePubsubConnectionProperties.serviceAccountKeyFile", "properties.icebergConnectionProperties.catalog.polarisIcebergCatalog.clientSecret", "properties.icebergConnectionProperties.storage.amazonS3IcebergStorage.secretAccessKeySecret", "properties.icebergConnectionProperties.storage.azureDataLakeStorageIcebergStorage.accountKeySecret", "properties.icebergConnectionProperties.storage.googleCloudStorageIcebergStorage.serviceAccountKeyFile", "properties.javaMessageServiceConnectionProperties.jndiSecurityCredentialsSecret", "properties.javaMessageServiceConnectionProperties.keyStoreFile", "properties.javaMessageServiceConnectionProperties.keyStorePassword", "properties.javaMessageServiceConnectionProperties.password", "properties.javaMessageServiceConnectionProperties.sslKeyPassword", "properties.javaMessageServiceConnectionProperties.trustStorePassword", "properties.kafkaConnectionProperties.keyStoreFile", "properties.kafkaConnectionProperties.keyStorePassword", "properties.kafkaConnectionProperties.password", "properties.kafkaConnectionProperties.sslKeyPassword", "properties.kafkaConnectionProperties.trustStorePassword", "properties.kafkaSchemaRegistryConnectionProperties.keyStoreFile", "properties.kafkaSchemaRegistryConnectionProperties.keyStorePassword", "properties.kafkaSchemaRegistryConnectionProperties.password", "properties.kafkaSchemaRegistryConnectionProperties.sslKeyPassword", "properties.kafkaSchemaRegistryConnectionProperties.trustStorePassword", "properties.microsoftFabricConnectionProperties.clientSecret", "properties.microsoftSqlserverConnectionProperties.password", "properties.mongodbConnectionProperties.password", "properties.mongodbConnectionProperties.tlsCertificateKeyFile", "properties.mongodbConnectionProperties.tlsCertificateKeyFilePassword", "properties.mysqlConnectionProperties.password", "properties.mysqlConnectionProperties.sslKeyFile", "properties.ociObjectStorageConnectionProperties.privateKeyFile", "properties.ociObjectStorageConnectionProperties.privateKeyPassphraseSecret", "properties.oracleAiDataPlatformConnectionProperties.privateKeyFile", "properties.oracleAiDataPlatformConnectionProperties.privateKeyPassphraseSecret", "properties.oracleConnectionProperties.password", "properties.oracleConnectionProperties.walletFile", "properties.oracleNosqlConnectionProperties.privateKeyFile", "properties.oracleNosqlConnectionProperties.privateKeyPassphraseSecret", "properties.postgresqlConnectionProperties.password", "properties.postgresqlConnectionProperties.sslKeyFile", "properties.redisConnectionProperties.keyStoreFile", "properties.redisConnectionProperties.keyStorePassword", "properties.redisConnectionProperties.password", "properties.redisConnectionProperties.trustStorePassword", "properties.snowflakeConnectionProperties.password", "properties.snowflakeConnectionProperties.privateKeyFile", "properties.snowflakeConnectionProperties.privateKeyPassphraseSecret"},
+		InputOnly:  []string{"properties.amazonRedshiftConnectionProperties.passwordSecretVersion", "properties.azureSynapseAnalyticsConnectionProperties.passwordSecretVersion", "properties.databricksConnectionProperties.passwordSecretVersion", "properties.db2ConnectionProperties.passwordSecretVersion", "properties.elasticsearchConnectionProperties.passwordSecretVersion", "properties.goldengateConnectionProperties.passwordSecretVersion", "properties.javaMessageServiceConnectionProperties.keyStorePasswordSecretVersion", "properties.javaMessageServiceConnectionProperties.passwordSecretVersion", "properties.javaMessageServiceConnectionProperties.sslKeyPasswordSecretVersion", "properties.javaMessageServiceConnectionProperties.trustStorePasswordSecretVersion", "properties.kafkaConnectionProperties.keyStorePasswordSecretVersion", "properties.kafkaConnectionProperties.passwordSecretVersion", "properties.kafkaConnectionProperties.sslKeyPasswordSecretVersion", "properties.kafkaConnectionProperties.trustStorePasswordSecretVersion", "properties.kafkaSchemaRegistryConnectionProperties.keyStorePasswordSecretVersion", "properties.kafkaSchemaRegistryConnectionProperties.passwordSecretVersion", "properties.kafkaSchemaRegistryConnectionProperties.sslKeyPasswordSecretVersion", "properties.kafkaSchemaRegistryConnectionProperties.trustStorePasswordSecretVersion", "properties.microsoftSqlserverConnectionProperties.passwordSecretVersion", "properties.mongodbConnectionProperties.passwordSecretVersion", "properties.mongodbConnectionProperties.tlsCertificateKeyFilePasswordSecretVersion", "properties.mysqlConnectionProperties.passwordSecretVersion", "properties.oracleConnectionProperties.passwordSecretVersion", "properties.postgresqlConnectionProperties.passwordSecretVersion", "properties.redisConnectionProperties.keyStorePasswordSecretVersion", "properties.redisConnectionProperties.passwordSecretVersion", "properties.redisConnectionProperties.trustStorePasswordSecretVersion", "properties.snowflakeConnectionProperties.passwordSecretVersion"},
+		CreateOnly: []string{"properties"},
+		Refs: []discokind.Ref{
+			{Path: "odbNetwork", Target: "OracleDatabaseODBNetwork"},
+			{Path: "odbSubnet", Target: "OracleDatabaseODBSubnet"},
+		},
+	},
+	{
+		GVK:              integrationsv1alpha1.IntegrationsAuthConfigGVK,
+		CRDName:          "integrationsauthconfigs.integrations.gcp.hfl.dev",
+		BaseURL:          "https://integrations.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/authConfigs/{id}",
+		Parents:          []string{"project"},
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "reason", "state", "updateTime"},
+		Secrets:   []string{"decryptedCredential.usernameAndPassword.password", "decryptedCredential.authToken.token", "decryptedCredential.jwt.secret", "decryptedCredential.oauth2AuthorizationCode.clientSecret", "decryptedCredential.oauth2ClientCredentials.clientSecret", "decryptedCredential.oauth2ResourceOwnerCredentials.clientSecret", "decryptedCredential.oauth2ResourceOwnerCredentials.password"},
+	},
+	{
+		GVK:              containeranalysisv1alpha1.ContainerAnalysisLocationOccurrenceGVK,
+		CRDName:          "containeranalysislocationoccurrences.containeranalysis.gcp.hfl.dev",
+		BaseURL:          "https://containeranalysis.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/occurrences/{id}",
+		Parents:          []string{"project"},
+		ServerAssignedID: true,
+		Presence:         []string{"aiSkillAnalysis", "aiSkillAnalysis.findings[].location", "aiSkillAnalysis.perScannerVerdict", "aiSkillAnalysis.perScannerVerdict.maliciousContentLlmResult", "aiSkillAnalysis.perScannerVerdict.maliciousContentLlmResult.tokenUsage", "aiSkillAnalysis.perScannerVerdict.maliciousContentStaticResult", "aiSkillAnalysis.perScannerVerdict.malwareScan", "aiSkillAnalysis.perScannerVerdict.workspacePolicy", "build", "build.inTotoSlsaProvenanceV1", "build.inTotoSlsaProvenanceV1.predicate", "build.inTotoSlsaProvenanceV1.predicate.buildDefinition", "build.inTotoSlsaProvenanceV1.predicate.runDetails", "build.inTotoSlsaProvenanceV1.predicate.runDetails.builder", "build.inTotoSlsaProvenanceV1.predicate.runDetails.metadata", "build.intotoProvenance", "build.intotoProvenance.builderConfig", "build.intotoProvenance.metadata", "build.intotoProvenance.metadata.completeness", "build.intotoProvenance.recipe", "build.intotoStatement", "build.intotoStatement.provenance", "build.intotoStatement.provenance.builderConfig", "build.intotoStatement.provenance.metadata", "build.intotoStatement.provenance.metadata.completeness", "build.intotoStatement.provenance.recipe", "build.intotoStatement.slsaProvenance", "build.intotoStatement.slsaProvenance.builder", "build.intotoStatement.slsaProvenance.metadata", "build.intotoStatement.slsaProvenance.metadata.completeness", "build.intotoStatement.slsaProvenance.recipe", "build.intotoStatement.slsaProvenanceZeroTwo", "build.intotoStatement.slsaProvenanceZeroTwo.builder", "build.intotoStatement.slsaProvenanceZeroTwo.invocation", "build.intotoStatement.slsaProvenanceZeroTwo.invocation.configSource", "build.intotoStatement.slsaProvenanceZeroTwo.metadata", "build.intotoStatement.slsaProvenanceZeroTwo.metadata.completeness", "build.provenance.sourceProvenance", "build.provenance.sourceProvenance.additionalContexts[].cloudRepo", "build.provenance.sourceProvenance.additionalContexts[].cloudRepo.aliasContext", "build.provenance.sourceProvenance.additionalContexts[].cloudRepo.repoId", "build.provenance.sourceProvenance.additionalContexts[].cloudRepo.repoId.projectRepoId", "build.provenance.sourceProvenance.additionalContexts[].gerrit", "build.provenance.sourceProvenance.additionalContexts[].gerrit.aliasContext", "build.provenance.sourceProvenance.additionalContexts[].git", "build.provenance.sourceProvenance.context", "build.provenance.sourceProvenance.context.cloudRepo", "build.provenance.sourceProvenance.context.cloudRepo.aliasContext", "build.provenance.sourceProvenance.context.cloudRepo.repoId", "build.provenance.sourceProvenance.context.cloudRepo.repoId.projectRepoId", "build.provenance.sourceProvenance.context.gerrit", "build.provenance.sourceProvenance.context.gerrit.aliasContext", "build.provenance.sourceProvenance.context.git", "compliance", "compliance.version", "discovery", "discovery.analysisCompleted", "discovery.analysisStatusError", "discovery.sbomStatus", "dsseAttestation", "dsseAttestation.envelope", "dsseAttestation.statement", "dsseAttestation.statement.provenance", "dsseAttestation.statement.provenance.builderConfig", "dsseAttestation.statement.provenance.metadata", "dsseAttestation.statement.provenance.metadata.completeness", "dsseAttestation.statement.provenance.recipe", "dsseAttestation.statement.slsaProvenance", "dsseAttestation.statement.slsaProvenance.builder", "dsseAttestation.statement.slsaProvenance.metadata", "dsseAttestation.statement.slsaProvenance.metadata.completeness", "dsseAttestation.statement.slsaProvenance.recipe", "dsseAttestation.statement.slsaProvenanceZeroTwo", "dsseAttestation.statement.slsaProvenanceZeroTwo.builder", "dsseAttestation.statement.slsaProvenanceZeroTwo.invocation", "dsseAttestation.statement.slsaProvenanceZeroTwo.invocation.configSource", "dsseAttestation.statement.slsaProvenanceZeroTwo.metadata", "dsseAttestation.statement.slsaProvenanceZeroTwo.metadata.completeness", "envelope", "package", "package.license", "sbomReference", "sbomReference.payload", "sbomReference.payload.predicate", "secret.locations[].fileLocation", "secret.locations[].fileLocation.layerDetails", "upgrade", "upgrade.distribution", "upgrade.windowsUpdate", "upgrade.windowsUpdate.identity", "vulnerability.cvssV2", "vulnerability.cvssV4", "vulnerability.cvssv3", "vulnerability.packageIssue[].fileLocation[].layerDetails", "vulnerability.risk", "vulnerability.risk.cisaKev", "vulnerability.risk.epss", "vulnerability.vexAssessment", "vulnerability.vexAssessment.justification", "vulnerability.vexAssessment.remediations[].remediationUri"},
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "kind", "name", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "noteName", Target: "ContainerAnalysisLocationNote"},
+		},
+	},
+	{
+		GVK:       cesv1alpha1.CESAppExampleGVK,
+		CRDName:   "cesappexamples.ces.gcp.hfl.dev",
+		BaseURL:   "https://ces.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/apps/{app}/examples/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "exampleId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "invalid", "updateTime"},
+	},
+	{
+		GVK:              contactcenterinsightsv1alpha1.ContactCenterInsightsIssueGVK,
+		CRDName:          "contactcenterinsightsissues.contactcenterinsights.gcp.hfl.dev",
+		BaseURL:          "https://contactcenterinsights.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/issueModels/{issueModel}/issues/{id}",
+		Parents:          []string{"project"},
+		ServerAssignedID: true,
+		CreateLRO:        true, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "sampleUtterances", "updateTime"},
+	},
+	{
+		GVK:              healthcarev1alpha1.HealthcareUserDataMappingGVK,
+		CRDName:          "healthcareuserdatamappings.healthcare.gcp.hfl.dev",
+		BaseURL:          "https://healthcare.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/datasets/{dataset}/consentStores/{consentStore}/userDataMappings/{id}",
+		Parents:          []string{"project"},
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"archiveTime", "archived"},
+		Refs: []discokind.Ref{
+			{Path: "consentStore", NamePart: true, Target: "HealthcareConsentStore"},
+		},
+	},
+	{
+		GVK:          aiplatformv1alpha1.AIPlatformTensorboardRunGVK,
+		CRDName:      "aiplatformtensorboardruns.aiplatform.gcp.hfl.dev",
+		BaseURL:      "https://aiplatform.googleapis.com/v1/",
+		Name:         "{parent}/locations/{location}/tensorboards/{tensorboard}/experiments/{experiment}/runs/{id}",
+		Parents:      []string{"project"},
+		IDParam:      "tensorboardRunId",
+		LocationHost: true,
+		CreateLRO:    false, UpdateLRO: false, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "name", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "experiment", NamePart: true, Target: "VertexAITensorboardExperiment"},
+			{Path: "tensorboard", NamePart: true, Target: "VertexAITensorboard"},
+		},
+	},
+	{
+		GVK:              aiplatformv1alpha1.AIPlatformEvaluationItemGVK,
+		CRDName:          "aiplatformevaluationitems.aiplatform.gcp.hfl.dev",
+		BaseURL:          "https://aiplatform.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/evaluationItems/{id}",
+		Parents:          []string{"project"},
+		LocationHost:     true,
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"createTime", "error"},
+	},
+	{
+		GVK:              aiplatformv1alpha1.AIPlatformDatasetVersionGVK,
+		CRDName:          "aiplatformdatasetversions.aiplatform.gcp.hfl.dev",
+		BaseURL:          "https://aiplatform.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/datasets/{dataset}/datasetVersions/{id}",
+		Parents:          []string{"project"},
+		LocationHost:     true,
+		ServerAssignedID: true,
+		CreateLRO:        true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"bigQueryDatasetName", "createTime", "metadata", "modelReference", "name", "satisfiesPzi", "satisfiesPzs", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "dataset", NamePart: true, Target: "VertexAIDataset"},
+		},
+	},
+	{
+		GVK:          aiplatformv1alpha1.AIPlatformMemoryGVK,
+		CRDName:      "aiplatformmemories.aiplatform.gcp.hfl.dev",
+		BaseURL:      "https://aiplatform.googleapis.com/v1/",
+		Name:         "{parent}/locations/{location}/memoryBanks/{memoryBank}/memories/{id}",
+		Parents:      []string{"project"},
+		IDParam:      "memoryId",
+		LocationHost: true,
+		CreateLRO:    true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "updateTime"},
+		InputOnly: []string{"disableMemoryRevisions", "revisionExpireTime", "revisionLabels", "revisionTtl", "ttl"},
 	},
 }
 
@@ -2664,6 +2872,9 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	migrationcenterv1alpha1.AddToScheme,
 	spannerv1alpha1.AddToScheme,
 	cloudnumberregistryv1alpha1.AddToScheme,
+	firebasev1alpha1.AddToScheme,
+	datafusionv1alpha1.AddToScheme,
+	baremetalsolutionv1alpha1.AddToScheme,
 }
 
 func init() {

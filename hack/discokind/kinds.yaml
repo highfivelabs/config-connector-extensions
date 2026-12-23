@@ -2348,6 +2348,8 @@
   resource: projects.instances.backups
   parents: [project]
   immutable: [database, versionTime]
+  refs:
+    instance: {target: SpannerInstance}
   note: "One backup of a Spanner database, kept until expireTime, which can be changed. Once it expires Google deletes it, and an object that still exists cannot make it again, because its expireTime has passed. It is encrypted as the database is. For regular backups use Config Connector's SpannerBackupSchedule."
 
 - kind: AIPlatformSandboxEnvironmentTemplate
@@ -2405,6 +2407,8 @@
   discovery: apigee.v1
   resource: organizations.environments.traceConfig.overrides
   serverAssignedID: true
+  refs:
+    environment: {target: ApigeeEnvironment}
   note: "Distributed tracing settings for one API proxy in an Apigee environment, in place of the environment's own."
 
 - kind: CloudNumberRegistryRealm
@@ -2433,3 +2437,300 @@
   resource: organizations.locations.orgNumberRegistries
   parents: [organization]
   note: "Names the project that manages an organization's Cloud Number Registry. The API cannot change it, so every field is immutable."
+
+# Gaps with full create, read and delete, eighth batch (HFL-1710): two reads
+# go through a list and two deletes through a custom method.
+- kind: FirebaseAppleApp
+  group: firebase.gcp.hfl.dev
+  version: v1alpha1
+  discovery: firebase.v1beta1
+  resource: projects.iosApps
+  parents: [project]
+  terraform: google_firebase_apple_app
+  serverAssignedID: true
+  deleteMethod: remove
+  softDelete: {field: state, value: DELETED}
+  fakeDefaults: {state: ACTIVE}
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  note: "An app for Apple platforms in a Firebase project. The API makes its ID. Deleting the object removes the app from the project; Firebase keeps it for 30 days, in which it can be restored in the Firebase console."
+
+- kind: FirebaseAndroidAppSHACertificate
+  group: firebase.gcp.hfl.dev
+  version: v1alpha1
+  discovery: firebase.v1beta1
+  resource: projects.androidApps.sha
+  parents: [project]
+  serverAssignedID: true
+  listRead: true
+  patterns: {shaHash: '^([0-9a-f]{40}|[0-9a-f]{64})$'}
+  note: "The hash of a certificate that signs a Firebase Android app, which Google Sign-In and App Check need. androidApp is the app's ID. The API cannot change one, so both fields are immutable."
+
+- kind: DataFusionDNSPeering
+  group: datafusion.gcp.hfl.dev
+  version: v1alpha1
+  discovery: datafusion.v1
+  resource: projects.locations.instances.dnsPeerings
+  parents: [project]
+  listRead: true
+  sweepLocation: us-central1
+  note: "Lets a private Cloud Data Fusion instance resolve names in a DNS zone of another network. The API cannot change one, so every field is immutable."
+
+- kind: BareMetalSolutionSSHKey
+  group: baremetalsolution.gcp.hfl.dev
+  version: v1alpha1
+  discovery: baremetalsolution.v2
+  resource: projects.locations.sshKeys
+  parents: [project]
+  listRead: true
+  sweepLocation: global
+  note: "A public SSH key for the serial consoles of a project's Bare Metal Solution servers. Its location is global. The API cannot change one, so the key is immutable."
+
+- kind: DialogflowCXTestCase
+  group: dialogflowcx.gcp.hfl.dev
+  version: v1alpha1
+  discovery: dialogflow.v3
+  resource: projects.locations.agents.testCases
+  parents: [project]
+  terraform: google_dialogflow_cx_test_case
+  serverAssignedID: true
+  locationHost: true
+  deleteMethod: batchDelete
+  skip: {lastTestResult: "the result of the test's last run, which running it writes"}
+  note: "A test of a Dialogflow CX agent: a conversation, and what the agent should answer. The API makes its ID; agent is the agent's ID. Applying the object does not run the test."
+
+- kind: OracleDatabaseGoldengateConnection
+  group: oracledatabase.gcp.hfl.dev
+  version: v1alpha1
+  discovery: oracledatabase.v1
+  resource: projects.locations.goldengateConnections
+  parents: [project]
+  terraform: google_oracle_database_goldengate_connection
+  sweepLocation: us-east4
+  secrets:
+    - properties.amazonKinesisConnectionProperties.secretAccessKeySecret
+    - properties.amazonRedshiftConnectionProperties.password
+    - properties.amazonS3ConnectionProperties.secretAccessKeySecret
+    - properties.azureDataLakeStorageConnectionProperties.accountKeySecret
+    - properties.azureDataLakeStorageConnectionProperties.clientSecret
+    - properties.azureDataLakeStorageConnectionProperties.sasTokenSecret
+    - properties.azureSynapseAnalyticsConnectionProperties.password
+    - properties.databricksConnectionProperties.clientSecret
+    - properties.databricksConnectionProperties.password
+    - properties.db2ConnectionProperties.password
+    - properties.db2ConnectionProperties.sslClientKeystashFile
+    - properties.db2ConnectionProperties.sslClientKeystoredbFile
+    - properties.elasticsearchConnectionProperties.password
+    - properties.goldengateConnectionProperties.password
+    - properties.googleBigQueryConnectionProperties.serviceAccountKeyFile
+    - properties.googleCloudStorageConnectionProperties.serviceAccountKeyFile
+    - properties.googlePubsubConnectionProperties.serviceAccountKeyFile
+    - properties.icebergConnectionProperties.catalog.polarisIcebergCatalog.clientSecret
+    - properties.icebergConnectionProperties.storage.amazonS3IcebergStorage.secretAccessKeySecret
+    - properties.icebergConnectionProperties.storage.azureDataLakeStorageIcebergStorage.accountKeySecret
+    - properties.icebergConnectionProperties.storage.googleCloudStorageIcebergStorage.serviceAccountKeyFile
+    - properties.javaMessageServiceConnectionProperties.jndiSecurityCredentialsSecret
+    - properties.javaMessageServiceConnectionProperties.keyStoreFile
+    - properties.javaMessageServiceConnectionProperties.keyStorePassword
+    - properties.javaMessageServiceConnectionProperties.password
+    - properties.javaMessageServiceConnectionProperties.sslKeyPassword
+    - properties.javaMessageServiceConnectionProperties.trustStorePassword
+    - properties.kafkaConnectionProperties.keyStoreFile
+    - properties.kafkaConnectionProperties.keyStorePassword
+    - properties.kafkaConnectionProperties.password
+    - properties.kafkaConnectionProperties.sslKeyPassword
+    - properties.kafkaConnectionProperties.trustStorePassword
+    - properties.kafkaSchemaRegistryConnectionProperties.keyStoreFile
+    - properties.kafkaSchemaRegistryConnectionProperties.keyStorePassword
+    - properties.kafkaSchemaRegistryConnectionProperties.password
+    - properties.kafkaSchemaRegistryConnectionProperties.sslKeyPassword
+    - properties.kafkaSchemaRegistryConnectionProperties.trustStorePassword
+    - properties.microsoftFabricConnectionProperties.clientSecret
+    - properties.microsoftSqlserverConnectionProperties.password
+    - properties.mongodbConnectionProperties.password
+    - properties.mongodbConnectionProperties.tlsCertificateKeyFile
+    - properties.mongodbConnectionProperties.tlsCertificateKeyFilePassword
+    - properties.mysqlConnectionProperties.password
+    - properties.mysqlConnectionProperties.sslKeyFile
+    - properties.ociObjectStorageConnectionProperties.privateKeyFile
+    - properties.ociObjectStorageConnectionProperties.privateKeyPassphraseSecret
+    - properties.oracleAiDataPlatformConnectionProperties.privateKeyFile
+    - properties.oracleAiDataPlatformConnectionProperties.privateKeyPassphraseSecret
+    - properties.oracleConnectionProperties.password
+    - properties.oracleConnectionProperties.walletFile
+    - properties.oracleNosqlConnectionProperties.privateKeyFile
+    - properties.oracleNosqlConnectionProperties.privateKeyPassphraseSecret
+    - properties.postgresqlConnectionProperties.password
+    - properties.postgresqlConnectionProperties.sslKeyFile
+    - properties.redisConnectionProperties.keyStoreFile
+    - properties.redisConnectionProperties.keyStorePassword
+    - properties.redisConnectionProperties.password
+    - properties.redisConnectionProperties.trustStorePassword
+    - properties.snowflakeConnectionProperties.password
+    - properties.snowflakeConnectionProperties.privateKeyFile
+    - properties.snowflakeConnectionProperties.privateKeyPassphraseSecret
+  inputOnly:
+    - properties.amazonRedshiftConnectionProperties.passwordSecretVersion
+    - properties.azureSynapseAnalyticsConnectionProperties.passwordSecretVersion
+    - properties.databricksConnectionProperties.passwordSecretVersion
+    - properties.db2ConnectionProperties.passwordSecretVersion
+    - properties.elasticsearchConnectionProperties.passwordSecretVersion
+    - properties.goldengateConnectionProperties.passwordSecretVersion
+    - properties.javaMessageServiceConnectionProperties.keyStorePasswordSecretVersion
+    - properties.javaMessageServiceConnectionProperties.passwordSecretVersion
+    - properties.javaMessageServiceConnectionProperties.sslKeyPasswordSecretVersion
+    - properties.javaMessageServiceConnectionProperties.trustStorePasswordSecretVersion
+    - properties.kafkaConnectionProperties.keyStorePasswordSecretVersion
+    - properties.kafkaConnectionProperties.passwordSecretVersion
+    - properties.kafkaConnectionProperties.sslKeyPasswordSecretVersion
+    - properties.kafkaConnectionProperties.trustStorePasswordSecretVersion
+    - properties.kafkaSchemaRegistryConnectionProperties.keyStorePasswordSecretVersion
+    - properties.kafkaSchemaRegistryConnectionProperties.passwordSecretVersion
+    - properties.kafkaSchemaRegistryConnectionProperties.sslKeyPasswordSecretVersion
+    - properties.kafkaSchemaRegistryConnectionProperties.trustStorePasswordSecretVersion
+    - properties.microsoftSqlserverConnectionProperties.passwordSecretVersion
+    - properties.mongodbConnectionProperties.passwordSecretVersion
+    - properties.mongodbConnectionProperties.tlsCertificateKeyFilePasswordSecretVersion
+    - properties.mysqlConnectionProperties.passwordSecretVersion
+    - properties.oracleConnectionProperties.passwordSecretVersion
+    - properties.postgresqlConnectionProperties.passwordSecretVersion
+    - properties.redisConnectionProperties.keyStorePasswordSecretVersion
+    - properties.redisConnectionProperties.passwordSecretVersion
+    - properties.redisConnectionProperties.trustStorePasswordSecretVersion
+    - properties.snowflakeConnectionProperties.passwordSecretVersion
+  refs:
+    odbNetwork: {target: OracleDatabaseODBNetwork}
+    odbSubnet: {target: OracleDatabaseODBSubnet}
+  note: "How an Oracle GoldenGate deployment reaches one database, message broker or store. Everything but its labels is fixed when it is made. A new value in a credential's Secret does not change the connection: delete the object and make it again."
+
+- kind: IntegrationsAuthConfig
+  group: integrations.gcp.hfl.dev
+  version: v1alpha1
+  discovery: integrations.v1
+  resource: projects.locations.authConfigs
+  parents: [project]
+  terraform: google_integrations_auth_config
+  serverAssignedID: true
+  sweepLocation: us-central1
+  secrets:
+    - decryptedCredential.usernameAndPassword.password
+    - decryptedCredential.authToken.token
+    - decryptedCredential.jwt.secret
+    - decryptedCredential.oauth2AuthorizationCode.clientSecret
+    - decryptedCredential.oauth2ClientCredentials.clientSecret
+    - decryptedCredential.oauth2ResourceOwnerCredentials.clientSecret
+    - decryptedCredential.oauth2ResourceOwnerCredentials.password
+  skip:
+    creatorEmail: "who made it, which the API sets"
+    lastModifierEmail: "who changed it last, which the API sets"
+    certificateId: "the ID of a client certificate the API stored; the create takes the certificate in query parameters, which this kind does not send"
+    encryptedCredential: "decryptedCredential encrypted by the API"
+    decryptedCredential.jwt.jwt: "the token the API makes from the header, the payload and the secret"
+    decryptedCredential.oauth2AuthorizationCode.authCode: "a code that works once, from a person's sign-in"
+    decryptedCredential.oauth2AuthorizationCode.accessToken: "a token the API fetches and renews"
+    decryptedCredential.oauth2ClientCredentials.accessToken: "a token the API fetches and renews"
+    decryptedCredential.oauth2ResourceOwnerCredentials.accessToken: "a token the API fetches and renews"
+    decryptedCredential.oidcToken.token: "a token the API fetches and renews"
+    decryptedCredential.oidcToken.tokenExpireTime: "when the token the API fetched ends"
+  note: "A credential that Application Integration's tasks sign in to other services with. The API makes its ID. Passwords, tokens and client secrets can come from Secrets, and a change made to them in Google Cloud is not seen. A client certificate cannot be given here, and an OAuth authorization code needs a person to sign in once."
+
+- kind: ContainerAnalysisLocationOccurrence
+  group: containeranalysis.gcp.hfl.dev
+  version: v1alpha1
+  discovery: containeranalysis.v1
+  resource: projects.locations.occurrences
+  parents: [project]
+  serverAssignedID: true
+  sweepLocation: us-central1
+  presence: ["*"]
+  refs:
+    noteName: {target: ContainerAnalysisLocationNote}
+  note: "One instance of a Container Analysis note on a resource, kept in one region, such as an attestation that an image passed a check. The API makes its ID."
+
+- kind: CESAppExample
+  group: ces.gcp.hfl.dev
+  version: v1alpha1
+  discovery: ces.v1
+  resource: projects.locations.apps.examples
+  parents: [project]
+  terraform: google_ces_example
+  sweepLocation: us
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  note: "A sample conversation that shows a Customer Engagement Suite app's agents what to do; app is the app's ID."
+
+- kind: ContactCenterInsightsIssue
+  group: contactcenterinsights.gcp.hfl.dev
+  version: v1alpha1
+  discovery: contactcenterinsights.v1
+  resource: projects.locations.issueModels.issues
+  parents: [project]
+  serverAssignedID: true
+  sweepLocation: us-central1
+  note: "A topic that a Customer Experience Insights issue model sorts conversations into. The API makes its ID; issueModel is the model's ID."
+
+- kind: HealthcareUserDataMapping
+  group: healthcare.gcp.hfl.dev
+  version: v1alpha1
+  discovery: healthcare.v1
+  resource: projects.locations.datasets.consentStores.userDataMappings
+  parents: [project]
+  serverAssignedID: true
+  sweepLocation: us-central1
+  refs:
+    consentStore: {target: HealthcareConsentStore}
+  note: "Says which user a piece of data belongs to and what kind of data it is, for a Cloud Healthcare consent store's access checks. The API makes its ID. The IDs of the user and the data are kept in the object: do not use ones that identify a person."
+
+- kind: AIPlatformTensorboardRun
+  group: aiplatform.gcp.hfl.dev
+  version: v1alpha1
+  discovery: aiplatform.v1
+  resource: projects.locations.tensorboards.experiments.runs
+  parents: [project]
+  terraform: google_vertex_ai_tensorboard_run
+  locationHost: true
+  sweepLocation: us-central1
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  refs:
+    tensorboard: {target: VertexAITensorboard}
+    experiment: {target: VertexAITensorboardExperiment}
+  note: "One run of a Vertex AI TensorBoard experiment, which holds its time series; tensorboard and experiment are their IDs."
+
+- kind: AIPlatformEvaluationItem
+  group: aiplatform.gcp.hfl.dev
+  version: v1alpha1
+  discovery: aiplatform.v1
+  resource: projects.locations.evaluationItems
+  parents: [project]
+  serverAssignedID: true
+  locationHost: true
+  sweepLocation: us-central1
+  skip:
+    evaluationRequest.prompt.agentData: "the recorded run of an agent, whose tools can hold API keys and access tokens; put the request in Cloud Storage and name it in gcsUri"
+    evaluationRequest.goldenResponse.agentData: "the recorded run of an agent, whose tools can hold API keys and access tokens; put the request in Cloud Storage and name it in gcsUri"
+    evaluationRequest.candidateResponses[].agentData: "the recorded run of an agent, whose tools can hold API keys and access tokens; put the request in Cloud Storage and name it in gcsUri"
+  skipOutputs: {evaluationResponse: "it repeats the request, with the agent run's keys and tokens in it"}
+  note: "One request, or one result, of a Vertex AI evaluation set. The API makes its ID and cannot change an item, so every field is immutable."
+
+- kind: AIPlatformDatasetVersion
+  group: aiplatform.gcp.hfl.dev
+  version: v1alpha1
+  discovery: aiplatform.v1
+  resource: projects.locations.datasets.datasetVersions
+  parents: [project]
+  serverAssignedID: true
+  locationHost: true
+  sweepLocation: us-central1
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  refs:
+    dataset: {target: VertexAIDataset}
+  note: "A saved copy of a Vertex AI dataset as it is when the version is made. The API makes its ID; dataset is the dataset's ID. A create that is cut off while its operation runs (a restart of the manager) is not resumed, and the next reconcile makes another version."
+
+- kind: AIPlatformMemory
+  group: aiplatform.gcp.hfl.dev
+  version: v1alpha1
+  discovery: aiplatform.v1
+  resource: projects.locations.memoryBanks.memories
+  parents: [project]
+  locationHost: true
+  sweepLocation: us-central1
+  inputOnly: [disableMemoryRevisions, revisionExpireTime, revisionLabels, revisionTtl, ttl]
+  note: "A fact that a Vertex AI memory bank gives an agent about the user or the scope it works for; memoryBank is the bank's ID."
