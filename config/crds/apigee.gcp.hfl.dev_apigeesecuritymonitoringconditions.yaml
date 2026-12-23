@@ -184,6 +184,8 @@ spec:
             x-kubernetes-validations:
             - message: exactly one of profile and profileRef is required
               rule: has(self.profile) != has(self.profileRef)
+            - message: riskAssessmentType cannot be added or removed after create
+              rule: has(self.riskAssessmentType) == has(oldSelf.riskAssessmentType)
           status:
             properties:
               conditions:

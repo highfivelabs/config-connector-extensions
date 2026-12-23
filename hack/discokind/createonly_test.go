@@ -37,6 +37,18 @@ func TestCreateOnly(t *testing.T) {
 	}
 }
 
+// TestReadQueryRules: a field that finds the resource can be neither added
+// nor removed, which its own immutability rule does not refuse.
+func TestReadQueryRules(t *testing.T) {
+	want := `rule="has(self.kind) == has(oldSelf.kind)"`
+	if got := readQueryRules([]string{"kind"}); !strings.Contains(got, want) {
+		t.Errorf("rules = %q, want %q", got, want)
+	}
+	if got := readQueryRules(nil); got != "" {
+		t.Errorf("rules without a field = %q", got)
+	}
+}
+
 // TestReadQueryCheck: the field must be immutable and a query parameter of
 // both the get and the delete.
 func TestReadQueryCheck(t *testing.T) {

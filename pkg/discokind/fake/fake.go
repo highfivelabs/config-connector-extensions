@@ -485,6 +485,16 @@ func (c *Cloud) serveObject(req *http.Request, k *discokind.Kind, name string) (
 	if !ok {
 		return errorResponse(req, http.StatusNotFound, "NOT_FOUND", fmt.Sprintf("%s was not found", name))
 	}
+	if req.Method == http.MethodGet || req.Method == http.MethodDelete {
+		// The API finds the resource by its name and these (Kind.ReadQuery).
+		// It has a default for one left out; here that is not found either,
+		// so a request that forgets one fails its test.
+		for _, f := range k.ReadQuery {
+			if v, _ := obj[f].(string); v != req.URL.Query().Get(f) {
+				return errorResponse(req, http.StatusNotFound, "NOT_FOUND", fmt.Sprintf("%s was not found with %s %q", name, f, req.URL.Query().Get(f)))
+			}
+		}
+	}
 	deleted := k.SoftDelete != nil && obj[k.SoftDelete.Field] == k.SoftDelete.Value
 	switch req.Method {
 	case http.MethodGet:

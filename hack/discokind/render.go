@@ -478,6 +478,7 @@ func (k *built) typesFile() []byte {
 			fmt.Fprintf(&head, "// +kubebuilder:validation:XValidation:rule=\"has(self.%s) != has(self.%s)\",message=\"exactly one of %s and %s is required\"\n", p, rn, p, rn)
 		}
 	}
+	head.WriteString(readQueryRules(c.ReadQuery))
 	fmt.Fprintf(&head, "type %sSpec struct {\n", c.Kind)
 	for _, p := range c.Parents {
 		typ := map[string]string{
@@ -931,4 +932,16 @@ func (c *Config) createOnlyNote() string {
 		return ""
 	}
 	return ", except " + strings.Join(paths, ", ") + ": the API takes those on create only, so a later change to them, or to a Secret they come from, is not applied, though this digest changes"
+}
+
+// readQueryRules refuse adding or removing a field that finds the resource
+// (Config.ReadQuery). Kubernetes does not run a field's own "self ==
+// oldSelf" rule when the field is absent on either side, and the controller
+// would then look for another resource and make a second one.
+func readQueryRules(fields []string) string {
+	var b strings.Builder
+	for _, f := range fields {
+		fmt.Fprintf(&b, "// +kubebuilder:validation:XValidation:rule=\"has(self.%s) == has(oldSelf.%s)\",message=\"%s cannot be added or removed after create\"\n", f, f, f)
+	}
+	return b.String()
 }
