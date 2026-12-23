@@ -204,5 +204,5 @@ webrisk.googleapis.com,1,0,0,1,0,0,1,0.0,0.0,100.0,1,0,0,1,0.0,0.0,100.0
 websecurityscanner.googleapis.com,1,1,0,20,18,0,2,90.0,0.0,10.0,20,18,0,2,90.0,0.0,10.0
 workflowexecutions.googleapis.com,1,1,0,5,3,0,2,60.0,0.0,40.0,5,3,0,2,60.0,0.0,40.0
 workflows.googleapis.com,1,1,0,10,7,3,0,70.0,30.0,0.0,10,7,3,0,70.0,30.0,0.0
-workloadmanager.googleapis.com,3,1,1,112,13,96,3,11.6,85.7,2.7,112,13,96,3,11.6,85.7,2.7
+workloadmanager.googleapis.com,3,1,1,112,13,97,2,11.6,86.6,1.8,112,13,97,2,11.6,86.6,1.8
 workstations.googleapis.com,3,3,0,88,46,0,42,52.3,0.0,47.7,88,46,0,42,52.3,0.0,47.7

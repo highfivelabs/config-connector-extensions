@@ -709,6 +709,9 @@ Pipelines pipeline; and the Workload Manager deployment. An Apigee developer's
 ID is its email address, which the body holds in `email`, not `name`
 (`idField`). A key value map entry's value is a `secrets` field: it is often a
 credential, so it can come from a Secret and is never compared or shown.
+`hack/crdcheck` runs the API server's own validation on every CRD in
+`task check:static`: the Workload Manager deployment's free-form map had an
+"immutable" rule on a field with no type, which the server refuses.
 Proven on the fake; none has run live. Not built: Apigee's developer apps and
 app group apps, whose update can make another API key each time it is sent and
 whose reads show every key; its portal's categories and catalog items, whose

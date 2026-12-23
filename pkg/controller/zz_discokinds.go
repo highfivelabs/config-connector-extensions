@@ -2067,6 +2067,10 @@ var discoKinds = []*discokind.Kind{
 		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
 		Updatable: true,
 		Secrets:   []string{"value"},
+		Refs: []discokind.Ref{
+			{Path: "environment", NamePart: true, Target: "ApigeeEnvironment"},
+			{Path: "keyvaluemap", NamePart: true, Target: "ApigeeEnvKeyValueMap"},
+		},
 	},
 	{
 		GVK:       apigeev1alpha1.ApigeeAPIKeyValueMapEntryGVK,
@@ -2078,6 +2082,9 @@ var discoKinds = []*discokind.Kind{
 		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
 		Updatable: true,
 		Secrets:   []string{"value"},
+		Refs: []discokind.Ref{
+			{Path: "keyvaluemap", NamePart: true, Target: "ApigeeAPIKeyValueMap"},
+		},
 	},
 	{
 		GVK:              apigeev1alpha1.ApigeeRatePlanGVK,

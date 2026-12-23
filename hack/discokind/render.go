@@ -282,7 +282,8 @@ func (g *typeGen) structDef(name string, s *Schema, top bool, path string) strin
 		}
 		if t == "*apiextensionsv1.JSON" || t == "map[string]apiextensionsv1.JSON" || t == "[]apiextensionsv1.JSON" {
 			b.WriteString("// +kubebuilder:pruning:PreserveUnknownFields\n// +kubebuilder:validation:Schemaless\n")
-			if t == "*apiextensionsv1.JSON" {
+			if t == "*apiextensionsv1.JSON" || (immutable && t == "map[string]apiextensionsv1.JSON") {
+				// A CEL rule needs a type (hack/crdcheck).
 				b.WriteString("// +kubebuilder:validation:Type=object\n")
 			}
 		}

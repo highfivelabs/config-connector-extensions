@@ -592,6 +592,7 @@ spec:
                   example: { "project_id": { "input_value": { "string_value": "my-project-id"
                   } }, "zone": { "input_value": { "string_value": "us-central1-a"
                   } } }'
+                type: object
                 x-kubernetes-preserve-unknown-fields: true
                 x-kubernetes-validations:
                 - message: terraformVariables is immutable

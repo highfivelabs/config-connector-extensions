@@ -1957,6 +1957,9 @@
   updateMethod: update
   secrets: [value]
   note: "One key and its value in an environment's key value map. The value can come from a Secret; a change made to it in Apigee is not seen."
+  refs:
+    environment: {target: ApigeeEnvironment}
+    keyvaluemap: {target: ApigeeEnvKeyValueMap}
 
 - kind: ApigeeAPIKeyValueMapEntry
   group: apigee.gcp.hfl.dev
@@ -1967,6 +1970,8 @@
   updateMethod: update
   secrets: [value]
   note: "One key and its value in an API proxy's key value map. The value can come from a Secret; a change made to it in Apigee is not seen."
+  refs:
+    keyvaluemap: {target: ApigeeAPIKeyValueMap}
 
 - kind: ApigeeRatePlan
   group: apigee.gcp.hfl.dev
