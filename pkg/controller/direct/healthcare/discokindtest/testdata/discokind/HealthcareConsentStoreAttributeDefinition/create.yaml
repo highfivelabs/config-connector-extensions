@@ -1,0 +1,14 @@
+apiVersion: healthcare.gcp.hfl.dev/v1alpha1
+kind: HealthcareConsentStoreAttributeDefinition
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  resourceID: purpose
+  dataset: cce-test
+  consentStore: cce-test
+  category: REQUEST
+  description: cce test
+  allowedValues: [research, care]

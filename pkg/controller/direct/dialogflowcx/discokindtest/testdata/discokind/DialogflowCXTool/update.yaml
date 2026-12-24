@@ -1,0 +1,23 @@
+apiVersion: dialogflowcx.gcp.hfl.dev/v1alpha1
+kind: DialogflowCXTool
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: global
+  agent: ${NAME}-agent
+  displayName: ${NAME}
+  description: changed by a config-connector-extensions test
+  openApiSpec:
+    textSchema: |
+      openapi: 3.0.0
+      info: {title: orders, version: "2"}
+      servers: [{url: "https://orders.example.com"}]
+      paths: {}
+    authentication:
+      apiKeyConfig:
+        keyName: X-Api-Key
+        requestLocation: HEADER
+        apiKey:
+          value: cce-test-not-a-key

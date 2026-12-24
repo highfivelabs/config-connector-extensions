@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 383 | 9888 | 53.1% | 5.7% | 41.2% |
+| Application | 549 | 384 | 9888 | 53.1% | 6.2% | 40.6% |
 
 By service:
 
@@ -18,7 +18,7 @@ By service:
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | application | `aiplatform.googleapis.com` | 62 | 1433 | 54.3% | 0.8% | 44.9% |
 | application | `compute.googleapis.com` | 63 | 1093 | 62.4% | 7.9% | 29.7% |
-| application | `dialogflow.googleapis.com` | 44 | 599 | 47.1% | 1.3% | 51.6% |
+| application | `dialogflow.googleapis.com` | 44 | 599 | 47.1% | 10.5% | 42.4% |
 | application | `apigee.googleapis.com` | 55 | 419 | 19.3% | 10.0% | 70.6% |
 | application | `dlp.googleapis.com` | 22 | 417 | 71.5% | 0.0% | 28.5% |
 | application | `monitoring.googleapis.com` | 12 | 412 | 56.3% | 2.4% | 41.3% |
@@ -255,9 +255,14 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | DataplexDataScan | dataplex.googleapis.com/DataScan | 19 | false |
 | DataplexLake | dataplex.googleapis.com/Lake | 1 | false |
 | DataplexZone | dataplex.googleapis.com/LakeZone | 1 | false |
-| DialogflowCXVersion | dialogflow.googleapis.com/AgentFlowVersion | 3 | false |
-| DialogflowCXVersion | dialogflow.googleapis.com/AgentPlaybookVersion | 2 | false |
+| DialogflowCXPlaybookExample | dialogflow.googleapis.com/AgentPlaybookExample | 21 | false |
+| DialogflowCXTool | dialogflow.googleapis.com/AgentTool | 27 | false |
 | DialogflowCXVersion | dialogflow.googleapis.com/AgentToolVersion | 3 | false |
+| DialogflowCXVersion | dialogflow.googleapis.com/AgentPlaybookVersion | 2 | false |
+| DialogflowCXVersion | dialogflow.googleapis.com/AgentFlowVersion | 3 | false |
+| DialogflowKnowledgeBaseDocument | dialogflow.googleapis.com/AgentKnowledgeBaseDocument | 8 | false |
+| DialogflowKnowledgeBaseDocument | dialogflow.googleapis.com/KnowledgeBaseDocument | 8 | false |
+| DialogflowKnowledgeBaseDocument | dialogflow.googleapis.com/LocationKnowledgeBaseDocument | 8 | false |
 | EndpointsService | servicemanagement.googleapis.com/Service | 0 | false |
 | FirestoreBackupSchedule | firestore.googleapis.com/DatabaseBackupSchedule | 0 | false |
 | FirestoreChangeStream | firestore.googleapis.com/DatabaseChangeStream | 4 | false |
@@ -440,6 +445,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | DialogflowConversationModel | dialogflow.googleapis.com/ConversationModel | 6 |
 | DialogflowConversationModel | dialogflow.googleapis.com/LocationConversationModel | 6 |
 | DialogflowConversationProfile | dialogflow.googleapis.com/ConversationProfile | 87 |
+| DialogflowConversationProfile | dialogflow.googleapis.com/LocationConversationProfile | 87 |
 | DialogflowEntityType | dialogflow.googleapis.com/AgentEntityType | 5 |
 | DialogflowEnvironment | dialogflow.googleapis.com/AgentEnvironment | 48 |
 | DialogflowFlow | dialogflow.googleapis.com/AgentFlow | 211 |
@@ -882,14 +888,14 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `dialogflow.googleapis.com/AgentGenerator` | DialogflowGenerator (alpha) | - | 11 | 2 | 0 | 9 | - |
 | application | `dialogflow.googleapis.com/AgentIntent` | DialogflowCXIntent (alpha), DialogflowIntent (alpha) | - | 14 | 12 | 0 | 2 | - |
 | application | `dialogflow.googleapis.com/AgentKnowledgeBase` | DialogflowKnowledgeBase (alpha) | - | 3 | 3 | 0 | 0 | - |
-| application | `dialogflow.googleapis.com/AgentKnowledgeBaseDocument` | - | - | 8 | 0 | 0 | 8 | - |
+| application | `dialogflow.googleapis.com/AgentKnowledgeBaseDocument` | - | DialogflowKnowledgeBaseDocument | 8 | 0 | 8 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentPlaybook` | DialogflowPlaybook (alpha) | - | 135 | 135 | 0 | 0 | - |
-| application | `dialogflow.googleapis.com/AgentPlaybookExample` | - | - | 21 | 0 | 0 | 21 | - |
+| application | `dialogflow.googleapis.com/AgentPlaybookExample` | - | DialogflowCXPlaybookExample | 21 | 0 | 21 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentPlaybookVersion` | - | DialogflowCXVersion | 2 | 0 | 2 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentSessionContext` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `dialogflow.googleapis.com/AgentSessionEntityType` | - | - | 4 | 0 | 0 | 4 | - |
 | application | `dialogflow.googleapis.com/AgentTestCase` | - | - | 845 | 0 | 0 | 845 | - |
-| application | `dialogflow.googleapis.com/AgentTool` | - | - | 27 | 0 | 0 | 27 | - |
+| application | `dialogflow.googleapis.com/AgentTool` | - | DialogflowCXTool | 27 | 0 | 27 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentToolVersion` | - | DialogflowCXVersion | 29 | 0 | 3 | 26 | - |
 | application | `dialogflow.googleapis.com/AgentTransitionRouteGroup` | DialogflowTransitionRouteGroup (alpha) | - | 60 | 60 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentWebhook` | DialogflowCXWebhook (alpha), DialogflowWebhook (alpha) | - | 41 | 33 | 0 | 8 | - |
@@ -902,15 +908,15 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `dialogflow.googleapis.com/ConversationProfile` | DialogflowConversationProfile (alpha) | - | 124 | 87 | 0 | 37 | - |
 | application | `dialogflow.googleapis.com/GeneratorEvaluation` | - | - | 98 | 0 | 0 | 98 | - |
 | application | `dialogflow.googleapis.com/KnowledgeBase` | DialogflowKnowledgeBase (alpha) | - | 3 | 3 | 0 | 0 | - |
-| application | `dialogflow.googleapis.com/KnowledgeBaseDocument` | - | - | 8 | 0 | 0 | 8 | - |
+| application | `dialogflow.googleapis.com/KnowledgeBaseDocument` | - | DialogflowKnowledgeBaseDocument | 8 | 0 | 8 | 0 | - |
 | application | `dialogflow.googleapis.com/LocationAgentEnvironmentUserSessionContext` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `dialogflow.googleapis.com/LocationAgentSessionContext` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `dialogflow.googleapis.com/LocationConversation` | - | - | 2 | 0 | 0 | 2 | - |
 | application | `dialogflow.googleapis.com/LocationConversationModel` | DialogflowConversationModel (alpha) | - | 6 | 6 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/LocationConversationParticipant` | - | - | 6 | 0 | 0 | 6 | - |
-| application | `dialogflow.googleapis.com/LocationConversationProfile` | - | - | 124 | 0 | 0 | 124 | - |
+| application | `dialogflow.googleapis.com/LocationConversationProfile` | DialogflowConversationProfile (alpha) | - | 124 | 87 | 0 | 37 | - |
 | application | `dialogflow.googleapis.com/LocationKnowledgeBase` | DialogflowKnowledgeBase (alpha) | - | 3 | 3 | 0 | 0 | - |
-| application | `dialogflow.googleapis.com/LocationKnowledgeBaseDocument` | - | - | 8 | 0 | 0 | 8 | - |
+| application | `dialogflow.googleapis.com/LocationKnowledgeBaseDocument` | - | DialogflowKnowledgeBaseDocument | 8 | 0 | 8 | 0 | - |
 | application | `dialogflow.googleapis.com/SecuritySetting` | DialogflowSecuritySettings (alpha) | - | 15 | 15 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/SipTrunk` | DialogflowSipTrunk (alpha) | - | 5 | 3 | 0 | 2 | - |
 | application | `discoveryengine.googleapis.com/CollectionDataStore` | DiscoveryEngineDataStore (alpha) | - | 61 | 8 | 0 | 53 | - |

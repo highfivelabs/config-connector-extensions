@@ -1,0 +1,12 @@
+apiVersion: contactcenterinsights.gcp.hfl.dev/v1alpha1
+kind: CCInsightsAuthorizedView
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  authorizedViewSetRef:
+    external: projects/${PROJECT}/locations/us-central1/authorizedViewSets/support
+  displayName: cce test 2
+  conversationFilter: agent_id="2"

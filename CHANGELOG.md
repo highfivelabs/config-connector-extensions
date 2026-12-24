@@ -264,6 +264,23 @@ has been released yet; each release moves its entries out of
   (`docs/kinds/PubSubSubscriptionFields.md`). Application queue row 1's
   second half.
 
+- **Contact Center, Dialogflow, Oracle GoldenGate and other kinds**
+  (`v1alpha1`; HFL-1710), generated from Discovery. Config Connector has none
+  of them: `CCInsightsQAQuestionTag`, `CCInsightsAuthorizedViewSet`,
+  `CCInsightsAuthorizedView`, `CCInsightsAutoLabelingRule`,
+  `CCInsightsAssessmentRule`, `CCInsightsDashboard` and `CCInsightsDataset`;
+  `DialogflowCXTool` and `DialogflowCXPlaybookExample`;
+  `DialogflowKnowledgeBaseDocument`;
+  `HealthcareConsentStoreAttributeDefinition`;
+  `OracleDatabaseGoldengateDeployment` and `OracleDatabaseODBDNSZone`; and
+  `FirebaseAppCheckDebugToken` and `FirebaseAppCheckResourcePolicy`. A
+  `CCInsightsAuthorizedView` with no `conversationFilter` shares every
+  conversation. Changing the Secret behind a GoldenGate deployment's password
+  does not change the password, which the API takes on create only. The
+  operator's ClusterRoles gain the `contactcenterinsights`, `dialogflow`,
+  `healthcare` and `firebaseappcheck` API groups. Not yet run against the real
+  API.
+
 - **Firebase, Cloud Build, OS Config, Vertex AI and other kinds**
   (`v1alpha1`; HFL-1710), generated from Discovery. Config Connector has none
   of them: `FirebaseAppHostingBackend`, `FirebaseAppHostingBuild` and

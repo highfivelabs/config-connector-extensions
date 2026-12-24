@@ -1,0 +1,461 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: oracledatabasegoldengatedeployments.oracledatabase.gcp.hfl.dev
+spec:
+  group: oracledatabase.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: OracleDatabaseGoldengateDeployment
+    listKind: OracleDatabaseGoldengateDeploymentList
+    plural: oracledatabasegoldengatedeployments
+    shortNames:
+    - hfloracledatabasegoldengatedeployment
+    - hfloracledatabasegoldengatedeployments
+    singular: oracledatabasegoldengatedeployment
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: OracleDatabaseGoldengateDeployment is a oracledatabase.v1 resource
+          (https://oracledatabase.googleapis.com/v1/{parent}/locations/{location}/goldengateDeployments/{id}),
+          from its Discovery document oracledatabase.v1 (hack/discokind). Terraform's
+          google_oracle_database_goldengate_deployment. An Oracle GoldenGate deployment,
+          which replicates data between databases. Everything but its labels is fixed
+          when it is made, and it is billed while it exists. A new value in the password's
+          Secret does not change the password; change it in GoldenGate.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              displayName:
+                description: Required. Immutable. The display name for the GoldengateDeployment.
+                type: string
+                x-kubernetes-validations:
+                - message: displayName is immutable
+                  rule: self == oldSelf
+              gcpOracleZone:
+                description: 'Optional. Immutable. The GCP Oracle zone where Oracle
+                  GoldengateDeployment is hosted. Example: us-east4-b-r2. If not specified,
+                  the system will pick a zone based on availability.'
+                type: string
+                x-kubernetes-validations:
+                - message: gcpOracleZone is immutable
+                  rule: self == oldSelf
+              labels:
+                additionalProperties:
+                  type: string
+                description: Optional. The labels or tags associated with the GoldengateDeployment.
+                type: object
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/goldengateDeployments/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              odbNetwork:
+                description: Optional. Immutable. The name of the OdbNetwork associated
+                  with the GoldengateDeployment.
+                type: string
+                x-kubernetes-validations:
+                - message: odbNetwork is immutable
+                  rule: self == oldSelf
+              odbNetworkRef:
+                description: 'A reference to the OracleDatabaseODBNetwork that fills
+                  odbNetwork, in its place: external (the value odbNetwork takes),
+                  or the name (and namespace) of an OracleDatabaseODBNetwork object,
+                  this repository''s kind of that name first, then Config Connector''s.
+                  Set odbNetwork or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: odbNetworkRef is immutable
+                  rule: self == oldSelf
+              odbSubnet:
+                description: Required. Immutable. The name of the OdbSubnet associated
+                  with the GoldengateDeployment for IP allocation.
+                type: string
+                x-kubernetes-validations:
+                - message: odbSubnet is immutable
+                  rule: self == oldSelf
+              odbSubnetRef:
+                description: 'A reference to the OracleDatabaseODBSubnet that fills
+                  odbSubnet, in its place: external (the value odbSubnet takes), or
+                  the name (and namespace) of an OracleDatabaseODBSubnet object, this
+                  repository''s kind of that name first, then Config Connector''s.
+                  Set odbSubnet or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: odbSubnetRef is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              properties:
+                description: Required. Immutable. The properties of the GoldengateDeployment.
+                properties:
+                  cpuCoreCount:
+                    description: Optional. The Minimum number of OCPUs to be made
+                      available for this Deployment.
+                    format: int32
+                    type: integer
+                  deploymentType:
+                    description: Required. A valid Goldengate Deployment type. For
+                      a list of supported types, use the `ListGoldengateDeploymentTypes`
+                      operation.
+                    type: string
+                  description:
+                    description: Optional. The description of the GoldengateDeployment.
+                    type: string
+                  environmentType:
+                    description: Optional. The environment type of the GoldengateDeployment.
+                    type: string
+                  isAutoScalingEnabled:
+                    description: Optional. Indicates if auto scaling is enabled for
+                      the Deployment's CPU core count.
+                    type: boolean
+                  licenseModel:
+                    description: |-
+                      Optional. The Oracle license model that applies to a Deployment.
+
+                      One of LICENSE_MODEL_UNSPECIFIED, LICENSE_INCLUDED, BRING_YOUR_OWN_LICENSE.
+                    type: string
+                  maintenanceConfig:
+                    description: Optional. The maintenance configuration of the GoldengateDeployment.
+                    properties:
+                      bundleReleaseUpgradePeriodDays:
+                        description: Optional. Defines auto upgrade period for bundle
+                          releases. Manually configured period cannot be longer than
+                          service defined period for bundle releases. This period
+                          must be shorter or equal to major release upgrade period.
+                          Not passing this field during create will equate to using
+                          the service default.
+                        format: int32
+                        type: integer
+                      interimReleaseUpgradePeriodDays:
+                        description: Optional. Defines auto upgrade period for interim
+                          releases. This period must be shorter or equal to bundle
+                          release upgrade period.
+                        format: int32
+                        type: integer
+                      isInterimReleaseAutoUpgradeEnabled:
+                        description: Optional. By default auto upgrade for interim
+                          releases are not enabled. If auto-upgrade is enabled for
+                          interim release, you have to specify interim_release_upgrade_period_days
+                          too.
+                        type: boolean
+                      majorReleaseUpgradePeriodDays:
+                        description: Optional. Defines auto upgrade period for major
+                          releases. Manually configured period cannot be longer than
+                          service defined period for major releases. Not passing this
+                          field during create will equate to using the service default.
+                        format: int32
+                        type: integer
+                      securityPatchUpgradePeriodDays:
+                        description: Optional. Defines auto upgrade period for releases
+                          with security fix. Manually configured period cannot be
+                          longer than service defined period for security releases.
+                          Not passing this field during create will equate to using
+                          the service default.
+                        format: int32
+                        type: integer
+                    type: object
+                  maintenanceWindow:
+                    description: Optional. The maintenance window of the GoldengateDeployment.
+                    properties:
+                      day:
+                        description: |-
+                          Required. Days of the week.
+
+                          One of DAY_OF_WEEK_UNSPECIFIED, MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY.
+                        type: string
+                      startHour:
+                        description: Required. Start hour for maintenance period.
+                          Hour is in UTC.
+                        format: int32
+                        type: integer
+                    required:
+                    - day
+                    - startHour
+                    type: object
+                  oggData:
+                    description: Required. The ogg data of the GoldengateDeployment.
+                    properties:
+                      adminPassword:
+                        description: |-
+                          Optional. Input only. The Goldengate deployment console password in plain
+                          text.
+
+                          Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the
+                          object's namespace, which the controller reads and sends; the API never
+                          returns it.
+                        properties:
+                          value:
+                            description: Value of the field. Cannot be used if 'valueFrom'
+                              is specified.
+                            type: string
+                          valueFrom:
+                            description: Source for the field's value. Cannot be used
+                              if 'value' is specified.
+                            properties:
+                              secretKeyRef:
+                                description: Reference to a value with the given key
+                                  in the given Secret in the resource's namespace.
+                                properties:
+                                  key:
+                                    description: Key that identifies the value to
+                                      be extracted.
+                                    type: string
+                                  name:
+                                    description: Name of the Secret to extract a value
+                                      from.
+                                    type: string
+                                required:
+                                - key
+                                - name
+                                type: object
+                            type: object
+                        type: object
+                      adminPasswordSecretVersion:
+                        description: |-
+                          Optional. Input only. The Goldengate deployment console password secret
+                          version.
+
+                          The API never returns it: it is sent when the spec changes, and a
+                          change made in the cloud is not seen.
+                        type: string
+                      adminUsername:
+                        description: Required. The Goldengate deployment console username.
+                        type: string
+                      deployment:
+                        description: Required. The name given to the Goldengate service
+                          deployment. The name must be 1 to 32 characters long, must
+                          contain only alphanumeric characters and must start with
+                          a letter.
+                        type: string
+                      oggVersion:
+                        description: Optional. Version of OGG
+                        type: string
+                    required:
+                    - adminUsername
+                    - deployment
+                    type: object
+                required:
+                - deploymentType
+                - oggData
+                type: object
+                x-kubernetes-validations:
+                - message: properties is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+            required:
+            - displayName
+            - location
+            - projectRef
+            - properties
+            type: object
+            x-kubernetes-validations:
+            - message: set odbNetwork or odbNetworkRef, not both
+              rule: '!(has(self.odbNetwork) && has(self.odbNetworkRef))'
+            - message: exactly one of odbSubnet and odbSubnetRef is required
+              rule: has(self.odbSubnet) != has(self.odbSubnetRef)
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/goldengateDeployments/{id}.
+                type: string
+              inputVersion:
+                description: 'A digest of the input-only fields last sent (properties.oggData.adminPasswordSecretVersion,
+                  properties.oggData.adminPassword): their values, and each Secret''s
+                  name, key and resourceVersion, never its value. The API never returns
+                  these fields, so they are sent again when it changes, except properties.oggData.adminPasswordSecretVersion,
+                  properties.oggData.adminPassword: the API takes those on create
+                  only, so a later change to them, or to a Secret they come from,
+                  is not applied, though this digest changes.'
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. The date and time that the GoldengateDeployment
+                      was created.
+                    type: string
+                  entitlementId:
+                    description: Output only. The ID of the subscription entitlement
+                      associated with the GoldengateDeployment
+                    type: string
+                  ociUrl:
+                    description: Output only. HTTPS link to OCI resources exposed
+                      to Customer via UI Interface.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

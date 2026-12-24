@@ -109,6 +109,8 @@ var slotLabelled = map[string]slotguard.LabelSource{
 	"FirebaseDataConnectSchema":                       slotguard.Spec,
 	"FirebaseDataConnectService":                      slotguard.Spec,
 	"NetworkManagementOrganizationVPCFlowLogsConfig":  slotguard.Spec,
+	"OracleDatabaseGoldengateDeployment":              slotguard.Spec,
+	"OracleDatabaseODBDNSZone":                        slotguard.Spec,
 	"OSConfigPolicyOrchestrator":                      slotguard.Spec,
 }
 

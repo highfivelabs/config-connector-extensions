@@ -1,0 +1,24 @@
+apiVersion: contactcenterinsights.gcp.hfl.dev/v1alpha1
+kind: CCInsightsDashboard
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  displayName: cce test
+  description: calls by day
+  dateRangeConfig:
+    relativeDateRange:
+      quantity: 7
+      unit: DAY
+  rootContainer:
+    displayName: calls
+    height: 10
+    width: 12
+    widgets:
+    - chart:
+        displayName: calls
+        chartVisualizationType: BAR
+        height: 5
+        width: 6

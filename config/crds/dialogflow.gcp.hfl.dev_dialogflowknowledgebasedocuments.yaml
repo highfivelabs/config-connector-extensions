@@ -1,0 +1,229 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: dialogflowknowledgebasedocuments.dialogflow.gcp.hfl.dev
+spec:
+  group: dialogflow.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: DialogflowKnowledgeBaseDocument
+    listKind: DialogflowKnowledgeBaseDocumentList
+    plural: dialogflowknowledgebasedocuments
+    shortNames:
+    - hfldialogflowknowledgebasedocument
+    - hfldialogflowknowledgebasedocuments
+    singular: dialogflowknowledgebasedocument
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: DialogflowKnowledgeBaseDocument is a dialogflow.v2 resource (https://dialogflow.googleapis.com/v2/{parent}/locations/{location}/knowledgeBases/{knowledgeBase}/documents/{id}),
+          from its Discovery document dialogflow.v2 (hack/discokind). A document in
+          a Dialogflow knowledge base; knowledgeBase is the knowledge base's ID. The
+          API makes the document's ID and can change only its display name.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              contentUri:
+                type: string
+                x-kubernetes-validations:
+                - message: contentUri is immutable
+                  rule: self == oldSelf
+              displayName:
+                type: string
+              enableAutoReload:
+                type: boolean
+                x-kubernetes-validations:
+                - message: enableAutoReload is immutable
+                  rule: self == oldSelf
+              knowledgeBase:
+                description: Immutable. The knowledgeBase, part of the resource's
+                  name ({parent}/locations/{location}/knowledgeBases/{knowledgeBase}/documents/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: knowledgeBase is immutable
+                  rule: self == oldSelf
+              knowledgeTypes:
+                items:
+                  type: string
+                type: array
+                x-kubernetes-validations:
+                - message: knowledgeTypes is immutable
+                  rule: self == oldSelf
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/knowledgeBases/{knowledgeBase}/documents/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              metadata:
+                additionalProperties:
+                  type: string
+                type: object
+                x-kubernetes-validations:
+                - message: metadata is immutable
+                  rule: self == oldSelf
+              mimeType:
+                type: string
+                x-kubernetes-validations:
+                - message: mimeType is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              rawContent:
+                type: string
+                x-kubernetes-validations:
+                - message: rawContent is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The ID of an existing resource to acquire,
+                  the last part of its name. When unset, the API makes the resource
+                  and its ID, and status.externalRef records its name.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+            required:
+            - knowledgeBase
+            - location
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/knowledgeBases/{knowledgeBase}/documents/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  latestReloadStatus:
+                    properties:
+                      status:
+                        properties:
+                          code:
+                            format: int32
+                            type: integer
+                          details:
+                            items:
+                              additionalProperties:
+                                x-kubernetes-preserve-unknown-fields: true
+                              type: object
+                            type: array
+                          message:
+                            type: string
+                        type: object
+                      time:
+                        type: string
+                    type: object
+                  state:
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

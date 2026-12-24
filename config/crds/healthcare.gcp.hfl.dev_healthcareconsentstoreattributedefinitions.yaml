@@ -1,0 +1,211 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: healthcareconsentstoreattributedefinitions.healthcare.gcp.hfl.dev
+spec:
+  group: healthcare.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: HealthcareConsentStoreAttributeDefinition
+    listKind: HealthcareConsentStoreAttributeDefinitionList
+    plural: healthcareconsentstoreattributedefinitions
+    shortNames:
+    - hflhealthcareconsentstoreattributedefinition
+    - hflhealthcareconsentstoreattributedefinitions
+    singular: healthcareconsentstoreattributedefinition
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: HealthcareConsentStoreAttributeDefinition is a healthcare.v1
+          resource (https://healthcare.googleapis.com/v1/{parent}/locations/{location}/datasets/{dataset}/consentStores/{consentStore}/attributeDefinitions/{id}),
+          from its Discovery document healthcare.v1 (hack/discokind). An attribute
+          that consents and user data in a Cloud Healthcare consent store are described
+          with. Values can be added to allowedValues, never removed. dataset and consentStore
+          are the dataset's and the store's IDs. The attribute's ID cannot have a
+          hyphen, so set resourceID.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              allowedValues:
+                description: Required. Possible values for the attribute. The number
+                  of allowed values must not exceed 500. An empty list is invalid.
+                  The list can only be expanded after creation.
+                items:
+                  type: string
+                type: array
+              category:
+                description: |-
+                  Required. The category of the attribute. The value of this field cannot be
+                  changed after creation.
+
+                  One of CATEGORY_UNSPECIFIED, RESOURCE, REQUEST.
+                type: string
+                x-kubernetes-validations:
+                - message: category is immutable
+                  rule: self == oldSelf
+              consentDefaultValues:
+                description: Optional. Default values of the attribute in Consents.
+                  If no default values are specified, it defaults to an empty value.
+                items:
+                  type: string
+                type: array
+              consentStore:
+                description: Immutable. The consentStore, part of the resource's name
+                  ({parent}/locations/{location}/datasets/{dataset}/consentStores/{consentStore}/attributeDefinitions/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: consentStore is immutable
+                  rule: self == oldSelf
+              dataMappingDefaultValue:
+                description: Optional. Default value of the attribute in User data
+                  mappings. If no default value is specified, it defaults to an empty
+                  value. This field is only applicable to attributes of the category
+                  `RESOURCE`.
+                type: string
+              dataset:
+                description: Immutable. The dataset, part of the resource's name ({parent}/locations/{location}/datasets/{dataset}/consentStores/{consentStore}/attributeDefinitions/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: dataset is immutable
+                  rule: self == oldSelf
+              description:
+                description: Optional. A description of the attribute.
+                type: string
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/datasets/{dataset}/consentStores/{consentStore}/attributeDefinitions/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+            required:
+            - allowedValues
+            - category
+            - consentStore
+            - dataset
+            - location
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/datasets/{dataset}/consentStores/{consentStore}/attributeDefinitions/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

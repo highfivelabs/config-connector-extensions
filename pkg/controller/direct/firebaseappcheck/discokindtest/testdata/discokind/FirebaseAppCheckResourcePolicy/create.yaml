@@ -1,0 +1,10 @@
+apiVersion: firebaseappcheck.gcp.hfl.dev/v1alpha1
+kind: FirebaseAppCheckResourcePolicy
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  service: oauth2.googleapis.com
+  targetResource: //oauth2.googleapis.com/projects/123456789012/oauthClients/123456789012-abc.apps.googleusercontent.com
+  enforcementMode: UNENFORCED

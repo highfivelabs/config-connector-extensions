@@ -1,0 +1,13 @@
+apiVersion: dialogflow.gcp.hfl.dev/v1alpha1
+kind: DialogflowKnowledgeBaseDocument
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: global
+  knowledgeBase: orders
+  displayName: cce test
+  mimeType: text/csv
+  knowledgeTypes: [FAQ]
+  contentUri: gs://cloud-samples-data/dialogflow/faq.csv

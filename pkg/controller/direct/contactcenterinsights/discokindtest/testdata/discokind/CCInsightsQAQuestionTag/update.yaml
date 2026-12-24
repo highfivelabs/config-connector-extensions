@@ -1,0 +1,12 @@
+apiVersion: contactcenterinsights.gcp.hfl.dev/v1alpha1
+kind: CCInsightsQAQuestionTag
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  displayName: cce test 2
+  qaQuestionIds:
+  - projects/${PROJECT}/locations/us-central1/qaScorecards/greeting/revisions/1/qaQuestions/hello
+  - projects/${PROJECT}/locations/us-central1/qaScorecards/greeting/revisions/1/qaQuestions/name

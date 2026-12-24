@@ -31,6 +31,14 @@ func TestOracleDatabaseExascaleDBStorageVault(t *testing.T) {
 	kindtest.Run(t, "OracleDatabaseExascaleDBStorageVault")
 }
 
+// TestOracleDatabaseGoldengateDeployment runs testdata/discokind/OracleDatabaseGoldengateDeployment/ on the fake cloud, or live.
+func TestOracleDatabaseGoldengateDeployment(t *testing.T) {
+	kindtest.Run(t, "OracleDatabaseGoldengateDeployment")
+}
+
+// TestOracleDatabaseODBDNSZone runs testdata/discokind/OracleDatabaseODBDNSZone/ on the fake cloud, or live.
+func TestOracleDatabaseODBDNSZone(t *testing.T) { kindtest.Run(t, "OracleDatabaseODBDNSZone") }
+
 // TestOracleDatabaseODBNetwork runs testdata/discokind/OracleDatabaseODBNetwork/ on the fake cloud, or live.
 func TestOracleDatabaseODBNetwork(t *testing.T) { kindtest.Run(t, "OracleDatabaseODBNetwork") }
 

@@ -1,4 +1,4 @@
 tier,services,resources_total,resources_official,resources_ours_beyond,attributes_total,attributes_official,attributes_ours_beyond,attributes_uncovered,pct_official,pct_ours_beyond,pct_uncovered,attributes_distinct_total,attributes_distinct_official,attributes_distinct_ours_beyond,attributes_distinct_uncovered,pct_distinct_official,pct_distinct_ours_beyond,pct_distinct_uncovered
 1,16,219,168,35,5880,2808,816,2256,47.8,13.9,38.4,2864,1587,388,889,55.4,13.5,31.0
-2,68,564,389,45,23615,9861,714,13040,41.8,3.0,55.2,9954,5128,543,4283,51.5,5.5,43.0
-3,123,461,241,29,14094,3969,590,9535,28.2,4.2,67.7,8942,3393,356,5193,37.9,4.0,58.1
+2,68,564,390,50,23615,9948,786,12881,42.1,3.3,54.5,9954,5128,598,4228,51.5,6.0,42.5
+3,123,461,241,41,14094,3969,702,9423,28.2,5.0,66.9,8942,3393,460,5089,37.9,5.1,56.9

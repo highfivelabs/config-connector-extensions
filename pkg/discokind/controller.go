@@ -643,10 +643,12 @@ func (a *adapter) createAssigned(ctx context.Context, op *directbase.CreateOpera
 	if name != "" && !strings.Contains(name, "/") {
 		name = a.pending + "/" + name
 	}
-	if CollectionOf(name) != a.pending {
+	if !sameCollection(CollectionOf(name), a.pending) {
 		return fmt.Errorf("creating %s in %s: the answer's name %q is not in the collection", a.kind.GVK.Kind, a.pending, name)
 	}
-	a.name = name
+	// Under the project as the spec names it: the name found later is
+	// compared with the spec's.
+	a.name = a.pending + "/" + name[strings.LastIndex(name, "/")+1:]
 	got, err := a.api.Get(ctx, a.name)
 	if err != nil {
 		// Record the name now, so the next reconcile reads this resource
@@ -658,6 +660,22 @@ func (a *adapter) createAssigned(ctx context.Context, op *directbase.CreateOpera
 	}
 	return op.UpdateStatus(ctx, a.status(got), nil)
 }
+
+// sameCollection is whether answered is the collection asked for. An API
+// may answer a project's number for the ID it was asked with (Firebase App
+// Check's names are projects/{project_number}/...).
+func sameCollection(answered, asked string) bool {
+	if answered == asked {
+		return true
+	}
+	a, b := strings.Split(answered, "/"), strings.Split(asked, "/")
+	if len(a) < 3 || len(a) != len(b) || a[0] != "projects" || b[0] != "projects" || !projectNumberRE.MatchString(a[1]) {
+		return false
+	}
+	return slices.Equal(a[2:], b[2:])
+}
+
+var projectNumberRE = regexp.MustCompile(`^[0-9]+$`)
 
 // patch sends body to the resource's name, with the spec's query
 // parameters and an update mask of the fields it sets, or, when the API's

@@ -698,6 +698,9 @@ func registryFile(kinds []*built) []byte {
 		if c.IDInBody {
 			b.WriteString("IDInBody: true,\n")
 		}
+		if c.ProjectNumber {
+			b.WriteString("ProjectNumber: true,\n")
+		}
 		if c.ServerAssignedID {
 			b.WriteString("ServerAssignedID: true,\n")
 		}

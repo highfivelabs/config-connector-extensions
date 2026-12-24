@@ -23,5 +23,11 @@ import (
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind/kindtest"
 )
 
+// TestDialogflowCXPlaybookExample runs testdata/discokind/DialogflowCXPlaybookExample/ on the fake cloud, or live.
+func TestDialogflowCXPlaybookExample(t *testing.T) { kindtest.Run(t, "DialogflowCXPlaybookExample") }
+
+// TestDialogflowCXTool runs testdata/discokind/DialogflowCXTool/ on the fake cloud, or live.
+func TestDialogflowCXTool(t *testing.T) { kindtest.Run(t, "DialogflowCXTool") }
+
 // TestDialogflowCXVersion runs testdata/discokind/DialogflowCXVersion/ on the fake cloud, or live.
 func TestDialogflowCXVersion(t *testing.T) { kindtest.Run(t, "DialogflowCXVersion") }

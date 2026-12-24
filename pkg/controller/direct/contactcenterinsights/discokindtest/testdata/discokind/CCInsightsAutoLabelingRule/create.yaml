@@ -1,0 +1,18 @@
+apiVersion: contactcenterinsights.gcp.hfl.dev/v1alpha1
+kind: CCInsightsAutoLabelingRule
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  resourceID: call_length
+  displayName: cce test
+  description: long and short calls
+  labelKey: call_length
+  labelKeyType: LABEL_KEY_TYPE_CUSTOM
+  active: false
+  conditions:
+  - condition: conversation.duration > duration("600s")
+    value: '"long"'
+  - value: '"short"'
