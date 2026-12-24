@@ -233,8 +233,6 @@ no_resource:
 no_kind:
   - why: "One run of a build, job, test, query, export or simulation: its create starts the work, it ends by itself, and the API has no delete, so there is no state to keep and making the object again would run it again"
     resources:
-      - cloudbuild.googleapis.com/Build
-      - cloudbuild.googleapis.com/LocationBuild
       - apigee.googleapis.com/EnvironmentAnalyticExport
       - apigee.googleapis.com/EnvironmentApiRevisionDebugsession
       - apigee.googleapis.com/EnvironmentQuery
@@ -256,7 +254,6 @@ no_kind:
   - why: "One run, like the ones above, whose record the API can also delete: deleting it forgets the run and undoes nothing"
     resources:
       - dataform.googleapis.com/RepositoryWorkflowInvocation
-      - dialogflow.googleapis.com/GeneratorEvaluation
       - dlp.googleapis.com/DlpJob
       - dlp.googleapis.com/LocationDlpJob
       - contactcenterinsights.googleapis.com/ConversationAnalyse
