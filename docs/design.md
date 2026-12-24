@@ -654,7 +654,9 @@ gateway's `logging` and a monitoring condition's `includeAllResources` are
 resource that lacks it is a difference, which `Subset` alone would miss.
 Apigee finds a security profile or monitoring condition by its ID and its
 `riskAssessmentType`, so that field is `readQuery`: the get and the delete
-send it. A new password in the database system's Secret is not applied, since
+send it, and a rule on the spec refuses adding or removing it after create,
+which the field's own immutability rule does not (Kubernetes skips that rule
+when the field is absent on either side). A new password in the database system's Secret is not applied, since
 the API takes it on create only; `status.inputVersion`'s description says so. A
 kind's `immutable` follows its patch method's own list of fields it accepts.
 Read-only fields nested in a writable

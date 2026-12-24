@@ -95,6 +95,9 @@ spec:
             - organization
             - profileAssessmentConfigs
             type: object
+            x-kubernetes-validations:
+            - message: riskAssessmentType cannot be added or removed after create
+              rule: has(self.riskAssessmentType) == has(oldSelf.riskAssessmentType)
           status:
             properties:
               conditions:

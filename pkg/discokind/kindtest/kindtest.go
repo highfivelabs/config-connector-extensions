@@ -123,7 +123,9 @@ func run(t *testing.T, kindName, caseName string) {
 		s(t, env)
 	}
 	makeReferenced(t, env, dir, base)
-	api := &discokind.API{HTTP: env.HTTP, BaseURL: k.BaseURL, LocationHost: k.LocationHost, GetQuery: k.GetQuery}
+	api := &discokind.API{HTTP: env.HTTP, BaseURL: k.BaseURL, LocationHost: k.LocationHost}
+	createSpec, _, _ := unstructured.NestedMap(create.Object, "spec")
+	api.GetQuery, api.DeleteQuery = k.ReadQueryOf(createSpec)
 	if !mockenv.Live() {
 		api.PollInterval = 200 * time.Millisecond
 	}
@@ -175,7 +177,7 @@ func run(t *testing.T, kindName, caseName string) {
 						return err
 					}
 				}
-				op, err := api.Do(env.Ctx, http.MethodDelete, name, nil, nil)
+				op, err := api.Do(env.Ctx, http.MethodDelete, name, api.DeleteQuery, nil)
 				if err == nil && k.DeleteLRO {
 					_, err = api.Wait(env.Ctx, op)
 				}
@@ -245,6 +247,21 @@ func run(t *testing.T, kindName, caseName string) {
 	})
 	if cloudName == "" {
 		t.FailNow()
+	}
+
+	for _, f := range k.ReadQuery {
+		t.Run(f+" cannot be removed", func(t *testing.T) {
+			// The field finds the resource (Kind.ReadQuery): without it the
+			// controller would make a second one.
+			u := get(obj.GetName())
+			if _, ok, _ := unstructured.NestedString(u.Object, "spec", f); !ok {
+				t.Fatalf("the fixture does not set %s", f)
+			}
+			unstructured.RemoveNestedField(u.Object, "spec", f)
+			if err := env.Kube.Update(env.Ctx, u); err == nil || !strings.Contains(err.Error(), f+" cannot be added or removed after create") {
+				t.Errorf("removing %s: %v, want it refused", f, err)
+			}
+		})
 	}
 
 	t.Run("a resync writes nothing", func(t *testing.T) {

@@ -489,9 +489,9 @@ func isLRO(d *Discovery, m *Method) bool {
 	return s.Properties["done"].Type == "boolean"
 }
 
-// checkPatterns refuses a pattern (Config.Patterns) that would be dropped
-// or could not be written: each is a valid expression with no backquote (the
-// marker's own quote), on a writable top-level string field in the spec.
+// checkReadQuery refuses a field (Config.ReadQuery) the controller could not
+// find the resource by: it is an immutable top-level string of the body, and
+// a query parameter of both the get and the delete.
 func checkReadQuery(c *Config, s *Schema, get, del *Method) error {
 	for _, f := range c.ReadQuery {
 		p := s.Properties[f]
@@ -510,6 +510,9 @@ func checkReadQuery(c *Config, s *Schema, get, del *Method) error {
 	return nil
 }
 
+// checkPatterns refuses a pattern (Config.Patterns) that would be dropped
+// or could not be written: each is a valid expression with no backquote (the
+// marker's own quote), on a writable top-level string field in the spec.
 func checkPatterns(c *Config, s *Schema) error {
 	for f, pat := range c.Patterns {
 		p := s.Properties[f]

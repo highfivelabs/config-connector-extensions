@@ -25,6 +25,7 @@ import (
 
 var ApigeeSecurityProfileV2GVK = GroupVersion.WithKind("ApigeeSecurityProfileV2")
 
+// +kubebuilder:validation:XValidation:rule="has(self.riskAssessmentType) == has(oldSelf.riskAssessmentType)",message="riskAssessmentType cannot be added or removed after create"
 type ApigeeSecurityProfileV2Spec struct {
 	// Immutable. The organization, part of the resource's name (organizations/{organization}/securityProfilesV2/{id}).
 	// +kubebuilder:validation:Required

@@ -27,6 +27,7 @@ import (
 var ApigeeSecurityMonitoringConditionGVK = GroupVersion.WithKind("ApigeeSecurityMonitoringCondition")
 
 // +kubebuilder:validation:XValidation:rule="has(self.profile) != has(self.profileRef)",message="exactly one of profile and profileRef is required"
+// +kubebuilder:validation:XValidation:rule="has(self.riskAssessmentType) == has(oldSelf.riskAssessmentType)",message="riskAssessmentType cannot be added or removed after create"
 type ApigeeSecurityMonitoringConditionSpec struct {
 	// Immutable. The organization, part of the resource's name (organizations/{organization}/securityMonitoringConditions/{id}).
 	// +kubebuilder:validation:Required
