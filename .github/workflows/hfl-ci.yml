@@ -34,10 +34,10 @@ jobs:
       duplication-mode: "audit"
       e2e-command: "hack/ci/pr.sh e2e"
       free-disk: true
-      timeout-minutes: 90
+      timeout-minutes: 180
       sibling-repo: ""
       sibling-ref: ""
       licenses-packages: "./cmd/manager ./cmd/operator"
       govulncheck-packages: "./cmd/manager ./cmd/operator"
-      test-shards: 1
+      test-shards: 3
       trust-offload-status: false
