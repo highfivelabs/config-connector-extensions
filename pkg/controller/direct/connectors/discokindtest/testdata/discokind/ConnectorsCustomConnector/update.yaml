@@ -1,0 +1,13 @@
+apiVersion: connectors.gcp.hfl.dev/v1alpha1
+kind: ConnectorsCustomConnector
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  displayName: cce test 2
+  description: payments API
+  customConnectorType: OPEN_API
+  logo: https://example.com/logo.svg
+  labels:
+    purpose: test

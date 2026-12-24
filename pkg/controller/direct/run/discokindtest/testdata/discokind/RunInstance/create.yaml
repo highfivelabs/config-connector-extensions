@@ -1,0 +1,30 @@
+apiVersion: run.gcp.hfl.dev/v1alpha1
+kind: RunInstance
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  description: cce test
+  launchStage: BETA
+  ingress: INGRESS_TRAFFIC_INTERNAL_ONLY
+  restartPolicy: ALWAYS
+  containers:
+  - name: app
+    image: us-docker.pkg.dev/cloudrun/container/hello
+    ports:
+    - containerPort: 8080
+    env:
+    - name: GREETING
+      value: hello
+    resources:
+      limits:
+        cpu: "1"
+        memory: 512Mi
+  volumes:
+  - name: scratch
+    gcs:
+      bucket: cce-test-scratch
+  labels:
+    purpose: test

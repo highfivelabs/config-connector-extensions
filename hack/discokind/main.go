@@ -48,6 +48,7 @@ import (
 	"fmt"
 	"go/format"
 	"io"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -97,8 +98,13 @@ type Config struct {
 	// forms but returns in one, where any other form would differ from the
 	// cloud on every read (checkPatterns).
 	Patterns map[string]string `json:"patterns,omitempty"`
-	// Presence are top-level object fields whose being set at all means
-	// something, even as {} (a security gateway's logging turns logging on):
+	// NotCompared are fields, by dotted path and with why, that the API can
+	// answer with another value than it was sent (a launch stage it lowers):
+	// sent with every change of the spec, and never compared with the cloud
+	// (Kind.NotCompared).
+	NotCompared map[string]string `json:"notCompared,omitempty"`
+	// Presence are top-level object fields, or "*" for every object field at
+	// any depth that can be {} (optionalObjects), whose being set at all means something, even as {} (a security gateway's logging turns logging on):
 	// one the spec sets and the API does not return is a difference
 	// (Kind.Presence).
 	Presence []string `json:"presence,omitempty"`
@@ -142,6 +148,16 @@ type Config struct {
 	// create answers goes to status.externalRef. spec.resourceID acquires
 	// an existing resource.
 	ServerAssignedID bool `json:"serverAssignedID,omitempty"`
+	// CreateWrapper: the create's body is a request message holding the
+	// resource under this field (Data Loss Prevention's discoveryConfig),
+	// and CreateWrapperID the field beside it for the ID; without that, set
+	// serverAssignedID (Kind.CreateWrapper).
+	CreateWrapper   string `json:"createWrapper,omitempty"`
+	CreateWrapperID string `json:"createWrapperID,omitempty"`
+	// PathNames renames a part of the resource's name in the spec, by the
+	// name it would have, where a field has that name (the schema of a
+	// Document AI schema's version).
+	PathNames map[string]string `json:"pathNames,omitempty"`
 	// PatchWrapper: the patch's body is a request message holding the
 	// resource under this field, with the update mask beside it in the
 	// body, not a query parameter (Firebase Rules' UpdateReleaseRequest).
@@ -427,6 +443,7 @@ type built struct {
 	baseURL     string
 	name        string // the name template
 	pathParams  []string
+	presence    []string
 	idParam     string
 	createLRO   bool
 	updateLRO   bool
@@ -473,6 +490,43 @@ func singular(s string) string {
 		return strings.TrimSuffix(s, "s")
 	}
 	return s
+}
+
+// optionalObjects are the writable fields of s, as dotted paths with [] after
+// a list, whose message can be {}: it has no required field, or no writable
+// one at all. Setting such a field to {} says something (a volume's emptyDir,
+// a target's disabled). The elements of a list are left out, since a list's
+// length is compared, and so is a free-form map, where {} is no entries.
+func optionalObjects(c *Config, d *Discovery, s *Schema) []string {
+	var out []string
+	var walk func(s *Schema, path string, seen []string)
+	walk = func(s *Schema, path string, seen []string) {
+		for f, p := range s.Properties {
+			at := path + f
+			if isOutput(p) || c.Skip[strings.ReplaceAll(at, "[]", "")] != "" {
+				continue
+			}
+			ref := p.Ref
+			if p.Type == "array" && p.Items != nil {
+				ref, at = p.Items.Ref, at+"[]"
+			}
+			m := d.Schemas[ref]
+			if ref == "" || m == nil || contains(seen, ref) {
+				continue
+			}
+			optional := m.AdditionalProperties == nil
+			for _, q := range m.Properties {
+				optional = optional && (isOutput(q) || !strings.HasPrefix(strings.TrimSpace(q.Description), "Required."))
+			}
+			if optional && p.Type != "array" {
+				out = append(out, at)
+			}
+			walk(m, at+".", append(append([]string(nil), seen...), ref))
+		}
+	}
+	walk(s, "", nil)
+	sort.Strings(out)
+	return out
 }
 
 // isLRO reports whether a method answers a long-running operation: the
@@ -625,7 +679,10 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 		if c.ServerAssignedID && (k.idParam != "" || c.NameInBody || c.IDInBody) {
 			return nil, fmt.Errorf("serverAssignedID: %s.create takes an ID, or nameInBody or idInBody is set", c.Resource)
 		}
-		if k.idParam == "" && !c.NameInBody && !c.IDInBody && !c.ServerAssignedID {
+		if c.CreateWrapperID != "" && (c.CreateWrapper == "" || k.idParam != "" || c.NameInBody || c.IDInBody || c.ServerAssignedID) {
+			return nil, fmt.Errorf("createWrapperID: %s.create takes the ID another way, or createWrapper is not set", c.Resource)
+		}
+		if k.idParam == "" && !c.NameInBody && !c.IDInBody && !c.ServerAssignedID && c.CreateWrapperID == "" {
 			return nil, fmt.Errorf("%s.create has no ID query parameter (nameInBody, if it takes the name in the body)", c.Resource)
 		}
 	}
@@ -662,6 +719,9 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 			out = append(out, coll, "{id}")
 		default:
 			p := singular(coll)
+			if n := c.PathNames[p]; n != "" {
+				p = n
+			}
 			k.pathParams = append(k.pathParams, p)
 			out = append(out, coll, "{"+p+"}")
 		}
@@ -680,9 +740,28 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 		return nil, fmt.Errorf("%s.create has no request schema", c.Resource)
 	}
 	k.schema = d.Schemas[create.Request.Ref]
+	if c.CreateWrapper != "" && k.schema != nil {
+		wrapped, id := k.schema.Properties[c.CreateWrapper], k.schema.Properties[c.CreateWrapperID]
+		if wrapped == nil || d.Schemas[wrapped.Ref] == nil || (c.CreateWrapperID != "" && (id == nil || id.Type != "string")) {
+			return nil, fmt.Errorf("createWrapper: %s is not an object field of %s, or createWrapperID %s not a string", c.CreateWrapper, create.Request.Ref, c.CreateWrapperID)
+		}
+		k.schema = d.Schemas[wrapped.Ref]
+	}
 	if k.schema == nil {
 		return nil, fmt.Errorf("no schema %s", create.Request.Ref)
 	}
+	for from, to := range c.PathNames {
+		if !contains(k.pathParams, to) || contains(k.pathParams, from) || k.schema.Properties[to] != nil {
+			return nil, fmt.Errorf("pathNames: %s is not a part of the name of %s, or a field is called %s too", from, c.Resource, to)
+		}
+	}
+	for p, why := range c.NotCompared {
+		if strings.TrimSpace(why) == "" || contains(c.InputOnly, p) || contains(c.Secrets, p) {
+			return nil, fmt.Errorf("notCompared: %s gives no reason, or is in secrets or inputOnly", p)
+		}
+	}
+	// The controller treats them as fields the API does not return.
+	c.InputOnly = append(c.InputOnly, slices.Sorted(maps.Keys(c.NotCompared))...)
 	for _, p := range append(append([]string(nil), c.Secrets...), c.InputOnly...) {
 		f := fieldAt(d, k.schema, p)
 		if f == nil || isOutput(f) {
@@ -695,9 +774,16 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 	if err := checkReadQuery(c, k.schema, get, del); err != nil {
 		return nil, err
 	}
-	for _, f := range c.Presence {
-		if p := k.schema.Properties[f]; p == nil || isOutput(p) || p.Ref == "" || c.Skip[f] != "" {
-			return nil, fmt.Errorf("presence: %s is not a writable top-level object field of %s", f, create.Request.Ref)
+	k.presence = c.Presence
+	if len(c.Presence) == 1 && c.Presence[0] == "*" {
+		if k.presence = optionalObjects(c, d, k.schema); len(k.presence) == 0 {
+			return nil, fmt.Errorf("presence: %s has no writable object field that can be {}", create.Request.Ref)
+		}
+	} else {
+		for _, f := range c.Presence {
+			if p := k.schema.Properties[f]; p == nil || isOutput(p) || p.Ref == "" || c.Skip[f] != "" {
+				return nil, fmt.Errorf("presence: %s is not a writable top-level object field of %s", f, create.Request.Ref)
+			}
 		}
 	}
 	if len(c.SecretOutputs) > 0 && k.schema.Properties["secretOutput"] != nil {
@@ -754,7 +840,11 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 				k.output = append(k.output, f)
 			}
 		} else if contains(k.pathParams, f) || (len(c.Parents) > 0 && f == c.Parents[0]) {
-			// The name's parts are the spec's own fields.
+			// The name's parts are the spec's own fields, which are
+			// strings; anything else is another field of the same name.
+			if s.Type != "string" {
+				return nil, fmt.Errorf("%s: field %s has the name of a part of the resource's name; give that part another with pathNames", c.Resource, f)
+			}
 			if c.Skip == nil {
 				c.Skip = map[string]string{}
 			}

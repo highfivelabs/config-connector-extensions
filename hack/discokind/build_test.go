@@ -67,3 +67,109 @@ func TestIDField(t *testing.T) {
 		}
 	}
 }
+
+// wrapDiscovery is an API whose create takes a request message that holds
+// the resource, whose name has a part called what a field is.
+func wrapDiscovery() *Discovery {
+	flat := "v1/organizations/{organizationsId}/schemas/{schemasId}/versions/{versionsId}"
+	return &Discovery{
+		RootURL: "https://x.googleapis.com/",
+		Resources: map[string]*DRes{"organizations": {Resources: map[string]*DRes{"schemas": {Resources: map[string]*DRes{"versions": {Methods: map[string]*Method{
+			"create": {HTTPMethod: "POST", Request: &Schema{Ref: "CreateVersionRequest"}},
+			"get":    {HTTPMethod: "GET", Path: "v1/{+name}", FlatPath: flat},
+			"delete": {HTTPMethod: "DELETE"},
+		}}}}}}},
+		Schemas: map[string]*Schema{
+			"CreateVersionRequest": {Properties: map[string]*Schema{"version": {Ref: "Version"}, "versionId": {Type: "string"}, "count": {Type: "integer"}}},
+			"Version":              {Properties: map[string]*Schema{"schema": {Ref: "Fields"}, "displayName": {Type: "string"}}},
+			"Fields":               {Properties: map[string]*Schema{"names": {Type: "string"}}},
+		},
+	}
+}
+
+func wrapConfig() *Config {
+	return &Config{Kind: "XVersion", Group: "x.gcp.hfl.dev", Version: "v1alpha1", Discovery: "x.v1",
+		Resource: "organizations.schemas.versions", Parents: []string{"organization"},
+		CreateWrapper: "version", CreateWrapperID: "versionId", PathNames: map[string]string{"schema": "parentSchema"}}
+}
+
+// TestCreateWrapperAndPathNames: the spec has the wrapped resource's
+// fields, and a part of the name that shares a field's name must take
+// another.
+func TestCreateWrapperAndPathNames(t *testing.T) {
+	c := wrapConfig()
+	k, err := build(c, wrapDiscovery(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if k.schema.Properties["displayName"] == nil || c.Skip["schema"] != "" {
+		t.Errorf("the spec lacks a field of the wrapped resource: skip = %v", c.Skip)
+	}
+	if want := "{parent}/schemas/{parentSchema}/versions/{id}"; k.name != want {
+		t.Errorf("name = %q, want %q", k.name, want)
+	}
+	for name, tc := range map[string]struct {
+		change func(*Config)
+		want   string
+	}{
+		"no such wrapper":        {func(c *Config) { c.CreateWrapper = "thing" }, "createWrapper"},
+		"a wrapper of no object": {func(c *Config) { c.CreateWrapper = "versionId" }, "createWrapper"},
+		"an ID that is a number": {func(c *Config) { c.CreateWrapperID = "count" }, "createWrapper"},
+		"an ID with no wrapper":  {func(c *Config) { c.CreateWrapper = "" }, "createWrapperID"},
+		"two ways to give an ID": {func(c *Config) { c.ServerAssignedID = true }, "createWrapperID"},
+		"a shared name":          {func(c *Config) { c.PathNames = nil }, "pathNames"},
+		"a rename to a field":    {func(c *Config) { c.PathNames["schema"] = "displayName" }, "pathNames"},
+		"a rename of no part":    {func(c *Config) { c.PathNames["thing"] = "other" }, "pathNames"},
+	} {
+		c := wrapConfig()
+		tc.change(c)
+		if _, err := build(c, wrapDiscovery(), nil); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%s: err = %v, want one about %s", name, err, tc.want)
+		}
+	}
+}
+
+// TestPresenceEverywhere: "*" finds each object field that can be {}, at any
+// depth, and none with a required field, no list and no free-form map.
+func TestPresenceEverywhere(t *testing.T) {
+	d := &Discovery{Schemas: map[string]*Schema{
+		"Empty":  {},
+		"Output": {Properties: map[string]*Schema{"at": {Type: "string", ReadOnly: true}}},
+		"Target": {Properties: map[string]*Schema{
+			"disabled": {Ref: "Empty"}, "skipped": {Ref: "Empty"}, "filter": {Type: "string"}, "again": {Ref: "Target"},
+			"dir": {Ref: "Dir"}, "bucket": {Ref: "Bucket"}, "labels": {Ref: "Labels"}}},
+		"Dir":    {Properties: map[string]*Schema{"medium": {Type: "string"}}},
+		"Bucket": {Properties: map[string]*Schema{"name": {Type: "string", Description: "Required. Its name."}}},
+		"Labels": {AdditionalProperties: &Schema{Type: "string"}},
+	}}
+	s := &Schema{Properties: map[string]*Schema{
+		"targets": {Type: "array", Items: &Schema{Ref: "Target"}},
+		"marks":   {Type: "array", Items: &Schema{Ref: "Empty"}},
+		"scope":   {Ref: "Output"},
+		"done":    {Ref: "Empty", ReadOnly: true},
+	}}
+	c := &Config{Skip: map[string]string{"targets.skipped": "x"}}
+	if got, want := strings.Join(optionalObjects(c, d, s), " "), "scope targets[].dir targets[].disabled"; got != want {
+		t.Errorf("optionalObjects = %q, want %q", got, want)
+	}
+}
+
+// TestNotCompared: the controller holds such a field as input-only, and it
+// needs a reason and to be writable.
+func TestNotCompared(t *testing.T) {
+	c := wrapConfig()
+	c.NotCompared = map[string]string{"displayName": "the API trims it"}
+	if _, err := build(c, wrapDiscovery(), nil); err != nil || !contains(c.InputOnly, "displayName") {
+		t.Errorf("err = %v, inputOnly = %v", err, c.InputOnly)
+	}
+	for name, nc := range map[string]map[string]string{
+		"no reason":     {"displayName": ""},
+		"no such field": {"gone": "x"},
+	} {
+		c := wrapConfig()
+		c.NotCompared = nc
+		if _, err := build(c, wrapDiscovery(), nil); err == nil {
+			t.Errorf("%s: want an error", name)
+		}
+	}
+}

@@ -1,0 +1,11 @@
+apiVersion: documentai.gcp.hfl.dev/v1alpha1
+kind: DocumentAISchema
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us
+  displayName: cce test 2
+  labels:
+    purpose: test

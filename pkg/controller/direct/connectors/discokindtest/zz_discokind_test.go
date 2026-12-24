@@ -23,8 +23,14 @@ import (
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind/kindtest"
 )
 
+// TestConnectorsCustomConnector runs testdata/discokind/ConnectorsCustomConnector/ on the fake cloud, or live.
+func TestConnectorsCustomConnector(t *testing.T) { kindtest.Run(t, "ConnectorsCustomConnector") }
+
 // TestConnectorsEndpointAttachment runs testdata/discokind/ConnectorsEndpointAttachment/ on the fake cloud, or live.
 func TestConnectorsEndpointAttachment(t *testing.T) { kindtest.Run(t, "ConnectorsEndpointAttachment") }
+
+// TestConnectorsEventSubscription runs testdata/discokind/ConnectorsEventSubscription/ on the fake cloud, or live.
+func TestConnectorsEventSubscription(t *testing.T) { kindtest.Run(t, "ConnectorsEventSubscription") }
 
 // TestConnectorsManagedZone runs testdata/discokind/ConnectorsManagedZone/ on the fake cloud, or live.
 func TestConnectorsManagedZone(t *testing.T) { kindtest.Run(t, "ConnectorsManagedZone") }

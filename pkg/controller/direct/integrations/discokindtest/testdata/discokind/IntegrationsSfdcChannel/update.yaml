@@ -1,0 +1,13 @@
+apiVersion: integrations.gcp.hfl.dev/v1alpha1
+kind: IntegrationsSfdcChannel
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  sfdcInstanceRef:
+    external: projects/${PROJECT}/locations/us-central1/sfdcInstances/sales
+  displayName: cce test 2
+  description: every account change
+  channelTopic: /data/AccountChangeEvent

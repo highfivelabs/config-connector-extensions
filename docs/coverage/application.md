@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 384 | 9888 | 53.1% | 6.7% | 40.1% |
+| Application | 549 | 384 | 9888 | 53.1% | 7.7% | 39.2% |
 
 By service:
 
@@ -20,7 +20,7 @@ By service:
 | application | `compute.googleapis.com` | 63 | 1093 | 62.4% | 7.9% | 29.7% |
 | application | `dialogflow.googleapis.com` | 44 | 599 | 47.1% | 10.5% | 42.4% |
 | application | `apigee.googleapis.com` | 55 | 419 | 19.3% | 22.0% | 58.7% |
-| application | `dlp.googleapis.com` | 22 | 417 | 71.5% | 0.0% | 28.5% |
+| application | `dlp.googleapis.com` | 22 | 417 | 71.5% | 9.8% | 18.7% |
 | application | `monitoring.googleapis.com` | 12 | 412 | 56.3% | 2.4% | 41.3% |
 | application | `chronicle.googleapis.com` | 10 | 409 | 18.1% | 0.0% | 81.9% |
 | application | `bigquery.googleapis.com` | 5 | 394 | 37.1% | 3.0% | 59.9% |
@@ -28,7 +28,7 @@ By service:
 | application | `networkservices.googleapis.com` | 21 | 314 | 54.5% | 35.0% | 10.5% |
 | application | `dataplex.googleapis.com` | 22 | 295 | 83.1% | 11.2% | 5.8% |
 | application | `discoveryengine.googleapis.com` | 27 | 270 | 51.5% | 0.0% | 48.5% |
-| application | `run.googleapis.com` | 6 | 258 | 46.1% | 9.3% | 44.6% |
+| application | `run.googleapis.com` | 6 | 258 | 46.1% | 29.1% | 24.8% |
 | application | `cloudbuild.googleapis.com` | 10 | 246 | 57.3% | 11.4% | 31.3% |
 | application | `servicemanagement.googleapis.com` | 3 | 245 | 0.0% | 0.0% | 100.0% |
 | application | `sqladmin.googleapis.com` | 6 | 245 | 41.6% | 0.4% | 58.0% |
@@ -259,6 +259,9 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | ComputeRegionNotificationEndpoint | compute.googleapis.com/RegionNotificationEndpoint | 0 | false |
 | ComputeRolloutPlan | compute.googleapis.com/RolloutPlan | 0 | false |
 | ComputeZoneVmExtensionPolicy | compute.googleapis.com/ZoneVmExtensionPolicy | 0 | false |
+| DLPOrganizationConnection | dlp.googleapis.com/Connection | 7 | false |
+| DLPOrganizationDiscoveryConfig | dlp.googleapis.com/DiscoveryConfig | 101 | false |
+| DLPOrganizationJobTrigger | dlp.googleapis.com/OrganizationLocationJobTrigger | 131 | false |
 | DataplexAspectType | dataplex.googleapis.com/AspectType | 2 | false |
 | DataplexAsset | dataplex.googleapis.com/LakeZoneAsset | 2 | false |
 | DataplexDataDomain | dataplex.googleapis.com/DataDomain | 8 | false |
@@ -267,12 +270,12 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | DataplexZone | dataplex.googleapis.com/LakeZone | 1 | false |
 | DialogflowCXPlaybookExample | dialogflow.googleapis.com/AgentPlaybookExample | 21 | false |
 | DialogflowCXTool | dialogflow.googleapis.com/AgentTool | 27 | false |
-| DialogflowCXVersion | dialogflow.googleapis.com/AgentToolVersion | 3 | false |
-| DialogflowCXVersion | dialogflow.googleapis.com/AgentPlaybookVersion | 2 | false |
 | DialogflowCXVersion | dialogflow.googleapis.com/AgentFlowVersion | 3 | false |
-| DialogflowKnowledgeBaseDocument | dialogflow.googleapis.com/AgentKnowledgeBaseDocument | 8 | false |
-| DialogflowKnowledgeBaseDocument | dialogflow.googleapis.com/KnowledgeBaseDocument | 8 | false |
+| DialogflowCXVersion | dialogflow.googleapis.com/AgentPlaybookVersion | 2 | false |
+| DialogflowCXVersion | dialogflow.googleapis.com/AgentToolVersion | 3 | false |
 | DialogflowKnowledgeBaseDocument | dialogflow.googleapis.com/LocationKnowledgeBaseDocument | 8 | false |
+| DialogflowKnowledgeBaseDocument | dialogflow.googleapis.com/KnowledgeBaseDocument | 8 | false |
+| DialogflowKnowledgeBaseDocument | dialogflow.googleapis.com/AgentKnowledgeBaseDocument | 8 | false |
 | EndpointsService | servicemanagement.googleapis.com/Service | 0 | false |
 | FirestoreBackupSchedule | firestore.googleapis.com/DatabaseBackupSchedule | 0 | false |
 | FirestoreChangeStream | firestore.googleapis.com/DatabaseChangeStream | 4 | false |
@@ -298,6 +301,7 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | PubSubTopicFields | pubsub.googleapis.com/Topic | 34 | false |
 | RunDomainMapping | run.googleapis.com/Domainmapping | 4 | false |
 | RunDomainMapping | run.googleapis.com/NamespaceDomainmapping | 4 | false |
+| RunInstance | run.googleapis.com/Instance | 119 | false |
 | RunJob | run.googleapis.com/Job | 12 | false |
 | RunService | run.googleapis.com/Service | 21 | false |
 | RunWorkerPool | run.googleapis.com/WorkerPool | 2 | false |
@@ -956,10 +960,10 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `discoveryengine.googleapis.com/DataStoreSiteSearchEngineTargetSite` | DiscoveryEngineDataStoreTargetSite (alpha) | - | 3 | 3 | 0 | 0 | - |
 | application | `discoveryengine.googleapis.com/IdentityMappingStore` | DiscoveryEngineIdentityMappingStore (alpha) | - | 2 | 2 | 0 | 0 | - |
 | application | `discoveryengine.googleapis.com/LicenseConfig` | DiscoveryEngineLicenseConfig (alpha) | - | 13 | 12 | 0 | 1 | - |
-| application | `dlp.googleapis.com/Connection` | - | - | 7 | 0 | 0 | 7 | - |
+| application | `dlp.googleapis.com/Connection` | - | DLPOrganizationConnection | 7 | 0 | 7 | 0 | - |
 | application | `dlp.googleapis.com/ContentPolicy` | DLPContentPolicy (alpha) | - | 96 | 69 | 0 | 27 | - |
 | application | `dlp.googleapis.com/DeidentifyTemplate` | DLPDeidentifyTemplate | - | 407 | 346 | 0 | 61 | - |
-| application | `dlp.googleapis.com/DiscoveryConfig` | - | - | 102 | 0 | 0 | 102 | - |
+| application | `dlp.googleapis.com/DiscoveryConfig` | - | DLPOrganizationDiscoveryConfig | 102 | 0 | 101 | 1 | - |
 | application | `dlp.googleapis.com/DlpJob` | - | - | 187 | 0 | 0 | 187 | - |
 | application | `dlp.googleapis.com/InspectTemplate` | DLPInspectTemplate | - | 88 | 29 | 0 | 59 | - |
 | application | `dlp.googleapis.com/JobTrigger` | DLPJobTrigger | - | 138 | 78 | 0 | 60 | - |
@@ -970,7 +974,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `dlp.googleapis.com/LocationStoredInfoType` | DLPStoredInfoType | - | 14 | 11 | 0 | 3 | - |
 | application | `dlp.googleapis.com/OrganizationLocationDeidentifyTemplate` | DLPDeidentifyTemplate | - | 407 | 346 | 0 | 61 | - |
 | application | `dlp.googleapis.com/OrganizationLocationInspectTemplate` | DLPInspectTemplate | - | 88 | 29 | 0 | 59 | - |
-| application | `dlp.googleapis.com/OrganizationLocationJobTrigger` | - | - | 138 | 0 | 0 | 138 | - |
+| application | `dlp.googleapis.com/OrganizationLocationJobTrigger` | - | DLPOrganizationJobTrigger | 138 | 0 | 131 | 7 | - |
 | application | `dlp.googleapis.com/OrganizationLocationStoredInfoType` | DLPStoredInfoType | - | 14 | 11 | 0 | 3 | - |
 | application | `dlp.googleapis.com/StoredInfoType` | DLPStoredInfoType | - | 14 | 11 | 0 | 3 | - |
 | application | `dlp.googleapis.com/projects.deidentifyTemplates` | DLPDeidentifyTemplate | - | 407 | 346 | 0 | 61 | - |
@@ -1056,7 +1060,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `redis.googleapis.com/Cluster` | RedisCluster | - | 48 | 32 | 0 | 16 | - |
 | application | `redis.googleapis.com/Instance` | RedisInstance | - | 31 | 27 | 0 | 4 | - |
 | application | `run.googleapis.com/Domainmapping` | - | RunDomainMapping | 32 | 0 | 4 | 28 | 8 |
-| application | `run.googleapis.com/Instance` | - | - | 121 | 0 | 0 | 121 | - |
+| application | `run.googleapis.com/Instance` | - | RunInstance | 121 | 0 | 119 | 2 | - |
 | application | `run.googleapis.com/Job` | RunJob | RunJob | 128 | 68 | 12 | 48 | 6 |
 | application | `run.googleapis.com/NamespaceDomainmapping` | - | RunDomainMapping | 32 | 0 | 4 | 28 | - |
 | application | `run.googleapis.com/Service` | RunService | RunService | 160 | 78 | 21 | 61 | - |

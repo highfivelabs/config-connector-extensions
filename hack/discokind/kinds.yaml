@@ -25,12 +25,18 @@
 # fake leaves the collection to mockgcp, which serves it for other tests;
 # not swept by the discokind loop); updateMethod (a PUT method that
 # replaces the resource, for an API with no patch: the whole spec, no
-# mask); idParam (the create's query parameter that carries the ID, where
+# mask); createWrapper and createWrapperID (the create's body is a request
+# message with the resource under the first field, and its ID under the
+# second unless the API makes it); idParam (the create's query parameter that carries the ID, where
 # its name does not end in Id: Apigee's name); idInBody (the create takes
 # the ID itself, not the full name, as the body's name, and has no ID
 # parameter: Apigee's environment references); idField (with idInBody, the
 # body field the ID goes in when it is not name: a developer's email);
-# serverAssignedID (the API
+# notCompared {field: why} (the API can answer another value than it was
+# sent, so the field is sent with every change and never compared);
+# presence (top-level object fields that mean something by being set, even
+# as {}; "*" for every such field at any depth); pathNames {part: name} (another name in the spec for a part of the
+# resource's name, where a field has the same one); serverAssignedID (the API
 # makes the ID and the create takes none; the name it answers goes to
 # status.externalRef, and spec.resourceID acquires one); projectNumber (the API
 # answers the name with the project's number, so the fake does too); patchWrapper (the
@@ -1337,6 +1343,7 @@
   terraform: google_vmwareengine_datastore
   sweepLocation: us-central1
   skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  presence: ["*"]
   note: "An NFS datastore that a private cloud's clusters can mount."
   refs:
     nfsDatastore.googleFileService.netappVolume: {target: NetAppVolume}
@@ -1787,6 +1794,7 @@
     - openApiSpec.authentication.apiKeyConfig.apiKey
     - openApiSpec.authentication.bearerTokenConfig.token
     - openApiSpec.authentication.oauthConfig.clientSecret
+  presence: ["*"]
   note: "A tool a Dialogflow CX playbook can call: an OpenAPI service, a data store or a function. The API makes its ID; agent is the agent's ID. The secretVersionFor fields name a Secret Manager secret instead of holding the credential."
 
 - kind: DialogflowCXPlaybookExample
@@ -2059,3 +2067,174 @@
   parents: [project]
   sweepLocation: us-central1
   note: "The description of an SAP or SQL Server deployment that Workload Manager can run. Making it deploys nothing: a run is an actuation, which this kind does not make. The API refuses to delete one that has actuations."
+
+# Sensitive Data Protection for an organization, and the rest of Cloud Run,
+# Integration Connectors, Application Integration, Document AI, Firebase App
+# Distribution and Managed Microsoft AD (HFL-1710): Config Connector has no
+# kind for them on master (read 2026-12-23); its DLPConnection,
+# DLPDiscoveryConfig and DLPJobTrigger are a project's. The Agent Registry's
+# skill is not here: it is made with its first revision, and a delete then
+# has to force every revision away. Nor is a custom connector's version,
+# which the API cannot delete.
+
+- kind: DLPOrganizationDiscoveryConfig
+  group: dlp.gcp.hfl.dev
+  version: v1alpha1
+  discovery: dlp.v2
+  resource: organizations.locations.discoveryConfigs
+  parents: [organization]
+  terraform: google_data_loss_prevention_discovery_config
+  createWrapper: discoveryConfig
+  createWrapperID: configId
+  patchWrapper: discoveryConfig
+  presence: ["*"]
+  note: "What Sensitive Data Protection profiles across an organization or a folder, how often, and what it does with the results. Config Connector's DLPDiscoveryConfig is a project's. Profiling is billed by the data it reads; status PAUSED stops it."
+
+- kind: DLPOrganizationJobTrigger
+  group: dlp.gcp.hfl.dev
+  version: v1alpha1
+  discovery: dlp.v2
+  resource: organizations.locations.jobTriggers
+  parents: [organization]
+  terraform: google_data_loss_prevention_job_trigger
+  createWrapper: jobTrigger
+  createWrapperID: triggerId
+  patchWrapper: jobTrigger
+  presence: ["*"]
+  note: "Runs an inspection job on a schedule, for an organization. Config Connector's DLPJobTrigger is a project's. A job is billed by the data it reads; status PAUSED stops new ones."
+
+- kind: DLPOrganizationConnection
+  group: dlp.gcp.hfl.dev
+  version: v1alpha1
+  discovery: dlp.v2
+  resource: organizations.locations.connections
+  parents: [organization]
+  createWrapper: connection
+  patchWrapper: connection
+  serverAssignedID: true
+  notCompared:
+    state: "the API sets it to ERROR when it cannot connect, and status.observedState.errors then says why"
+  presence: ["*"]
+  note: "How Sensitive Data Protection signs in to a Cloud SQL instance that an organization's discovery profiles. Config Connector's DLPConnection is a project's. The password is a Secret Manager version's name, not a value. When the API cannot connect it sets the state to ERROR; the object stays Ready, and status.observedState.errors says why. Any change to the spec sends the state again."
+
+- kind: RunInstance
+  group: run.gcp.hfl.dev
+  version: v1alpha1
+  discovery: run.v2
+  resource: projects.locations.instances
+  parents: [project]
+  sweepLocation: us-central1
+  skip:
+    client: "names the tool that made the last change"
+    clientVersion: "as client"
+    etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"
+  refs:
+    encryptionKey: {target: KMSCryptoKey}
+  notCompared:
+    launchStage: "the API answers the stage of the preview features in use, which can be another"
+  presence: ["*"]
+  note: "One long-running Cloud Run container, with no revisions or scaling. It is billed for as long as it runs."
+
+- kind: ConnectorsCustomConnector
+  group: connectors.gcp.hfl.dev
+  version: v1alpha1
+  discovery: connectors.v1
+  resource: projects.locations.global.customConnectors
+  parents: [project]
+  immutable: [customConnectorType]
+  note: "A custom connector for Integration Connectors: its name, type and logo. Its versions, which hold the connector's specification, are made elsewhere, because the API cannot delete one; a connector that has versions is not deleted."
+
+- kind: ConnectorsEventSubscription
+  group: connectors.gcp.hfl.dev
+  version: v1alpha1
+  discovery: connectors.v1
+  resource: projects.locations.connections.eventSubscriptions
+  parents: [project]
+  sweepLocation: us-central1
+  immutable: [destinations, eventTypeId, filter, jms, subscriber, subscriberLink, triggerConfigVariables]
+  skip:
+    status: "the API sets it"
+    destinations.endpoint.headers: "a header can hold a credential, and it would stand in the object as plain text"
+  note: "Sends a connection's events to an endpoint or a Pub/Sub topic. The API can change only the destination's service account, so every field here is immutable: replace the object to change one."
+
+- kind: IntegrationsCertificate
+  group: integrations.gcp.hfl.dev
+  version: v1alpha1
+  discovery: integrations.v1
+  resource: projects.locations.certificates
+  parents: [project]
+  sweepLocation: us-central1
+  serverAssignedID: true
+  secrets: [rawCertificate.encryptedPrivateKey, rawCertificate.passphrase]
+  inputOnly: [rawCertificate]
+  skip:
+    certificateStatus: "the API sets it"
+  note: "A client certificate that Application Integration presents to the services it calls. The API never returns the certificate or its key."
+
+- kind: IntegrationsSfdcInstance
+  group: integrations.gcp.hfl.dev
+  version: v1alpha1
+  discovery: integrations.v1
+  resource: projects.locations.sfdcInstances
+  parents: [project]
+  sweepLocation: us-central1
+  serverAssignedID: true
+  note: "A Salesforce organization that Application Integration listens to. Its sign-in is an authentication profile, named in authConfigId."
+
+- kind: IntegrationsSfdcChannel
+  group: integrations.gcp.hfl.dev
+  version: v1alpha1
+  discovery: integrations.v1
+  resource: projects.locations.sfdcInstances.sfdcChannels
+  parents: [project]
+  sweepLocation: us-central1
+  serverAssignedID: true
+  refs:
+    sfdcInstance: {target: IntegrationsSfdcInstance}
+  note: "A Salesforce change data capture channel that can start an integration."
+
+- kind: DocumentAISchema
+  group: documentai.gcp.hfl.dev
+  version: v1alpha1
+  discovery: documentai.v1
+  resource: projects.locations.schemas
+  parents: [project]
+  locationHost: true
+  sweepLocation: us
+  serverAssignedID: true
+  note: "A named set of document schemas for Document AI; each DocumentAISchemaVersion holds one. A schema that has versions is not deleted."
+
+- kind: DocumentAISchemaVersion
+  group: documentai.gcp.hfl.dev
+  version: v1alpha1
+  discovery: documentai.v1
+  resource: projects.locations.schemas.schemaVersions
+  parents: [project]
+  locationHost: true
+  sweepLocation: us
+  serverAssignedID: true
+  pathNames: {schema: parentSchema}
+  immutable: [schema]
+  refs:
+    parentSchema: {target: DocumentAISchema}
+  note: "The fields and entity types Document AI extracts from a kind of document. The API can change only its display name and labels, so a new schema is a new version."
+
+- kind: FirebaseAppDistributionGroup
+  group: firebaseappdistribution.gcp.hfl.dev
+  version: v1alpha1
+  discovery: firebaseappdistribution.v1
+  resource: projects.groups
+  parents: [project]
+  terraform: google_firebase_app_distribution_group
+  projectNumber: true
+  note: "A group of testers who can be given an app's releases. Its members are not part of the resource: testers join by invitation or through the API's own methods."
+
+- kind: ActiveDirectoryDomainBackup
+  group: managedidentities.gcp.hfl.dev
+  version: v1alpha1
+  discovery: managedidentities.v1
+  resource: projects.locations.global.domains.backups
+  parents: [project]
+  refs:
+    domain: {target: ActiveDirectoryDomain}
+  note: "An on-demand backup of a Managed Microsoft AD domain. Deleting the object deletes the backup."

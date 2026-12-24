@@ -489,7 +489,7 @@ func (a *adapter) Create(ctx context.Context, op *directbase.CreateOperation) er
 			body["name"] = a.name
 		}
 	}
-	resp, err := a.api.Do(ctx, http.MethodPost, coll, query, body)
+	resp, err := a.api.Do(ctx, http.MethodPost, coll, query, a.kind.WrapCreate(body, id))
 	if err != nil {
 		return fmt.Errorf("creating %s %s: %w", a.kind.GVK.Kind, a.name, err)
 	}
@@ -528,6 +528,7 @@ func (a *adapter) Update(ctx context.Context, op *directbase.UpdateOperation) er
 	if len(a.resend) > 0 {
 		mask = union(mask, a.resend)
 	}
+	mask = a.kind.WithNotCompared(mask, a.desired)
 	got := a.actual
 	if len(mask) > 0 {
 		if !a.kind.Updatable {
@@ -629,7 +630,7 @@ func (a *adapter) writeSecrets(ctx context.Context, got map[string]any) error {
 // (Kind.ServerAssignedID): the create goes to the collection with no ID,
 // and the name it answers is the object's from then on.
 func (a *adapter) createAssigned(ctx context.Context, op *directbase.CreateOperation) error {
-	resp, err := a.api.Do(ctx, http.MethodPost, a.pending, nil, a.desired)
+	resp, err := a.api.Do(ctx, http.MethodPost, a.pending, nil, a.kind.WrapCreate(a.desired, ""))
 	if err != nil {
 		return fmt.Errorf("creating %s in %s: %w", a.kind.GVK.Kind, a.pending, err)
 	}
@@ -727,12 +728,41 @@ func Diff(desired, actual map[string]any) []string {
 // sets and actual does not have.
 func (k *Kind) Diff(desired, actual map[string]any) []string {
 	var absent []string
-	for _, f := range k.Presence {
-		if v, ok := desired[f]; ok && v != nil && actual[f] == nil {
+	for _, p := range k.Presence {
+		f := strings.SplitN(strings.SplitN(p, ".", 2)[0], "[", 2)[0]
+		if presenceDiffers(desired, actual, strings.Split(strings.ReplaceAll(p, "[]", ".[]"), ".")) {
 			absent = append(absent, f)
 		}
 	}
 	return union(Diff(desired, actual), absent)
+}
+
+// presenceDiffers reports whether want sets the field at path ([] for each
+// element of a list) where got, which has all want's other values, does not.
+func presenceDiffers(want, got any, path []string) bool {
+	if want == nil {
+		return false
+	}
+	if len(path) == 0 {
+		return got == nil
+	}
+	if path[0] == "[]" {
+		w, _ := want.([]any)
+		g, _ := got.([]any)
+		for i := range w {
+			var gi any
+			if i < len(g) {
+				gi = g[i]
+			}
+			if presenceDiffers(w[i], gi, path[1:]) {
+				return true
+			}
+		}
+		return false
+	}
+	w, _ := want.(map[string]any)
+	g, _ := got.(map[string]any)
+	return presenceDiffers(w[path[0]], g[path[0]], path[1:])
 }
 
 // union is a and b without repeats, sorted.

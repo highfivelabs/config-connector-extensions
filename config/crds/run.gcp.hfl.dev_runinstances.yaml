@@ -1,0 +1,1395 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: runinstances.run.gcp.hfl.dev
+spec:
+  group: run.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: RunInstance
+    listKind: RunInstanceList
+    plural: runinstances
+    shortNames:
+    - hflruninstance
+    - hflruninstances
+    singular: runinstance
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: RunInstance is a run.v2 resource (https://run.googleapis.com/v2/{parent}/locations/{location}/instances/{id}),
+          from its Discovery document run.v2 (hack/discokind). One long-running Cloud
+          Run container, with no revisions or scaling. It is billed for as long as
+          it runs.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              annotations:
+                additionalProperties:
+                  type: string
+                type: object
+              binaryAuthorization:
+                description: Settings for the Binary Authorization feature.
+                properties:
+                  breakglassJustification:
+                    description: Optional. If present, indicates to use Breakglass
+                      using this justification. If use_default is False, then it must
+                      be empty. For more information on breakglass, see https://cloud.google.com/binary-authorization/docs/using-breakglass
+                    type: string
+                  policy:
+                    description: 'Optional. The path to a binary authorization policy.
+                      Format: `projects/{project}/platforms/cloudRun/{policy-name}`'
+                    type: string
+                  useDefault:
+                    description: Optional. If True, indicates to use the default project's
+                      binary authorization policy. If False, binary authorization
+                      will be disabled.
+                    type: boolean
+                type: object
+              containers:
+                description: Required. Holds the single container that defines the
+                  unit of execution for this Instance.
+                items:
+                  properties:
+                    args:
+                      description: Arguments to the entrypoint. The docker image's
+                        CMD is used if this is not provided.
+                      items:
+                        type: string
+                      type: array
+                    baseImageUri:
+                      description: Base image for this container. Only supported for
+                        services. If set, it indicates that the service is enrolled
+                        into automatic base image update.
+                      type: string
+                    buildConfig:
+                      description: Optional. The build configuration for the container
+                        image.
+                      properties:
+                        buildpacksBuild:
+                          description: Optional. Builds the source using Buildpacks.
+                          properties:
+                            buildBaseImageUri:
+                              description: Optional. Specify base image other than
+                                the default.
+                              type: string
+                            cacheImageUri:
+                              description: Optional. Cache image URI.
+                              type: string
+                            environmentVariables:
+                              additionalProperties:
+                                type: string
+                              description: Optional. Environment variables for the
+                                build.
+                              type: object
+                          type: object
+                        dockerBuild:
+                          description: Optional. Builds the source using Docker.
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                        imageRepositoryUri:
+                          description: Required. Artifact Registry URI to store the
+                            built image.
+                          type: string
+                        serviceAccount:
+                          description: Optional. The service account to use for the
+                            build. Its resource name in the format `projects/{project}/serviceAccounts/{email}`.
+                          type: string
+                        tags:
+                          description: Optional. Tags to add to the build.
+                          items:
+                            type: string
+                          type: array
+                        workerConfiguration:
+                          description: Optional. Configuration for the worker.
+                          properties:
+                            cloudBuildWorkerConfiguration:
+                              description: Optional. Cloud Build worker configuration.
+                              properties:
+                                machineType:
+                                  description: Optional. The machine type for the
+                                    Cloud Build worker.
+                                  type: string
+                                workerPool:
+                                  description: Optional. The name of the Cloud Build
+                                    worker pool.
+                                  type: string
+                              type: object
+                          type: object
+                      required:
+                      - imageRepositoryUri
+                      type: object
+                    command:
+                      description: Entrypoint array. Not executed within a shell.
+                        The docker image's ENTRYPOINT is used if this is not provided.
+                      items:
+                        type: string
+                      type: array
+                    dependsOn:
+                      description: Names of the containers that must start before
+                        this container.
+                      items:
+                        type: string
+                      type: array
+                    env:
+                      description: List of environment variables to set in the container.
+                      items:
+                        properties:
+                          name:
+                            description: Required. Name of the environment variable.
+                              Must not exceed 32768 characters.
+                            type: string
+                          value:
+                            description: Literal value of the environment variable.
+                              Defaults to "", and the maximum length is 32768 bytes.
+                              Variable references are not supported in Cloud Run.
+                            type: string
+                          valueSource:
+                            description: Source for the environment variable's value.
+                            properties:
+                              secretKeyRef:
+                                description: Selects a secret and a specific version
+                                  from Cloud Secret Manager.
+                                properties:
+                                  secret:
+                                    description: 'Required. The name of the secret
+                                      in Cloud Secret Manager. Format: {secret_name}
+                                      if the secret is in the same project. projects/{project}/secrets/{secret_name}
+                                      if the secret is in a different project.'
+                                    type: string
+                                  version:
+                                    description: The Cloud Secret Manager secret version.
+                                      Can be 'latest' for the latest version, an integer
+                                      for a specific version, or a version alias.
+                                    type: string
+                                required:
+                                - secret
+                                type: object
+                            type: object
+                        required:
+                        - name
+                        type: object
+                      type: array
+                    image:
+                      description: Required. Name of the container image in Dockerhub,
+                        Google Artifact Registry, or Google Container Registry. If
+                        the host is not provided, Dockerhub is assumed.
+                      type: string
+                    livenessProbe:
+                      description: Periodic probe of container liveness. Container
+                        will be restarted if the probe fails.
+                      properties:
+                        failureThreshold:
+                          description: Optional. Minimum consecutive failures for
+                            the probe to be considered failed after having succeeded.
+                            Defaults to 3. Minimum value is 1.
+                          format: int32
+                          type: integer
+                        grpc:
+                          description: Optional. GRPC specifies an action involving
+                            a gRPC port. Exactly one of httpGet, tcpSocket, or grpc
+                            must be specified.
+                          properties:
+                            port:
+                              description: Optional. Port number of the gRPC service.
+                                Number must be in the range 1 to 65535. If not specified,
+                                defaults to the exposed port of the container, which
+                                is the value of container.ports[0].containerPort.
+                              format: int32
+                              type: integer
+                            service:
+                              description: Optional. Service is the name of the service
+                                to place in the gRPC HealthCheckRequest (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md
+                                ). If this is not specified, the default behavior
+                                is defined by gRPC.
+                              type: string
+                          type: object
+                        httpGet:
+                          description: Optional. HTTPGet specifies the http request
+                            to perform. Exactly one of httpGet, tcpSocket, or grpc
+                            must be specified.
+                          properties:
+                            httpHeaders:
+                              description: Optional. Custom headers to set in the
+                                request. HTTP allows repeated headers.
+                              items:
+                                properties:
+                                  name:
+                                    description: Required. The header field name
+                                    type: string
+                                  value:
+                                    description: Optional. The header field value
+                                    type: string
+                                required:
+                                - name
+                                type: object
+                              type: array
+                            path:
+                              description: Optional. Path to access on the HTTP server.
+                                Defaults to '/'.
+                              type: string
+                            port:
+                              description: Optional. Port number to access on the
+                                container. Must be in the range 1 to 65535. If not
+                                specified, defaults to the exposed port of the container,
+                                which is the value of container.ports[0].containerPort.
+                              format: int32
+                              type: integer
+                          type: object
+                        initialDelaySeconds:
+                          description: Optional. Number of seconds after the container
+                            has started before the probe is initiated. Defaults to
+                            0 seconds. Minimum value is 0. Maximum value for liveness
+                            probe is 3600. Maximum value for startup probe is 240.
+                          format: int32
+                          type: integer
+                        periodSeconds:
+                          description: Optional. How often (in seconds) to perform
+                            the probe. Default to 10 seconds. Minimum value is 1.
+                            Maximum value for liveness probe is 3600. Maximum value
+                            for startup probe is 240. Must be greater or equal than
+                            timeout_seconds.
+                          format: int32
+                          type: integer
+                        tcpSocket:
+                          description: Optional. TCPSocket specifies an action involving
+                            a TCP port. Exactly one of httpGet, tcpSocket, or grpc
+                            must be specified.
+                          properties:
+                            port:
+                              description: Optional. Port number to access on the
+                                container. Must be in the range 1 to 65535. If not
+                                specified, defaults to the exposed port of the container,
+                                which is the value of container.ports[0].containerPort.
+                              format: int32
+                              type: integer
+                          type: object
+                        timeoutSeconds:
+                          description: Optional. Number of seconds after which the
+                            probe times out. Defaults to 1 second. Minimum value is
+                            1. Maximum value is 3600. Must be smaller than period_seconds.
+                          format: int32
+                          type: integer
+                      type: object
+                    name:
+                      description: Name of the container specified as a DNS_LABEL
+                        (RFC 1123).
+                      type: string
+                    ports:
+                      description: List of ports to expose from the container. Only
+                        a single port can be specified. The specified ports must be
+                        listening on all interfaces (0.0.0.0) within the container
+                        to be accessible. If omitted, a port number will be chosen
+                        and passed to the container through the PORT environment variable
+                        for the container to listen on.
+                      items:
+                        properties:
+                          containerPort:
+                            description: Port number the container listens on. This
+                              must be a valid TCP port number, 0 < container_port
+                              < 65536.
+                            format: int32
+                            type: integer
+                          name:
+                            description: If specified, used to specify which protocol
+                              to use. Allowed values are "http1" and "h2c".
+                            type: string
+                        type: object
+                      type: array
+                    readinessProbe:
+                      description: Readiness probe to be used for health checks.
+                      properties:
+                        failureThreshold:
+                          description: Optional. Minimum consecutive failures for
+                            the probe to be considered failed after having succeeded.
+                            Defaults to 3. Minimum value is 1.
+                          format: int32
+                          type: integer
+                        grpc:
+                          description: Optional. GRPC specifies an action involving
+                            a gRPC port. Exactly one of httpGet, tcpSocket, or grpc
+                            must be specified.
+                          properties:
+                            port:
+                              description: Optional. Port number of the gRPC service.
+                                Number must be in the range 1 to 65535. If not specified,
+                                defaults to the exposed port of the container, which
+                                is the value of container.ports[0].containerPort.
+                              format: int32
+                              type: integer
+                            service:
+                              description: Optional. Service is the name of the service
+                                to place in the gRPC HealthCheckRequest (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md
+                                ). If this is not specified, the default behavior
+                                is defined by gRPC.
+                              type: string
+                          type: object
+                        httpGet:
+                          description: Optional. HTTPGet specifies the http request
+                            to perform. Exactly one of httpGet, tcpSocket, or grpc
+                            must be specified.
+                          properties:
+                            httpHeaders:
+                              description: Optional. Custom headers to set in the
+                                request. HTTP allows repeated headers.
+                              items:
+                                properties:
+                                  name:
+                                    description: Required. The header field name
+                                    type: string
+                                  value:
+                                    description: Optional. The header field value
+                                    type: string
+                                required:
+                                - name
+                                type: object
+                              type: array
+                            path:
+                              description: Optional. Path to access on the HTTP server.
+                                Defaults to '/'.
+                              type: string
+                            port:
+                              description: Optional. Port number to access on the
+                                container. Must be in the range 1 to 65535. If not
+                                specified, defaults to the exposed port of the container,
+                                which is the value of container.ports[0].containerPort.
+                              format: int32
+                              type: integer
+                          type: object
+                        initialDelaySeconds:
+                          description: Optional. Number of seconds after the container
+                            has started before the probe is initiated. Defaults to
+                            0 seconds. Minimum value is 0. Maximum value for liveness
+                            probe is 3600. Maximum value for startup probe is 240.
+                          format: int32
+                          type: integer
+                        periodSeconds:
+                          description: Optional. How often (in seconds) to perform
+                            the probe. Default to 10 seconds. Minimum value is 1.
+                            Maximum value for liveness probe is 3600. Maximum value
+                            for startup probe is 240. Must be greater or equal than
+                            timeout_seconds.
+                          format: int32
+                          type: integer
+                        tcpSocket:
+                          description: Optional. TCPSocket specifies an action involving
+                            a TCP port. Exactly one of httpGet, tcpSocket, or grpc
+                            must be specified.
+                          properties:
+                            port:
+                              description: Optional. Port number to access on the
+                                container. Must be in the range 1 to 65535. If not
+                                specified, defaults to the exposed port of the container,
+                                which is the value of container.ports[0].containerPort.
+                              format: int32
+                              type: integer
+                          type: object
+                        timeoutSeconds:
+                          description: Optional. Number of seconds after which the
+                            probe times out. Defaults to 1 second. Minimum value is
+                            1. Maximum value is 3600. Must be smaller than period_seconds.
+                          format: int32
+                          type: integer
+                      type: object
+                    resources:
+                      description: Compute Resource requirements by this container.
+                      properties:
+                        cpuIdle:
+                          description: Determines whether CPU is only allocated during
+                            requests (true by default). However, if ResourceRequirements
+                            is set, the caller must explicitly set this field to true
+                            to preserve the default behavior.
+                          type: boolean
+                        limits:
+                          additionalProperties:
+                            type: string
+                          description: 'Only `memory`, `cpu` and `nvidia.com/gpu`
+                            keys in the map are supported. Notes: * The only supported
+                            values for CPU are ''1'', ''2'', ''4'', and ''8''. Setting
+                            4 CPU requires at least 2Gi of memory. For more information,
+                            go to https://cloud.google.com/run/docs/configuring/cpu.
+                            * For supported ''memory'' values and syntax, go to https://cloud.google.com/run/docs/configuring/memory-limits
+                            * The only supported ''nvidia.com/gpu'' value is ''1''.'
+                          type: object
+                        startupCpuBoost:
+                          description: Determines whether CPU should be boosted on
+                            startup of a new container instance above the requested
+                            CPU threshold, this can help reduce cold-start latency.
+                          type: boolean
+                      type: object
+                    sandboxLauncher:
+                      description: Optional. Indicates that this container can act
+                        as a sandbox supervisor and launch sandboxes.
+                      type: boolean
+                    sourceCode:
+                      description: Optional. Location of the source. This field is
+                        only supported in Cloud Run Service.
+                      properties:
+                        cloudStorageSource:
+                          description: The source is a Cloud Storage bucket.
+                          properties:
+                            bucket:
+                              description: Required. The Cloud Storage bucket name.
+                              type: string
+                            generation:
+                              description: Optional. The Cloud Storage object generation.
+                              format: int64
+                              type: integer
+                            object:
+                              description: Required. The Cloud Storage object name.
+                              type: string
+                          required:
+                          - bucket
+                          - object
+                          type: object
+                        inlinedSource:
+                          description: Optional. Input only. Source code inlined in
+                            the request. Cloud Run will store the inlined_source to
+                            Cloud Storage and replace the field with cloud_storage_source.
+                            This field is only supported in Cloud Run Service.
+                          properties:
+                            sources:
+                              description: Required. Input only. The source code.
+                              items:
+                                properties:
+                                  content:
+                                    description: Required. Input only. Represents
+                                      the exact, literal, and complete source code
+                                      of the file. Placeholders like `...` or comments
+                                      such as `# [rest of code]` should NEVER be used
+                                      as omission. Every character in this field will
+                                      be built into the final container. Any omission
+                                      will result in a broken application.
+                                    type: string
+                                  filename:
+                                    description: Required. Input only. The file name
+                                      for the source code. e.g., `"index.js"` or `"node_modules/dependency.js"`.
+                                      The filename must be less than 255 characters
+                                      and cannot contain `..`, `./`, `//`, or end
+                                      with a `/`. Cloud Run will place the files in
+                                      the container subdirectories, please use relative
+                                      path to access the file.
+                                    type: string
+                                required:
+                                - content
+                                - filename
+                                type: object
+                              type: array
+                          required:
+                          - sources
+                          type: object
+                      type: object
+                    startupProbe:
+                      description: Startup probe of application within the container.
+                        All other probes are disabled if a startup probe is provided,
+                        until it succeeds. Container will not be added to service
+                        endpoints if the probe fails.
+                      properties:
+                        failureThreshold:
+                          description: Optional. Minimum consecutive failures for
+                            the probe to be considered failed after having succeeded.
+                            Defaults to 3. Minimum value is 1.
+                          format: int32
+                          type: integer
+                        grpc:
+                          description: Optional. GRPC specifies an action involving
+                            a gRPC port. Exactly one of httpGet, tcpSocket, or grpc
+                            must be specified.
+                          properties:
+                            port:
+                              description: Optional. Port number of the gRPC service.
+                                Number must be in the range 1 to 65535. If not specified,
+                                defaults to the exposed port of the container, which
+                                is the value of container.ports[0].containerPort.
+                              format: int32
+                              type: integer
+                            service:
+                              description: Optional. Service is the name of the service
+                                to place in the gRPC HealthCheckRequest (see https://github.com/grpc/grpc/blob/master/doc/health-checking.md
+                                ). If this is not specified, the default behavior
+                                is defined by gRPC.
+                              type: string
+                          type: object
+                        httpGet:
+                          description: Optional. HTTPGet specifies the http request
+                            to perform. Exactly one of httpGet, tcpSocket, or grpc
+                            must be specified.
+                          properties:
+                            httpHeaders:
+                              description: Optional. Custom headers to set in the
+                                request. HTTP allows repeated headers.
+                              items:
+                                properties:
+                                  name:
+                                    description: Required. The header field name
+                                    type: string
+                                  value:
+                                    description: Optional. The header field value
+                                    type: string
+                                required:
+                                - name
+                                type: object
+                              type: array
+                            path:
+                              description: Optional. Path to access on the HTTP server.
+                                Defaults to '/'.
+                              type: string
+                            port:
+                              description: Optional. Port number to access on the
+                                container. Must be in the range 1 to 65535. If not
+                                specified, defaults to the exposed port of the container,
+                                which is the value of container.ports[0].containerPort.
+                              format: int32
+                              type: integer
+                          type: object
+                        initialDelaySeconds:
+                          description: Optional. Number of seconds after the container
+                            has started before the probe is initiated. Defaults to
+                            0 seconds. Minimum value is 0. Maximum value for liveness
+                            probe is 3600. Maximum value for startup probe is 240.
+                          format: int32
+                          type: integer
+                        periodSeconds:
+                          description: Optional. How often (in seconds) to perform
+                            the probe. Default to 10 seconds. Minimum value is 1.
+                            Maximum value for liveness probe is 3600. Maximum value
+                            for startup probe is 240. Must be greater or equal than
+                            timeout_seconds.
+                          format: int32
+                          type: integer
+                        tcpSocket:
+                          description: Optional. TCPSocket specifies an action involving
+                            a TCP port. Exactly one of httpGet, tcpSocket, or grpc
+                            must be specified.
+                          properties:
+                            port:
+                              description: Optional. Port number to access on the
+                                container. Must be in the range 1 to 65535. If not
+                                specified, defaults to the exposed port of the container,
+                                which is the value of container.ports[0].containerPort.
+                              format: int32
+                              type: integer
+                          type: object
+                        timeoutSeconds:
+                          description: Optional. Number of seconds after which the
+                            probe times out. Defaults to 1 second. Minimum value is
+                            1. Maximum value is 3600. Must be smaller than period_seconds.
+                          format: int32
+                          type: integer
+                      type: object
+                    volumeMounts:
+                      description: Volume to mount into the container's filesystem.
+                      items:
+                        properties:
+                          mountPath:
+                            description: Required. Path within the container at which
+                              the volume should be mounted. Must not contain ':'.
+                              For Cloud SQL volumes, it can be left empty, or must
+                              otherwise be `/cloudsql`. All instances defined in the
+                              Volume will be available as `/cloudsql/[instance]`.
+                              For more information on Cloud SQL volumes, visit https://cloud.google.com/sql/docs/mysql/connect-run
+                            type: string
+                          name:
+                            description: Required. This must match the Name of a Volume.
+                            type: string
+                          subPath:
+                            description: Optional. Path within the volume from which
+                              the container's volume should be mounted. Defaults to
+                              "" (volume's root). This field is currently rejected
+                              in Secret volume mounts.
+                            type: string
+                        required:
+                        - mountPath
+                        - name
+                        type: object
+                      type: array
+                    workingDir:
+                      description: Container's working directory. If not specified,
+                        the container runtime's default will be used, which might
+                        be configured in the container image.
+                      type: string
+                  required:
+                  - image
+                  type: object
+                type: array
+              defaultUriDisabled:
+                description: Optional. Disables public resolution of the default URI
+                  of this Instance.
+                type: boolean
+              description:
+                description: User-provided description of the Instance. This field
+                  currently has a 512-character limit.
+                type: string
+              encryptionKey:
+                description: A reference to a customer managed encryption key (CMEK)
+                  to use to encrypt this container image. For more information, go
+                  to https://cloud.google.com/run/docs/securing/using-cmek
+                type: string
+              encryptionKeyRef:
+                description: 'A reference to the KMSCryptoKey that fills encryptionKey,
+                  in its place: external (the value encryptionKey takes), or the name
+                  (and namespace) of a KMSCryptoKey object, this repository''s kind
+                  of that name first, then Config Connector''s. Set encryptionKey
+                  or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+              encryptionKeyRevocationAction:
+                description: |-
+                  The action to take if the encryption key is revoked.
+
+                  One of ENCRYPTION_KEY_REVOCATION_ACTION_UNSPECIFIED, PREVENT_NEW, SHUTDOWN.
+                type: string
+              encryptionKeyShutdownDuration:
+                description: If `encryption_key_revocation_action` is `SHUTDOWN`,
+                  the duration before shutting down all instances. The minimum increment
+                  is 1 hour.
+                type: string
+              gpuZonalRedundancyDisabled:
+                description: Optional. True if GPU zonal redundancy is disabled on
+                  this instance.
+                type: boolean
+              iapEnabled:
+                description: Optional. IAP settings on the Instance.
+                type: boolean
+              ingress:
+                description: |-
+                  Optional. Provides the ingress settings for this Instance. On output,
+                  returns the currently observed ingress settings, or
+                  `INGRESS_TRAFFIC_UNSPECIFIED` if no revision is active.
+
+                  One of INGRESS_TRAFFIC_UNSPECIFIED, INGRESS_TRAFFIC_ALL, INGRESS_TRAFFIC_INTERNAL_ONLY, INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER, INGRESS_TRAFFIC_NONE.
+                type: string
+              invokerIamDisabled:
+                description: Optional. Disables IAM permission check for `run.routes.invoke`
+                  for callers of this Instance. For more information, visit https://cloud.google.com/run/docs/securing/managing-access#invoker_check.
+                type: boolean
+              labels:
+                additionalProperties:
+                  type: string
+                type: object
+              launchStage:
+                description: |-
+                  The launch stage as defined by [Google Cloud Platform Launch
+                  Stages](https://cloud.google.com/terms/launch-stages). Cloud Run supports
+                  `ALPHA`, `BETA`, and `GA`. If no value is specified, `GA` is assumed. Set
+                  the launch stage to a preview stage on input to allow use of preview
+                  features in that stage. On read (or output), describes whether the resource
+                  uses preview features. For example, if `ALPHA` is provided as input, but
+                  only `BETA` and `GA`-level features are used, this field will be `BETA` on
+                  output.
+
+                  Sent with every change of the spec, and not compared with the cloud: the
+                  API answers the stage of the preview features in use, which can be another.
+
+                  One of LAUNCH_STAGE_UNSPECIFIED, UNIMPLEMENTED, PRELAUNCH, EARLY_ACCESS, ALPHA, BETA, GA, DEPRECATED.
+                type: string
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/instances/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              nodeSelector:
+                description: Optional. The node selector for the instance.
+                properties:
+                  accelerator:
+                    description: Required. GPU accelerator type to attach to an instance.
+                    type: string
+                required:
+                - accelerator
+                type: object
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              restartPolicy:
+                description: |-
+                  Optional. Restart policy for the Instance.
+
+                  One of RESTART_POLICY_UNSPECIFIED, ALWAYS, ON_FAILURE, NEVER.
+                type: string
+              sandboxes:
+                description: Optional. Configuration for sandboxes.
+                properties:
+                  templates:
+                    description: Required. Sandbox templates that can be launched
+                      through the `sandbox` CLI.
+                    items:
+                      properties:
+                        args:
+                          description: Optional. Arguments to the entrypoint. The
+                            docker image's CMD is used if this is not provided.
+                          items:
+                            type: string
+                          type: array
+                        command:
+                          description: Optional. Entrypoint array. Not executed within
+                            a shell. The docker image's ENTRYPOINT is used if this
+                            is not provided.
+                          items:
+                            type: string
+                          type: array
+                        env:
+                          description: Optional. List of environment variables to
+                            set in the sandbox.
+                          items:
+                            properties:
+                              name:
+                                description: Required. Name of the environment variable.
+                                  Must not exceed 32768 characters.
+                                type: string
+                              value:
+                                description: Literal value of the environment variable.
+                                  Defaults to "", and the maximum length is 32768
+                                  bytes. Variable references are not supported in
+                                  Cloud Run.
+                                type: string
+                              valueSource:
+                                description: Source for the environment variable's
+                                  value.
+                                properties:
+                                  secretKeyRef:
+                                    description: Selects a secret and a specific version
+                                      from Cloud Secret Manager.
+                                    properties:
+                                      secret:
+                                        description: 'Required. The name of the secret
+                                          in Cloud Secret Manager. Format: {secret_name}
+                                          if the secret is in the same project. projects/{project}/secrets/{secret_name}
+                                          if the secret is in a different project.'
+                                        type: string
+                                      version:
+                                        description: The Cloud Secret Manager secret
+                                          version. Can be 'latest' for the latest
+                                          version, an integer for a specific version,
+                                          or a version alias.
+                                        type: string
+                                    required:
+                                    - secret
+                                    type: object
+                                type: object
+                            required:
+                            - name
+                            type: object
+                          type: array
+                        image:
+                          description: Required. Name of the container image in Dockerhub
+                            or Artifact Registry. If the host is not provided, Dockerhub
+                            is assumed.
+                          type: string
+                        name:
+                          description: Required. Name of the sandbox specified as
+                            a DNS_LABEL (RFC 1123).
+                          type: string
+                        volumeMounts:
+                          description: Optional. Volume to mount into the container's
+                            filesystem.
+                          items:
+                            properties:
+                              mountPath:
+                                description: Required. Path within the container at
+                                  which the volume should be mounted. Must not contain
+                                  ':'. For Cloud SQL volumes, it can be left empty,
+                                  or must otherwise be `/cloudsql`. All instances
+                                  defined in the Volume will be available as `/cloudsql/[instance]`.
+                                  For more information on Cloud SQL volumes, visit
+                                  https://cloud.google.com/sql/docs/mysql/connect-run
+                                type: string
+                              name:
+                                description: Required. This must match the Name of
+                                  a Volume.
+                                type: string
+                              subPath:
+                                description: Optional. Path within the volume from
+                                  which the container's volume should be mounted.
+                                  Defaults to "" (volume's root). This field is currently
+                                  rejected in Secret volume mounts.
+                                type: string
+                            required:
+                            - mountPath
+                            - name
+                            type: object
+                          type: array
+                        workingDir:
+                          description: Optional. Container's working directory. If
+                            not specified, the container runtime's default will be
+                            used, which might be configured in the container image.
+                          type: string
+                      required:
+                      - image
+                      - name
+                      type: object
+                    type: array
+                required:
+                - templates
+                type: object
+              serviceAccount:
+                type: string
+              sshEnabled:
+                description: Optional. Enables SSH access to the Instance.
+                type: boolean
+              volumes:
+                description: A list of Volumes to make available to containers.
+                items:
+                  properties:
+                    cloudSqlInstance:
+                      description: For Cloud SQL volumes, contains the specific instances
+                        that should be mounted. Visit https://cloud.google.com/sql/docs/mysql/connect-run
+                        for more information on how to connect Cloud SQL and Cloud
+                        Run.
+                      properties:
+                        instances:
+                          description: 'A list of Cloud SQL instance connection names.
+                            Cloud Run uses these to establish connections to the specified
+                            Cloud SQL instances. While the SQL instance name itself
+                            is unique within a project, the full connection name requires
+                            the location for proper routing. Format: `{project}:{location}:{instance}`
+                            Example: `my-project:us-central1:my-instance` You can
+                            find this value on the instance''s **Overview** page in
+                            the Google Cloud console or by using the following `gcloud`
+                            command: ```sh gcloud sql instances describe INSTANCE_NAME
+                            \ --format=''value(connectionName)'' ``` Visit https://cloud.google.com/sql/docs/mysql/connect-run
+                            for more information on how to connect Cloud SQL and Cloud
+                            Run.'
+                          items:
+                            type: string
+                          type: array
+                      type: object
+                    emptyDir:
+                      description: Ephemeral storage used as a shared volume.
+                      properties:
+                        medium:
+                          description: |-
+                            The medium on which the data is stored. Acceptable values today is only
+                            MEMORY or none. When none, the default will currently be backed by memory
+                            but could change over time. +optional
+
+                            One of MEDIUM_UNSPECIFIED, MEMORY, DISK.
+                          type: string
+                        sizeLimit:
+                          description: 'Limit on the storage usable by this EmptyDir
+                            volume. The size limit is also applicable for memory medium.
+                            The maximum usage on memory medium EmptyDir would be the
+                            minimum value between the SizeLimit specified here and
+                            the sum of memory limits of all containers. The default
+                            is nil which means that the limit is undefined. More info:
+                            https://cloud.google.com/run/docs/configuring/in-memory-volumes#configure-volume.
+                            Info in Kubernetes: https://kubernetes.io/docs/concepts/storage/volumes/#emptydir'
+                          type: string
+                      type: object
+                    filestore:
+                      description: Optional. Represents a volume backed by a Filestore
+                        instance.
+                      properties:
+                        volume:
+                          description: 'Required. The resource name of the Filestore
+                            volume. Format: `projects/{project}/locations/{location}/volumePools/{volume_pool}/volumes/{volume}`'
+                          type: string
+                      required:
+                      - volume
+                      type: object
+                    gcs:
+                      description: Persistent storage backed by a Google Cloud Storage
+                        bucket.
+                      properties:
+                        bucket:
+                          description: Cloud Storage Bucket name.
+                          type: string
+                        mountOptions:
+                          description: A list of additional flags to pass to the gcsfuse
+                            CLI. Options should be specified without the leading "--".
+                          items:
+                            type: string
+                          type: array
+                        readOnly:
+                          description: If true, the volume will be mounted as read
+                            only for all mounts.
+                          type: boolean
+                      type: object
+                    name:
+                      description: Required. Volume's name.
+                      type: string
+                    nfs:
+                      description: For NFS Voumes, contains the path to the nfs Volume
+                      properties:
+                        path:
+                          description: Path that is exported by the NFS server.
+                          type: string
+                        readOnly:
+                          description: If true, the volume will be mounted as read
+                            only for all mounts.
+                          type: boolean
+                        server:
+                          description: Hostname or IP address of the NFS server
+                          type: string
+                      type: object
+                    secret:
+                      description: Secret represents a secret that should populate
+                        this volume.
+                      properties:
+                        defaultMode:
+                          description: 'Integer representation of mode bits to use
+                            on created files by default. Must be a value between 0000
+                            and 0777 (octal), defaulting to 0444. Directories within
+                            the path are not affected by this setting. Notes * Internally,
+                            a umask of 0222 will be applied to any non-zero value.
+                            * This is an integer representation of the mode bits.
+                            So, the octal integer value should look exactly as the
+                            chmod numeric notation with a leading zero. Some examples:
+                            for chmod 640 (u=rw,g=r), set to 0640 (octal) or 416 (base-10).
+                            For chmod 755 (u=rwx,g=rx,o=rx), set to 0755 (octal) or
+                            493 (base-10). * This might be in conflict with other
+                            options that affect the file mode, like fsGroup, and the
+                            result can be other mode bits set. This might be in conflict
+                            with other options that affect the file mode, like fsGroup,
+                            and as a result, other mode bits could be set.'
+                          format: int32
+                          type: integer
+                        items:
+                          description: If unspecified, the volume will expose a file
+                            whose name is the secret, relative to VolumeMount.mount_path
+                            + VolumeMount.sub_path. If specified, the key will be
+                            used as the version to fetch from Cloud Secret Manager
+                            and the path will be the name of the file exposed in the
+                            volume. When items are defined, they must specify a path
+                            and a version.
+                          items:
+                            properties:
+                              mode:
+                                description: 'Integer octal mode bits to use on this
+                                  file, must be a value between 01 and 0777 (octal).
+                                  If 0 or not set, the Volume''s default mode will
+                                  be used. Notes * Internally, a umask of 0222 will
+                                  be applied to any non-zero value. * This is an integer
+                                  representation of the mode bits. So, the octal integer
+                                  value should look exactly as the chmod numeric notation
+                                  with a leading zero. Some examples: for chmod 640
+                                  (u=rw,g=r), set to 0640 (octal) or 416 (base-10).
+                                  For chmod 755 (u=rwx,g=rx,o=rx), set to 0755 (octal)
+                                  or 493 (base-10). * This might be in conflict with
+                                  other options that affect the file mode, like fsGroup,
+                                  and the result can be other mode bits set.'
+                                format: int32
+                                type: integer
+                              path:
+                                description: Required. The relative path of the secret
+                                  in the container.
+                                type: string
+                              version:
+                                description: The Cloud Secret Manager secret version.
+                                  Can be 'latest' for the latest value, or an integer
+                                  or a secret alias for a specific version.
+                                type: string
+                            required:
+                            - path
+                            type: object
+                          type: array
+                        secret:
+                          description: 'Required. The name of the secret in Cloud
+                            Secret Manager. Format: {secret} if the secret is in the
+                            same project. projects/{project}/secrets/{secret} if the
+                            secret is in a different project.'
+                          type: string
+                      required:
+                      - secret
+                      type: object
+                  required:
+                  - name
+                  type: object
+                type: array
+              vpcAccess:
+                description: Optional. VPC Access configuration to use for this Revision.
+                  For more information, visit https://cloud.google.com/run/docs/configuring/connecting-vpc.
+                properties:
+                  connector:
+                    description: 'VPC Access connector name. Format: `projects/{project}/locations/{location}/connectors/{connector}`,
+                      where `{project}` can be project id or number. For more information
+                      on sending traffic to a VPC network via a connector, visit https://cloud.google.com/run/docs/configuring/vpc-connectors.'
+                    type: string
+                  egress:
+                    description: |-
+                      Optional. Traffic VPC egress settings. If not provided, it defaults to
+                      PRIVATE_RANGES_ONLY.
+
+                      One of VPC_EGRESS_UNSPECIFIED, ALL_TRAFFIC, PRIVATE_RANGES_ONLY.
+                    type: string
+                  networkInterfaces:
+                    description: Optional. Direct VPC egress settings. Currently only
+                      single network interface is supported.
+                    items:
+                      properties:
+                        network:
+                          description: Optional. The VPC network that the Cloud Run
+                            resource will be able to send traffic to. At least one
+                            of network or subnetwork must be specified. If both network
+                            and subnetwork are specified, the given VPC subnetwork
+                            must belong to the given VPC network. If network is not
+                            specified, it will be looked up from the subnetwork.
+                          type: string
+                        subnetwork:
+                          description: Optional. The VPC subnetwork that the Cloud
+                            Run resource will get IPs from. At least one of network
+                            or subnetwork must be specified. If both network and subnetwork
+                            are specified, the given VPC subnetwork must belong to
+                            the given VPC network. If subnetwork is not specified,
+                            the subnetwork with the same name with the network will
+                            be used.
+                          type: string
+                        tags:
+                          description: Optional. Network tags applied to this Cloud
+                            Run resource.
+                          items:
+                            type: string
+                          type: array
+                      type: object
+                    type: array
+                type: object
+            required:
+            - containers
+            - location
+            - projectRef
+            type: object
+            x-kubernetes-validations:
+            - message: set encryptionKey or encryptionKeyRef, not both
+              rule: '!(has(self.encryptionKey) && has(self.encryptionKeyRef))'
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/instances/{id}.
+                type: string
+              inputVersion:
+                description: 'A digest of the input-only fields last sent (launchStage):
+                  their values, and each Secret''s name, key and resourceVersion,
+                  never its value. The API never returns these fields, or can answer
+                  them with another value, so they are sent again when it changes.'
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  conditions:
+                    description: Output only. The Conditions of all other associated
+                      sub-resources. They contain additional diagnostics information
+                      in case the Instance does not reach its Serving state. See comments
+                      in `reconciling` for additional information on reconciliation
+                      process in Cloud Run.
+                    items:
+                      properties:
+                        executionReason:
+                          description: Output only. A reason for the execution condition.
+                          type: string
+                        instanceReason:
+                          description: Output only. A reason for the instance condition.
+                          type: string
+                        lastTransitionTime:
+                          description: Last time the condition transitioned from one
+                            status to another.
+                          type: string
+                        message:
+                          description: Human readable message indicating details about
+                            the current status.
+                          type: string
+                        reason:
+                          description: Output only. A common (service-level) reason
+                            for this condition.
+                          type: string
+                        revisionReason:
+                          description: Output only. A reason for the revision condition.
+                          type: string
+                        severity:
+                          description: How to interpret failures of this condition,
+                            one of Error, Warning, Info
+                          type: string
+                        state:
+                          description: State of the condition.
+                          type: string
+                        type:
+                          description: 'type is used to communicate the status of
+                            the reconciliation process. See also: https://github.com/knative/serving/blob/main/docs/spec/errors.md#error-conditions-and-reporting
+                            Types common to all resources include: * "Ready": True
+                            when the Resource is ready.'
+                          type: string
+                      type: object
+                    type: array
+                  containerStatuses:
+                    description: Output only. Status information for each of the specified
+                      containers. The status includes the resolved digest for specified
+                      images.
+                    items:
+                      properties:
+                        buildStatus:
+                          description: Output only. The build status of the container
+                            image.
+                          properties:
+                            cloudBuildLogUrl:
+                              description: The log URL for the Cloud Build execution.
+                              type: string
+                            message:
+                              description: The message details of the build.
+                              type: string
+                            status:
+                              description: The status of the build.
+                              type: string
+                          type: object
+                        imageDigest:
+                          description: ImageDigest holds the resolved digest for the
+                            image specified and resolved during the creation of Revision.
+                            This field holds the digest value regardless of whether
+                            a tag or digest was originally specified in the Container
+                            object.
+                          type: string
+                        name:
+                          description: The name of the container, if specified.
+                          type: string
+                      type: object
+                    type: array
+                  createTime:
+                    description: Output only. The creation time.
+                    type: string
+                  creator:
+                    description: Output only. Email address of the authenticated creator.
+                    type: string
+                  deleteTime:
+                    description: Output only. The deletion time.
+                    type: string
+                  expireTime:
+                    description: Output only. For a deleted resource, the time after
+                      which it will be permamently deleted.
+                    type: string
+                  generation:
+                    description: Output only. A number that monotonically increases
+                      every time the user modifies the desired state. Please note
+                      that unlike v1, this is an `int64` value. As with most Google
+                      APIs, its JSON representation will be a `string` instead of
+                      an `integer`.
+                    type: string
+                  lastModifier:
+                    description: Output only. Email address of the last authenticated
+                      modifier.
+                    type: string
+                  logUri:
+                    description: Output only. The Google Console URI to obtain logs
+                      for the Instance.
+                    type: string
+                  observedGeneration:
+                    description: Output only. The generation of this Instance currently
+                      serving traffic. See comments in `reconciling` for additional
+                      information on reconciliation process in Cloud Run. Please note
+                      that unlike v1, this is an `int64` value. As with most Google
+                      APIs, its JSON representation will be a `string` instead of
+                      an `integer`.
+                    type: string
+                  reconciling:
+                    description: 'Output only. Returns `true` if the Instance is currently
+                      being acted upon by the system to bring it into the desired
+                      state. When a new Instance is created, or an existing one is
+                      updated, Cloud Run will asynchronously perform all necessary
+                      steps to bring the Instance to the desired serving state. This
+                      process is called reconciliation. While reconciliation is in
+                      process, `observed_generation` will have a transient value that
+                      might mismatch the intended state. Once reconciliation is over
+                      (and this field is `false`), there are two possible outcomes:
+                      reconciliation succeeded and the serving state matches the Instance,
+                      or there was an error, and reconciliation failed. This state
+                      can be found in `terminal_condition.state`.'
+                    type: boolean
+                  satisfiesPzs:
+                    description: Output only. Reserved for future use.
+                    type: boolean
+                  terminalCondition:
+                    description: Output only. The Condition of this Instance, containing
+                      its readiness status, and detailed error information in case
+                      it did not reach a serving state. See comments in `reconciling`
+                      for additional information on reconciliation process in Cloud
+                      Run.
+                    properties:
+                      executionReason:
+                        description: Output only. A reason for the execution condition.
+                        type: string
+                      instanceReason:
+                        description: Output only. A reason for the instance condition.
+                        type: string
+                      lastTransitionTime:
+                        description: Last time the condition transitioned from one
+                          status to another.
+                        type: string
+                      message:
+                        description: Human readable message indicating details about
+                          the current status.
+                        type: string
+                      reason:
+                        description: Output only. A common (service-level) reason
+                          for this condition.
+                        type: string
+                      revisionReason:
+                        description: Output only. A reason for the revision condition.
+                        type: string
+                      severity:
+                        description: How to interpret failures of this condition,
+                          one of Error, Warning, Info
+                        type: string
+                      state:
+                        description: State of the condition.
+                        type: string
+                      type:
+                        description: 'type is used to communicate the status of the
+                          reconciliation process. See also: https://github.com/knative/serving/blob/main/docs/spec/errors.md#error-conditions-and-reporting
+                          Types common to all resources include: * "Ready": True when
+                          the Resource is ready.'
+                        type: string
+                    type: object
+                  uid:
+                    description: Output only. Server assigned unique identifier for
+                      the trigger. The value is a UUID4 string and guaranteed to remain
+                      unchanged until the resource is deleted.
+                    type: string
+                  updateTime:
+                    description: Output only. The last-modified time.
+                    type: string
+                  urls:
+                    description: Output only. All URLs serving traffic for this Instance.
+                    items:
+                      type: string
+                    type: array
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

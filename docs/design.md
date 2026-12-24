@@ -719,6 +719,29 @@ answers wrap the resource in another object; its keystore aliases, API
 proxies, shared flows and resource files, which are uploads; and the
 on-premises admin clusters, which the API cannot delete.
 
+Then thirteen more of the same (`v1alpha1`, 2026-12-23, HFL-1710):
+Sensitive Data Protection's discovery configuration, job trigger and Cloud SQL
+connection for an organization, where Config Connector's are a project's; the
+Cloud Run instance; the Integration Connectors custom connector and event
+subscription; the Application Integration certificate, Salesforce instance
+and channel; the Document AI schema and its version; the Firebase App
+Distribution group; and the Managed Microsoft AD domain's backup. Sensitive
+Data Protection's create takes a request message that holds the resource and
+its ID (`createWrapper`, `createWrapperID`). A schema version's parent and one
+of its fields are both called `schema`, and the field was dropped without a
+word: the parent is `parentSchema` in the spec (`pathNames`), and the
+generator now refuses a field that is not a string and shares a name with a
+part of the resource's name. An empty object that says something by being set
+(a discovery target's `disabled: {}`) was no difference below the top level,
+so setting one changed nothing: `presence: ["*"]` finds every field of a kind
+that can be `{}`. A field the API can answer with another value (a Cloud Run launch
+stage) is sent with every change of the spec and never compared
+(`notCompared`).
+Proven on the fake; none has run live. Not
+built: the Agent Registry's skill, whose delete must force away the revision
+it was made with; the custom connector's version, which the API cannot
+delete; and the collections under Application Integration's `products/`.
+
 Then `IAMPolicyBinding` (`iam.gcp.hfl.dev/v1alpha1`, 2026-11-13),
 hand-written: an IAM v3 policy binding, which binds a principal access
 boundary policy to the principals of an organization, folder or project
@@ -1063,7 +1086,7 @@ namespace):
 kind not in `slotLabelled` (`pkg/controller/slotlabels_test.go`), that is
 all but `SecretManagerSecret`, `ArtifactRegistryRepository`,
 `DNSResponsePolicy`, `RunService`, `RunJob`, `RunWorkerPool`, `ComputeVPNTunnel`, the three
-`NetworkSecurity*` kinds, the two `GKEHub*` kinds, the two `NetworkServicesAgent*` kinds and three `NetworkConnectivity*` kinds (the PSC authorization policy, the automated DNS record and the spoke gateway route), the four `GKEBackup*` kinds, `CertificateManagerCertificateIssuanceConfig`, `BackupDRManagementServer`, `NetworkSecurityDNSThreatDetector`, `NetworkSecurityAuthzPolicy`, the two `APIGateway*` kinds, the three `CloudDeploy*` kinds, `CloudFunctions2Function`, the five `Dataplex*` kinds, `AIPlatformReasoningEngine`, `SpannerInstanceConfig`, `DNSOutboundEndpoint`, `WorkflowsWorkflow`, `ManagedKafkaConnectCluster`, the four `NetApp*` kinds, `NetworkSecuritySACAttachment`, the two `NetworkServicesMulticast*` kinds, `NetworkServicesWasmPluginVersion`, `NetworkServicesProducerExtension`, `NetworkServicesExtensionBinding`, the two `Connectors*` kinds, the six `OracleDatabase*` kinds, `ActiveDirectoryPeering`, the six `Firebase{AppHosting,DataConnect}*` kinds, `NetworkManagementOrganizationVPCFlowLogsConfig`, `OSConfigPolicyOrchestrator`, `AIPlatformFeatureGroupFeature`, `DataplexDataDomain` and `BackupDRRestoreTemplate`. These move the same
+`NetworkSecurity*` kinds, the two `GKEHub*` kinds, the two `NetworkServicesAgent*` kinds and three `NetworkConnectivity*` kinds (the PSC authorization policy, the automated DNS record and the spoke gateway route), the four `GKEBackup*` kinds, `CertificateManagerCertificateIssuanceConfig`, `BackupDRManagementServer`, `NetworkSecurityDNSThreatDetector`, `NetworkSecurityAuthzPolicy`, the two `APIGateway*` kinds, the three `CloudDeploy*` kinds, `CloudFunctions2Function`, the five `Dataplex*` kinds, `AIPlatformReasoningEngine`, `SpannerInstanceConfig`, `DNSOutboundEndpoint`, `WorkflowsWorkflow`, `ManagedKafkaConnectCluster`, the four `NetApp*` kinds, `NetworkSecuritySACAttachment`, the two `NetworkServicesMulticast*` kinds, `NetworkServicesWasmPluginVersion`, `NetworkServicesProducerExtension`, `NetworkServicesExtensionBinding`, the `Connectors*` kinds but `ConnectorsEventSubscription`, the six `OracleDatabase*` kinds, `ActiveDirectoryPeering`, `ActiveDirectoryDomainBackup`, `RunInstance`, the two `DocumentAI*` kinds, the six `Firebase{AppHosting,DataConnect}*` kinds, `NetworkManagementOrganizationVPCFlowLogsConfig`, `OSConfigPolicyOrchestrator`, `AIPlatformFeatureGroupFeature`, `DataplexDataDomain` and `BackupDRRestoreTemplate`. These move the same
 way, but nothing in the cloud stops a resumed old slot, so Bundt must
 keep the old slot's object paused (or abandoned) for the whole move, as
 the `LoggingSavedQuery` move does. `StorageBucketObject` could carry the

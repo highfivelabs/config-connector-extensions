@@ -1,0 +1,14 @@
+apiVersion: integrations.gcp.hfl.dev/v1alpha1
+kind: IntegrationsSfdcInstance
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  displayName: cce test 2
+  description: support
+  sfdcOrgId: 00D000000000001
+  serviceAuthority: https://example.my.salesforce.com
+  authConfigId:
+  - 11111111-2222-3333-4444-555555555555

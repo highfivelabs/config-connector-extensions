@@ -1,0 +1,24 @@
+apiVersion: documentai.gcp.hfl.dev/v1alpha1
+kind: DocumentAISchemaVersion
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us
+  parentSchemaRef:
+    external: projects/${PROJECT}/locations/us/schemas/invoices
+  displayName: cce test 2
+  schema:
+    displayName: invoice
+    description: a supplier's invoice
+    entityTypes:
+    - name: custom_extraction_document_type
+      baseTypes: [document]
+      properties:
+      - name: invoice_id
+        valueType: string
+        occurrenceType: REQUIRED_ONCE
+      - name: total
+        valueType: money
+        occurrenceType: OPTIONAL_ONCE

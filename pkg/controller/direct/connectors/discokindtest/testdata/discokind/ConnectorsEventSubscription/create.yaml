@@ -1,0 +1,16 @@
+apiVersion: connectors.gcp.hfl.dev/v1alpha1
+kind: ConnectorsEventSubscription
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  connection: orders
+  eventTypeId: order.created
+  subscriber: cce-test
+  destinations:
+    type: ENDPOINT
+    serviceAccount: events@${PROJECT}.iam.gserviceaccount.com
+    endpoint:
+      endpointUri: https://events.example.com/orders

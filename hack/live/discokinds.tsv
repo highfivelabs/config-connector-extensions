@@ -44,6 +44,7 @@ ComputeRegionInstanceTemplate	https://compute.googleapis.com/compute/v1/	project
 ComputeRegionNotificationEndpoint	https://compute.googleapis.com/compute/v1/	projects/{project}/regions/us-central1/notificationEndpoints	items	-
 ComputeRolloutPlan	https://compute.googleapis.com/compute/v1/	projects/{project}/global/rolloutPlans	items	-
 ComputeZoneVmExtensionPolicy	https://compute.googleapis.com/compute/v1/	projects/{project}/zones/us-central1-a/vmExtensionPolicies	items	-
+ConnectorsCustomConnector	https://connectors.googleapis.com/v1/	projects/{project}/locations/global/customConnectors	customConnectors	-
 ConnectorsEndpointAttachment	https://connectors.googleapis.com/v1/	projects/{project}/locations/us-central1/endpointAttachments	endpointAttachments	-
 ConnectorsManagedZone	https://connectors.googleapis.com/v1/	projects/{project}/locations/global/managedZones	managedZones	-
 DNSOutboundEndpoint	https://dns.googleapis.com/dns/v1/	projects/{project}/locations/us-central1/outboundEndpoints	outboundEndpoints	-
@@ -53,6 +54,8 @@ DataplexDataDomain	https://dataplex.googleapis.com/v1/	projects/{project}/locati
 DataplexDataScan	https://dataplex.googleapis.com/v1/	projects/{project}/locations/global/dataScans	dataScans	-
 DataplexLake	https://dataplex.googleapis.com/v1/	projects/{project}/locations/us-central1/lakes	lakes	-
 DiscoveryEngineCmekConfig	https://us-discoveryengine.googleapis.com/v1/	projects/{project}/locations/us/cmekConfigs	cmekConfigs	-
+DocumentAISchema	https://us-documentai.googleapis.com/v1/	projects/{project}/locations/us/schemas	schemas	-
+FirebaseAppDistributionGroup	https://firebaseappdistribution.googleapis.com/v1/	projects/{project}/groups	groups	-
 FirebaseAppHostingBackend	https://firebaseapphosting.googleapis.com/v1/	projects/{project}/locations/us-central1/backends	backends	-
 FirebaseDataConnectService	https://firebasedataconnect.googleapis.com/v1/	projects/{project}/locations/us-central1/services	services	-
 FirebaseRulesRelease	https://firebaserules.googleapis.com/v1/	projects/{project}/releases	releases	-
@@ -65,6 +68,8 @@ GKEHubRolloutSequence	https://gkehub.googleapis.com/v1/	projects/{project}/locat
 GKEOnPremBareMetalCluster	https://gkeonprem.googleapis.com/v1/	projects/{project}/locations/us-west1/bareMetalClusters	bareMetalClusters	-
 GKEOnPremVMwareCluster	https://gkeonprem.googleapis.com/v1/	projects/{project}/locations/us-west1/vmwareClusters	vmwareClusters	-
 IAMOauthClient	https://iam.googleapis.com/v1/	projects/{project}/locations/global/oauthClients	oauthClients	state=DELETED
+IntegrationsCertificate	https://integrations.googleapis.com/v1/	projects/{project}/locations/us-central1/certificates	certificates	-
+IntegrationsSfdcInstance	https://integrations.googleapis.com/v1/	projects/{project}/locations/us-central1/sfdcInstances	sfdcInstances	-
 LoggingSavedQuery	https://logging.googleapis.com/v2/	projects/{project}/locations/global/savedQueries	savedQueries	-
 LookerInstance	https://looker.googleapis.com/v1/	projects/{project}/locations/global/instances	instances	-
 ManagedKafkaConnectCluster	https://managedkafka.googleapis.com/v1/	projects/{project}/locations/us-central1/connectClusters	connectClusters	-
@@ -93,6 +98,7 @@ OracleDatabaseExascaleDBStorageVault	https://oracledatabase.googleapis.com/v1/	p
 OracleDatabaseGoldengateDeployment	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/goldengateDeployments	goldengateDeployments	-
 OracleDatabaseODBNetwork	https://oracledatabase.googleapis.com/v1/	projects/{project}/locations/us-east4/odbNetworks	odbNetworks	-
 ResourceManagerCapabilityConfig	https://cloudresourcemanager.googleapis.com/v3/	projects/{project}/capabilityConfigs	capabilityConfigs	-
+RunInstance	https://run.googleapis.com/v2/	projects/{project}/locations/us-central1/instances	instances	-
 SecurityCenterBigQueryExport	https://securitycenter.googleapis.com/v1/	projects/{project}/bigQueryExports	bigQueryExports	-
 SecurityCenterNotificationConfig	https://securitycenter.googleapis.com/v1/	projects/{project}/notificationConfigs	notificationConfigs	-
 TasksQueue	https://cloudtasks.googleapis.com/v2/	projects/{project}/locations/us-central1/queues	queues	-

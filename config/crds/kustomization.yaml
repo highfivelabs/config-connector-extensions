@@ -108,7 +108,9 @@ resources:
 - compute.gcp.hfl.dev_computevpntunnels.yaml
 - compute.gcp.hfl.dev_computewiregroups.yaml
 - compute.gcp.hfl.dev_computezonevmextensionpolicies.yaml
+- connectors.gcp.hfl.dev_connectorscustomconnectors.yaml
 - connectors.gcp.hfl.dev_connectorsendpointattachments.yaml
+- connectors.gcp.hfl.dev_connectorseventsubscriptions.yaml
 - connectors.gcp.hfl.dev_connectorsmanagedzones.yaml
 - contactcenterinsights.gcp.hfl.dev_ccinsightsassessmentrules.yaml
 - contactcenterinsights.gcp.hfl.dev_ccinsightsauthorizedviews.yaml
@@ -132,12 +134,18 @@ resources:
 - dialogflowcx.gcp.hfl.dev_dialogflowcxtools.yaml
 - dialogflowcx.gcp.hfl.dev_dialogflowcxversions.yaml
 - discoveryengine.gcp.hfl.dev_discoveryenginecmekconfigs.yaml
+- dlp.gcp.hfl.dev_dlporganizationconnections.yaml
+- dlp.gcp.hfl.dev_dlporganizationdiscoveryconfigs.yaml
+- dlp.gcp.hfl.dev_dlporganizationjobtriggers.yaml
 - dns.gcp.hfl.dev_dnsoutboundendpoints.yaml
 - dns.gcp.hfl.dev_dnspolicyfields.yaml
 - dns.gcp.hfl.dev_dnsresponsepolicies.yaml
 - dns.gcp.hfl.dev_dnsresponsepolicyrules.yaml
+- documentai.gcp.hfl.dev_documentaischemas.yaml
+- documentai.gcp.hfl.dev_documentaischemaversions.yaml
 - firebaseappcheck.gcp.hfl.dev_firebaseappcheckdebugtokens.yaml
 - firebaseappcheck.gcp.hfl.dev_firebaseappcheckresourcepolicies.yaml
+- firebaseappdistribution.gcp.hfl.dev_firebaseappdistributiongroups.yaml
 - firebaseapphosting.gcp.hfl.dev_firebaseapphostingbackends.yaml
 - firebaseapphosting.gcp.hfl.dev_firebaseapphostingbuilds.yaml
 - firebaseapphosting.gcp.hfl.dev_firebaseapphostingdomains.yaml
@@ -173,6 +181,9 @@ resources:
 - iam.gcp.hfl.dev_iamworkloadidentitypoolmanagedidentities.yaml
 - iam.gcp.hfl.dev_iamworkloadidentitypoolnamespaces.yaml
 - iam.gcp.hfl.dev_iamworkloadidentitypoolproviderkeys.yaml
+- integrations.gcp.hfl.dev_integrationscertificates.yaml
+- integrations.gcp.hfl.dev_integrationssfdcchannels.yaml
+- integrations.gcp.hfl.dev_integrationssfdcinstances.yaml
 - kms.gcp.hfl.dev_kmscryptokeyfields.yaml
 - logging.gcp.hfl.dev_loggingbillingaccountsinks.yaml
 - logging.gcp.hfl.dev_logginglinks.yaml
@@ -181,6 +192,7 @@ resources:
 - logging.gcp.hfl.dev_loggingsavedqueries.yaml
 - logging.gcp.hfl.dev_loggingsettings.yaml
 - looker.gcp.hfl.dev_lookerinstances.yaml
+- managedidentities.gcp.hfl.dev_activedirectorydomainbackups.yaml
 - managedidentities.gcp.hfl.dev_activedirectorydomains.yaml
 - managedidentities.gcp.hfl.dev_activedirectorypeerings.yaml
 - managedkafka.gcp.hfl.dev_managedkafkaconnectclusters.yaml
@@ -232,6 +244,7 @@ resources:
 - resourcemanager.gcp.hfl.dev_resourcemanagerboundaries.yaml
 - resourcemanager.gcp.hfl.dev_resourcemanagercapabilityconfigs.yaml
 - run.gcp.hfl.dev_rundomainmappings.yaml
+- run.gcp.hfl.dev_runinstances.yaml
 - run.gcp.hfl.dev_runjobs.yaml
 - run.gcp.hfl.dev_runservices.yaml
 - run.gcp.hfl.dev_runworkerpools.yaml

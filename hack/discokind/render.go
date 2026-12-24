@@ -18,6 +18,7 @@ package main
 import (
 	"bytes"
 	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 	"sort"
@@ -257,6 +258,8 @@ func (g *typeGen) structDef(name string, s *Schema, top bool, path string) strin
 		b.WriteString(comment(p.Description))
 		if secretField {
 			b.WriteString("//\n// Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the\n// object's namespace, which the controller reads and sends; the API never\n// returns it.\n")
+		} else if why := g.k.c.NotCompared[fieldPath]; !g.status && why != "" {
+			b.WriteString("//\n" + comment("Sent with every change of the spec, and not compared with the cloud: "+why+"."))
 		} else if !g.status && contains(g.k.c.InputOnly, fieldPath) {
 			b.WriteString("//\n// The API never returns it: it is sent when the spec changes, and a\n// change made in the cloud is not seen.\n")
 		}
@@ -577,7 +580,7 @@ ObservedGeneration *int64 ` + "`json:\"observedGeneration,omitempty\"`" + `
 		fmt.Fprintf(&b, "\n// The API's read-only fields.\n// +optional\nObservedState *%sObservedState `json:\"observedState,omitempty\"`\n", c.Kind)
 	}
 	if len(c.Secrets) > 0 || len(c.InputOnly) > 0 {
-		b.WriteString("\n" + comment("A digest of the input-only fields last sent ("+strings.Join(append(append([]string(nil), c.InputOnly...), c.Secrets...), ", ")+"): their values, and each Secret's name, key and resourceVersion, never its value. The API never returns these fields, so they are sent again when it changes"+k.c.createOnlyNote()+".") + "// +optional\nInputVersion *string `json:\"inputVersion,omitempty\"`\n")
+		b.WriteString("\n" + comment("A digest of the input-only fields last sent ("+strings.Join(append(append([]string(nil), c.InputOnly...), c.Secrets...), ", ")+"): their values, and each Secret's name, key and resourceVersion, never its value. The API never returns these fields"+k.c.notComparedNote()+", so they are sent again when it changes"+k.c.createOnlyNote()+".") + "// +optional\nInputVersion *string `json:\"inputVersion,omitempty\"`\n")
 	}
 	b.WriteString("}\n\n")
 
@@ -702,6 +705,12 @@ func registryFile(kinds []*built) []byte {
 				fmt.Fprintf(&b, "IDField: %q,\n", c.IDField)
 			}
 		}
+		if c.CreateWrapper != "" {
+			fmt.Fprintf(&b, "CreateWrapper: %q,\n", c.CreateWrapper)
+		}
+		if c.CreateWrapperID != "" {
+			fmt.Fprintf(&b, "CreateWrapperID: %q,\n", c.CreateWrapperID)
+		}
 		if c.ProjectNumber {
 			b.WriteString("ProjectNumber: true,\n")
 		}
@@ -720,8 +729,11 @@ func registryFile(kinds []*built) []byte {
 		if len(c.ReadQuery) > 0 {
 			fmt.Fprintf(&b, "ReadQuery: %#v,\n", c.ReadQuery)
 		}
-		if len(c.Presence) > 0 {
-			fmt.Fprintf(&b, "Presence: %#v,\n", c.Presence)
+		if len(c.NotCompared) > 0 {
+			fmt.Fprintf(&b, "NotCompared: %#v,\n", slices.Sorted(maps.Keys(c.NotCompared)))
+		}
+		if len(k.presence) > 0 {
+			fmt.Fprintf(&b, "Presence: %#v,\n", k.presence)
 		}
 		if len(c.GetQuery) > 0 {
 			fmt.Fprintf(&b, "GetQuery: %#v,\n", c.GetQuery)
@@ -929,6 +941,14 @@ func (c *Config) createOnly() (fields, paths []string) {
 		}
 	}
 	return fields, paths
+}
+
+// notComparedNote completes "The API never returns these fields".
+func (c *Config) notComparedNote() string {
+	if len(c.NotCompared) == 0 {
+		return ""
+	}
+	return ", or can answer them with another value"
 }
 
 // createOnlyNote is the end of status.inputVersion's description for a kind

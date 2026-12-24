@@ -112,6 +112,11 @@ var slotLabelled = map[string]slotguard.LabelSource{
 	"OracleDatabaseGoldengateDeployment":              slotguard.Spec,
 	"OracleDatabaseODBDNSZone":                        slotguard.Spec,
 	"OSConfigPolicyOrchestrator":                      slotguard.Spec,
+	"RunInstance":                                     slotguard.Spec,
+	"ConnectorsCustomConnector":                       slotguard.Spec,
+	"DocumentAISchema":                                slotguard.Spec,
+	"DocumentAISchemaVersion":                         slotguard.Spec,
+	"ActiveDirectoryDomainBackup":                     slotguard.Spec,
 }
 
 func TestSlotLabelSources(t *testing.T) {

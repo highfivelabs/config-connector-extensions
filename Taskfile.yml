@@ -248,8 +248,9 @@ tasks:
       - task: go:committed
         vars: {PATHS: apis config, WHAT: generated files}
       # Whether an API server would take every CRD, in a second: one it
-      # refuses fails every end-to-end test at once.
-      - cd hack/crdcheck && go test ./...
+      # refuses fails every end-to-end test at once. -count=1: go test does
+      # not see that a CRD, outside its module, changed.
+      - cd hack/crdcheck && go test -count=1 ./...
       - go vet ./...
       - go vet -tags fakecloud ./cmd/manager
       - hack/check-no-fake-cloud.sh

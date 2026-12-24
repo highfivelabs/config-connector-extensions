@@ -46,8 +46,11 @@ import (
 	dialogflowv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dialogflow/v1alpha1"
 	dialogflowcxv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dialogflowcx/v1alpha1"
 	discoveryenginev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/discoveryengine/v1alpha1"
+	dlpv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dlp/v1alpha1"
 	dnsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dns/v1alpha1"
+	documentaiv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/documentai/v1alpha1"
 	firebaseappcheckv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebaseappcheck/v1alpha1"
+	firebaseappdistributionv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebaseappdistribution/v1alpha1"
 	firebaseapphostingv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebaseapphosting/v1alpha1"
 	firebasedataconnectv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebasedataconnect/v1alpha1"
 	firebaserulesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebaserules/v1alpha1"
@@ -59,6 +62,7 @@ import (
 	healthcarev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/healthcare/v1alpha1"
 	iamv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/iam/v1alpha1"
 	iamv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/iam/v1beta1"
+	integrationsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/integrations/v1alpha1"
 	loggingv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/logging/v1beta1"
 	lookerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/looker/v1alpha1"
 	managedidentitiesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/managedidentities/v1alpha1"
@@ -74,6 +78,7 @@ import (
 	osconfigv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/osconfig/v1alpha1"
 	parametermanagerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/parametermanager/v1alpha1"
 	resourcemanagerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/resourcemanager/v1alpha1"
+	runv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/run/v1alpha1"
 	securesourcemanagerv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securesourcemanager/v1beta1"
 	securitycenterv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securitycenter/v1beta1"
 	vmwareenginev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/vmwareengine/v1alpha1"
@@ -1409,6 +1414,7 @@ var discoKinds = []*discokind.Kind{
 		Name:      "{parent}/locations/{location}/datastores/{id}",
 		Parents:   []string{"project"},
 		IDParam:   "datastoreId",
+		Presence:  []string{"nfsDatastore", "nfsDatastore.googleFileService", "nfsDatastore.googleVmwareFileService"},
 		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
 		Updatable: true,
 		Output:    []string{"clusters", "createTime", "name", "state", "uid", "updateTime"},
@@ -1890,6 +1896,7 @@ var discoKinds = []*discokind.Kind{
 		Parents:          []string{"project"},
 		LocationHost:     true,
 		ServerAssignedID: true,
+		Presence:         []string{"dataStoreSpec", "dataStoreSpec.fallbackPrompt", "functionSpec", "openApiSpec", "openApiSpec.authentication", "openApiSpec.authentication.apiKeyConfig", "openApiSpec.authentication.bearerTokenConfig", "openApiSpec.authentication.oauthConfig", "openApiSpec.authentication.serviceAccountAuthConfig", "openApiSpec.authentication.serviceAgentAuthConfig", "openApiSpec.serviceDirectoryConfig", "openApiSpec.tlsConfig"},
 		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
 		Updatable: true,
 		Output:    []string{"toolType"},
@@ -2179,6 +2186,180 @@ var discoKinds = []*discokind.Kind{
 		Updatable: false,
 		Output:    []string{"createTime", "state", "updateTime"},
 	},
+	{
+		GVK:             dlpv1alpha1.DLPOrganizationDiscoveryConfigGVK,
+		CRDName:         "dlporganizationdiscoveryconfigs.dlp.gcp.hfl.dev",
+		BaseURL:         "https://dlp.googleapis.com/v2/",
+		Name:            "{parent}/locations/{location}/discoveryConfigs/{id}",
+		Parents:         []string{"organization"},
+		CreateWrapper:   "discoveryConfig",
+		CreateWrapperID: "configId",
+		PatchWrapper:    "discoveryConfig",
+		Presence:        []string{"actions[].exportData", "actions[].exportData.profileTable", "actions[].exportData.sampleFindingsTable", "actions[].pubSubNotification", "actions[].pubSubNotification.pubsubCondition", "actions[].pubSubNotification.pubsubCondition.expressions", "actions[].publishToChronicle", "actions[].publishToDataplexCatalog", "actions[].publishToScc", "actions[].tagResources", "actions[].tagResources.tagConditions[].sensitivityScore", "actions[].tagResources.tagConditions[].tag", "orgConfig", "orgConfig.location", "otherCloudStartingLocation", "otherCloudStartingLocation.awsLocation", "processingLocation", "processingLocation.documentFallbackLocation", "processingLocation.documentFallbackLocation.globalProcessing", "processingLocation.documentFallbackLocation.multiRegionProcessing", "processingLocation.imageFallbackLocation", "processingLocation.imageFallbackLocation.globalProcessing", "processingLocation.imageFallbackLocation.multiRegionProcessing", "targets[].bigQueryTarget.cadence", "targets[].bigQueryTarget.cadence.inspectTemplateModifiedCadence", "targets[].bigQueryTarget.cadence.schemaModifiedCadence", "targets[].bigQueryTarget.cadence.tableModifiedCadence", "targets[].bigQueryTarget.conditions", "targets[].bigQueryTarget.conditions.orConditions", "targets[].bigQueryTarget.conditions.types", "targets[].bigQueryTarget.disabled", "targets[].bigQueryTarget.filter", "targets[].bigQueryTarget.filter.otherTables", "targets[].bigQueryTarget.filter.tableReference", "targets[].bigQueryTarget.filter.tables", "targets[].bigQueryTarget.filter.tables.includeRegexes", "targets[].cloudSqlTarget.conditions", "targets[].cloudSqlTarget.disabled", "targets[].cloudSqlTarget.filter", "targets[].cloudSqlTarget.filter.collection", "targets[].cloudSqlTarget.filter.collection.includeRegexes", "targets[].cloudSqlTarget.filter.others", "targets[].cloudSqlTarget.generationCadence", "targets[].cloudSqlTarget.generationCadence.inspectTemplateModifiedCadence", "targets[].cloudSqlTarget.generationCadence.schemaModifiedCadence", "targets[].cloudStorageTarget.conditions", "targets[].cloudStorageTarget.disabled", "targets[].cloudStorageTarget.filter", "targets[].cloudStorageTarget.filter.collection", "targets[].cloudStorageTarget.filter.collection.includeRegexes.patterns[].cloudStorageRegex", "targets[].cloudStorageTarget.filter.others", "targets[].cloudStorageTarget.generationCadence", "targets[].cloudStorageTarget.generationCadence.inspectTemplateModifiedCadence", "targets[].otherCloudTarget.conditions", "targets[].otherCloudTarget.conditions.amazonS3BucketConditions", "targets[].otherCloudTarget.dataSourceType", "targets[].otherCloudTarget.disabled", "targets[].otherCloudTarget.filter", "targets[].otherCloudTarget.filter.collection", "targets[].otherCloudTarget.filter.collection.includeRegexes", "targets[].otherCloudTarget.filter.collection.includeRegexes.patterns[].amazonS3BucketRegex", "targets[].otherCloudTarget.filter.collection.includeRegexes.patterns[].amazonS3BucketRegex.awsAccountRegex", "targets[].otherCloudTarget.filter.others", "targets[].otherCloudTarget.filter.singleResource", "targets[].otherCloudTarget.generationCadence", "targets[].otherCloudTarget.generationCadence.inspectTemplateModifiedCadence", "targets[].secretsTarget", "targets[].vertexDatasetTarget.conditions", "targets[].vertexDatasetTarget.disabled", "targets[].vertexDatasetTarget.filter", "targets[].vertexDatasetTarget.filter.collection", "targets[].vertexDatasetTarget.filter.others", "targets[].vertexDatasetTarget.generationCadence", "targets[].vertexDatasetTarget.generationCadence.inspectTemplateModifiedCadence"},
+		CreateLRO:       false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "errors", "lastRunTime", "name", "updateTime"},
+	},
+	{
+		GVK:             dlpv1alpha1.DLPOrganizationJobTriggerGVK,
+		CRDName:         "dlporganizationjobtriggers.dlp.gcp.hfl.dev",
+		BaseURL:         "https://dlp.googleapis.com/v2/",
+		Name:            "{parent}/locations/{location}/jobTriggers/{id}",
+		Parents:         []string{"organization"},
+		CreateWrapper:   "jobTrigger",
+		CreateWrapperID: "triggerId",
+		PatchWrapper:    "jobTrigger",
+		Presence:        []string{"inspectJob", "inspectJob.actions[].deidentify.transformationConfig", "inspectJob.actions[].deidentify.transformationDetailsStorageConfig", "inspectJob.actions[].deidentify.transformationDetailsStorageConfig.table", "inspectJob.actions[].jobNotificationEmails", "inspectJob.actions[].pubSub", "inspectJob.actions[].publishFindingsToCloudDataCatalog", "inspectJob.actions[].publishFindingsToDataplexCatalog", "inspectJob.actions[].publishSummaryToCscc", "inspectJob.actions[].publishToStackdriver", "inspectJob.actions[].saveFindings", "inspectJob.actions[].saveFindings.outputConfig", "inspectJob.actions[].saveFindings.outputConfig.storagePath", "inspectJob.actions[].saveFindings.outputConfig.table", "inspectJob.inspectConfig", "inspectJob.inspectConfig.customInfoTypes[].detectionRules[].hotwordRule", "inspectJob.inspectConfig.customInfoTypes[].detectionRules[].hotwordRule.hotwordRegex", "inspectJob.inspectConfig.customInfoTypes[].detectionRules[].hotwordRule.likelihoodAdjustment", "inspectJob.inspectConfig.customInfoTypes[].detectionRules[].hotwordRule.proximity", "inspectJob.inspectConfig.customInfoTypes[].dictionary", "inspectJob.inspectConfig.customInfoTypes[].dictionary.cloudStoragePath", "inspectJob.inspectConfig.customInfoTypes[].dictionary.wordList", "inspectJob.inspectConfig.customInfoTypes[].fileLabelInfoType", "inspectJob.inspectConfig.customInfoTypes[].fileLabelInfoType.googleDriveLabel", "inspectJob.inspectConfig.customInfoTypes[].fileLabelInfoType.sensitivityLabel", "inspectJob.inspectConfig.customInfoTypes[].infoType", "inspectJob.inspectConfig.customInfoTypes[].infoType.sensitivityScore", "inspectJob.inspectConfig.customInfoTypes[].metadataKeyValueExpression", "inspectJob.inspectConfig.customInfoTypes[].regex", "inspectJob.inspectConfig.customInfoTypes[].sensitivityScore", "inspectJob.inspectConfig.customInfoTypes[].storedType", "inspectJob.inspectConfig.customInfoTypes[].surrogateType", "inspectJob.inspectConfig.infoTypes[].sensitivityScore", "inspectJob.inspectConfig.limits", "inspectJob.inspectConfig.limits.maxFindingsPerInfoType[].infoType", "inspectJob.inspectConfig.limits.maxFindingsPerInfoType[].infoType.sensitivityScore", "inspectJob.inspectConfig.minLikelihoodPerInfoType[].infoType", "inspectJob.inspectConfig.minLikelihoodPerInfoType[].infoType.sensitivityScore", "inspectJob.inspectConfig.ruleSet[].infoTypes[].sensitivityScore", "inspectJob.inspectConfig.ruleSet[].rules[].adjustmentRule", "inspectJob.inspectConfig.ruleSet[].rules[].adjustmentRule.adjustByImageFindings.imageContainmentType", "inspectJob.inspectConfig.ruleSet[].rules[].adjustmentRule.adjustByImageFindings.imageContainmentType.encloses", "inspectJob.inspectConfig.ruleSet[].rules[].adjustmentRule.adjustByImageFindings.imageContainmentType.fullyInside", "inspectJob.inspectConfig.ruleSet[].rules[].adjustmentRule.adjustByImageFindings.imageContainmentType.overlaps", "inspectJob.inspectConfig.ruleSet[].rules[].adjustmentRule.adjustByImageFindings.infoTypes[].sensitivityScore", "inspectJob.inspectConfig.ruleSet[].rules[].adjustmentRule.adjustByMatchingInfoTypes.infoTypes[].sensitivityScore", "inspectJob.inspectConfig.ruleSet[].rules[].adjustmentRule.likelihoodAdjustment", "inspectJob.inspectConfig.ruleSet[].rules[].exclusionRule", "inspectJob.inspectConfig.ruleSet[].rules[].exclusionRule.dictionary", "inspectJob.inspectConfig.ruleSet[].rules[].exclusionRule.dictionary.cloudStoragePath", "inspectJob.inspectConfig.ruleSet[].rules[].exclusionRule.dictionary.wordList", "inspectJob.inspectConfig.ruleSet[].rules[].exclusionRule.excludeByHotword", "inspectJob.inspectConfig.ruleSet[].rules[].exclusionRule.excludeByHotword.hotwordRegex", "inspectJob.inspectConfig.ruleSet[].rules[].exclusionRule.excludeByHotword.proximity", "inspectJob.inspectConfig.ruleSet[].rules[].exclusionRule.excludeByImageFindings", "inspectJob.inspectConfig.ruleSet[].rules[].exclusionRule.excludeByImageFindings.imageContainmentType", "inspectJob.inspectConfig.ruleSet[].rules[].exclusionRule.excludeByImageFindings.imageContainmentType.encloses", "inspectJob.inspectConfig.ruleSet[].rules[].exclusionRule.excludeByImageFindings.imageContainmentType.fullyInside", "inspectJob.inspectConfig.ruleSet[].rules[].exclusionRule.excludeByImageFindings.imageContainmentType.overlaps", "inspectJob.inspectConfig.ruleSet[].rules[].exclusionRule.excludeByImageFindings.infoTypes[].sensitivityScore", "inspectJob.inspectConfig.ruleSet[].rules[].exclusionRule.excludeInfoTypes", "inspectJob.inspectConfig.ruleSet[].rules[].exclusionRule.excludeInfoTypes.infoTypes[].sensitivityScore", "inspectJob.inspectConfig.ruleSet[].rules[].exclusionRule.regex", "inspectJob.inspectConfig.ruleSet[].rules[].hotwordRule", "inspectJob.inspectConfig.ruleSet[].rules[].hotwordRule.hotwordRegex", "inspectJob.inspectConfig.ruleSet[].rules[].hotwordRule.likelihoodAdjustment", "inspectJob.inspectConfig.ruleSet[].rules[].hotwordRule.proximity", "inspectJob.storageConfig", "inspectJob.storageConfig.bigQueryOptions", "inspectJob.storageConfig.bigQueryOptions.tableReference", "inspectJob.storageConfig.cloudStorageOptions", "inspectJob.storageConfig.cloudStorageOptions.fileSet", "inspectJob.storageConfig.cloudStorageOptions.fileSet.regexFileSet", "inspectJob.storageConfig.datastoreOptions", "inspectJob.storageConfig.datastoreOptions.kind", "inspectJob.storageConfig.datastoreOptions.partitionId", "inspectJob.storageConfig.hybridOptions", "inspectJob.storageConfig.hybridOptions.tableOptions", "inspectJob.storageConfig.timespanConfig", "inspectJob.storageConfig.timespanConfig.timestampField", "triggers[].manual", "triggers[].schedule"},
+		CreateLRO:       false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "errors", "lastRunTime", "name", "updateTime"},
+	},
+	{
+		GVK:              dlpv1alpha1.DLPOrganizationConnectionGVK,
+		CRDName:          "dlporganizationconnections.dlp.gcp.hfl.dev",
+		BaseURL:          "https://dlp.googleapis.com/v2/",
+		Name:             "{parent}/locations/{location}/connections/{id}",
+		Parents:          []string{"organization"},
+		CreateWrapper:    "connection",
+		ServerAssignedID: true,
+		PatchWrapper:     "connection",
+		NotCompared:      []string{"state"},
+		Presence:         []string{"cloudSql.cloudSqlIam"},
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"errors", "name"},
+		InputOnly: []string{"state"},
+	},
+	{
+		GVK:         runv1alpha1.RunInstanceGVK,
+		CRDName:     "runinstances.run.gcp.hfl.dev",
+		BaseURL:     "https://run.googleapis.com/v2/",
+		Name:        "{parent}/locations/{location}/instances/{id}",
+		Parents:     []string{"project"},
+		IDParam:     "instanceId",
+		NotCompared: []string{"launchStage"},
+		Presence:    []string{"binaryAuthorization", "containers[].buildConfig.buildpacksBuild", "containers[].buildConfig.dockerBuild", "containers[].buildConfig.workerConfiguration", "containers[].buildConfig.workerConfiguration.cloudBuildWorkerConfiguration", "containers[].env[].valueSource", "containers[].livenessProbe", "containers[].livenessProbe.grpc", "containers[].livenessProbe.httpGet", "containers[].livenessProbe.tcpSocket", "containers[].readinessProbe", "containers[].readinessProbe.grpc", "containers[].readinessProbe.httpGet", "containers[].readinessProbe.tcpSocket", "containers[].resources", "containers[].sourceCode", "containers[].startupProbe", "containers[].startupProbe.grpc", "containers[].startupProbe.httpGet", "containers[].startupProbe.tcpSocket", "sandboxes.templates[].env[].valueSource", "volumes[].cloudSqlInstance", "volumes[].emptyDir", "volumes[].gcs", "volumes[].nfs", "vpcAccess"},
+		CreateLRO:   true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"conditions", "containerStatuses", "createTime", "creator", "deleteTime", "expireTime", "generation", "lastModifier", "logUri", "observedGeneration", "reconciling", "satisfiesPzs", "terminalCondition", "uid", "updateTime", "urls"},
+		InputOnly: []string{"launchStage"},
+		Refs: []discokind.Ref{
+			{Path: "encryptionKey", Target: "KMSCryptoKey"},
+		},
+	},
+	{
+		GVK:       connectorsv1alpha1.ConnectorsCustomConnectorGVK,
+		CRDName:   "connectorscustomconnectors.connectors.gcp.hfl.dev",
+		BaseURL:   "https://connectors.googleapis.com/v1/",
+		Name:      "{parent}/locations/global/customConnectors/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "customConnectorId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"activeConnectorVersions", "allConnectorVersions", "allMarketplaceVersions", "createTime", "publishedMarketplaceVersions", "updateTime"},
+	},
+	{
+		GVK:       connectorsv1alpha1.ConnectorsEventSubscriptionGVK,
+		CRDName:   "connectorseventsubscriptions.connectors.gcp.hfl.dev",
+		BaseURL:   "https://connectors.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/connections/{connection}/eventSubscriptions/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "eventSubscriptionId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "updateTime"},
+	},
+	{
+		GVK:              integrationsv1alpha1.IntegrationsCertificateGVK,
+		CRDName:          "integrationscertificates.integrations.gcp.hfl.dev",
+		BaseURL:          "https://integrations.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/certificates/{id}",
+		Parents:          []string{"project"},
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"name", "validEndTime", "validStartTime"},
+		Secrets:   []string{"rawCertificate.encryptedPrivateKey", "rawCertificate.passphrase"},
+		InputOnly: []string{"rawCertificate"},
+	},
+	{
+		GVK:              integrationsv1alpha1.IntegrationsSfdcInstanceGVK,
+		CRDName:          "integrationssfdcinstances.integrations.gcp.hfl.dev",
+		BaseURL:          "https://integrations.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/sfdcInstances/{id}",
+		Parents:          []string{"project"},
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "deleteTime", "updateTime"},
+	},
+	{
+		GVK:              integrationsv1alpha1.IntegrationsSfdcChannelGVK,
+		CRDName:          "integrationssfdcchannels.integrations.gcp.hfl.dev",
+		BaseURL:          "https://integrations.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/sfdcInstances/{sfdcInstance}/sfdcChannels/{id}",
+		Parents:          []string{"project"},
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "deleteTime", "isActive", "lastReplayId", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "sfdcInstance", NamePart: true, Target: "IntegrationsSfdcInstance"},
+		},
+	},
+	{
+		GVK:              documentaiv1alpha1.DocumentAISchemaGVK,
+		CRDName:          "documentaischemas.documentai.gcp.hfl.dev",
+		BaseURL:          "https://documentai.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/schemas/{id}",
+		Parents:          []string{"project"},
+		LocationHost:     true,
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "updateTime"},
+	},
+	{
+		GVK:              documentaiv1alpha1.DocumentAISchemaVersionGVK,
+		CRDName:          "documentaischemaversions.documentai.gcp.hfl.dev",
+		BaseURL:          "https://documentai.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/schemas/{parentSchema}/schemaVersions/{id}",
+		Parents:          []string{"project"},
+		LocationHost:     true,
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime"},
+		Refs: []discokind.Ref{
+			{Path: "parentSchema", NamePart: true, Target: "DocumentAISchema"},
+		},
+	},
+	{
+		GVK:           firebaseappdistributionv1alpha1.FirebaseAppDistributionGroupGVK,
+		CRDName:       "firebaseappdistributiongroups.firebaseappdistribution.gcp.hfl.dev",
+		BaseURL:       "https://firebaseappdistribution.googleapis.com/v1/",
+		Name:          "{parent}/groups/{id}",
+		Parents:       []string{"project"},
+		IDParam:       "groupId",
+		ProjectNumber: true,
+		CreateLRO:     false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"inviteLinkCount", "releaseCount", "testerCount"},
+	},
+	{
+		GVK:       managedidentitiesv1alpha1.ActiveDirectoryDomainBackupGVK,
+		CRDName:   "activedirectorydomainbackups.managedidentities.gcp.hfl.dev",
+		BaseURL:   "https://managedidentities.googleapis.com/v1/",
+		Name:      "{parent}/locations/global/domains/{domain}/backups/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "backupId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "name", "state", "statusMessage", "type", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "domain", NamePart: true, Target: "ActiveDirectoryDomain"},
+		},
+	},
 }
 
 var discoSchemes = []func(*runtime.Scheme) error{
@@ -2242,6 +2423,11 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	gkeonpremv1alpha1.AddToScheme,
 	datapipelinesv1alpha1.AddToScheme,
 	workloadmanagerv1alpha1.AddToScheme,
+	dlpv1alpha1.AddToScheme,
+	runv1alpha1.AddToScheme,
+	integrationsv1alpha1.AddToScheme,
+	documentaiv1alpha1.AddToScheme,
+	firebaseappdistributionv1alpha1.AddToScheme,
 }
 
 func init() {

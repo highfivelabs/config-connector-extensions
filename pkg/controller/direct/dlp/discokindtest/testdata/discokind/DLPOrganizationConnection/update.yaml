@@ -1,0 +1,16 @@
+apiVersion: dlp.gcp.hfl.dev/v1alpha1
+kind: DLPOrganizationConnection
+metadata:
+  name: ${NAME}
+spec:
+  organizationRef:
+    external: organizations/${ORGANIZATION}
+  location: us-central1
+  state: AVAILABLE
+  cloudSql:
+    connectionName: ${PROJECT}:us-central1:orders
+    databaseEngine: DATABASE_ENGINE_POSTGRES
+    maxConnections: 4
+    usernamePassword:
+      username: dlp
+      passwordSecretVersionName: projects/${PROJECT}/secrets/dlp-password/versions/1

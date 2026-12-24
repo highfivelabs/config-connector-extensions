@@ -106,6 +106,10 @@ type Kind struct {
 	// IDField is the body field an IDInBody kind's ID goes in, when it is
 	// not name (an Apigee developer's email).
 	IDField string
+	// CreateWrapper: create's body is a request message holding the resource
+	// under this field (Data Loss Prevention's {discoveryConfig: ...}), with
+	// the ID, unless the API makes it, in the CreateWrapperID field beside it.
+	CreateWrapper, CreateWrapperID string
 	// ProjectNumber: the API names the resource under its project's number,
 	// whatever the request had (Firebase App Check). Only the fake reads it,
 	// to answer as the API does.
@@ -195,8 +199,14 @@ type Kind struct {
 	// disabled: "Before deleting an OauthClientCredential, it should first
 	// be disabled"); the controller patches it to true first.
 	DisableBeforeDelete string
-	// Presence are top-level object fields that mean something by being set
-	// at all, even as {} (a BeyondCorp gateway's logging). Subset takes an
+	// NotCompared are the InputOnly fields that the API does return, but can
+	// answer with another value than it was sent (a Cloud Run launch stage it
+	// lowers). An update of any other field sends them too, since what they
+	// say can be a condition of that change.
+	NotCompared []string
+	// Presence are object fields, as dotted paths with [] after a list,
+	// that mean something by being set at all, even as {} (a BeyondCorp
+	// gateway's logging; a discovery target's disabled). Subset takes an
 	// empty object for an absent one, so without this, setting one on a
 	// resource that lacks it would change nothing and report Ready.
 	Presence []string
@@ -240,6 +250,22 @@ func (k *Kind) Resend(body map[string]any) []string {
 		}
 	}
 	return out
+}
+
+// WithNotCompared is an update's mask with the NotCompared fields that body
+// sets, but no mask at all when nothing else changes.
+func (k *Kind) WithNotCompared(mask []string, body map[string]any) []string {
+	if len(mask) == 0 {
+		return mask
+	}
+	var also []string
+	for _, p := range k.NotCompared {
+		f, _, _ := strings.Cut(p, ".")
+		if body[f] != nil && !slices.Contains(k.CreateOnly, f) {
+			also = append(also, f)
+		}
+	}
+	return union(mask, also)
 }
 
 // writeOnly are InputOnly and Secrets.
@@ -345,6 +371,19 @@ func (k *Kind) QueryOf(spec map[string]any) map[string]string {
 		if v, ok := spec[f]; ok && v != nil {
 			out[f] = fmt.Sprint(v)
 		}
+	}
+	return out
+}
+
+// WrapCreate is the body a create of the resource with this ID sends: body
+// itself, or the request message that holds it (CreateWrapper).
+func (k *Kind) WrapCreate(body map[string]any, id string) map[string]any {
+	if k.CreateWrapper == "" {
+		return body
+	}
+	out := map[string]any{k.CreateWrapper: body}
+	if k.CreateWrapperID != "" {
+		out[k.CreateWrapperID] = id
 	}
 	return out
 }

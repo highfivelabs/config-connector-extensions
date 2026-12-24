@@ -1,0 +1,344 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: documentaischemaversions.documentai.gcp.hfl.dev
+spec:
+  group: documentai.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: DocumentAISchemaVersion
+    listKind: DocumentAISchemaVersionList
+    plural: documentaischemaversions
+    shortNames:
+    - hfldocumentaischemaversion
+    - hfldocumentaischemaversions
+    singular: documentaischemaversion
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: DocumentAISchemaVersion is a documentai.v1 resource (https://documentai.googleapis.com/v1/{parent}/locations/{location}/schemas/{parentSchema}/schemaVersions/{id}),
+          from its Discovery document documentai.v1 (hack/discokind). The fields and
+          entity types Document AI extracts from a kind of document. The API can change
+          only its display name and labels, so a new schema is a new version.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              displayName:
+                description: Required. The user-defined name of the SchemaVersion.
+                type: string
+              labels:
+                additionalProperties:
+                  type: string
+                description: Optional. The {{gcp_name_short}} labels for the SchemaVersion.
+                type: object
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/schemas/{parentSchema}/schemaVersions/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              parentSchema:
+                description: Immutable. The parentSchema, part of the resource's name
+                  ({parent}/locations/{location}/schemas/{parentSchema}/schemaVersions/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: parentSchema is immutable
+                  rule: self == oldSelf
+              parentSchemaRef:
+                description: 'Immutable. A reference to the DocumentAISchema whose
+                  ID is parentSchema, in its place: external (its full name), or the
+                  name (and namespace) of a DocumentAISchema object, this repository''s
+                  kind of that name first, then Config Connector''s. Its name must
+                  be the start of this resource''s: the same project and location.
+                  Set parentSchema or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: parentSchemaRef is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The ID of an existing resource to acquire,
+                  the last part of its name. When unset, the API makes the resource
+                  and its ID, and status.externalRef records its name.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              schema:
+                description: Required. The schema of the SchemaVersion.
+                properties:
+                  description:
+                    description: Description of the schema.
+                    type: string
+                  displayName:
+                    description: Display name to show users.
+                    type: string
+                  documentPrompt:
+                    description: Optional. Document-level prompt provided by the user.
+                      This custom text is injected into the AI model's prompt to provide
+                      extra, document-wide guidance for processing.
+                    type: string
+                  entityTypes:
+                    description: Entity types of the schema.
+                    items:
+                      properties:
+                        baseTypes:
+                          description: The entity type that this type is derived from.
+                            For now, one and only one should be set.
+                          items:
+                            type: string
+                          type: array
+                        displayName:
+                          description: User defined name for the type.
+                          type: string
+                        enumValues:
+                          description: If specified, lists all the possible values
+                            for this entity. This should not be more than a handful
+                            of values. If the number of values is >10 or could change
+                            frequently, use the `EntityType.value_ontology` field
+                            and specify a list of all possible values in a value ontology
+                            file.
+                          properties:
+                            values:
+                              description: The individual values that this enum values
+                                type can include.
+                              items:
+                                type: string
+                              type: array
+                          type: object
+                        name:
+                          description: 'Name of the type. It must be unique within
+                            the schema file and cannot be a "Common Type". The following
+                            naming conventions are used: - Use `snake_casing`. - Name
+                            matching is case-sensitive. - Maximum 64 characters. -
+                            Must start with a letter. - Allowed characters: ASCII
+                            letters `[a-z0-9_-]`. (For backward compatibility, internal
+                            infrastructure and tooling can handle any ASCII character.)
+                            - The `/` is sometimes used to denote a property of a
+                            type. For example, `line_item/amount`. This convention
+                            is deprecated, but will still be honored for backward
+                            compatibility.'
+                          type: string
+                        properties:
+                          description: Description the nested structure, or composition
+                            of an entity.
+                          items:
+                            properties:
+                              displayName:
+                                description: User defined name for the property.
+                                type: string
+                              method:
+                                description: |-
+                                  Specifies how the entity's value is obtained.
+
+                                  One of METHOD_UNSPECIFIED, EXTRACT, DERIVE, RELAXED_EXTRACT.
+                                type: string
+                              name:
+                                description: The name of the property. Follows the
+                                  same guidelines as the EntityType name.
+                                type: string
+                              occurrenceType:
+                                description: |-
+                                  Occurrence type limits the number of instances an entity type appears in
+                                  the document.
+
+                                  One of OCCURRENCE_TYPE_UNSPECIFIED, OPTIONAL_ONCE, OPTIONAL_MULTIPLE, REQUIRED_ONCE, REQUIRED_MULTIPLE.
+                                type: string
+                              valueType:
+                                description: A reference to the value type of the
+                                  property. This type is subject to the same conventions
+                                  as the `Entity.base_types` field.
+                                type: string
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  metadata:
+                    description: Metadata of the schema.
+                    properties:
+                      documentAllowMultipleLabels:
+                        description: If true, on a given page, there can be multiple
+                          `document` annotations covering it.
+                        type: boolean
+                      documentSplitter:
+                        description: If true, a `document` entity type can be applied
+                          to subdocument (splitting). Otherwise, it can only be applied
+                          to the entire document (classification).
+                        type: boolean
+                      prefixedNamingOnProperties:
+                        description: If set, all the nested entities must be prefixed
+                          with the parents.
+                        type: boolean
+                      skipNamingValidation:
+                        description: If set, this will skip the naming format validation
+                          in the schema. So the string values in `DocumentSchema.EntityType.name`
+                          and `DocumentSchema.EntityType.Property.name` will not be
+                          checked.
+                        type: boolean
+                    type: object
+                type: object
+                x-kubernetes-validations:
+                - message: schema is immutable
+                  rule: self == oldSelf
+            required:
+            - displayName
+            - location
+            - projectRef
+            - schema
+            type: object
+            x-kubernetes-validations:
+            - message: exactly one of parentSchema and parentSchemaRef is required
+              rule: has(self.parentSchema) != has(self.parentSchemaRef)
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/schemas/{parentSchema}/schemaVersions/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. The time when the SchemaVersion was
+                      created.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
