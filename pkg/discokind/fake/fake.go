@@ -302,7 +302,7 @@ func (c *Cloud) create(req *http.Request, k *discokind.Kind, coll string) (*http
 	case k.IDParam != "":
 		id = req.URL.Query().Get(k.IDParam)
 	case k.IDInBody:
-		id, _ = body["name"].(string)
+		id, _ = body[k.BodyIDField()].(string)
 	case k.ServerAssignedID:
 		// The API makes the ID.
 		id = uuid.NewString()
@@ -377,6 +377,11 @@ func newObject(k *discokind.Kind, name, id string, body map[string]any) map[stri
 		// Compute Engine: name is the ID; the URL is selfLink. Apigee's
 		// environment references: name is the ID the create took.
 		body["name"] = id
+	}
+	if k.IDField != "" {
+		// An Apigee developer has an email and no name.
+		delete(body, "name")
+		body[k.IDField] = id
 	}
 	for _, f := range k.Output {
 		if contains(k.SecretOutputs, f) {
@@ -518,10 +523,10 @@ func (c *Cloud) serveObject(req *http.Request, k *discokind.Kind, name string) (
 		}
 		if req.Method == http.MethodPut && (k.IDInBody || k.IDParam == "name") {
 			// Apigee's update: the whole resource, its name the ID.
-			if got, _ := body["name"].(string); got != name[strings.LastIndex(name, "/")+1:] {
-				return errorResponse(req, http.StatusBadRequest, "INVALID_ARGUMENT", fmt.Sprintf("the body's name is %q, not the resource's ID", got))
+			if got, _ := body[k.BodyIDField()].(string); got != name[strings.LastIndex(name, "/")+1:] {
+				return errorResponse(req, http.StatusBadRequest, "INVALID_ARGUMENT", fmt.Sprintf("the body's %s is %q, not the resource's ID", k.BodyIDField(), got))
 			}
-			delete(body, "name")
+			delete(body, k.BodyIDField())
 		}
 		if k.InsertStyle {
 			// name and fingerprint come back as read; a stale
@@ -563,7 +568,7 @@ func (c *Cloud) serveObject(req *http.Request, k *discokind.Kind, name string) (
 		updated := map[string]any{}
 		for f, v := range obj {
 			// update (PUT) replaces every writable field.
-			if req.Method == http.MethodPut && !contains(k.Output, f) && f != "name" {
+			if req.Method == http.MethodPut && !contains(k.Output, f) && f != "name" && f != k.BodyIDField() {
 				continue
 			}
 			updated[f] = v

@@ -178,6 +178,14 @@ kinds:
   DiscoveryEngineDataStoreTargetSite: [discoveryengine.googleapis.com/DataStoreSiteSearchEngineTargetSite, discoveryengine.googleapis.com/CollectionDataStoreSiteSearchEngineTargetSite]
   # One kind for a project's, a folder's or an organization's (HFL-1710).
   OSConfigPolicyOrchestrator: [osconfig.googleapis.com/PolicyOrchestrator, osconfig.googleapis.com/projects.locations.global.policyOrchestrators, osconfig.googleapis.com/organizations.locations.global.policyOrchestrators]
+  # A key value map of an organization, an environment or an API proxy; the
+  # names say "Env" as Terraform's do.
+  ApigeeKeyValueMap: [apigee.googleapis.com/Keyvaluemap]
+  ApigeeEnvKeyValueMap: [apigee.googleapis.com/EnvironmentKeyvaluemap]
+  ApigeeAPIKeyValueMap: [apigee.googleapis.com/ApiKeyvaluemap]
+  ApigeeKeyValueMapEntry: [apigee.googleapis.com/KeyvaluemapEntry]
+  ApigeeEnvKeyValueMapEntry: [apigee.googleapis.com/EnvironmentKeyvaluemapEntry]
+  ApigeeAPIKeyValueMapEntry: [apigee.googleapis.com/ApiKeyvaluemapEntry]
   # Not a View, which is another resource (CCInsightsView).
   CCInsightsAuthorizedView: [contactcenterinsights.googleapis.com/AuthorizedViewSetAuthorizedView]
   # The spec has a location; the API also serves the global ones without it.

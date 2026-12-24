@@ -10,11 +10,21 @@ resources:
 - aiplatform.gcp.hfl.dev_aiplatformsemanticgovernancepolicies.yaml
 - apigateway.gcp.hfl.dev_apigatewayapiconfigs.yaml
 - apigateway.gcp.hfl.dev_apigatewaygateways.yaml
+- apigee.gcp.hfl.dev_apigeeapikeyvaluemapentries.yaml
+- apigee.gcp.hfl.dev_apigeeapikeyvaluemaps.yaml
+- apigee.gcp.hfl.dev_apigeeappgroups.yaml
 - apigee.gcp.hfl.dev_apigeedatacollectors.yaml
+- apigee.gcp.hfl.dev_apigeedevelopers.yaml
 - apigee.gcp.hfl.dev_apigeednszones.yaml
 - apigee.gcp.hfl.dev_apigeeenvkeystores.yaml
+- apigee.gcp.hfl.dev_apigeeenvkeyvaluemapentries.yaml
+- apigee.gcp.hfl.dev_apigeeenvkeyvaluemaps.yaml
 - apigee.gcp.hfl.dev_apigeeenvreferences.yaml
+- apigee.gcp.hfl.dev_apigeekeyvaluemapentries.yaml
+- apigee.gcp.hfl.dev_apigeekeyvaluemaps.yaml
 - apigee.gcp.hfl.dev_apigeenataddresses.yaml
+- apigee.gcp.hfl.dev_apigeerateplans.yaml
+- apigee.gcp.hfl.dev_apigeesecurityfeedbacks.yaml
 - apigee.gcp.hfl.dev_apigeesecuritymonitoringconditions.yaml
 - apigee.gcp.hfl.dev_apigeesecurityprofilev2s.yaml
 - apigee.gcp.hfl.dev_apigeespaces.yaml
@@ -110,6 +120,7 @@ resources:
 - container.gcp.hfl.dev_containerclusterfields.yaml
 - container.gcp.hfl.dev_containernodepoolfields.yaml
 - datacatalog.gcp.hfl.dev_datacatalogtags.yaml
+- datapipelines.gcp.hfl.dev_datapipelinespipelines.yaml
 - dataplex.gcp.hfl.dev_dataplexaspecttypes.yaml
 - dataplex.gcp.hfl.dev_dataplexassets.yaml
 - dataplex.gcp.hfl.dev_dataplexdatadomains.yaml
@@ -143,6 +154,10 @@ resources:
 - gkebackup.gcp.hfl.dev_gkebackuprestoreplans.yaml
 - gkehub.gcp.hfl.dev_gkehubmembershiprbacrolebindings.yaml
 - gkehub.gcp.hfl.dev_gkehubrolloutsequences.yaml
+- gkeonprem.gcp.hfl.dev_gkeonprembaremetalclusters.yaml
+- gkeonprem.gcp.hfl.dev_gkeonprembaremetalnodepools.yaml
+- gkeonprem.gcp.hfl.dev_gkeonpremvmwareclusters.yaml
+- gkeonprem.gcp.hfl.dev_gkeonpremvmwarenodepools.yaml
 - healthcare.gcp.hfl.dev_healthcareconsentstoreattributedefinitions.yaml
 - iam.gcp.hfl.dev_iamaccesspolicies.yaml
 - iam.gcp.hfl.dev_iambindings.yaml
@@ -241,3 +256,4 @@ resources:
 - vmwareengine.gcp.hfl.dev_vmwareenginenetworks.yaml
 - vmwareengine.gcp.hfl.dev_vmwareengineprivateclouds.yaml
 - workflows.gcp.hfl.dev_workflowsworkflows.yaml
+- workloadmanager.gcp.hfl.dev_workloadmanagerdeployments.yaml

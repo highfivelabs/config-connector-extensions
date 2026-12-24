@@ -1,0 +1,13 @@
+apiVersion: apigee.gcp.hfl.dev/v1alpha1
+kind: ApigeeSecurityFeedback
+metadata:
+  name: ${NAME}
+spec:
+  organization: cce-test
+  displayName: cce test
+  feedbackType: EXCLUDED_DETECTION
+  reason: PENETRATION_TEST
+  comment: yearly test
+  feedbackContexts:
+  - attribute: ATTRIBUTE_IP_ADDRESS_RANGES
+    values: [192.0.2.0/24]

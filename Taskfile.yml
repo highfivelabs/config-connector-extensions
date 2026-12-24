@@ -247,6 +247,9 @@ tasks:
       - hack/generate.sh
       - task: go:committed
         vars: {PATHS: apis config, WHAT: generated files}
+      # Whether an API server would take every CRD, in a second: one it
+      # refuses fails every end-to-end test at once.
+      - cd hack/crdcheck && go test ./...
       - go vet ./...
       - go vet -tags fakecloud ./cmd/manager
       - hack/check-no-fake-cloud.sh

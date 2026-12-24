@@ -369,6 +369,28 @@ func TestIDInBody(t *testing.T) {
 	if _, err := api.Do(ctx, http.MethodPut, coll+"/r1", nil, map[string]any{"name": "r1", "refers": "y"}); err != nil {
 		t.Errorf("an update with the ID in the body: %v", err)
 	}
+
+	// The ID in another field (an Apigee developer's email).
+	k = &discokind.Kind{
+		BaseURL: "https://example.googleapis.com/v1/", Name: "organizations/{organization}/developers/{id}",
+		IDInBody: true, IDField: "email", Updatable: true, UpdatePUT: true,
+	}
+	api = &discokind.API{HTTP: &http.Client{Transport: New(unreachable{}, []*discokind.Kind{k})}, BaseURL: k.BaseURL, PollInterval: time.Millisecond}
+	if _, err := api.Do(ctx, http.MethodPost, "organizations/o/developers", nil, map[string]any{"name": "d@example.com"}); !direct.HasHTTPCode(err, 400) {
+		t.Errorf("a create without the ID field: err = %v, want 400", err)
+	}
+	if _, err := api.Do(ctx, http.MethodPost, "organizations/o/developers", nil, map[string]any{"email": "d@example.com"}); err != nil {
+		t.Fatalf("a create with the ID field: %v", err)
+	}
+	if got, err = api.Get(ctx, "organizations/o/developers/d@example.com"); err != nil || got["email"] != "d@example.com" || got["name"] != nil {
+		t.Errorf("a resource with an ID field: %v, %v", got, err)
+	}
+	if _, err := api.Do(ctx, http.MethodPut, "organizations/o/developers/d@example.com", nil, map[string]any{"email": "d@example.com", "firstName": "D"}); err != nil {
+		t.Errorf("an update with the ID field: %v", err)
+	}
+	if got, err = api.Get(ctx, "organizations/o/developers/d@example.com"); err != nil || got["email"] != "d@example.com" || got["firstName"] != "D" {
+		t.Errorf("a replaced resource keeps its ID field: %v, %v", got, err)
+	}
 }
 
 // TestServerAssignedID: a create with no ID gets one from the API, and a

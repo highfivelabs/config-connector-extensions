@@ -1,0 +1,23 @@
+apiVersion: datapipelines.gcp.hfl.dev/v1alpha1
+kind: DataPipelinesPipeline
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  displayName: cce-test
+  type: PIPELINE_TYPE_BATCH
+  state: STATE_ACTIVE
+  scheduleInfo:
+    schedule: 0 3 * * *
+    timeZone: Etc/UTC
+  workload:
+    dataflowFlexTemplateRequest:
+      projectId: ${PROJECT}
+      location: us-central1
+      launchParameter:
+        jobName: cce-test
+        containerSpecGcsPath: gs://dataflow-templates-us-central1/latest/flex/Word_Count
+        parameters:
+          output: gs://${PROJECT}-cce-test/out

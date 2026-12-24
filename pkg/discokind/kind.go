@@ -103,6 +103,9 @@ type Kind struct {
 	// body's name and has no ID parameter (Apigee's environment
 	// references).
 	IDInBody bool
+	// IDField is the body field an IDInBody kind's ID goes in, when it is
+	// not name (an Apigee developer's email).
+	IDField string
 	// ProjectNumber: the API names the resource under its project's number,
 	// whatever the request had (Firebase App Check). Only the fake reads it,
 	// to answer as the API does.
@@ -344,6 +347,14 @@ func (k *Kind) QueryOf(spec map[string]any) map[string]string {
 		}
 	}
 	return out
+}
+
+// BodyIDField is the body field the ID of an IDInBody kind goes in.
+func (k *Kind) BodyIDField() string {
+	if k.IDField != "" {
+		return k.IDField
+	}
+	return "name"
 }
 
 // RefField is the spec field of a parent kind.

@@ -1,0 +1,13 @@
+apiVersion: apigee.gcp.hfl.dev/v1alpha1
+kind: ApigeeAppGroup
+metadata:
+  name: ${NAME}
+spec:
+  organization: cce-test
+  displayName: cce test 2
+  channelId: marketplace
+  channelUri: https://marketplace.example.com
+  email: apps@example.com
+  attributes:
+  - name: team
+    value: payments

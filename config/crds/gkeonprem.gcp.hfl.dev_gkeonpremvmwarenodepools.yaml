@@ -1,0 +1,428 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: gkeonpremvmwarenodepools.gkeonprem.gcp.hfl.dev
+spec:
+  group: gkeonprem.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: GKEOnPremVMwareNodePool
+    listKind: GKEOnPremVMwareNodePoolList
+    plural: gkeonpremvmwarenodepools
+    shortNames:
+    - hflgkeonpremvmwarenodepool
+    - hflgkeonpremvmwarenodepools
+    singular: gkeonpremvmwarenodepool
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: GKEOnPremVMwareNodePool is a gkeonprem.v1 resource (https://gkeonprem.googleapis.com/v1/{parent}/locations/{location}/vmwareClusters/{vmwareCluster}/vmwareNodePools/{id}),
+          from its Discovery document gkeonprem.v1 (hack/discokind). Terraform's google_gkeonprem_vmware_node_pool.
+          A node pool of a GKE user cluster on VMware.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              annotations:
+                additionalProperties:
+                  type: string
+                description: 'Annotations on the node pool. This field has the same
+                  restrictions as Kubernetes annotations. The total size of all keys
+                  and values combined is limited to 256k. Key can have 2 segments:
+                  prefix (optional) and name (required), separated by a slash (/).
+                  Prefix must be a DNS subdomain. Name must be 63 characters or less,
+                  begin and end with alphanumerics, with dashes (-), underscores (_),
+                  dots (.), and alphanumerics between.'
+                type: object
+              config:
+                description: Required. The node configuration of the node pool.
+                properties:
+                  bootDiskSizeGb:
+                    description: VMware disk size to be used during creation.
+                    format: int64
+                    type: integer
+                  cpus:
+                    description: The number of CPUs for each node in the node pool.
+                    format: int64
+                    type: integer
+                  enableLoadBalancer:
+                    description: Allow node pool traffic to be load balanced. Only
+                      works for clusters with MetalLB load balancers.
+                    type: boolean
+                  image:
+                    description: The OS image name in vCenter, only valid when using
+                      Windows.
+                    type: string
+                  imageType:
+                    description: Required. The OS image to be used for each node in
+                      a node pool. Currently `cos`, `cos_cgv2`, `ubuntu`, `ubuntu_cgv2`,
+                      `ubuntu_containerd` and `windows` are supported.
+                    type: string
+                  labels:
+                    additionalProperties:
+                      type: string
+                    description: 'The map of Kubernetes labels (key/value pairs) to
+                      be applied to each node. These will added in addition to any
+                      default label(s) that Kubernetes may apply to the node. In case
+                      of conflict in label keys, the applied set may differ depending
+                      on the Kubernetes version -- it''s best to assume the behavior
+                      is undefined and conflicts should be avoided. For more information,
+                      including usage and the valid values, see: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/'
+                    type: object
+                  memoryMb:
+                    description: The megabytes of memory for each node in the node
+                      pool.
+                    format: int64
+                    type: integer
+                  replicas:
+                    description: The number of nodes in the node pool.
+                    format: int64
+                    type: integer
+                  taints:
+                    description: The initial taints assigned to nodes of this node
+                      pool.
+                    items:
+                      properties:
+                        effect:
+                          description: |-
+                            The taint effect.
+
+                            One of EFFECT_UNSPECIFIED, NO_SCHEDULE, PREFER_NO_SCHEDULE, NO_EXECUTE.
+                          type: string
+                        key:
+                          description: Key associated with the effect.
+                          type: string
+                        value:
+                          description: Value associated with the effect.
+                          type: string
+                      type: object
+                    type: array
+                  vsphereConfig:
+                    description: Specifies the vSphere config for node pool.
+                    properties:
+                      datastore:
+                        description: The name of the vCenter datastore. Inherited
+                          from the user cluster.
+                        type: string
+                      hostGroups:
+                        description: Vsphere host groups to apply to all VMs in the
+                          node pool
+                        items:
+                          type: string
+                        type: array
+                      tags:
+                        description: Tags to apply to VMs.
+                        items:
+                          properties:
+                            category:
+                              description: The Vsphere tag category.
+                              type: string
+                            tag:
+                              description: The Vsphere tag name.
+                              type: string
+                          type: object
+                        type: array
+                    type: object
+                required:
+                - imageType
+                type: object
+              displayName:
+                description: The display name for the node pool.
+                type: string
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/vmwareClusters/{vmwareCluster}/vmwareNodePools/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              nodePoolAutoscaling:
+                description: Node pool autoscaling config for the node pool.
+                properties:
+                  maxReplicas:
+                    description: Maximum number of replicas in the NodePool.
+                    format: int32
+                    type: integer
+                  minReplicas:
+                    description: Minimum number of replicas in the NodePool.
+                    format: int32
+                    type: integer
+                type: object
+              onPremVersion:
+                description: Anthos version for the node pool. Defaults to the user
+                  cluster version.
+                type: string
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              validationCheck:
+                description: The validation check for the node pool.
+                properties:
+                  option:
+                    description: |-
+                      Options used for the validation check
+
+                      One of OPTIONS_UNSPECIFIED, SKIP_VALIDATION_CHECK_BLOCKING, SKIP_VALIDATION_ALL.
+                    type: string
+                type: object
+              vmwareCluster:
+                description: Immutable. The vmwareCluster, part of the resource's
+                  name ({parent}/locations/{location}/vmwareClusters/{vmwareCluster}/vmwareNodePools/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: vmwareCluster is immutable
+                  rule: self == oldSelf
+              vmwareClusterRef:
+                description: 'Immutable. A reference to the GKEOnPremVMwareCluster
+                  whose ID is vmwareCluster, in its place: external (its full name),
+                  or the name (and namespace) of a GKEOnPremVMwareCluster object,
+                  this repository''s kind of that name first, then Config Connector''s.
+                  Its name must be the start of this resource''s: the same project
+                  and location. Set vmwareCluster or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: vmwareClusterRef is immutable
+                  rule: self == oldSelf
+            required:
+            - config
+            - location
+            - projectRef
+            type: object
+            x-kubernetes-validations:
+            - message: exactly one of vmwareCluster and vmwareClusterRef is required
+              rule: has(self.vmwareCluster) != has(self.vmwareClusterRef)
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/vmwareClusters/{vmwareCluster}/vmwareNodePools/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. The time at which this node pool was
+                      created.
+                    type: string
+                  deleteTime:
+                    description: Output only. The time at which this node pool was
+                      deleted. If the resource is not deleted, this must be empty
+                    type: string
+                  reconciling:
+                    description: Output only. If set, there are currently changes
+                      in flight to the node pool.
+                    type: boolean
+                  state:
+                    description: Output only. The current state of the node pool.
+                    type: string
+                  status:
+                    description: Output only. ResourceStatus representing the detailed
+                      VMware node pool state.
+                    properties:
+                      conditions:
+                        description: ResourceCondition provide a standard mechanism
+                          for higher-level status reporting from controller.
+                        items:
+                          properties:
+                            lastTransitionTime:
+                              description: Last time the condition transit from one
+                                status to another.
+                              type: string
+                            message:
+                              description: Human-readable message indicating details
+                                about last transition.
+                              type: string
+                            reason:
+                              description: Machine-readable message indicating details
+                                about last transition.
+                              type: string
+                            state:
+                              description: state of the condition.
+                              type: string
+                            type:
+                              description: Type of the condition. (e.g., ClusterRunning,
+                                NodePoolRunning or ServerSidePreflightReady)
+                              type: string
+                          type: object
+                        type: array
+                      errorMessage:
+                        description: Human-friendly representation of the error message
+                          from controller. The error message can be temporary as the
+                          controller controller creates a cluster or node pool. If
+                          the error message persists for a longer period of time,
+                          it can be used to surface error message to indicate real
+                          problems requiring user intervention.
+                        type: string
+                      version:
+                        description: Reflect current version of the resource.
+                        type: string
+                      versions:
+                        description: Shows the mapping of a given version to the number
+                          of machines under this version.
+                        properties:
+                          versions:
+                            description: Shows the mapping of a given version to the
+                              number of machines under this version.
+                            items:
+                              properties:
+                                count:
+                                  description: Number of machines under the above
+                                    version.
+                                  type: string
+                                version:
+                                  description: Resource version.
+                                  type: string
+                              type: object
+                            type: array
+                        type: object
+                    type: object
+                  uid:
+                    description: Output only. The unique identifier of the node pool.
+                    type: string
+                  updateTime:
+                    description: Output only. The time at which this node pool was
+                      last updated.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

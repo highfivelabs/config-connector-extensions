@@ -1,0 +1,31 @@
+apiVersion: gkeonprem.gcp.hfl.dev/v1alpha1
+kind: GKEOnPremVMwareCluster
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-west1
+  adminClusterMembership: projects/${PROJECT}/locations/global/memberships/admin
+  description: cce test
+  onPremVersion: 1.33.100-gke.89
+  controlPlaneNode:
+    cpus: 4
+    memory: 8192
+    replicas: 3
+  networkConfig:
+    podAddressCidrBlocks: [192.168.0.0/16]
+    serviceAddressCidrBlocks: [10.96.0.0/20]
+    dhcpIpConfig:
+      enabled: true
+  loadBalancer:
+    vipConfig:
+      controlPlaneVip: 10.0.0.10
+      ingressVip: 10.0.0.11
+    metalLbConfig:
+      addressPools:
+      - pool: ingress
+        addresses: [10.0.0.11/32]
+  authorization:
+    adminUsers:
+    - username: admin@example.com

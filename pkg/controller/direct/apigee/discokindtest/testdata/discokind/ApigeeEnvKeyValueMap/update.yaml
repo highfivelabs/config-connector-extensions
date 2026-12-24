@@ -1,0 +1,10 @@
+apiVersion: apigee.gcp.hfl.dev/v1alpha1
+kind: ApigeeEnvKeyValueMap
+metadata:
+  name: ${NAME}
+spec:
+  organization: cce-test
+  environmentRef:
+    external: organizations/cce-test/environments/test
+  encrypted: true
+  maskedValues: true

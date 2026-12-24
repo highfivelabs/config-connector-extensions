@@ -1,0 +1,12 @@
+apiVersion: apigee.gcp.hfl.dev/v1alpha1
+kind: ApigeeAPIKeyValueMapEntry
+metadata:
+  name: ${NAME}
+spec:
+  organization: cce-test
+  api: orders
+  keyvaluemapRef:
+    external: organizations/cce-test/apis/orders/keyvaluemaps/settings
+  resourceID: api.url
+  value:
+    value: https://one.example.com

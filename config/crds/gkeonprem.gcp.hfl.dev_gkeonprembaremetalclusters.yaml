@@ -1,0 +1,1092 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: gkeonprembaremetalclusters.gkeonprem.gcp.hfl.dev
+spec:
+  group: gkeonprem.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: GKEOnPremBareMetalCluster
+    listKind: GKEOnPremBareMetalClusterList
+    plural: gkeonprembaremetalclusters
+    shortNames:
+    - hflgkeonprembaremetalcluster
+    - hflgkeonprembaremetalclusters
+    singular: gkeonprembaremetalcluster
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: GKEOnPremBareMetalCluster is a gkeonprem.v1 resource (https://gkeonprem.googleapis.com/v1/{parent}/locations/{location}/bareMetalClusters/{id}),
+          from its Discovery document gkeonprem.v1 (hack/discokind). Terraform's google_gkeonprem_bare_metal_cluster.
+          A GKE user cluster on bare metal, made through its admin cluster. Deleting
+          the object deletes the cluster unless its deletion policy is abandon; the
+          API refuses while the cluster has node pools.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              adminClusterMembership:
+                description: Required. The admin cluster this bare metal user cluster
+                  belongs to. This is the full resource name of the admin cluster's
+                  fleet membership.
+                type: string
+                x-kubernetes-validations:
+                - message: adminClusterMembership is immutable
+                  rule: self == oldSelf
+              annotations:
+                additionalProperties:
+                  type: string
+                description: 'Annotations on the bare metal user cluster. This field
+                  has the same restrictions as Kubernetes annotations. The total size
+                  of all keys and values combined is limited to 256k. Key can have
+                  2 segments: prefix (optional) and name (required), separated by
+                  a slash (/). Prefix must be a DNS subdomain. Name must be 63 characters
+                  or less, begin and end with alphanumerics, with dashes (-), underscores
+                  (_), dots (.), and alphanumerics between.'
+                type: object
+              bareMetalVersion:
+                description: Required. The Anthos clusters on bare metal version for
+                  your user cluster.
+                type: string
+              binaryAuthorization:
+                description: Binary Authorization related configurations.
+                properties:
+                  evaluationMode:
+                    description: |-
+                      Mode of operation for binauthz policy evaluation. If unspecified, defaults
+                      to DISABLED.
+
+                      One of EVALUATION_MODE_UNSPECIFIED, DISABLED, PROJECT_SINGLETON_POLICY_ENFORCE.
+                    type: string
+                type: object
+              clusterOperations:
+                description: Cluster operations configuration.
+                properties:
+                  enableApplicationLogs:
+                    description: Whether collection of application logs/metrics should
+                      be enabled (in addition to system logs/metrics).
+                    type: boolean
+                type: object
+              controlPlane:
+                description: Required. Control plane configuration.
+                properties:
+                  apiServerArgs:
+                    description: Customizes the default API server args. Only a subset
+                      of customized flags are supported. For the exact format, refer
+                      to the [API server documentation](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/).
+                    items:
+                      properties:
+                        argument:
+                          description: Required. The argument name as it appears on
+                            the API Server command line, make sure to remove the leading
+                            dashes.
+                          type: string
+                        value:
+                          description: Required. The value of the arg as it will be
+                            passed to the API Server command line.
+                          type: string
+                      required:
+                      - argument
+                      - value
+                      type: object
+                    type: array
+                  controlPlaneNodePoolConfig:
+                    description: Required. Configures the node pool running the control
+                      plane.
+                    properties:
+                      nodePoolConfig:
+                        description: Required. The generic configuration for a node
+                          pool running the control plane.
+                        properties:
+                          kubeletConfig:
+                            description: The modifiable kubelet configurations for
+                              the bare metal machines.
+                            properties:
+                              registryBurst:
+                                description: The maximum size of bursty pulls, temporarily
+                                  allows pulls to burst to this number, while still
+                                  not exceeding registry_pull_qps. The value must
+                                  not be a negative number. Updating this field may
+                                  impact scalability by changing the amount of traffic
+                                  produced by image pulls. Defaults to 10.
+                                format: int32
+                                type: integer
+                              registryPullQps:
+                                description: The limit of registry pulls per second.
+                                  Setting this value to 0 means no limit. Updating
+                                  this field may impact scalability by changing the
+                                  amount of traffic produced by image pulls. Defaults
+                                  to 5.
+                                format: int32
+                                type: integer
+                              serializeImagePullsDisabled:
+                                description: Prevents the Kubelet from pulling multiple
+                                  images at a time. We recommend *not* changing the
+                                  default value on nodes that run docker daemon with
+                                  version < 1.9 or an Another Union File System (Aufs)
+                                  storage backend. Issue https://github.com/kubernetes/kubernetes/issues/10959
+                                  has more details.
+                                type: boolean
+                            type: object
+                          labels:
+                            additionalProperties:
+                              type: string
+                            description: 'The labels assigned to nodes of this node
+                              pool. An object containing a list of key/value pairs.
+                              Example: { "name": "wrench", "mass": "1.3kg", "count":
+                              "3" }.'
+                            type: object
+                          nodeConfigs:
+                            description: Required. The list of machine addresses in
+                              the bare metal node pool.
+                            items:
+                              properties:
+                                labels:
+                                  additionalProperties:
+                                    type: string
+                                  description: 'The labels assigned to this node.
+                                    An object containing a list of key/value pairs.
+                                    The labels here, unioned with the labels set on
+                                    BareMetalNodePoolConfig are the set of labels
+                                    that will be applied to the node. If there are
+                                    any conflicts, the BareMetalNodeConfig labels
+                                    take precedence. Example: { "name": "wrench",
+                                    "mass": "1.3kg", "count": "3" }.'
+                                  type: object
+                                nodeIp:
+                                  description: 'The default IPv4 address for SSH access
+                                    and Kubernetes node. Example: 192.168.0.1'
+                                  type: string
+                              type: object
+                            type: array
+                          operatingSystem:
+                            description: |-
+                              Specifies the nodes operating system (default: LINUX).
+
+                              One of OPERATING_SYSTEM_UNSPECIFIED, LINUX.
+                            type: string
+                          taints:
+                            description: The initial taints assigned to nodes of this
+                              node pool.
+                            items:
+                              properties:
+                                effect:
+                                  description: |-
+                                    The taint effect.
+
+                                    One of EFFECT_UNSPECIFIED, NO_SCHEDULE, PREFER_NO_SCHEDULE, NO_EXECUTE.
+                                  type: string
+                                key:
+                                  description: Key associated with the effect.
+                                  type: string
+                                value:
+                                  description: Value associated with the effect.
+                                  type: string
+                              type: object
+                            type: array
+                        required:
+                        - nodeConfigs
+                        type: object
+                    required:
+                    - nodePoolConfig
+                    type: object
+                required:
+                - controlPlaneNodePoolConfig
+                type: object
+              description:
+                description: A human readable description of this bare metal user
+                  cluster.
+                type: string
+              loadBalancer:
+                description: Required. Load balancer configuration.
+                properties:
+                  bgpLbConfig:
+                    description: Configuration for BGP typed load balancers. When
+                      set network_config.advanced_networking is automatically set
+                      to true.
+                    properties:
+                      addressPools:
+                        description: Required. AddressPools is a list of non-overlapping
+                          IP pools used by load balancer typed services. All addresses
+                          must be routable to load balancer nodes. IngressVIP must
+                          be included in the pools.
+                        items:
+                          properties:
+                            addresses:
+                              description: Required. The addresses that are part of
+                                this pool. Each address must be either in the CIDR
+                                form (1.2.3.0/24) or range form (1.2.3.1-1.2.3.5).
+                              items:
+                                type: string
+                              type: array
+                            avoidBuggyIps:
+                              description: If true, avoid using IPs ending in .0 or
+                                .255. This avoids buggy consumer devices mistakenly
+                                dropping IPv4 traffic for those special IP addresses.
+                              type: boolean
+                            manualAssign:
+                              description: If true, prevent IP addresses from being
+                                automatically assigned.
+                              type: boolean
+                            pool:
+                              description: Required. The name of the address pool.
+                              type: string
+                          required:
+                          - addresses
+                          - pool
+                          type: object
+                        type: array
+                      asn:
+                        description: Required. BGP autonomous system number (ASN)
+                          of the cluster. This field can be updated after cluster
+                          creation.
+                        format: int64
+                        type: integer
+                      bgpPeerConfigs:
+                        description: Required. The list of BGP peers that the cluster
+                          will connect to. At least one peer must be configured for
+                          each control plane node. Control plane nodes will connect
+                          to these peers to advertise the control plane VIP. The Services
+                          load balancer also uses these peers by default. This field
+                          can be updated after cluster creation.
+                        items:
+                          properties:
+                            asn:
+                              description: Required. BGP autonomous system number
+                                (ASN) for the network that contains the external peer
+                                device.
+                              format: int64
+                              type: integer
+                            controlPlaneNodes:
+                              description: The IP address of the control plane node
+                                that connects to the external peer. If you don't specify
+                                any control plane nodes, all control plane nodes can
+                                connect to the external peer. If you specify one or
+                                more IP addresses, only the nodes specified participate
+                                in peering sessions.
+                              items:
+                                type: string
+                              type: array
+                            ipAddress:
+                              description: Required. The IP address of the external
+                                peer device.
+                              type: string
+                          required:
+                          - asn
+                          - ipAddress
+                          type: object
+                        type: array
+                      loadBalancerNodePoolConfig:
+                        description: Specifies the node pool running data plane load
+                          balancing. L2 connectivity is required among nodes in this
+                          pool. If missing, the control plane node pool is used for
+                          data plane load balancing.
+                        properties:
+                          nodePoolConfig:
+                            description: The generic configuration for a node pool
+                              running a load balancer.
+                            properties:
+                              kubeletConfig:
+                                description: The modifiable kubelet configurations
+                                  for the bare metal machines.
+                                properties:
+                                  registryBurst:
+                                    description: The maximum size of bursty pulls,
+                                      temporarily allows pulls to burst to this number,
+                                      while still not exceeding registry_pull_qps.
+                                      The value must not be a negative number. Updating
+                                      this field may impact scalability by changing
+                                      the amount of traffic produced by image pulls.
+                                      Defaults to 10.
+                                    format: int32
+                                    type: integer
+                                  registryPullQps:
+                                    description: The limit of registry pulls per second.
+                                      Setting this value to 0 means no limit. Updating
+                                      this field may impact scalability by changing
+                                      the amount of traffic produced by image pulls.
+                                      Defaults to 5.
+                                    format: int32
+                                    type: integer
+                                  serializeImagePullsDisabled:
+                                    description: Prevents the Kubelet from pulling
+                                      multiple images at a time. We recommend *not*
+                                      changing the default value on nodes that run
+                                      docker daemon with version < 1.9 or an Another
+                                      Union File System (Aufs) storage backend. Issue
+                                      https://github.com/kubernetes/kubernetes/issues/10959
+                                      has more details.
+                                    type: boolean
+                                type: object
+                              labels:
+                                additionalProperties:
+                                  type: string
+                                description: 'The labels assigned to nodes of this
+                                  node pool. An object containing a list of key/value
+                                  pairs. Example: { "name": "wrench", "mass": "1.3kg",
+                                  "count": "3" }.'
+                                type: object
+                              nodeConfigs:
+                                description: Required. The list of machine addresses
+                                  in the bare metal node pool.
+                                items:
+                                  properties:
+                                    labels:
+                                      additionalProperties:
+                                        type: string
+                                      description: 'The labels assigned to this node.
+                                        An object containing a list of key/value pairs.
+                                        The labels here, unioned with the labels set
+                                        on BareMetalNodePoolConfig are the set of
+                                        labels that will be applied to the node. If
+                                        there are any conflicts, the BareMetalNodeConfig
+                                        labels take precedence. Example: { "name":
+                                        "wrench", "mass": "1.3kg", "count": "3" }.'
+                                      type: object
+                                    nodeIp:
+                                      description: 'The default IPv4 address for SSH
+                                        access and Kubernetes node. Example: 192.168.0.1'
+                                      type: string
+                                  type: object
+                                type: array
+                              operatingSystem:
+                                description: |-
+                                  Specifies the nodes operating system (default: LINUX).
+
+                                  One of OPERATING_SYSTEM_UNSPECIFIED, LINUX.
+                                type: string
+                              taints:
+                                description: The initial taints assigned to nodes
+                                  of this node pool.
+                                items:
+                                  properties:
+                                    effect:
+                                      description: |-
+                                        The taint effect.
+
+                                        One of EFFECT_UNSPECIFIED, NO_SCHEDULE, PREFER_NO_SCHEDULE, NO_EXECUTE.
+                                      type: string
+                                    key:
+                                      description: Key associated with the effect.
+                                      type: string
+                                    value:
+                                      description: Value associated with the effect.
+                                      type: string
+                                  type: object
+                                type: array
+                            required:
+                            - nodeConfigs
+                            type: object
+                        type: object
+                    required:
+                    - addressPools
+                    - asn
+                    - bgpPeerConfigs
+                    type: object
+                  manualLbConfig:
+                    description: Manually configured load balancers.
+                    properties:
+                      enabled:
+                        description: Whether manual load balancing is enabled.
+                        type: boolean
+                    type: object
+                  metalLbConfig:
+                    description: Configuration for MetalLB load balancers.
+                    properties:
+                      addressPools:
+                        description: Required. AddressPools is a list of non-overlapping
+                          IP pools used by load balancer typed services. All addresses
+                          must be routable to load balancer nodes. IngressVIP must
+                          be included in the pools.
+                        items:
+                          properties:
+                            addresses:
+                              description: Required. The addresses that are part of
+                                this pool. Each address must be either in the CIDR
+                                form (1.2.3.0/24) or range form (1.2.3.1-1.2.3.5).
+                              items:
+                                type: string
+                              type: array
+                            avoidBuggyIps:
+                              description: If true, avoid using IPs ending in .0 or
+                                .255. This avoids buggy consumer devices mistakenly
+                                dropping IPv4 traffic for those special IP addresses.
+                              type: boolean
+                            manualAssign:
+                              description: If true, prevent IP addresses from being
+                                automatically assigned.
+                              type: boolean
+                            pool:
+                              description: Required. The name of the address pool.
+                              type: string
+                          required:
+                          - addresses
+                          - pool
+                          type: object
+                        type: array
+                      loadBalancerNodePoolConfig:
+                        description: Specifies the node pool running the load balancer.
+                          L2 connectivity is required among nodes in this pool. If
+                          missing, the control plane node pool is used as the load
+                          balancer pool.
+                        properties:
+                          nodePoolConfig:
+                            description: The generic configuration for a node pool
+                              running a load balancer.
+                            properties:
+                              kubeletConfig:
+                                description: The modifiable kubelet configurations
+                                  for the bare metal machines.
+                                properties:
+                                  registryBurst:
+                                    description: The maximum size of bursty pulls,
+                                      temporarily allows pulls to burst to this number,
+                                      while still not exceeding registry_pull_qps.
+                                      The value must not be a negative number. Updating
+                                      this field may impact scalability by changing
+                                      the amount of traffic produced by image pulls.
+                                      Defaults to 10.
+                                    format: int32
+                                    type: integer
+                                  registryPullQps:
+                                    description: The limit of registry pulls per second.
+                                      Setting this value to 0 means no limit. Updating
+                                      this field may impact scalability by changing
+                                      the amount of traffic produced by image pulls.
+                                      Defaults to 5.
+                                    format: int32
+                                    type: integer
+                                  serializeImagePullsDisabled:
+                                    description: Prevents the Kubelet from pulling
+                                      multiple images at a time. We recommend *not*
+                                      changing the default value on nodes that run
+                                      docker daemon with version < 1.9 or an Another
+                                      Union File System (Aufs) storage backend. Issue
+                                      https://github.com/kubernetes/kubernetes/issues/10959
+                                      has more details.
+                                    type: boolean
+                                type: object
+                              labels:
+                                additionalProperties:
+                                  type: string
+                                description: 'The labels assigned to nodes of this
+                                  node pool. An object containing a list of key/value
+                                  pairs. Example: { "name": "wrench", "mass": "1.3kg",
+                                  "count": "3" }.'
+                                type: object
+                              nodeConfigs:
+                                description: Required. The list of machine addresses
+                                  in the bare metal node pool.
+                                items:
+                                  properties:
+                                    labels:
+                                      additionalProperties:
+                                        type: string
+                                      description: 'The labels assigned to this node.
+                                        An object containing a list of key/value pairs.
+                                        The labels here, unioned with the labels set
+                                        on BareMetalNodePoolConfig are the set of
+                                        labels that will be applied to the node. If
+                                        there are any conflicts, the BareMetalNodeConfig
+                                        labels take precedence. Example: { "name":
+                                        "wrench", "mass": "1.3kg", "count": "3" }.'
+                                      type: object
+                                    nodeIp:
+                                      description: 'The default IPv4 address for SSH
+                                        access and Kubernetes node. Example: 192.168.0.1'
+                                      type: string
+                                  type: object
+                                type: array
+                              operatingSystem:
+                                description: |-
+                                  Specifies the nodes operating system (default: LINUX).
+
+                                  One of OPERATING_SYSTEM_UNSPECIFIED, LINUX.
+                                type: string
+                              taints:
+                                description: The initial taints assigned to nodes
+                                  of this node pool.
+                                items:
+                                  properties:
+                                    effect:
+                                      description: |-
+                                        The taint effect.
+
+                                        One of EFFECT_UNSPECIFIED, NO_SCHEDULE, PREFER_NO_SCHEDULE, NO_EXECUTE.
+                                      type: string
+                                    key:
+                                      description: Key associated with the effect.
+                                      type: string
+                                    value:
+                                      description: Value associated with the effect.
+                                      type: string
+                                  type: object
+                                type: array
+                            required:
+                            - nodeConfigs
+                            type: object
+                        type: object
+                    required:
+                    - addressPools
+                    type: object
+                  portConfig:
+                    description: Configures the ports that the load balancer will
+                      listen on.
+                    properties:
+                      controlPlaneLoadBalancerPort:
+                        description: The port that control plane hosted load balancers
+                          will listen on.
+                        format: int32
+                        type: integer
+                    type: object
+                  vipConfig:
+                    description: The VIPs used by the load balancer.
+                    properties:
+                      controlPlaneVip:
+                        description: The VIP which you previously set aside for the
+                          Kubernetes API of this bare metal user cluster.
+                        type: string
+                      ingressVip:
+                        description: The VIP which you previously set aside for ingress
+                          traffic into this bare metal user cluster.
+                        type: string
+                    type: object
+                type: object
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/bareMetalClusters/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              maintenanceConfig:
+                description: Maintenance configuration.
+                properties:
+                  maintenanceAddressCidrBlocks:
+                    description: Required. All IPv4 address from these ranges will
+                      be placed into maintenance mode. Nodes in maintenance mode will
+                      be cordoned and drained. When both of these are true, the "baremetal.cluster.gke.io/maintenance"
+                      annotation will be set on the node resource.
+                    items:
+                      type: string
+                    type: array
+                required:
+                - maintenanceAddressCidrBlocks
+                type: object
+              networkConfig:
+                description: Required. Network configuration.
+                properties:
+                  advancedNetworking:
+                    description: Enables the use of advanced Anthos networking features,
+                      such as Bundled Load Balancing with BGP or the egress NAT gateway.
+                      Setting configuration for advanced networking features will
+                      automatically set this flag.
+                    type: boolean
+                  islandModeCidr:
+                    description: Configuration for island mode CIDR. In an island-mode
+                      network, nodes have unique IP addresses, but pods don't have
+                      unique addresses across clusters. This doesn't cause problems
+                      because pods in one cluster never directly communicate with
+                      pods in another cluster. Instead, there are gateways that mediate
+                      between a pod in one cluster and a pod in another cluster.
+                    properties:
+                      podAddressCidrBlocks:
+                        description: Required. All pods in the cluster are assigned
+                          an RFC1918 IPv4 address from these ranges. This field cannot
+                          be changed after creation.
+                        items:
+                          type: string
+                        type: array
+                      serviceAddressCidrBlocks:
+                        description: Required. All services in the cluster are assigned
+                          an RFC1918 IPv4 address from these ranges. This field is
+                          mutable after creation starting with version 1.15.
+                        items:
+                          type: string
+                        type: array
+                    required:
+                    - podAddressCidrBlocks
+                    - serviceAddressCidrBlocks
+                    type: object
+                  multipleNetworkInterfacesConfig:
+                    description: Configuration for multiple network interfaces.
+                    properties:
+                      enabled:
+                        description: Whether to enable multiple network interfaces
+                          for your pods. When set network_config.advanced_networking
+                          is automatically set to true.
+                        type: boolean
+                    type: object
+                  srIovConfig:
+                    description: Configuration for SR-IOV.
+                    properties:
+                      enabled:
+                        description: Whether to install the SR-IOV operator.
+                        type: boolean
+                    type: object
+                type: object
+              nodeAccessConfig:
+                description: Node access related configurations.
+                properties:
+                  loginUser:
+                    description: LoginUser is the user name used to access node machines.
+                      It defaults to "root" if not set.
+                    type: string
+                type: object
+              nodeConfig:
+                description: Workload node configuration.
+                properties:
+                  containerRuntime:
+                    description: |-
+                      Specifies which container runtime will be used.
+
+                      One of CONTAINER_RUNTIME_UNSPECIFIED, CONTAINERD.
+                    type: string
+                  maxPodsPerNode:
+                    description: The maximum number of pods a node can run. The size
+                      of the CIDR range assigned to the node will be derived from
+                      this parameter.
+                    format: int64
+                    type: integer
+                type: object
+              osEnvironmentConfig:
+                description: OS environment related configurations.
+                properties:
+                  packageRepoExcluded:
+                    description: Whether the package repo should not be included when
+                      initializing bare metal machines.
+                    type: boolean
+                type: object
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              proxy:
+                description: Proxy configuration.
+                properties:
+                  noProxy:
+                    description: 'A list of IPs, hostnames, and domains that should
+                      skip the proxy. Examples: ["127.0.0.1", "example.com", ".corp",
+                      "localhost"].'
+                    items:
+                      type: string
+                    type: array
+                  uri:
+                    description: 'Required. Specifies the address of your proxy server.
+                      Examples: `http://domain` Do not provide credentials in the
+                      format `http://(username:password@)domain` these will be rejected
+                      by the server.'
+                    type: string
+                required:
+                - uri
+                type: object
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              securityConfig:
+                description: Security related setting configuration.
+                properties:
+                  authorization:
+                    description: Configures user access to the user cluster.
+                    properties:
+                      adminUsers:
+                        description: For VMware and bare metal user clusters, users
+                          will be granted the cluster-admin role on the cluster, which
+                          provides full administrative access to the cluster. For
+                          bare metal admin clusters, users will be granted the cluster-view
+                          role, which limits users to read-only access.
+                        items:
+                          properties:
+                            username:
+                              description: Required. The name of the user, e.g. `my-gcp-id@gmail.com`.
+                              type: string
+                          required:
+                          - username
+                          type: object
+                        type: array
+                    type: object
+                type: object
+              storage:
+                description: Required. Storage configuration.
+                properties:
+                  lvpNodeMountsConfig:
+                    description: Required. Specifies the config for local PersistentVolumes
+                      backed by mounted node disks. These disks need to be formatted
+                      and mounted by the user, which can be done before or after cluster
+                      creation.
+                    properties:
+                      path:
+                        description: Required. The host machine path.
+                        type: string
+                      storageClass:
+                        description: Required. The StorageClass name that PVs will
+                          be created with.
+                        type: string
+                    required:
+                    - path
+                    - storageClass
+                    type: object
+                  lvpShareConfig:
+                    description: Required. Specifies the config for local PersistentVolumes
+                      backed by subdirectories in a shared filesystem. These subdirectores
+                      are automatically created during cluster creation.
+                    properties:
+                      lvpConfig:
+                        description: Required. Defines the machine path and storage
+                          class for the LVP Share.
+                        properties:
+                          path:
+                            description: Required. The host machine path.
+                            type: string
+                          storageClass:
+                            description: Required. The StorageClass name that PVs
+                              will be created with.
+                            type: string
+                        required:
+                        - path
+                        - storageClass
+                        type: object
+                      sharedPathPvCount:
+                        description: The number of subdirectories to create under
+                          path.
+                        format: int32
+                        type: integer
+                    required:
+                    - lvpConfig
+                    type: object
+                required:
+                - lvpNodeMountsConfig
+                - lvpShareConfig
+                type: object
+              upgradePolicy:
+                description: The cluster upgrade policy.
+                properties:
+                  policy:
+                    description: |-
+                      Specifies which upgrade policy to use.
+
+                      One of NODE_POOL_POLICY_UNSPECIFIED, SERIAL, CONCURRENT.
+                    type: string
+                type: object
+            required:
+            - adminClusterMembership
+            - bareMetalVersion
+            - controlPlane
+            - loadBalancer
+            - location
+            - networkConfig
+            - projectRef
+            - storage
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/bareMetalClusters/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  adminClusterName:
+                    description: Output only. The resource name of the bare metal
+                      admin cluster managing this user cluster.
+                    type: string
+                  createTime:
+                    description: Output only. The time when the bare metal user cluster
+                      was created.
+                    type: string
+                  deleteTime:
+                    description: Output only. The time when the bare metal user cluster
+                      was deleted. If the resource is not deleted, this must be empty
+                    type: string
+                  endpoint:
+                    description: Output only. The IP address of the bare metal user
+                      cluster's API server.
+                    type: string
+                  etag:
+                    description: Output only. This checksum is computed by the server
+                      based on the value of other fields, and may be sent on update
+                      and delete requests to ensure the client has an up-to-date value
+                      before proceeding. Allows clients to perform consistent read-modify-writes
+                      through optimistic concurrency control.
+                    type: string
+                  fleet:
+                    description: Output only. Fleet configuration for the cluster.
+                    properties:
+                      membership:
+                        description: Output only. The name of the managed fleet Membership
+                          resource associated to this cluster. Membership names are
+                          formatted as `projects//locations//memberships/`.
+                        type: string
+                    type: object
+                  localName:
+                    description: Output only. The object name of the bare metal user
+                      cluster custom resource on the associated admin cluster. This
+                      field is used to support conflicting names when enrolling existing
+                      clusters to the API. When used as a part of cluster enrollment,
+                      this field will differ from the name in the resource name. For
+                      new clusters, this field will match the user provided cluster
+                      name and be visible in the last component of the resource name.
+                      It is not modifiable. When the local name and cluster name differ,
+                      the local name is used in the admin cluster controller logs.
+                      You use the cluster name when accessing the cluster using bmctl
+                      and kubectl.
+                    type: string
+                  localNamespace:
+                    description: Output only. The namespace of the cluster.
+                    type: string
+                  maintenanceStatus:
+                    description: Output only. Status of on-going maintenance tasks.
+                    properties:
+                      machineDrainStatus:
+                        description: The maintenance status of node machines.
+                        properties:
+                          drainedMachines:
+                            description: The list of drained machines.
+                            items:
+                              properties:
+                                nodeIp:
+                                  description: Drained machine IP address.
+                                  type: string
+                              type: object
+                            type: array
+                          drainingMachines:
+                            description: The list of draning machines.
+                            items:
+                              properties:
+                                nodeIp:
+                                  description: Draining machine IP address.
+                                  type: string
+                                podCount:
+                                  description: The count of pods yet to drain.
+                                  format: int32
+                                  type: integer
+                              type: object
+                            type: array
+                        type: object
+                    type: object
+                  reconciling:
+                    description: Output only. If set, there are currently changes
+                      in flight to the bare metal user cluster.
+                    type: boolean
+                  state:
+                    description: Output only. The current state of the bare metal
+                      user cluster.
+                    type: string
+                  status:
+                    description: Output only. Detailed cluster status.
+                    properties:
+                      conditions:
+                        description: ResourceCondition provide a standard mechanism
+                          for higher-level status reporting from controller.
+                        items:
+                          properties:
+                            lastTransitionTime:
+                              description: Last time the condition transit from one
+                                status to another.
+                              type: string
+                            message:
+                              description: Human-readable message indicating details
+                                about last transition.
+                              type: string
+                            reason:
+                              description: Machine-readable message indicating details
+                                about last transition.
+                              type: string
+                            state:
+                              description: state of the condition.
+                              type: string
+                            type:
+                              description: Type of the condition. (e.g., ClusterRunning,
+                                NodePoolRunning or ServerSidePreflightReady)
+                              type: string
+                          type: object
+                        type: array
+                      errorMessage:
+                        description: Human-friendly representation of the error message
+                          from controller. The error message can be temporary as the
+                          controller controller creates a cluster or node pool. If
+                          the error message persists for a longer period of time,
+                          it can be used to surface error message to indicate real
+                          problems requiring user intervention.
+                        type: string
+                      version:
+                        description: Reflect current version of the resource.
+                        type: string
+                      versions:
+                        description: Shows the mapping of a given version to the number
+                          of machines under this version.
+                        properties:
+                          versions:
+                            description: Shows the mapping of a given version to the
+                              number of machines under this version.
+                            items:
+                              properties:
+                                count:
+                                  description: Number of machines under the above
+                                    version.
+                                  type: string
+                                version:
+                                  description: Resource version.
+                                  type: string
+                              type: object
+                            type: array
+                        type: object
+                    type: object
+                  uid:
+                    description: Output only. The unique identifier of the bare metal
+                      user cluster.
+                    type: string
+                  updateTime:
+                    description: Output only. The time when the bare metal user cluster
+                      was last updated.
+                    type: string
+                  validationCheck:
+                    description: Output only. The result of the preflight check.
+                    properties:
+                      option:
+                        description: Options used for the validation check
+                        type: string
+                      scenario:
+                        description: Output only. The scenario when the preflight
+                          checks were run.
+                        type: string
+                      status:
+                        description: Output only. The detailed validation check status.
+                        properties:
+                          result:
+                            description: Individual checks which failed as part of
+                              the Preflight check execution.
+                            items:
+                              properties:
+                                category:
+                                  description: The category of the validation.
+                                  type: string
+                                description:
+                                  description: The description of the validation check.
+                                  type: string
+                                details:
+                                  description: Detailed failure information, which
+                                    might be unformatted.
+                                  type: string
+                                reason:
+                                  description: A human-readable message of the check
+                                    failure.
+                                  type: string
+                                state:
+                                  description: The validation check state.
+                                  type: string
+                              type: object
+                            type: array
+                        type: object
+                    type: object
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

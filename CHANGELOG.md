@@ -264,6 +264,21 @@ has been released yet; each release moves its entries out of
   (`docs/kinds/PubSubSubscriptionFields.md`). Application queue row 1's
   second half.
 
+- **Apigee, on-premises GKE, Data Pipelines and Workload Manager kinds**
+  (`v1alpha1`; HFL-1710), generated from Discovery. Config Connector has none
+  of them: `ApigeeDeveloper`, `ApigeeAppGroup`, `ApigeeRatePlan` and
+  `ApigeeSecurityFeedback`; `ApigeeKeyValueMap`, `ApigeeEnvKeyValueMap` and
+  `ApigeeAPIKeyValueMap`, with `ApigeeKeyValueMapEntry`,
+  `ApigeeEnvKeyValueMapEntry` and `ApigeeAPIKeyValueMapEntry`;
+  `GKEOnPremVMwareCluster`, `GKEOnPremVMwareNodePool`,
+  `GKEOnPremBareMetalCluster` and `GKEOnPremBareMetalNodePool`;
+  `DataPipelinesPipeline`; and `WorkloadManagerDeployment`. Unless the
+  deletion policy is `abandon`, deleting an `ApigeeDeveloper` or
+  `ApigeeAppGroup` deletes its apps and their API keys, deleting a key value
+  map deletes its entries, and deleting a `GKEOnPrem*Cluster` deletes the
+  cluster. The operator's ClusterRoles gain the `gkeonprem`, `datapipelines`
+  and `workloadmanager` API groups. Not yet run against the real API.
+
 - **Contact Center, Dialogflow, Oracle GoldenGate and other kinds**
   (`v1alpha1`; HFL-1710), generated from Discovery. Config Connector has none
   of them: `CCInsightsQAQuestionTag`, `CCInsightsAuthorizedViewSet`,

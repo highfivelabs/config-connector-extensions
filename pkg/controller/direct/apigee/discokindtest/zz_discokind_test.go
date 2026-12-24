@@ -23,17 +23,47 @@ import (
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind/kindtest"
 )
 
+// TestApigeeAPIKeyValueMap runs testdata/discokind/ApigeeAPIKeyValueMap/ on the fake cloud, or live.
+func TestApigeeAPIKeyValueMap(t *testing.T) { kindtest.Run(t, "ApigeeAPIKeyValueMap") }
+
+// TestApigeeAPIKeyValueMapEntry runs testdata/discokind/ApigeeAPIKeyValueMapEntry/ on the fake cloud, or live.
+func TestApigeeAPIKeyValueMapEntry(t *testing.T) { kindtest.Run(t, "ApigeeAPIKeyValueMapEntry") }
+
+// TestApigeeAppGroup runs testdata/discokind/ApigeeAppGroup/ on the fake cloud, or live.
+func TestApigeeAppGroup(t *testing.T) { kindtest.Run(t, "ApigeeAppGroup") }
+
 // TestApigeeDataCollector runs testdata/discokind/ApigeeDataCollector/ on the fake cloud, or live.
 func TestApigeeDataCollector(t *testing.T) { kindtest.Run(t, "ApigeeDataCollector") }
 
+// TestApigeeDeveloper runs testdata/discokind/ApigeeDeveloper/ on the fake cloud, or live.
+func TestApigeeDeveloper(t *testing.T) { kindtest.Run(t, "ApigeeDeveloper") }
+
 // TestApigeeDnsZone runs testdata/discokind/ApigeeDnsZone/ on the fake cloud, or live.
 func TestApigeeDnsZone(t *testing.T) { kindtest.Run(t, "ApigeeDnsZone") }
+
+// TestApigeeEnvKeyValueMap runs testdata/discokind/ApigeeEnvKeyValueMap/ on the fake cloud, or live.
+func TestApigeeEnvKeyValueMap(t *testing.T) { kindtest.Run(t, "ApigeeEnvKeyValueMap") }
+
+// TestApigeeEnvKeyValueMapEntry runs testdata/discokind/ApigeeEnvKeyValueMapEntry/ on the fake cloud, or live.
+func TestApigeeEnvKeyValueMapEntry(t *testing.T) { kindtest.Run(t, "ApigeeEnvKeyValueMapEntry") }
 
 // TestApigeeEnvKeystore runs testdata/discokind/ApigeeEnvKeystore/ on the fake cloud, or live.
 func TestApigeeEnvKeystore(t *testing.T) { kindtest.Run(t, "ApigeeEnvKeystore") }
 
 // TestApigeeEnvReference runs testdata/discokind/ApigeeEnvReference/ on the fake cloud, or live.
 func TestApigeeEnvReference(t *testing.T) { kindtest.Run(t, "ApigeeEnvReference") }
+
+// TestApigeeKeyValueMap runs testdata/discokind/ApigeeKeyValueMap/ on the fake cloud, or live.
+func TestApigeeKeyValueMap(t *testing.T) { kindtest.Run(t, "ApigeeKeyValueMap") }
+
+// TestApigeeKeyValueMapEntry runs testdata/discokind/ApigeeKeyValueMapEntry/ on the fake cloud, or live.
+func TestApigeeKeyValueMapEntry(t *testing.T) { kindtest.Run(t, "ApigeeKeyValueMapEntry") }
+
+// TestApigeeRatePlan runs testdata/discokind/ApigeeRatePlan/ on the fake cloud, or live.
+func TestApigeeRatePlan(t *testing.T) { kindtest.Run(t, "ApigeeRatePlan") }
+
+// TestApigeeSecurityFeedback runs testdata/discokind/ApigeeSecurityFeedback/ on the fake cloud, or live.
+func TestApigeeSecurityFeedback(t *testing.T) { kindtest.Run(t, "ApigeeSecurityFeedback") }
 
 // TestApigeeSecurityMonitoringCondition runs testdata/discokind/ApigeeSecurityMonitoringCondition/ on the fake cloud, or live.
 func TestApigeeSecurityMonitoringCondition(t *testing.T) {

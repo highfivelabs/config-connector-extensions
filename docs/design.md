@@ -701,6 +701,24 @@ knowledge base document changes only its display name. The Dialogflow agent,
 playbook and knowledge base and the consent store are plain IDs, as for
 `DialogflowCXVersion`. Proven on the fake; none has run live.
 
+Then sixteen more of the same (`v1alpha1`, 2026-12-23, HFL-1710): the Apigee
+developer, app group, rate plan and security feedback; the key value map and
+its entry, each for an organization, an environment and an API proxy; the GKE
+on-premises user cluster and node pool, on VMware and on bare metal; the Data
+Pipelines pipeline; and the Workload Manager deployment. An Apigee developer's
+ID is its email address, which the body holds in `email`, not `name`
+(`idField`). A key value map entry's value is a `secrets` field: it is often a
+credential, so it can come from a Secret and is never compared or shown.
+`hack/crdcheck` runs the API server's own validation on every CRD in
+`task check:static`: the Workload Manager deployment's free-form map had an
+"immutable" rule on a field with no type, which the server refuses.
+Proven on the fake; none has run live. Not built: Apigee's developer apps and
+app group apps, whose update can make another API key each time it is sent and
+whose reads show every key; its portal's categories and catalog items, whose
+answers wrap the resource in another object; its keystore aliases, API
+proxies, shared flows and resource files, which are uploads; and the
+on-premises admin clusters, which the API cannot delete.
+
 Then `IAMPolicyBinding` (`iam.gcp.hfl.dev/v1alpha1`, 2026-11-13),
 hand-written: an IAM v3 policy binding, which binds a principal access
 boundary policy to the principals of an organization, folder or project

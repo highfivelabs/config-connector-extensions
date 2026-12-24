@@ -1,0 +1,13 @@
+apiVersion: apigee.gcp.hfl.dev/v1alpha1
+kind: ApigeeDeveloper
+metadata:
+  name: ${NAME}
+spec:
+  organization: cce-test
+  resourceID: dev@example.com
+  firstName: Test
+  lastName: Developer
+  userName: dev
+  attributes:
+  - name: team
+    value: orders

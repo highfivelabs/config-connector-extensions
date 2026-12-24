@@ -129,6 +129,10 @@ type Config struct {
 	// as the body's name, and has no ID parameter (Apigee's environment
 	// references); the API returns the ID as name too.
 	IDInBody bool `json:"idInBody,omitempty"`
+	// IDField is the body field the ID goes in with IDInBody, when it is not
+	// name (an Apigee developer's email; Kind.IDField). The spec has only
+	// resourceID for it.
+	IDField string `json:"idField,omitempty"`
 	// ProjectNumber: the API answers the resource's name with its project's
 	// number, not the ID the request had; the fake then does too
 	// (Kind.ProjectNumber).
@@ -718,6 +722,15 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 		if f := k.schema.Properties[top]; f != nil && strings.Contains(f.Description, "Immutable.") && !contains(c.Immutable, top) {
 			c.Immutable = append(c.Immutable, top)
 		}
+	}
+	if c.IDField != "" {
+		if f := k.schema.Properties[c.IDField]; !c.IDInBody || f == nil || isOutput(f) || f.Type != "string" {
+			return nil, fmt.Errorf("idField: %s is not a writable string field of %s, or idInBody is not set", c.IDField, create.Request.Ref)
+		}
+		if c.Skip == nil {
+			c.Skip = map[string]string{}
+		}
+		c.Skip[c.IDField] = "the resource's ID (resourceID)"
 	}
 	for p, why := range c.SkipOutputs {
 		if f := k.schema.Properties[p]; f == nil || !isOutput(f) || p == "name" || contains(c.SecretOutputs, p) {
