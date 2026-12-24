@@ -8,6 +8,12 @@
 #   hack/ci/select.sh plan BASE HEAD   the plan for git diff BASE...HEAD
 #   hack/ci/select.sh plan-files       the plan for the paths on stdin
 #   hack/ci/select.sh run GROUP...     check:static, build, the groups' tests
+#   hack/ci/select.sh full             task check
+#
+# run and full do one shard's part when krm-ci splits the test job (its
+# test_shards; KRM_SHARD of KRM_SHARDS, HFL-1800): every shard tests its
+# share of the packages (krm-ci's ci/krm/shard.sh: each package in exactly
+# one shard), and shard 1 also does everything that is not a package's tests.
 #
 # The plan, as GITHUB_OUTPUT lines:
 #   mode=none    docs only: nothing heavy runs
@@ -104,19 +110,42 @@ plan() {
   } >&2
 }
 
+sharded() { [[ "${KRM_SHARDS:-1}" != 1 ]]; }
+first() { ! sharded || [[ "${KRM_SHARD:?}" == 1 ]]; }
+
+# share PATTERN...: this shard's packages of the patterns, those with tests.
+share() { "${KRM_CI_DIR:?}/ci/krm/shard.sh" "$@"; }
+
+run_full() {
+  if ! sharded; then task check; return; fi
+  local mine
+  mine="$(share ./... | xargs)"
+  # The module has far more packages with tests than there are shards.
+  [[ -n "$mine" ]] || { echo "select.sh full: shard ${KRM_SHARD} of ${KRM_SHARDS} has no packages" >&2; exit 1; }
+  if first; then task check:untested; fi
+  echo "select.sh: shard ${KRM_SHARD} of ${KRM_SHARDS} tests $(wc -w <<<"$mine" | xargs) packages"
+  task test:pkgs PKGS="$mine"
+}
+
 run_groups() {
   [[ $# -gt 0 ]] || { echo "select.sh run: no groups; running check:static and build only"; }
   local g all=""
   for g in "$@"; do all="$all $(pkgs "$g" | tr '\n' ' ')"; done
   all="$(echo "$all" | xargs)"
-  task check:static
-  task build
+  if first; then
+    task check:static
+    task build
+  fi
+  if sharded && [[ -n "$all" ]]; then
+    # shellcheck disable=SC2086
+    all="$(share $all | xargs)"
+  fi
   if [[ -n "$all" ]]; then
     echo "select.sh: the tests of $*: $all"
     task test:pkgs PKGS="$all"
   fi
   for g in "$@"; do
-    if [[ "$g" == coverage ]]; then
+    if [[ "$g" == coverage ]] && first; then
       echo "select.sh: the tests of coverage: hack/coverage (its own module), then coverage:check"
       (cd hack/coverage && go test ./... -count=1)
       task coverage:check
@@ -135,5 +164,6 @@ case "${1:-}" in
     PIN_CHANGED="$PIN_CHANGED" plan <<<"$files" ;;
   plan-files) plan ;;
   run) shift; run_groups "$@" ;;
-  *) echo "usage: hack/ci/select.sh plan BASE HEAD | plan-files | run GROUP..." >&2; exit 2 ;;
+  full) run_full ;;
+  *) echo "usage: hack/ci/select.sh plan BASE HEAD | plan-files | run GROUP... | full" >&2; exit 2 ;;
 esac

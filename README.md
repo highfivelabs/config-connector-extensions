@@ -421,7 +421,7 @@ CI runs the same way on a laptop, an offload VM or GitHub's runner:
 | --- | --- |
 | tools (every job) | `task tools` (its `ci:tools`: task, kind, ko, crane, kubectl, helm and kustomize at `hack/ci/tools.sh`'s pins into `bin/ci`, first on every task's `PATH`) |
 | hfl-ci.yml plan (inside `hack/ci/pr.sh`) | `hack/ci/select.sh plan origin/main HEAD` |
-| hfl-ci.yml check | `hack/ci/pr.sh check`: `task ci:check MODE=full` (or `MODE=groups GROUPS="..."`) |
+| hfl-ci.yml check | `hack/ci/pr.sh check`: `task ci:check MODE=full` (or `MODE=groups GROUPS="..."`); CI splits it over 3 jobs by test package (`hack/ci/select.sh`; one of them by hand: `KRM_SHARD=1 KRM_SHARDS=3 KRM_CI_DIR=<krm-ci checkout>` before the command) |
 | hfl-ci.yml e2e | `hack/ci/pr.sh e2e`: `task operator-e2e`; `task operator-e2e:debug` after a failure |
 | nightly.yml full | `task tools`, `task check`, `task operator-e2e` |
 | release.yml images | `task upstream`, then `task release TAG=v0.1.0` (needs registry write access) |
