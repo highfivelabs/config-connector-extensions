@@ -1190,3 +1190,145 @@
   terraform: google_managed_kafka_connector
   sweepLocation: us-central1
   note: "A connector on a Connect cluster; connectCluster is its ID. Config Connector's kind is alpha only (decision 26)."
+
+# NetApp Volumes (HFL-1710): Config Connector has the vaults, policies,
+# directories, host groups and KMS configs around these, but not the storage.
+- kind: NetAppStoragePool
+  group: netapp.gcp.hfl.dev
+  version: v1alpha1
+  discovery: netapp.v1
+  resource: projects.locations.storagePools
+  parents: [project]
+  terraform: google_netapp_storage_pool
+  sweepLocation: us-central1
+  skip: {psaRange: "the API ignores it"}
+  note: "A pool of NetApp storage capacity that volumes are made in. The whole pool is billed, whether or not volumes use it."
+  refs:
+    network: {target: ComputeNetwork}
+
+- kind: NetAppVolume
+  group: netapp.gcp.hfl.dev
+  version: v1alpha1
+  discovery: netapp.v1
+  resource: projects.locations.volumes
+  parents: [project]
+  terraform: google_netapp_volume
+  sweepLocation: us-central1
+  immutable: [restoreParameters, hybridReplicationParameters]
+  inputOnly: [restoreParameters, hybridReplicationParameters]
+  skip: {"blockDevices[].sizeGib": "the API ignores it and sets the block device's size from the volume's capacityGib"}
+  note: "A file or block volume in a NetApp storage pool; storagePool is the pool's ID. restoreParameters and hybridReplicationParameters say how the volume is made: they are sent on create only and never compared. Deleting the object deletes the volume and its data unless its deletion policy is abandon. The API refuses while the volume has snapshots, including those its snapshotPolicy made, which no object here holds: turn the policy off and delete them in Google Cloud first."
+
+- kind: NetAppVolumeSnapshot
+  group: netapp.gcp.hfl.dev
+  version: v1alpha1
+  discovery: netapp.v1
+  resource: projects.locations.volumes.snapshots
+  parents: [project]
+  terraform: google_netapp_volume_snapshot
+  sweepLocation: us-central1
+  note: "A point-in-time copy of a NetApp volume, kept in the volume; volume is the volume's ID."
+
+- kind: NetAppBackup
+  group: netapp.gcp.hfl.dev
+  version: v1alpha1
+  discovery: netapp.v1
+  resource: projects.locations.backupVaults.backups
+  parents: [project]
+  terraform: google_netapp_backup
+  sweepLocation: us-central1
+  immutable: [sourceVolume, sourceSnapshot, ontapSource]
+  note: "A backup of a NetApp volume in a backup vault; backupVault is the vault's ID. What it was taken from cannot change."
+  refs:
+    sourceVolume: {target: NetAppVolume}
+    sourceSnapshot: {target: NetAppVolumeSnapshot}
+
+# Networking gaps (HFL-1710).
+- kind: NetworkSecuritySACAttachment
+  group: networksecurity.gcp.hfl.dev
+  version: v1alpha1
+  discovery: networksecurity.v1
+  resource: projects.locations.sacAttachments
+  parents: [project]
+  terraform: google_network_security_sac_attachment
+  sweepLocation: us-central1
+  note: "Attaches a Secure Access Connect realm to a Network Connectivity Center gateway. The API cannot change one, so every field is immutable. nccGateway and sacRealm take the full names the API returns, with the project's number: any other form would differ from the cloud for good."
+  patterns:
+    nccGateway: "^projects/[0-9]+/locations/[^/]+/spokes/[^/]+$"
+    sacRealm: "^projects/[0-9]+/locations/[^/]+/sacRealms/[^/]+$"
+
+- kind: NetworkServicesMulticastConsumerAssociation
+  group: networkservices.gcp.hfl.dev
+  version: v1alpha1
+  discovery: networkservices.v1
+  resource: projects.locations.multicastConsumerAssociations
+  parents: [project]
+  terraform: google_network_services_multicast_consumer_association
+  sweepLocation: us-central1-a
+  note: "Lets a VPC network receive multicast traffic from a domain in one zone. network takes the form projects/{project}/locations/global/networks/{network}, which is not the form a ComputeNetwork reference gives, so it is a plain string."
+
+- kind: NetworkServicesMulticastGroupConsumerActivation
+  group: networkservices.gcp.hfl.dev
+  version: v1alpha1
+  discovery: networkservices.v1
+  resource: projects.locations.multicastGroupConsumerActivations
+  parents: [project]
+  terraform: google_network_services_multicast_group_consumer_activation
+  sweepLocation: us-central1-a
+  note: "Subscribes a consumer network to a range of multicast groups in one zone."
+  refs:
+    multicastConsumerAssociation: {target: NetworkServicesMulticastConsumerAssociation}
+
+- kind: NetworkServicesWasmPluginVersion
+  group: networkservices.gcp.hfl.dev
+  version: v1alpha1
+  discovery: networkservices.v1
+  resource: projects.locations.wasmPlugins.versions
+  parents: [project]
+  note: "One version of a Service Extensions Wasm plugin; wasmPlugin is the plugin's ID. The API cannot change a version, so every field is immutable; make another and name it as the plugin's main version."
+
+- kind: NetworkServicesProducerExtension
+  group: networkservices.gcp.hfl.dev
+  version: v1alpha1
+  discovery: networkservices.v1
+  resource: projects.locations.producerExtensions
+  parents: [project]
+  sweepLocation: us-central1
+  skip:
+    etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"
+    extensionSettings.observabilityMode: "the API does not support it"
+  note: "A traffic or authorization extension that a service producer offers through Private Service Connect. The API cannot change one, so every field is immutable."
+
+- kind: NetworkServicesExtensionBinding
+  group: networkservices.gcp.hfl.dev
+  version: v1alpha1
+  discovery: networkservices.v1
+  resource: projects.locations.extensionBindings
+  parents: [project]
+  sweepLocation: us-central1
+  skip:
+    etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"
+    priority: "the API does not support it"
+  note: "Attaches a producer's or Google's extension to load balancers and gateways. For Google's, producerExtension is the service's endpoint (modelarmor.us-central1.rep.googleapis.com)."
+
+- kind: NetworkManagementNetworkMonitoringProvider
+  group: networkmanagement.gcp.hfl.dev
+  version: v1alpha1
+  discovery: networkmanagement.v1
+  resource: projects.locations.networkMonitoringProviders
+  parents: [project]
+  terraform: google_network_management_network_monitoring_provider
+  note: "Connects a project to an outside network monitoring provider. The API cannot change one, so every field is immutable."
+
+- kind: VMwareEngineDatastore
+  group: vmwareengine.gcp.hfl.dev
+  version: v1alpha1
+  discovery: vmwareengine.v1
+  resource: projects.locations.datastores
+  parents: [project]
+  terraform: google_vmwareengine_datastore
+  sweepLocation: us-central1
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  note: "An NFS datastore that a private cloud's clusters can mount."
+  refs:
+    nfsDatastore.googleFileService.netappVolume: {target: NetAppVolume}

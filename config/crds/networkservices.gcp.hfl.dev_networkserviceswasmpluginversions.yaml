@@ -1,0 +1,257 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: networkserviceswasmpluginversions.networkservices.gcp.hfl.dev
+spec:
+  group: networkservices.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: NetworkServicesWasmPluginVersion
+    listKind: NetworkServicesWasmPluginVersionList
+    plural: networkserviceswasmpluginversions
+    shortNames:
+    - hflnetworkserviceswasmpluginversion
+    - hflnetworkserviceswasmpluginversions
+    singular: networkserviceswasmpluginversion
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: NetworkServicesWasmPluginVersion is a networkservices.v1 resource
+          (https://networkservices.googleapis.com/v1/{parent}/locations/{location}/wasmPlugins/{wasmPlugin}/versions/{id}),
+          from its Discovery document networkservices.v1 (hack/discokind). One version
+          of a Service Extensions Wasm plugin; wasmPlugin is the plugin's ID. The
+          API cannot change a version, so every field is immutable; make another and
+          name it as the plugin's main version.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              description:
+                description: Optional. A human-readable description of the resource.
+                type: string
+                x-kubernetes-validations:
+                - message: description is immutable
+                  rule: self == oldSelf
+              imageUri:
+                description: 'Optional. URI of the image containing the Wasm module,
+                  stored in Artifact Registry. The URI can refer to one of the following
+                  repository formats: * Container images: the `image_uri` must point
+                  to a container that contains a single file with the name `plugin.wasm`.
+                  When a new `WasmPluginVersion` resource is created, the digest of
+                  the image is saved in the `image_digest` field. When pulling a container
+                  image from Artifact Registry, the digest value is used instead of
+                  an image tag. * Generic artifacts: the `image_uri` must be in this
+                  format: `projects/{project}/locations/{location}/repositories/{repository}/
+                  genericArtifacts/{package}:{version}`. The specified package and
+                  version must contain a file with the name `plugin.wasm`. When a
+                  new `WasmPluginVersion` resource is created, the checksum of the
+                  contents of the file is saved in the `image_digest` field.'
+                type: string
+                x-kubernetes-validations:
+                - message: imageUri is immutable
+                  rule: self == oldSelf
+              labels:
+                additionalProperties:
+                  type: string
+                description: Optional. Set of labels associated with the `WasmPluginVersion`
+                  resource.
+                type: object
+                x-kubernetes-validations:
+                - message: labels is immutable
+                  rule: self == oldSelf
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/wasmPlugins/{wasmPlugin}/versions/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              pluginConfigData:
+                description: Configuration for the plugin. The configuration is provided
+                  to the plugin at runtime through the `ON_CONFIGURE` callback. When
+                  a new `WasmPluginVersion` resource is created, the digest of the
+                  contents is saved in the `plugin_config_digest` field.
+                type: string
+                x-kubernetes-validations:
+                - message: pluginConfigData is immutable
+                  rule: self == oldSelf
+              pluginConfigUri:
+                description: 'URI of the plugin configuration stored in the Artifact
+                  Registry. The configuration is provided to the plugin at runtime
+                  through the `ON_CONFIGURE` callback. The URI can refer to one of
+                  the following repository formats: * Container images: the `plugin_config_uri`
+                  must point to a container that contains a single file with the name
+                  `plugin.config`. When a new `WasmPluginVersion` resource is created,
+                  the digest of the image is saved in the `plugin_config_digest` field.
+                  When pulling a container image from Artifact Registry, the digest
+                  value is used instead of an image tag. * Generic artifacts: the
+                  `plugin_config_uri` must be in this format: `projects/{project}/locations/{location}/repositories/{repository}/
+                  genericArtifacts/{package}:{version}`. The specified package and
+                  version must contain a file with the name `plugin.config`. When
+                  a new `WasmPluginVersion` resource is created, the checksum of the
+                  contents of the file is saved in the `plugin_config_digest` field.'
+                type: string
+                x-kubernetes-validations:
+                - message: pluginConfigUri is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              wasmPlugin:
+                description: Immutable. The wasmPlugin, part of the resource's name
+                  ({parent}/locations/{location}/wasmPlugins/{wasmPlugin}/versions/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: wasmPlugin is immutable
+                  rule: self == oldSelf
+            required:
+            - location
+            - projectRef
+            - wasmPlugin
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/wasmPlugins/{wasmPlugin}/versions/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. The timestamp when the resource was
+                      created.
+                    type: string
+                  imageDigest:
+                    description: Output only. This field holds the digest (usually
+                      checksum) value for the plugin image. The value is calculated
+                      based on the `image_uri` field. If the `image_uri` field refers
+                      to a container image, the digest value is obtained from the
+                      container image. If the `image_uri` field refers to a generic
+                      artifact, the digest value is calculated based on the contents
+                      of the file.
+                    type: string
+                  pluginConfigDigest:
+                    description: Output only. This field holds the digest (usually
+                      checksum) value for the plugin configuration. The value is calculated
+                      based on the contents of `plugin_config_data` field or the image
+                      defined by the `plugin_config_uri` field.
+                    type: string
+                  updateTime:
+                    description: Output only. The timestamp when the resource was
+                      updated.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

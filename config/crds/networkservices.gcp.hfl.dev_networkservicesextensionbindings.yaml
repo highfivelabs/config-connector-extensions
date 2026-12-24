@@ -1,0 +1,636 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: networkservicesextensionbindings.networkservices.gcp.hfl.dev
+spec:
+  group: networkservices.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: NetworkServicesExtensionBinding
+    listKind: NetworkServicesExtensionBindingList
+    plural: networkservicesextensionbindings
+    shortNames:
+    - hflnetworkservicesextensionbinding
+    - hflnetworkservicesextensionbindings
+    singular: networkservicesextensionbinding
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: NetworkServicesExtensionBinding is a networkservices.v1 resource
+          (https://networkservices.googleapis.com/v1/{parent}/locations/{location}/extensionBindings/{id}),
+          from its Discovery document networkservices.v1 (hack/discokind). Attaches
+          a producer's or Google's extension to load balancers and gateways. For Google's,
+          producerExtension is the service's endpoint (modelarmor.us-central1.rep.googleapis.com).
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              description:
+                description: Optional. A human-readable description of the resource.
+                type: string
+              failOpen:
+                description: Optional. Determines the behavior of the extension binding
+                  when the call to the extension fails or times out. Default value
+                  is `FALSE`. When set to `TRUE`, failures of the extension are silently
+                  ignored.
+                type: boolean
+              labels:
+                additionalProperties:
+                  type: string
+                description: Optional. Set of labels associated with the `ExtensionBinding`
+                  resource. The format must comply with [the following requirements](https://cloud.google.com/compute/docs/labeling-resources#requirements).
+                type: object
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/extensionBindings/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              matchConditions:
+                description: Optional. A list of match conditions to evaluate against
+                  the incoming request. The extension is invoked if the request matches
+                  at least one condition, or if no match conditions are specified.
+                  A request matches a condition only if it matches every field that
+                  is set in that condition. Limited to 5 conditions.
+                items:
+                  properties:
+                    to:
+                      description: Optional. Describes properties of a destination
+                        of a request. If specified, the extension will only be invoked
+                        on requests to destinations that match the specified criteria.
+                      properties:
+                        destination:
+                          description: Optional. Describes properties of the destination
+                            of a request. A request matches the destination only if
+                            it matches every field that is set. Fields that are not
+                            set are always considered a match. For example, if only
+                            `hosts` and `paths` are set, a request matches when any
+                            host matches and any path matches. At least one of `destination`
+                            or `not_destination` must be specified.
+                          properties:
+                            headerSet:
+                              description: Optional. A set of HTTP headers to match
+                                against. If not specified, requests with any headers
+                                are matched.
+                              properties:
+                                headers:
+                                  description: Required. A list of HTTP headers to
+                                    match against. If multiple header matches are
+                                    provided, they are evaluated as an AND, meaning
+                                    that all header matches must match for the request
+                                    to match. Limited to 10 headers.
+                                  items:
+                                    properties:
+                                      name:
+                                        description: Required. Specifies the name
+                                          of the header in the request.
+                                        type: string
+                                      value:
+                                        description: Optional. Specifies how the header
+                                          match will be performed.
+                                        properties:
+                                          contains:
+                                            description: 'Optional. The input string
+                                              must contain the substring specified
+                                              here. An empty substring is not allowed.
+                                              Examples: * `abc` matches the value
+                                              `xyz.abc.def`.'
+                                            type: string
+                                          exact:
+                                            description: 'Optional. The input string
+                                              must match exactly the string specified
+                                              here. Examples: * `abc` only matches
+                                              the value `abc`.'
+                                            type: string
+                                          ignoreCase:
+                                            description: Optional. If true, the `exact`,
+                                              `prefix`, `suffix`, or `contains` match
+                                              is case insensitive. For example, the
+                                              matcher `data` matches both `Data` and
+                                              `data` when set to true.
+                                            type: boolean
+                                          prefix:
+                                            description: 'Optional. The input string
+                                              must have the prefix specified here.
+                                              An empty prefix is not allowed. Examples:
+                                              * `abc` matches the value `abc.xyz`.'
+                                            type: string
+                                          suffix:
+                                            description: 'Optional. The input string
+                                              must have the suffix specified here.
+                                              An empty suffix is not allowed. Examples:
+                                              * `abc` matches the value `xyz.abc`.'
+                                            type: string
+                                        type: object
+                                    required:
+                                    - name
+                                    type: object
+                                  type: array
+                              required:
+                              - headers
+                              type: object
+                            hosts:
+                              description: Optional. A list of HTTP Hosts to match
+                                against. Limited to 10 hosts. If not specified, any
+                                host is allowed. If specified, a match occurs if any
+                                of the hosts matches the host value in the request.
+                              items:
+                                properties:
+                                  contains:
+                                    description: 'Optional. The input string must
+                                      contain the substring specified here. An empty
+                                      substring is not allowed. Examples: * `abc`
+                                      matches the value `xyz.abc.def`.'
+                                    type: string
+                                  exact:
+                                    description: 'Optional. The input string must
+                                      match exactly the string specified here. Examples:
+                                      * `abc` only matches the value `abc`.'
+                                    type: string
+                                  ignoreCase:
+                                    description: Optional. If true, the `exact`, `prefix`,
+                                      `suffix`, or `contains` match is case insensitive.
+                                      For example, the matcher `data` matches both
+                                      `Data` and `data` when set to true.
+                                    type: boolean
+                                  prefix:
+                                    description: 'Optional. The input string must
+                                      have the prefix specified here. An empty prefix
+                                      is not allowed. Examples: * `abc` matches the
+                                      value `abc.xyz`.'
+                                    type: string
+                                  suffix:
+                                    description: 'Optional. The input string must
+                                      have the suffix specified here. An empty suffix
+                                      is not allowed. Examples: * `abc` matches the
+                                      value `xyz.abc`.'
+                                    type: string
+                                type: object
+                              type: array
+                            paths:
+                              description: Optional. A list of paths to match against.
+                                Limited to 10 paths. If not specified, any path is
+                                allowed. Note that this path match includes the query
+                                parameters. For gRPC services, this should be a fully-qualified
+                                name of the form /package.service/method.
+                              items:
+                                properties:
+                                  contains:
+                                    description: 'Optional. The input string must
+                                      contain the substring specified here. An empty
+                                      substring is not allowed. Examples: * `abc`
+                                      matches the value `xyz.abc.def`.'
+                                    type: string
+                                  exact:
+                                    description: 'Optional. The input string must
+                                      match exactly the string specified here. Examples:
+                                      * `abc` only matches the value `abc`.'
+                                    type: string
+                                  ignoreCase:
+                                    description: Optional. If true, the `exact`, `prefix`,
+                                      `suffix`, or `contains` match is case insensitive.
+                                      For example, the matcher `data` matches both
+                                      `Data` and `data` when set to true.
+                                    type: boolean
+                                  prefix:
+                                    description: 'Optional. The input string must
+                                      have the prefix specified here. An empty prefix
+                                      is not allowed. Examples: * `abc` matches the
+                                      value `abc.xyz`.'
+                                    type: string
+                                  suffix:
+                                    description: 'Optional. The input string must
+                                      have the suffix specified here. An empty suffix
+                                      is not allowed. Examples: * `abc` matches the
+                                      value `xyz.abc`.'
+                                    type: string
+                                type: object
+                              type: array
+                            resources:
+                              description: Optional. A list of non-empty strings whose
+                                value is matched against the resource to which a request
+                                is sent (e.g., an Agent in AiApplication). If not
+                                specified, any resource is allowed. If specified,
+                                a match occurs if any of the resources matches the
+                                resource value in the request. Limited to 5 resources.
+                                When matching against resources in the AgentRegistry,
+                                use the URNs of the registry resources.
+                              items:
+                                properties:
+                                  contains:
+                                    description: 'Optional. The input string must
+                                      contain the substring specified here. An empty
+                                      substring is not allowed. Examples: * `abc`
+                                      matches the value `xyz.abc.def`.'
+                                    type: string
+                                  exact:
+                                    description: 'Optional. The input string must
+                                      match exactly the string specified here. Examples:
+                                      * `abc` only matches the value `abc`.'
+                                    type: string
+                                  ignoreCase:
+                                    description: Optional. If true, the `exact`, `prefix`,
+                                      `suffix`, or `contains` match is case insensitive.
+                                      For example, the matcher `data` matches both
+                                      `Data` and `data` when set to true.
+                                    type: boolean
+                                  prefix:
+                                    description: 'Optional. The input string must
+                                      have the prefix specified here. An empty prefix
+                                      is not allowed. Examples: * `abc` matches the
+                                      value `abc.xyz`.'
+                                    type: string
+                                  suffix:
+                                    description: 'Optional. The input string must
+                                      have the suffix specified here. An empty suffix
+                                      is not allowed. Examples: * `abc` matches the
+                                      value `xyz.abc`.'
+                                    type: string
+                                type: object
+                              type: array
+                          type: object
+                        notDestination:
+                          description: Optional. Describes the negated properties
+                            of the request destination. Extension will not be invoked
+                            on requests that match the criteria specified in this
+                            field. At least one of destination or not_destination
+                            must be specified.
+                          properties:
+                            headerSet:
+                              description: Optional. A set of HTTP headers to match
+                                against. If not specified, requests with any headers
+                                are matched.
+                              properties:
+                                headers:
+                                  description: Required. A list of HTTP headers to
+                                    match against. If multiple header matches are
+                                    provided, they are evaluated as an AND, meaning
+                                    that all header matches must match for the request
+                                    to match. Limited to 10 headers.
+                                  items:
+                                    properties:
+                                      name:
+                                        description: Required. Specifies the name
+                                          of the header in the request.
+                                        type: string
+                                      value:
+                                        description: Optional. Specifies how the header
+                                          match will be performed.
+                                        properties:
+                                          contains:
+                                            description: 'Optional. The input string
+                                              must contain the substring specified
+                                              here. An empty substring is not allowed.
+                                              Examples: * `abc` matches the value
+                                              `xyz.abc.def`.'
+                                            type: string
+                                          exact:
+                                            description: 'Optional. The input string
+                                              must match exactly the string specified
+                                              here. Examples: * `abc` only matches
+                                              the value `abc`.'
+                                            type: string
+                                          ignoreCase:
+                                            description: Optional. If true, the `exact`,
+                                              `prefix`, `suffix`, or `contains` match
+                                              is case insensitive. For example, the
+                                              matcher `data` matches both `Data` and
+                                              `data` when set to true.
+                                            type: boolean
+                                          prefix:
+                                            description: 'Optional. The input string
+                                              must have the prefix specified here.
+                                              An empty prefix is not allowed. Examples:
+                                              * `abc` matches the value `abc.xyz`.'
+                                            type: string
+                                          suffix:
+                                            description: 'Optional. The input string
+                                              must have the suffix specified here.
+                                              An empty suffix is not allowed. Examples:
+                                              * `abc` matches the value `xyz.abc`.'
+                                            type: string
+                                        type: object
+                                    required:
+                                    - name
+                                    type: object
+                                  type: array
+                              required:
+                              - headers
+                              type: object
+                            hosts:
+                              description: Optional. A list of HTTP Hosts to match
+                                against. Limited to 10 hosts. If not specified, any
+                                host is allowed. If specified, a match occurs if any
+                                of the hosts matches the host value in the request.
+                              items:
+                                properties:
+                                  contains:
+                                    description: 'Optional. The input string must
+                                      contain the substring specified here. An empty
+                                      substring is not allowed. Examples: * `abc`
+                                      matches the value `xyz.abc.def`.'
+                                    type: string
+                                  exact:
+                                    description: 'Optional. The input string must
+                                      match exactly the string specified here. Examples:
+                                      * `abc` only matches the value `abc`.'
+                                    type: string
+                                  ignoreCase:
+                                    description: Optional. If true, the `exact`, `prefix`,
+                                      `suffix`, or `contains` match is case insensitive.
+                                      For example, the matcher `data` matches both
+                                      `Data` and `data` when set to true.
+                                    type: boolean
+                                  prefix:
+                                    description: 'Optional. The input string must
+                                      have the prefix specified here. An empty prefix
+                                      is not allowed. Examples: * `abc` matches the
+                                      value `abc.xyz`.'
+                                    type: string
+                                  suffix:
+                                    description: 'Optional. The input string must
+                                      have the suffix specified here. An empty suffix
+                                      is not allowed. Examples: * `abc` matches the
+                                      value `xyz.abc`.'
+                                    type: string
+                                type: object
+                              type: array
+                            paths:
+                              description: Optional. A list of paths to match against.
+                                Limited to 10 paths. If not specified, any path is
+                                allowed. Note that this path match includes the query
+                                parameters. For gRPC services, this should be a fully-qualified
+                                name of the form /package.service/method.
+                              items:
+                                properties:
+                                  contains:
+                                    description: 'Optional. The input string must
+                                      contain the substring specified here. An empty
+                                      substring is not allowed. Examples: * `abc`
+                                      matches the value `xyz.abc.def`.'
+                                    type: string
+                                  exact:
+                                    description: 'Optional. The input string must
+                                      match exactly the string specified here. Examples:
+                                      * `abc` only matches the value `abc`.'
+                                    type: string
+                                  ignoreCase:
+                                    description: Optional. If true, the `exact`, `prefix`,
+                                      `suffix`, or `contains` match is case insensitive.
+                                      For example, the matcher `data` matches both
+                                      `Data` and `data` when set to true.
+                                    type: boolean
+                                  prefix:
+                                    description: 'Optional. The input string must
+                                      have the prefix specified here. An empty prefix
+                                      is not allowed. Examples: * `abc` matches the
+                                      value `abc.xyz`.'
+                                    type: string
+                                  suffix:
+                                    description: 'Optional. The input string must
+                                      have the suffix specified here. An empty suffix
+                                      is not allowed. Examples: * `abc` matches the
+                                      value `xyz.abc`.'
+                                    type: string
+                                type: object
+                              type: array
+                            resources:
+                              description: Optional. A list of non-empty strings whose
+                                value is matched against the resource to which a request
+                                is sent (e.g., an Agent in AiApplication). If not
+                                specified, any resource is allowed. If specified,
+                                a match occurs if any of the resources matches the
+                                resource value in the request. Limited to 5 resources.
+                                When matching against resources in the AgentRegistry,
+                                use the URNs of the registry resources.
+                              items:
+                                properties:
+                                  contains:
+                                    description: 'Optional. The input string must
+                                      contain the substring specified here. An empty
+                                      substring is not allowed. Examples: * `abc`
+                                      matches the value `xyz.abc.def`.'
+                                    type: string
+                                  exact:
+                                    description: 'Optional. The input string must
+                                      match exactly the string specified here. Examples:
+                                      * `abc` only matches the value `abc`.'
+                                    type: string
+                                  ignoreCase:
+                                    description: Optional. If true, the `exact`, `prefix`,
+                                      `suffix`, or `contains` match is case insensitive.
+                                      For example, the matcher `data` matches both
+                                      `Data` and `data` when set to true.
+                                    type: boolean
+                                  prefix:
+                                    description: 'Optional. The input string must
+                                      have the prefix specified here. An empty prefix
+                                      is not allowed. Examples: * `abc` matches the
+                                      value `abc.xyz`.'
+                                    type: string
+                                  suffix:
+                                    description: 'Optional. The input string must
+                                      have the suffix specified here. An empty suffix
+                                      is not allowed. Examples: * `abc` matches the
+                                      value `xyz.abc`.'
+                                    type: string
+                                type: object
+                              type: array
+                          type: object
+                      type: object
+                  type: object
+                type: array
+              producerExtension:
+                description: 'Required. The name of the extension that this binding
+                  should attach to target resources. Format: For Google-provided extensions,
+                  specify the service endpoint, for example `modelarmor.us-central1.rep.googleapis.com`.'
+                type: string
+              producerMetadata:
+                additionalProperties:
+                  type: string
+                description: 'Optional. Additional metadata that should be passed
+                  to the attached extension with each request. This field is subject
+                  to the following limitations: * The total size of the metadata must
+                  be less than 1 KiB. * The total number of keys must be less than
+                  16. * The length of each key must be less than 64 characters. *
+                  The length of each value must be less than 1024 characters.'
+                type: object
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              target:
+                description: Required. Specifies a target to which this `ExtensionBinding`
+                  should be attached.
+                properties:
+                  resources:
+                    description: 'Optional. The references to the target resources
+                      to which this binding should attach. Exactly one of `resources`
+                      or `scope` must be set. For AI Application resources, specify
+                      the full resource name in the format: `projects/{project}/locations/{location}/applications/{application}`.
+                      Limited to 1 resource.'
+                    items:
+                      type: string
+                    type: array
+                  scope:
+                    description: Optional. Specifies the scope of resources to which
+                      this binding should attach. Exactly one of `resources` or `scope`
+                      must be set.
+                    properties:
+                      parent:
+                        description: 'Required. The parent resource that defines the
+                          scope, in the format `projects/{project_number}`. When the
+                          scope is a project, the binding applies to the resources
+                          that meet all of the following conditions: * The resource
+                          belongs to the specified project. * The resource is in the
+                          same location as the `ExtensionBinding`. * The resource
+                          type is listed in `resource_types`.'
+                        type: string
+                      resourceTypes:
+                        description: Required. The types of resources to which the
+                          binding should attach. Limited to 1 resource type.
+                        items:
+                          type: string
+                        type: array
+                    required:
+                    - parent
+                    - resourceTypes
+                    type: object
+                type: object
+            required:
+            - location
+            - producerExtension
+            - projectRef
+            - target
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/extensionBindings/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. The timestamp when the resource was
+                      created.
+                    type: string
+                  updateTime:
+                    description: Output only. The timestamp when the resource was
+                      updated.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

@@ -1,0 +1,12 @@
+apiVersion: networksecurity.gcp.hfl.dev/v1alpha1
+kind: NetworkSecuritySACAttachment
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  nccGateway: projects/123456789/locations/us-central1/spokes/gateway
+  sacRealm: projects/123456789/locations/global/sacRealms/realm
+  labels:
+    purpose: test

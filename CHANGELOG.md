@@ -264,6 +264,23 @@ has been released yet; each release moves its entries out of
   (`docs/kinds/PubSubSubscriptionFields.md`). Application queue row 1's
   second half.
 
+- **NetApp Volumes and networking kinds** (`v1alpha1`; HFL-1710),
+  generated from Discovery. Config Connector has none of them:
+  `NetAppStoragePool`, `NetAppVolume`, `NetAppVolumeSnapshot` and
+  `NetAppBackup` (`netapp.gcp.hfl.dev`); `NetworkSecuritySACAttachment`;
+  `NetworkServicesMulticastConsumerAssociation`,
+  `NetworkServicesMulticastGroupConsumerActivation`,
+  `NetworkServicesWasmPluginVersion`, `NetworkServicesProducerExtension`
+  and `NetworkServicesExtensionBinding`;
+  `NetworkManagementNetworkMonitoringProvider`
+  (`networkmanagement.gcp.hfl.dev`); and `VMwareEngineDatastore`. Deleting
+  a `NetAppVolume` or `NetAppStoragePool` object deletes the storage, as
+  for any kind, unless its deletion policy is `abandon`. Google refuses to
+  delete a volume that has snapshots, including scheduled ones: turn off
+  `snapshotPolicy` and delete them in Google Cloud first. The operator's
+  ClusterRoles gain the `netapp` and `networkmanagement` API groups. Not yet
+  run against the real API.
+
 - **`TasksQueue`, `ManagedKafkaConnectCluster` and `ManagedKafkaConnector`**
   (`cloudtasks.gcp.hfl.dev`, `managedkafka.gcp.hfl.dev`, `v1beta1`;
   HFL-1557), generated from Discovery. Config Connector has them only as

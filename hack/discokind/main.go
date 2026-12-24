@@ -91,6 +91,11 @@ type Config struct {
 	// document shares between paths must skip the same fields at each
 	// (typeGen.checkSkips).
 	Skip map[string]string `json:"skip,omitempty"`
+	// Patterns are regular expressions the API server checks top-level string
+	// fields against, name -> pattern: for a field the API takes in several
+	// forms but returns in one, where any other form would differ from the
+	// cloud on every read (checkPatterns).
+	Patterns map[string]string `json:"patterns,omitempty"`
 	// Note is a sentence for the kind's doc comment.
 	Note string `json:"note,omitempty"`
 	// SweepLocation is the location the live sweeper lists the kind's
@@ -475,6 +480,22 @@ func isLRO(d *Discovery, m *Method) bool {
 	return s.Properties["done"].Type == "boolean"
 }
 
+// checkPatterns refuses a pattern (Config.Patterns) that would be dropped
+// or could not be written: each is a valid expression with no backquote (the
+// marker's own quote), on a writable top-level string field in the spec.
+func checkPatterns(c *Config, s *Schema) error {
+	for f, pat := range c.Patterns {
+		p := s.Properties[f]
+		if p == nil || isOutput(p) || p.Type != "string" || p.Format != "" || f == "name" || c.Skip[f] != "" || contains(c.Secrets, f) {
+			return fmt.Errorf("patterns: %s is not a writable top-level string field of the spec", f)
+		}
+		if _, err := regexp.Compile(pat); err != nil || strings.Contains(pat, "`") {
+			return fmt.Errorf("patterns: %s: %q is not a valid expression, or holds a backquote", f, pat)
+		}
+	}
+	return nil
+}
+
 func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 	if !strings.HasSuffix(c.Group, ".gcp.hfl.dev") {
 		return nil, fmt.Errorf("group %s is not <service>.gcp.hfl.dev", c.Group)
@@ -623,6 +644,9 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 		if f == nil || isOutput(f) {
 			return nil, fmt.Errorf("secrets/inputOnly: %s is not a writable field of %s", p, create.Request.Ref)
 		}
+	}
+	if err := checkPatterns(c, k.schema); err != nil {
+		return nil, err
 	}
 	if len(c.SecretOutputs) > 0 && k.schema.Properties["secretOutput"] != nil {
 		return nil, fmt.Errorf("secretOutputs: %s has a field secretOutput, which the spec's Secret name would hide", create.Request.Ref)

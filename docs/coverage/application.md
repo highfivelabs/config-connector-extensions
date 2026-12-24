@@ -10,7 +10,7 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 373 | 9888 | 52.9% | 4.1% | 43.0% |
+| Application | 549 | 373 | 9888 | 52.9% | 4.9% | 42.2% |
 
 By service:
 
@@ -25,7 +25,7 @@ By service:
 | application | `chronicle.googleapis.com` | 10 | 409 | 18.1% | 0.0% | 81.9% |
 | application | `bigquery.googleapis.com` | 5 | 394 | 37.1% | 3.0% | 59.9% |
 | application | `dataproc.googleapis.com` | 9 | 326 | 74.2% | 0.0% | 25.8% |
-| application | `networkservices.googleapis.com` | 21 | 314 | 54.5% | 12.7% | 32.8% |
+| application | `networkservices.googleapis.com` | 21 | 314 | 54.5% | 35.0% | 10.5% |
 | application | `dataplex.googleapis.com` | 22 | 295 | 83.1% | 8.5% | 8.5% |
 | application | `discoveryengine.googleapis.com` | 27 | 270 | 51.5% | 0.0% | 48.5% |
 | application | `run.googleapis.com` | 6 | 258 | 46.1% | 9.3% | 44.6% |
@@ -43,7 +43,7 @@ By service:
 | application | `bigtableadmin.googleapis.com` | 9 | 95 | 42.1% | 0.0% | 57.9% |
 | application | `workstations.googleapis.com` | 3 | 88 | 52.3% | 0.0% | 47.7% |
 | application | `composer.googleapis.com` | 3 | 86 | 95.3% | 0.0% | 4.7% |
-| application | `vmwareengine.googleapis.com` | 12 | 80 | 83.8% | 7.5% | 8.8% |
+| application | `vmwareengine.googleapis.com` | 12 | 80 | 83.8% | 16.2% | 0.0% |
 | application | `eventarc.googleapis.com` | 7 | 78 | 88.5% | 0.0% | 11.5% |
 | application | `redis.googleapis.com` | 3 | 74 | 68.9% | 0.0% | 31.1% |
 | application | `backupdr.googleapis.com` | 9 | 70 | 57.1% | 0.0% | 42.9% |
@@ -244,8 +244,8 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | DataplexDataScan | dataplex.googleapis.com/DataScan | 19 | false |
 | DataplexLake | dataplex.googleapis.com/Lake | 1 | false |
 | DataplexZone | dataplex.googleapis.com/LakeZone | 1 | false |
-| DialogflowCXVersion | dialogflow.googleapis.com/AgentFlowVersion | 3 | false |
 | DialogflowCXVersion | dialogflow.googleapis.com/AgentPlaybookVersion | 2 | false |
+| DialogflowCXVersion | dialogflow.googleapis.com/AgentFlowVersion | 3 | false |
 | DialogflowCXVersion | dialogflow.googleapis.com/AgentToolVersion | 3 | false |
 | EndpointsService | servicemanagement.googleapis.com/Service | 0 | false |
 | FirestoreBackupSchedule | firestore.googleapis.com/DatabaseBackupSchedule | 0 | false |
@@ -261,7 +261,12 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | NetworkServicesAgentConnectivityTemplate | networkservices.googleapis.com/AgentConnectivityTemplate | 15 | false |
 | NetworkServicesAgentGateway | networkservices.googleapis.com/AgentGateway | 13 | false |
 | NetworkServicesAuthzExtension | networkservices.googleapis.com/AuthzExtension | 2 | false |
+| NetworkServicesExtensionBinding | networkservices.googleapis.com/ExtensionBinding | 51 | false |
 | NetworkServicesGateway | networkservices.googleapis.com/Gateway | 10 | false |
+| NetworkServicesMulticastConsumerAssociation | networkservices.googleapis.com/MulticastConsumerAssociation | 5 | false |
+| NetworkServicesMulticastGroupConsumerActivation | networkservices.googleapis.com/MulticastGroupConsumerActivation | 7 | false |
+| NetworkServicesProducerExtension | networkservices.googleapis.com/ProducerExtension | 7 | false |
+| NetworkServicesWasmPluginVersion | networkservices.googleapis.com/WasmPluginVersion | 6 | false |
 | PubSubSubscriptionFields | pubsub.googleapis.com/Subscription | 17 | false |
 | PubSubTopicFields | pubsub.googleapis.com/Topic | 34 | false |
 | RunDomainMapping | run.googleapis.com/NamespaceDomainmapping | 4 | false |
@@ -278,6 +283,7 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | StorageObjectAccessControl | storage.googleapis.com/ObjectAccessControl | 4 | false |
 | TasksQueue | cloudtasks.googleapis.com/Queue | 13 | false |
 | VMwareEngineCluster | vmwareengine.googleapis.com/PrivateCloudCluster | 3 | false |
+| VMwareEngineDatastore | vmwareengine.googleapis.com/Datastore | 7 | false |
 | VMwareEngineNetwork | vmwareengine.googleapis.com/VmwareEngineNetwork | 0 | false |
 | VMwareEngineNetworkPeering | vmwareengine.googleapis.com/NetworkPeering | 0 | false |
 | VMwareEngineNetworkPolicy | vmwareengine.googleapis.com/NetworkPolicy | 0 | false |
@@ -984,7 +990,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `networkservices.googleapis.com/AgentGateway` | - | NetworkServicesAgentGateway | 13 | 0 | 13 | 0 | - |
 | application | `networkservices.googleapis.com/AuthzExtension` | NetworkServicesAuthzExtension (alpha) | NetworkServicesAuthzExtension | 12 | 10 | 2 | 0 | - |
 | application | `networkservices.googleapis.com/EndpointPolicy` | NetworkServicesEndpointPolicy | - | 11 | 10 | 0 | 1 | - |
-| application | `networkservices.googleapis.com/ExtensionBinding` | - | - | 52 | 0 | 0 | 52 | - |
+| application | `networkservices.googleapis.com/ExtensionBinding` | - | NetworkServicesExtensionBinding | 52 | 0 | 51 | 1 | - |
 | application | `networkservices.googleapis.com/Gateway` | NetworkServicesGateway | NetworkServicesGateway | 17 | 7 | 10 | 0 | - |
 | application | `networkservices.googleapis.com/GrpcRoute` | NetworkServicesGRPCRoute | - | 24 | 21 | 0 | 3 | - |
 | application | `networkservices.googleapis.com/HttpRoute` | NetworkServicesHTTPRoute | - | 76 | 57 | 0 | 19 | - |
@@ -992,15 +998,15 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `networkservices.googleapis.com/LbRouteExtension` | NetworkServicesLBRouteExtension (alpha) | - | 20 | 15 | 0 | 5 | - |
 | application | `networkservices.googleapis.com/LbTrafficExtension` | NetworkServicesLBTrafficExtension (alpha) | - | 20 | 16 | 0 | 4 | - |
 | application | `networkservices.googleapis.com/Mesh` | NetworkServicesMesh | - | 5 | 3 | 0 | 2 | - |
-| application | `networkservices.googleapis.com/MulticastConsumerAssociation` | - | - | 5 | 0 | 0 | 5 | - |
-| application | `networkservices.googleapis.com/MulticastGroupConsumerActivation` | - | - | 7 | 0 | 0 | 7 | - |
-| application | `networkservices.googleapis.com/ProducerExtension` | - | - | 8 | 0 | 0 | 8 | - |
+| application | `networkservices.googleapis.com/MulticastConsumerAssociation` | - | NetworkServicesMulticastConsumerAssociation | 5 | 0 | 5 | 0 | - |
+| application | `networkservices.googleapis.com/MulticastGroupConsumerActivation` | - | NetworkServicesMulticastGroupConsumerActivation | 7 | 0 | 7 | 0 | - |
+| application | `networkservices.googleapis.com/ProducerExtension` | - | NetworkServicesProducerExtension | 8 | 0 | 7 | 1 | - |
 | application | `networkservices.googleapis.com/ServiceBinding` | NetworkServicesServiceBinding (alpha) | - | 4 | 4 | 0 | 0 | - |
 | application | `networkservices.googleapis.com/ServiceLbPolicy` | NetworkServicesServiceLBPolicy (alpha) | - | 8 | 8 | 0 | 0 | - |
 | application | `networkservices.googleapis.com/TcpRoute` | NetworkServicesTCPRoute | - | 11 | 9 | 0 | 2 | - |
 | application | `networkservices.googleapis.com/TlsRoute` | NetworkServicesTLSRoute | - | 11 | 8 | 0 | 3 | - |
 | application | `networkservices.googleapis.com/WasmPlugin` | NetworkServicesWasmPlugin (alpha) | - | 12 | 11 | 0 | 1 | - |
-| application | `networkservices.googleapis.com/WasmPluginVersion` | - | - | 6 | 0 | 0 | 6 | - |
+| application | `networkservices.googleapis.com/WasmPluginVersion` | - | NetworkServicesWasmPluginVersion | 6 | 0 | 6 | 0 | - |
 | application | `notebooks.googleapis.com/Environment` | NotebooksEnvironment (alpha) | - | 8 | 8 | 0 | 0 | - |
 | application | `notebooks.googleapis.com/Execution` | NotebooksExecution (alpha) | - | 19 | 19 | 0 | 0 | - |
 | application | `notebooks.googleapis.com/Instance` | NotebookInstance, NotebookInstanceV2 (alpha) | - | 43 | 34 | 0 | 9 | - |
@@ -1060,7 +1066,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `storage.googleapis.com/RapidCach` | StorageRapidCache (alpha) | - | 12 | 4 | 0 | 8 | - |
 | application | `tpu.googleapis.com/Node` | TPUNode (alpha), TPUVirtualMachine (alpha) | - | 29 | 25 | 0 | 4 | - |
 | application | `tpu.googleapis.com/QueuedResource` | TPUQueuedResource (alpha) | - | 42 | 40 | 0 | 2 | - |
-| application | `vmwareengine.googleapis.com/Datastore` | - | - | 7 | 0 | 0 | 7 | - |
+| application | `vmwareengine.googleapis.com/Datastore` | - | VMwareEngineDatastore | 7 | 0 | 7 | 0 | - |
 | application | `vmwareengine.googleapis.com/NetworkPeering` | VMwareEngineNetworkPeering (alpha) | VMwareEngineNetworkPeering | 10 | 10 | 0 | 0 | - |
 | application | `vmwareengine.googleapis.com/NetworkPolicy` | VMwareEngineNetworkPolicy (alpha) | VMwareEngineNetworkPolicy | 5 | 5 | 0 | 0 | - |
 | application | `vmwareengine.googleapis.com/NetworkPolicyExternalAccessRule` | VMwareEngineExternalAccessRule (alpha) | - | 12 | 12 | 0 | 0 | - |

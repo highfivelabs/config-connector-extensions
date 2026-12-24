@@ -1,0 +1,13 @@
+apiVersion: vmwareengine.gcp.hfl.dev/v1alpha1
+kind: VMwareEngineDatastore
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  description: shared storage
+  nfsDatastore:
+    googleFileService:
+      netappVolumeRef:
+        external: projects/${PROJECT}/locations/us-central1/volumes/data

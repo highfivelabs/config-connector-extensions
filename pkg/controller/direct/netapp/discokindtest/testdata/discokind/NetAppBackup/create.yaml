@@ -1,0 +1,12 @@
+apiVersion: netapp.gcp.hfl.dev/v1alpha1
+kind: NetAppBackup
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  backupVault: vault
+  sourceVolumeRef:
+    external: projects/${PROJECT}/locations/us-central1/volumes/data
+  description: before the upgrade

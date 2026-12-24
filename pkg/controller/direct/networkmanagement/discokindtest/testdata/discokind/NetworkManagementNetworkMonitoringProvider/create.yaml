@@ -1,0 +1,9 @@
+apiVersion: networkmanagement.gcp.hfl.dev/v1alpha1
+kind: NetworkManagementNetworkMonitoringProvider
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: global
+  providerType: EXTERNAL

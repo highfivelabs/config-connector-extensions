@@ -1,0 +1,15 @@
+apiVersion: netapp.gcp.hfl.dev/v1alpha1
+kind: NetAppStoragePool
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  serviceLevel: PREMIUM
+  capacityGib: 2048
+  networkRef:
+    external: projects/${PROJECT}/global/networks/default
+  description: a pool
+  labels:
+    purpose: test

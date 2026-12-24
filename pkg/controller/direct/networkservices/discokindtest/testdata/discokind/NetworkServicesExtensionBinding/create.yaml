@@ -1,0 +1,18 @@
+apiVersion: networkservices.gcp.hfl.dev/v1alpha1
+kind: NetworkServicesExtensionBinding
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  producerExtension: modelarmor.us-central1.rep.googleapis.com
+  failOpen: false
+  target:
+    resources:
+    - projects/${PROJECT}/regions/us-central1/forwardingRules/web
+  matchConditions:
+  - to:
+      destination:
+        hosts:
+        - exact: www.example.com

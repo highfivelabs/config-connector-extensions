@@ -11,7 +11,7 @@ By category, counted in attributes of the create requests of the resources in it
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Platform foundation | 150 | 105 | 1750 | 50.6% | 17.3% | 32.2% |
-| Security-adjacent | 82 | 69 | 747 | 77.2% | 8.4% | 14.3% |
+| Security-adjacent | 82 | 69 | 747 | 77.2% | 9.0% | 13.8% |
 
 By service:
 
@@ -33,7 +33,7 @@ By service:
 | foundation | `cloudbilling.googleapis.com` | 4 | 9 | 22.2% | 0.0% | 77.8% |
 | foundation | `servicenetworking.googleapis.com` | 2 | 4 | 100.0% | 0.0% | 0.0% |
 | foundation | `essentialcontacts.googleapis.com` | 3 | 3 | 100.0% | 0.0% | 0.0% |
-| security | `networksecurity.googleapis.com` | 31 | 237 | 79.7% | 1.3% | 19.0% |
+| security | `networksecurity.googleapis.com` | 31 | 237 | 79.7% | 3.0% | 17.3% |
 | security | `privateca.googleapis.com` | 4 | 100 | 73.0% | 15.0% | 12.0% |
 | security | `accesscontextmanager.googleapis.com` | 5 | 90 | 57.8% | 33.3% | 8.9% |
 | security | `certificatemanager.googleapis.com` | 6 | 44 | 75.0% | 11.4% | 13.6% |
@@ -549,28 +549,29 @@ Our kinds in the two categories, from the coverage data (the gaps above are what
 | LoggingLink | logging.googleapis.com/LocationBucketLink | 1 | false |
 | LoggingLink | logging.googleapis.com/FolderLocationBucketLink | 1 | false |
 | LoggingLink | logging.googleapis.com/BillingAccountLocationBucketLink | 1 | false |
-| LoggingLogBucketFields | logging.googleapis.com/LocationBucket | 4 | false |
-| LoggingLogBucketFields | logging.googleapis.com/BillingAccountLocationBucket | 4 | false |
 | LoggingLogBucketFields | logging.googleapis.com/OrganizationLocationBucket | 4 | false |
+| LoggingLogBucketFields | logging.googleapis.com/BillingAccountLocationBucket | 4 | false |
+| LoggingLogBucketFields | logging.googleapis.com/LocationBucket | 4 | false |
 | LoggingLogBucketFields | logging.googleapis.com/FolderLocationBucket | 4 | false |
 | LoggingLogBucketFields | logging.googleapis.com/Bucket | 4 | false |
 | LoggingLogSink | logging.googleapis.com/OrganizationSink | 1 | false |
-| LoggingLogSink | logging.googleapis.com/FolderSink | 1 | false |
 | LoggingLogSink | logging.googleapis.com/Sink | 1 | false |
+| LoggingLogSink | logging.googleapis.com/FolderSink | 1 | false |
+| LoggingSavedQuery | logging.googleapis.com/projects.locations.savedQueries | 77 | false |
 | LoggingSavedQuery | logging.googleapis.com/organizations.locations.savedQueries | 77 | false |
 | LoggingSavedQuery | logging.googleapis.com/folders.locations.savedQueries | 77 | false |
 | LoggingSavedQuery | logging.googleapis.com/SavedQuery | 77 | false |
-| LoggingSavedQuery | logging.googleapis.com/projects.locations.savedQueries | 77 | false |
 | LoggingSettings | (not a create) the Log Router settings of an organization or folder, written with updateSettings (they always exist) | n/a | false |
 | NetworkConnectivityAutomatedDnsRecord | networkconnectivity.googleapis.com/AutomatedDnsRecord | 11 | false |
 | NetworkConnectivityPscAuthorizationPolicy | networkconnectivity.googleapis.com/PscAuthorizationPolicy | 6 | false |
 | NetworkConnectivitySpokeGatewayAdvertisedRoute | networkconnectivity.googleapis.com/SpokeGatewayAdvertisedRoute | 6 | false |
-| NetworkSecurityAddressGroup | networksecurity.googleapis.com/projects.locations.addressGroups | 0 | false |
 | NetworkSecurityAddressGroup | networksecurity.googleapis.com/AddressGroup | 7 | false |
+| NetworkSecurityAddressGroup | networksecurity.googleapis.com/projects.locations.addressGroups | 0 | false |
 | NetworkSecurityAuthzPolicy | networksecurity.googleapis.com/AuthzPolicy | 5 | false |
 | NetworkSecurityDNSThreatDetector | networksecurity.googleapis.com/DnsThreatDetector | 0 | false |
 | NetworkSecurityGatewaySecurityPolicy | networksecurity.googleapis.com/GatewaySecurityPolicy | 0 | false |
 | NetworkSecurityGatewaySecurityPolicyRule | networksecurity.googleapis.com/GatewaySecurityPolicyRule | 0 | false |
+| NetworkSecuritySACAttachment | networksecurity.googleapis.com/SacAttachment | 4 | false |
 | NetworkSecuritySecurityProfile | networksecurity.googleapis.com/projects.locations.securityProfiles | 0 | false |
 | NetworkSecuritySecurityProfile | networksecurity.googleapis.com/SecurityProfile | 15 | false |
 | NetworkSecuritySecurityProfileGroup | networksecurity.googleapis.com/SecurityProfileGroup | 7 | false |
@@ -883,7 +884,7 @@ Kinds Config Connector has only as `v1alpha1`, in the two categories. The charts
 | security | `networksecurity.googleapis.com/MirroringDeploymentGroup` | NetworkSecurityMirroringDeploymentGroup (alpha) | - | 4 | 4 | 0 | 0 | - |
 | security | `networksecurity.googleapis.com/MirroringEndpointGroup` | NetworkSecurityMirroringEndpointGroup (alpha) | - | 5 | 5 | 0 | 0 | - |
 | security | `networksecurity.googleapis.com/MirroringEndpointGroupAssociation` | NetworkSecurityMirroringEndpointGroupAssociation (alpha) | - | 4 | 4 | 0 | 0 | - |
-| security | `networksecurity.googleapis.com/SacAttachment` | - | - | 4 | 0 | 0 | 4 | - |
+| security | `networksecurity.googleapis.com/SacAttachment` | - | NetworkSecuritySACAttachment | 4 | 0 | 4 | 0 | - |
 | security | `networksecurity.googleapis.com/SacRealm` | NetworkSecuritySACRealm (alpha) | - | 3 | 3 | 0 | 0 | - |
 | security | `networksecurity.googleapis.com/SecurityProfile` | - | NetworkSecuritySecurityProfile | 37 | 0 | 15 | 22 | 6 |
 | security | `networksecurity.googleapis.com/SecurityProfileGroup` | - | NetworkSecuritySecurityProfileGroup | 8 | 0 | 7 | 1 | 6 |

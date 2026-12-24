@@ -1,0 +1,12 @@
+apiVersion: networkservices.gcp.hfl.dev/v1alpha1
+kind: NetworkServicesWasmPluginVersion
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: global
+  wasmPlugin: plugin
+  description: the first version
+  imageUri: us-central1-docker.pkg.dev/${PROJECT}/plugins/example:v1
+  pluginConfigData: ZXhhbXBsZQ==
