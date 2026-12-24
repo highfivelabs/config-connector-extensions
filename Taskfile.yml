@@ -230,10 +230,17 @@ tasks:
   check:
     desc: Pin, generated files current, gofmt, vet, SPDX lines, shell syntax (bash -n), coverage outputs current, build, tests against the fake cloud.
     cmds:
+      - task: check:untested
+      - task: test-mock
+
+  # The first of CI's test shards runs this beside its share of the test
+  # packages (hack/ci/select.sh full).
+  "check:untested":
+    desc: 'What check runs before the tests: check:static, coverage outputs current, build.'
+    cmds:
       - task: check:static
       - task: coverage:check
       - task: build
-      - task: test-mock
 
   # check without build and the tests: what every pull request runs, whatever
   # it changed (hack/ci/select.sh; a kind's own tests follow).
@@ -346,7 +353,7 @@ tasks:
     cmds:
       - |
         case "{{.MODE}}" in
-          full) "{{.TASK_EXE}}" check ;;
+          full) if [ "${KRM_SHARDS:-1}" = 1 ]; then "{{.TASK_EXE}}" check; else hack/ci/select.sh full; fi ;;
           groups) hack/ci/select.sh run {{.GROUPS}} ;;
           none) echo "ci:check: docs only, nothing to run" ;;
           *) echo "ci:check: MODE is full, groups or none, not '{{.MODE}}'"; exit 2 ;;
