@@ -1,0 +1,13 @@
+apiVersion: managedidentities.gcp.hfl.dev/v1alpha1
+kind: ActiveDirectoryPeering
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  authorizedNetworkRef:
+    external: projects/${PROJECT}/global/networks/default
+  domainResourceRef:
+    external: projects/${PROJECT}/locations/global/domains/ad.example.com
+  labels:
+    purpose: test

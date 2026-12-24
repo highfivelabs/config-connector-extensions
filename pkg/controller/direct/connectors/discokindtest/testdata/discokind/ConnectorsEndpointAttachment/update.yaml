@@ -1,0 +1,12 @@
+apiVersion: connectors.gcp.hfl.dev/v1alpha1
+kind: ConnectorsEndpointAttachment
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  description: the orders database
+  serviceAttachment: projects/${PROJECT}/regions/us-central1/serviceAttachments/db
+  labels:
+    purpose: test

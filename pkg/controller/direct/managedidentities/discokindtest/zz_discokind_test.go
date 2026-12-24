@@ -25,3 +25,6 @@ import (
 
 // TestActiveDirectoryDomain runs testdata/discokind/ActiveDirectoryDomain/ on the fake cloud, or live.
 func TestActiveDirectoryDomain(t *testing.T) { kindtest.Run(t, "ActiveDirectoryDomain") }
+
+// TestActiveDirectoryPeering runs testdata/discokind/ActiveDirectoryPeering/ on the fake cloud, or live.
+func TestActiveDirectoryPeering(t *testing.T) { kindtest.Run(t, "ActiveDirectoryPeering") }

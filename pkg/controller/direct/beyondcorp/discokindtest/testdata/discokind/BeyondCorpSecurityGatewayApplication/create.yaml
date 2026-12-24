@@ -1,0 +1,21 @@
+apiVersion: beyondcorp.gcp.hfl.dev/v1alpha1
+kind: BeyondCorpSecurityGatewayApplication
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: global
+  securityGatewayRef:
+    external: projects/${PROJECT}/locations/global/securityGateways/gateway
+  displayName: wiki
+  endpointMatchers:
+  - hostname: app.example.com
+    ports:
+    - 443
+  upstreams:
+  - network:
+      name: projects/${PROJECT}/global/networks/default
+    egressPolicy:
+      regions:
+      - us-central1

@@ -1,0 +1,29 @@
+apiVersion: oracledatabase.gcp.hfl.dev/v1alpha1
+kind: OracleDatabaseDBSystem
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-east4
+  displayName: orders
+  odbNetworkRef:
+    external: projects/${PROJECT}/locations/us-east4/odbNetworks/network
+  odbSubnetRef:
+    external: projects/${PROJECT}/locations/us-east4/odbNetworks/network/odbSubnets/client
+  properties:
+    shape: VM.Standard.x86
+    computeCount: 4
+    initialDataStorageSizeGb: 256
+    databaseEdition: ENTERPRISE_EDITION
+    licenseModel: LICENSE_INCLUDED
+    sshPublicKeys:
+    - ssh-ed25519 AAAA test
+    dbHome:
+      dbVersion: 19.0.0.0
+      database:
+        dbName: orders
+        adminPassword:
+          value: not-a-real-password
+  labels:
+    purpose: test-2

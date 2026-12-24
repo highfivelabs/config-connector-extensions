@@ -96,6 +96,11 @@ type Config struct {
 	// forms but returns in one, where any other form would differ from the
 	// cloud on every read (checkPatterns).
 	Patterns map[string]string `json:"patterns,omitempty"`
+	// Presence are top-level object fields whose being set at all means
+	// something, even as {} (a security gateway's logging turns logging on):
+	// one the spec sets and the API does not return is a difference
+	// (Kind.Presence).
+	Presence []string `json:"presence,omitempty"`
 	// Note is a sentence for the kind's doc comment.
 	Note string `json:"note,omitempty"`
 	// SweepLocation is the location the live sweeper lists the kind's
@@ -146,6 +151,10 @@ type Config struct {
 	// (Kind.GetQuery): API Gateway's view FULL, without which a config's
 	// source files are left out.
 	GetQuery map[string]string `json:"getQuery,omitempty"`
+	// ReadQuery are top-level string fields of the body that the get and
+	// the delete also take as query parameters (Kind.ReadQuery): Apigee
+	// looks up a security profile by its ID and its risk assessment type.
+	ReadQuery []string `json:"readQuery,omitempty"`
 	// Secrets are dotted paths of string fields that take Config
 	// Connector's secret.Legacy (value, or valueFrom.secretKeyRef) in
 	// place of the string, so a secret need not be in the manifest (a
@@ -483,6 +492,24 @@ func isLRO(d *Discovery, m *Method) bool {
 // checkPatterns refuses a pattern (Config.Patterns) that would be dropped
 // or could not be written: each is a valid expression with no backquote (the
 // marker's own quote), on a writable top-level string field in the spec.
+func checkReadQuery(c *Config, s *Schema, get, del *Method) error {
+	for _, f := range c.ReadQuery {
+		p := s.Properties[f]
+		if p == nil || isOutput(p) || p.Type != "string" || c.Skip[f] != "" || contains(c.Secrets, f) {
+			return fmt.Errorf("readQuery: %s is not a writable top-level string field, or is a secret", f)
+		}
+		if !contains(c.Immutable, f) {
+			return fmt.Errorf("readQuery: %s finds the resource, so it must be immutable", f)
+		}
+		for n, m := range map[string]*Method{"get": get, "delete": del} {
+			if q := m.Parameters[f]; q == nil || q.Location != "query" {
+				return fmt.Errorf("readQuery: %s is not a query parameter of the %s", f, n)
+			}
+		}
+	}
+	return nil
+}
+
 func checkPatterns(c *Config, s *Schema) error {
 	for f, pat := range c.Patterns {
 		p := s.Properties[f]
@@ -647,6 +674,14 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 	}
 	if err := checkPatterns(c, k.schema); err != nil {
 		return nil, err
+	}
+	if err := checkReadQuery(c, k.schema, get, del); err != nil {
+		return nil, err
+	}
+	for _, f := range c.Presence {
+		if p := k.schema.Properties[f]; p == nil || isOutput(p) || p.Ref == "" || c.Skip[f] != "" {
+			return nil, fmt.Errorf("presence: %s is not a writable top-level object field of %s", f, create.Request.Ref)
+		}
 	}
 	if len(c.SecretOutputs) > 0 && k.schema.Properties["secretOutput"] != nil {
 		return nil, fmt.Errorf("secretOutputs: %s has a field secretOutput, which the spec's Secret name would hide", create.Request.Ref)

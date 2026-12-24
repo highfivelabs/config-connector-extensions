@@ -1,0 +1,11 @@
+apiVersion: connectors.gcp.hfl.dev/v1alpha1
+kind: ConnectorsManagedZone
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  description: internal names
+  dns: corp.example.com.
+  targetProject: ${PROJECT}
+  targetVpc: default

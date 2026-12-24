@@ -1,0 +1,12 @@
+apiVersion: parametermanager.gcp.hfl.dev/v1alpha1
+kind: ParameterManagerTemplateVersion
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: global
+  template: template
+  payload:
+    data: ZXhhbXBsZQ==
+  disabled: false

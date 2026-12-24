@@ -1,0 +1,11 @@
+apiVersion: apigee.gcp.hfl.dev/v1alpha1
+kind: ApigeeSecurityProfileV2
+metadata:
+  name: ${NAME}
+spec:
+  organization: ${PROJECT}
+  description: stricter than the default
+  riskAssessmentType: APIGEE
+  profileAssessmentConfigs:
+    auth-policies-check:
+      weight: MAJOR

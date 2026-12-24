@@ -1218,6 +1218,8 @@
   inputOnly: [restoreParameters, hybridReplicationParameters]
   skip: {"blockDevices[].sizeGib": "the API ignores it and sets the block device's size from the volume's capacityGib"}
   note: "A file or block volume in a NetApp storage pool; storagePool is the pool's ID. restoreParameters and hybridReplicationParameters say how the volume is made: they are sent on create only and never compared. Deleting the object deletes the volume and its data unless its deletion policy is abandon. The API refuses while the volume has snapshots, including those its snapshotPolicy made, which no object here holds: turn the policy off and delete them in Google Cloud first."
+  refs:
+    storagePool: {target: NetAppStoragePool, format: id}
 
 - kind: NetAppVolumeSnapshot
   group: netapp.gcp.hfl.dev
@@ -1228,6 +1230,8 @@
   terraform: google_netapp_volume_snapshot
   sweepLocation: us-central1
   note: "A point-in-time copy of a NetApp volume, kept in the volume; volume is the volume's ID."
+  refs:
+    volume: {target: NetAppVolume}
 
 - kind: NetAppBackup
   group: netapp.gcp.hfl.dev
@@ -1332,3 +1336,172 @@
   note: "An NFS datastore that a private cloud's clusters can mount."
   refs:
     nfsDatastore.googleFileService.netappVolume: {target: NetAppVolume}
+
+# Gaps a Terraform user has a resource for, second batch (HFL-1710).
+- kind: BeyondCorpSecurityGateway
+  group: beyondcorp.gcp.hfl.dev
+  version: v1alpha1
+  discovery: beyondcorp.v1
+  resource: projects.locations.securityGateways
+  parents: [project]
+  terraform: google_beyondcorp_security_gateway
+  presence: [logging]
+  note: "A Chrome Enterprise Premium security gateway: a proxy in front of private and SaaS applications; location is global."
+
+- kind: BeyondCorpSecurityGatewayApplication
+  group: beyondcorp.gcp.hfl.dev
+  version: v1alpha1
+  discovery: beyondcorp.v1
+  resource: projects.locations.securityGateways.applications
+  parents: [project]
+  terraform: google_beyondcorp_security_gateway_application
+  note: "An application behind a security gateway; securityGateway is the gateway's ID."
+  refs:
+    securityGateway: {target: BeyondCorpSecurityGateway}
+
+- kind: ConnectorsEndpointAttachment
+  group: connectors.gcp.hfl.dev
+  version: v1alpha1
+  discovery: connectors.v1
+  resource: projects.locations.endpointAttachments
+  parents: [project]
+  terraform: google_integration_connectors_endpoint_attachment
+  immutable: [serviceAttachment, endpointGlobalAccess]
+  getQuery: {view: ENDPOINT_ATTACHMENT_VIEW_FULL}
+  sweepLocation: us-central1
+  note: "Connects Integration Connectors to a private service through Private Service Connect."
+
+- kind: ConnectorsManagedZone
+  group: connectors.gcp.hfl.dev
+  version: v1alpha1
+  discovery: connectors.v1
+  resource: projects.locations.global.managedZones
+  parents: [project]
+  terraform: google_integration_connectors_managed_zone
+  immutable: [dns]
+  note: "A DNS zone that lets Integration Connectors resolve names in another project's VPC network."
+
+- kind: OracleDatabaseODBNetwork
+  group: oracledatabase.gcp.hfl.dev
+  version: v1alpha1
+  discovery: oracledatabase.v1
+  resource: projects.locations.odbNetworks
+  parents: [project]
+  terraform: google_oracle_database_odb_network
+  sweepLocation: us-east4
+  note: "The network that Oracle databases on Google Cloud attach to, tied to one VPC network."
+  refs:
+    network: {target: ComputeNetwork}
+
+- kind: OracleDatabaseODBSubnet
+  group: oracledatabase.gcp.hfl.dev
+  version: v1alpha1
+  discovery: oracledatabase.v1
+  resource: projects.locations.odbNetworks.odbSubnets
+  parents: [project]
+  terraform: google_oracle_database_odb_subnet
+  sweepLocation: us-east4
+  note: "A client or backup address range in an Oracle database network; odbNetwork is the network's ID."
+  refs:
+    odbNetwork: {target: OracleDatabaseODBNetwork}
+
+- kind: OracleDatabaseExascaleDBStorageVault
+  group: oracledatabase.gcp.hfl.dev
+  version: v1alpha1
+  discovery: oracledatabase.v1
+  resource: projects.locations.exascaleDbStorageVaults
+  parents: [project]
+  terraform: google_oracle_database_exascale_db_storage_vault
+  sweepLocation: us-east4
+  note: "Exascale storage for Oracle databases. Deleting the object deletes the vault unless its deletion policy is abandon."
+
+- kind: OracleDatabaseDBSystem
+  group: oracledatabase.gcp.hfl.dev
+  version: v1alpha1
+  discovery: oracledatabase.v1
+  resource: projects.locations.dbSystems
+  parents: [project]
+  terraform: google_oracle_database_db_system
+  sweepLocation: us-east4
+  immutable: [properties]
+  secrets: [properties.dbHome.database.adminPassword, properties.dbHome.database.tdeWalletPassword]
+  inputOnly: [properties.dbHome.database.adminPasswordSecretVersion, properties.dbHome.database.tdeWalletPasswordSecretVersion]
+  skip:
+    properties.memorySizeGb: "the API calculates it and does not take a value"
+    properties.dataStorageSizeGb: "the storage the system has now, which Oracle's console can change; initialDataStorageSizeGb sets it"
+  note: "An Oracle Base Database system: its virtual machines, storage and first database. Everything but its labels is fixed when it is made. Deleting the object deletes the databases unless its deletion policy is abandon."
+  refs:
+    odbNetwork: {target: OracleDatabaseODBNetwork}
+    odbSubnet: {target: OracleDatabaseODBSubnet}
+
+- kind: ApigeeDataCollector
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.datacollectors
+  terraform: google_apigee_data_collector
+  note: "Collects custom data from API traffic for Apigee analytics. Its ID must start with dc_, which an object's name cannot hold, so set resourceID."
+
+- kind: ApigeeSpace
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.spaces
+  terraform: google_apigee_space
+  note: "A group of API proxies, shared flows and products in an Apigee organization that access is granted on together."
+
+- kind: ApigeeSecurityProfileV2
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.securityProfilesV2
+  terraform: google_apigee_security_profile_v2
+  immutable: [riskAssessmentType]
+  readQuery: [riskAssessmentType]
+  note: "The assessments, and their weights, that Apigee's risk assessment scores API proxies with."
+
+- kind: ApigeeSecurityMonitoringCondition
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.securityMonitoringConditions
+  terraform: google_apigee_security_monitoring_condition
+  immutable: [profile, scope, riskAssessmentType, apiHubGateway]
+  readQuery: [riskAssessmentType]
+  presence: [includeAllResources]
+  note: "Which API proxies of an environment a security profile watches; profile is the profile's ID. Only what it includes can change."
+  refs:
+    profile: {target: ApigeeSecurityProfileV2, format: id}
+
+- kind: ActiveDirectoryPeering
+  group: managedidentities.gcp.hfl.dev
+  version: v1alpha1
+  discovery: managedidentities.v1
+  resource: projects.locations.global.peerings
+  parents: [project]
+  terraform: google_active_directory_peering
+  immutable: [authorizedNetwork, domainResource]
+  note: "Peers a VPC network with a Managed Microsoft AD domain in another project."
+  refs:
+    authorizedNetwork: {target: ComputeNetwork}
+    domainResource: {target: ActiveDirectoryDomain}
+
+- kind: ParameterManagerTemplateVersion
+  group: parametermanager.gcp.hfl.dev
+  version: v1alpha1
+  discovery: parametermanager.v1
+  resource: projects.locations.templates.versions
+  parents: [project]
+  note: "One version of a Parameter Manager template; template is the template's ID. The payload is base64 and cannot change; the API returns it only while the version is enabled, so it is sent on create and never compared. It is for configuration, not secrets: it is stored in the object as it is."
+  immutable: [payload]
+  inputOnly: [payload]
+
+- kind: FirestoreChangeStream
+  group: firestore.gcp.hfl.dev
+  version: v1alpha1
+  discovery: firestore.v1
+  resource: projects.databases.changeStreams
+  parents: [project]
+  terraform: google_firestore_change_stream
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  note: "A record of the changes to a Firestore database or one of its collection groups, kept for a period. The API cannot change one, so every field is immutable."

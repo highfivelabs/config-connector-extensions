@@ -1,0 +1,11 @@
+apiVersion: apigee.gcp.hfl.dev/v1alpha1
+kind: ApigeeSecurityMonitoringCondition
+metadata:
+  name: ${NAME}
+spec:
+  organization: ${PROJECT}
+  profileRef:
+    external: strict
+  scope: prod
+  riskAssessmentType: APIGEE
+  includeAllResources: {}

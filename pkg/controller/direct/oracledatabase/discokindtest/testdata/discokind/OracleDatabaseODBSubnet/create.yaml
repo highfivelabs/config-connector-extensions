@@ -1,0 +1,14 @@
+apiVersion: oracledatabase.gcp.hfl.dev/v1alpha1
+kind: OracleDatabaseODBSubnet
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-east4
+  odbNetworkRef:
+    external: projects/${PROJECT}/locations/us-east4/odbNetworks/network
+  cidrRange: 10.1.0.0/24
+  purpose: CLIENT_SUBNET
+  labels:
+    purpose: test

@@ -155,6 +155,8 @@ kinds:
   # The name rule makes "caches" "cach", and the quota preference kind is
   # named for the API's API (checked 2026-11-23, building application.yaml).
   StorageAnywhereCache: [storage.googleapis.com/AnywhereCach]
+  # The API's collection is securityProfilesV2, which the name rule leaves plural.
+  ApigeeSecurityProfileV2: [apigee.googleapis.com/SecurityProfilesV2]
   StorageRapidCache: [storage.googleapis.com/RapidCach]
   APIQuotaPreference: [cloudquotas.googleapis.com/QuotaPreference]
   # google_app_engine_firewall_rule; the API calls a rule an ingress rule

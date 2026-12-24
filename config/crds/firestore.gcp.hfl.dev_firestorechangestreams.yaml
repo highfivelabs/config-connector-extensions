@@ -1,0 +1,204 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: firestorechangestreams.firestore.gcp.hfl.dev
+spec:
+  group: firestore.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: FirestoreChangeStream
+    listKind: FirestoreChangeStreamList
+    plural: firestorechangestreams
+    shortNames:
+    - hflfirestorechangestream
+    - hflfirestorechangestreams
+    singular: firestorechangestream
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: FirestoreChangeStream is a firestore.v1 resource (https://firestore.googleapis.com/v1/{parent}/databases/{database}/changeStreams/{id}),
+          from its Discovery document firestore.v1 (hack/discokind). Terraform's google_firestore_change_stream.
+          A record of the changes to a Firestore database or one of its collection
+          groups, kept for a period. The API cannot change one, so every field is
+          immutable.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              collectionGroupScope:
+                description: If set, the change stream is scoped to a collection group.
+                properties:
+                  collectionGroupId:
+                    description: Required. The collection group name.
+                    type: string
+                required:
+                - collectionGroupId
+                type: object
+                x-kubernetes-validations:
+                - message: collectionGroupScope is immutable
+                  rule: self == oldSelf
+              database:
+                description: Immutable. The database, part of the resource's name
+                  ({parent}/databases/{database}/changeStreams/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: database is immutable
+                  rule: self == oldSelf
+              databaseScope:
+                description: If set, the change stream is scoped to the entire database.
+                type: object
+                x-kubernetes-preserve-unknown-fields: true
+                x-kubernetes-validations:
+                - message: databaseScope is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              retentionPeriod:
+                description: Required. The retention period of the change stream.
+                  This is the amount of time a change event is available on the change
+                  stream. Must be from 1 to 7 days, inclusive. The retention_period
+                  must be in day granularity, i.e. it must be a multiple of 24 hours.
+                type: string
+                x-kubernetes-validations:
+                - message: retentionPeriod is immutable
+                  rule: self == oldSelf
+            required:
+            - database
+            - projectRef
+            - retentionPeriod
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/databases/{database}/changeStreams/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. The time the Change Stream was created.
+                    type: string
+                  startTime:
+                    description: Output only. The time the Change Stream started recording
+                      events.
+                    type: string
+                  updateTime:
+                    description: Output only. The time the Change Stream was last
+                      updated.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

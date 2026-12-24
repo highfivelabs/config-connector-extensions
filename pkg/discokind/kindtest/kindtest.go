@@ -201,12 +201,12 @@ func run(t *testing.T, kindName, caseName string) {
 		deadline := time.Now().Add(mockenv.Timeout())
 		for {
 			got, err := api.Get(env.Ctx, name)
-			if err == nil && len(discokind.Diff(want, got)) == 0 {
+			if err == nil && len(k.Diff(want, got)) == 0 {
 				return got
 			}
 			if time.Now().After(deadline) {
 				ready, msg := mockenv.Ready(get(objName))
-				t.Fatalf("the cloud's %s does not hold the spec: differs in %v (err %v)\nwant %v\ngot  %v\nthe object's Ready: %v %q", name, discokind.Diff(want, got), err, want, got, ready, msg)
+				t.Fatalf("the cloud's %s does not hold the spec: differs in %v (err %v)\nwant %v\ngot  %v\nthe object's Ready: %v %q", name, k.Diff(want, got), err, want, got, ready, msg)
 			}
 			time.Sleep(pollEvery())
 		}

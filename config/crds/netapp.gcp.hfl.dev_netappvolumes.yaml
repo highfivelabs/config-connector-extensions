@@ -560,6 +560,42 @@ spec:
               storagePool:
                 description: Required. StoragePool name of the volume
                 type: string
+              storagePoolRef:
+                description: 'A reference to the NetAppStoragePool that fills storagePool,
+                  in its place: external (the ID storagePool takes, or the resource''s
+                  full name), or the name (and namespace) of a NetAppStoragePool object,
+                  this repository''s kind of that name first, then Config Connector''s.
+                  Set storagePool or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
               throughputMibps:
                 description: Optional. Throughput of the volume (in MiB/s)
                 type: number
@@ -596,8 +632,10 @@ spec:
             - projectRef
             - protocols
             - shareName
-            - storagePool
             type: object
+            x-kubernetes-validations:
+            - message: exactly one of storagePool and storagePoolRef is required
+              rule: has(self.storagePool) != has(self.storagePoolRef)
           status:
             properties:
               conditions:
@@ -633,7 +671,10 @@ spec:
                 description: 'A digest of the input-only fields last sent (restoreParameters,
                   hybridReplicationParameters): their values, and each Secret''s name,
                   key and resourceVersion, never its value. The API never returns
-                  these fields, so they are sent again when it changes.'
+                  these fields, so they are sent again when it changes, except restoreParameters,
+                  hybridReplicationParameters: the API takes those on create only,
+                  so a later change to them, or to a Secret they come from, is not
+                  applied, though this digest changes.'
                 type: string
               observedGeneration:
                 description: ObservedGeneration is the generation of the resource

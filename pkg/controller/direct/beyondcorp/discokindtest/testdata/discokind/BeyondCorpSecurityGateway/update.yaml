@@ -1,0 +1,13 @@
+apiVersion: beyondcorp.gcp.hfl.dev/v1alpha1
+kind: BeyondCorpSecurityGateway
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: global
+  displayName: all staff
+  hubs:
+    us-central1:
+      internetGateway: {}
+  logging: {}

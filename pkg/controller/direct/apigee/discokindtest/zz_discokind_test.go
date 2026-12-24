@@ -23,6 +23,9 @@ import (
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind/kindtest"
 )
 
+// TestApigeeDataCollector runs testdata/discokind/ApigeeDataCollector/ on the fake cloud, or live.
+func TestApigeeDataCollector(t *testing.T) { kindtest.Run(t, "ApigeeDataCollector") }
+
 // TestApigeeDnsZone runs testdata/discokind/ApigeeDnsZone/ on the fake cloud, or live.
 func TestApigeeDnsZone(t *testing.T) { kindtest.Run(t, "ApigeeDnsZone") }
 
@@ -31,6 +34,17 @@ func TestApigeeEnvKeystore(t *testing.T) { kindtest.Run(t, "ApigeeEnvKeystore") 
 
 // TestApigeeEnvReference runs testdata/discokind/ApigeeEnvReference/ on the fake cloud, or live.
 func TestApigeeEnvReference(t *testing.T) { kindtest.Run(t, "ApigeeEnvReference") }
+
+// TestApigeeSecurityMonitoringCondition runs testdata/discokind/ApigeeSecurityMonitoringCondition/ on the fake cloud, or live.
+func TestApigeeSecurityMonitoringCondition(t *testing.T) {
+	kindtest.Run(t, "ApigeeSecurityMonitoringCondition")
+}
+
+// TestApigeeSecurityProfileV2 runs testdata/discokind/ApigeeSecurityProfileV2/ on the fake cloud, or live.
+func TestApigeeSecurityProfileV2(t *testing.T) { kindtest.Run(t, "ApigeeSecurityProfileV2") }
+
+// TestApigeeSpace runs testdata/discokind/ApigeeSpace/ on the fake cloud, or live.
+func TestApigeeSpace(t *testing.T) { kindtest.Run(t, "ApigeeSpace") }
 
 // TestApigeeTargetServer runs testdata/discokind/ApigeeTargetServer/ on the fake cloud, or live.
 func TestApigeeTargetServer(t *testing.T) { kindtest.Run(t, "ApigeeTargetServer") }

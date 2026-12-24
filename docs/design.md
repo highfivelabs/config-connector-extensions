@@ -638,6 +638,33 @@ create answers an operation that stays pending and that the API has no
 method to read, so the generic controller would create the profile again on
 every retry.
 
+Then fifteen more of the same (`v1alpha1`, 2026-12-23, HFL-1710), each with
+a Terraform resource but `ParameterManagerTemplateVersion`: the BeyondCorp
+security gateway and its application; the Integration Connectors endpoint
+attachment and managed zone; the Oracle database network, subnet, Exascale
+storage vault and database system; the Apigee data collector, space, security
+profile and security monitoring condition; the Managed Microsoft AD peering;
+the Parameter Manager template version; and the Firestore change stream. The
+database system's passwords come from Secrets and are sent on create only,
+because the API fixes its properties. A template version's payload is sent on
+create only and never compared: the API leaves it out of a disabled version,
+and comparing would patch a field that cannot change on every resync. A
+gateway's `logging` and a monitoring condition's `includeAllResources` are
+`presence` fields: `{}` is their meaningful value, so setting one on a
+resource that lacks it is a difference, which `Subset` alone would miss.
+Apigee finds a security profile or monitoring condition by its ID and its
+`riskAssessmentType`, so that field is `readQuery`: the get and the delete
+send it. A new password in the database system's Secret is not applied, since
+the API takes it on create only; `status.inputVersion`'s description says so. A
+kind's `immutable` follows its patch method's own list of fields it accepts.
+Read-only fields nested in a writable
+one (a gateway hub's assigned addresses, a database system's host name) are
+in neither spec nor status: `hack/discokind` copies only top-level ones.
+Proven on the fake; none has run live. Not built: Firestore's user
+credentials (the API shows the password once), Redis's ACL policies (a rule
+can hold a password in plain text), and Apigee's security actions (a
+condition can hold API keys and access tokens).
+
 Then `IAMPolicyBinding` (`iam.gcp.hfl.dev/v1alpha1`, 2026-11-13),
 hand-written: an IAM v3 policy binding, which binds a principal access
 boundary policy to the principals of an organization, folder or project
@@ -982,7 +1009,7 @@ namespace):
 kind not in `slotLabelled` (`pkg/controller/slotlabels_test.go`), that is
 all but `SecretManagerSecret`, `ArtifactRegistryRepository`,
 `DNSResponsePolicy`, `RunService`, `RunJob`, `RunWorkerPool`, `ComputeVPNTunnel`, the three
-`NetworkSecurity*` kinds, the two `GKEHub*` kinds, the two `NetworkServicesAgent*` kinds and three `NetworkConnectivity*` kinds (the PSC authorization policy, the automated DNS record and the spoke gateway route), the four `GKEBackup*` kinds, `CertificateManagerCertificateIssuanceConfig`, `BackupDRManagementServer`, `NetworkSecurityDNSThreatDetector`, `NetworkSecurityAuthzPolicy`, the two `APIGateway*` kinds, the three `CloudDeploy*` kinds, `CloudFunctions2Function`, the five `Dataplex*` kinds, `AIPlatformReasoningEngine`, `SpannerInstanceConfig`, `DNSOutboundEndpoint`, `WorkflowsWorkflow`, `ManagedKafkaConnectCluster`, the four `NetApp*` kinds, `NetworkSecuritySACAttachment`, the two `NetworkServicesMulticast*` kinds, `NetworkServicesWasmPluginVersion`, `NetworkServicesProducerExtension` and `NetworkServicesExtensionBinding`. These move the same
+`NetworkSecurity*` kinds, the two `GKEHub*` kinds, the two `NetworkServicesAgent*` kinds and three `NetworkConnectivity*` kinds (the PSC authorization policy, the automated DNS record and the spoke gateway route), the four `GKEBackup*` kinds, `CertificateManagerCertificateIssuanceConfig`, `BackupDRManagementServer`, `NetworkSecurityDNSThreatDetector`, `NetworkSecurityAuthzPolicy`, the two `APIGateway*` kinds, the three `CloudDeploy*` kinds, `CloudFunctions2Function`, the five `Dataplex*` kinds, `AIPlatformReasoningEngine`, `SpannerInstanceConfig`, `DNSOutboundEndpoint`, `WorkflowsWorkflow`, `ManagedKafkaConnectCluster`, the four `NetApp*` kinds, `NetworkSecuritySACAttachment`, the two `NetworkServicesMulticast*` kinds, `NetworkServicesWasmPluginVersion`, `NetworkServicesProducerExtension`, `NetworkServicesExtensionBinding`, the two `Connectors*` kinds, the four `OracleDatabase*` kinds and `ActiveDirectoryPeering`. These move the same
 way, but nothing in the cloud stops a resumed old slot, so Bundt must
 keep the old slot's object paused (or abandoned) for the whole move, as
 the `LoggingSavedQuery` move does. `StorageBucketObject` could carry the

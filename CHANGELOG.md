@@ -264,6 +264,25 @@ has been released yet; each release moves its entries out of
   (`docs/kinds/PubSubSubscriptionFields.md`). Application queue row 1's
   second half.
 
+- **BeyondCorp, Integration Connectors, Oracle Database, Apigee and other
+  kinds** (`v1alpha1`; HFL-1710), generated from Discovery. Config Connector
+  has none of them: `BeyondCorpSecurityGateway` and
+  `BeyondCorpSecurityGatewayApplication`; `ConnectorsEndpointAttachment` and
+  `ConnectorsManagedZone`; `OracleDatabaseODBNetwork`,
+  `OracleDatabaseODBSubnet`, `OracleDatabaseExascaleDBStorageVault` and
+  `OracleDatabaseDBSystem`; `ApigeeDataCollector`, `ApigeeSpace`,
+  `ApigeeSecurityProfileV2` and `ApigeeSecurityMonitoringCondition`;
+  `ActiveDirectoryPeering`; `ParameterManagerTemplateVersion`; and
+  `FirestoreChangeStream`. Deleting an `OracleDatabaseDBSystem` or storage
+  vault object deletes its data, as for any kind, unless its deletion policy
+  is `abandon`. Changing a database system's password Secret does not change
+  the password, which the API takes on create only. A `ParameterManagerTemplateVersion`'s payload is sent on
+  create and never compared, because the API does not return a disabled
+  version's. A `NetAppVolume` can name its pool, and a `NetAppVolumeSnapshot`
+  its volume, by reference. The operator's ClusterRoles gain the `beyondcorp`,
+  `connectors`, `oracledatabase` and `parametermanager` API groups. Not yet
+  run against the real API.
+
 - **NetApp Volumes and networking kinds** (`v1alpha1`; HFL-1710),
   generated from Discovery. Config Connector has none of them:
   `NetAppStoragePool`, `NetAppVolume`, `NetAppVolumeSnapshot` and

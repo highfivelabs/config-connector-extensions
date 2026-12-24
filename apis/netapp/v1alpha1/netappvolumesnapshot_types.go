@@ -20,11 +20,13 @@ package v1alpha1
 import (
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	commonv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 var NetAppVolumeSnapshotGVK = GroupVersion.WithKind("NetAppVolumeSnapshot")
 
+// +kubebuilder:validation:XValidation:rule="has(self.volume) != has(self.volumeRef)",message="exactly one of volume and volumeRef is required"
 type NetAppVolumeSnapshotSpec struct {
 	// Immutable. The project the resource belongs to.
 	// +kubebuilder:validation:Required
@@ -37,9 +39,18 @@ type NetAppVolumeSnapshotSpec struct {
 	Location string `json:"location"`
 
 	// Immutable. The volume, part of the resource's name ({parent}/locations/{location}/volumes/{volume}/snapshots/{id}).
-	// +kubebuilder:validation:Required
+	// +optional
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="volume is immutable"
-	Volume string `json:"volume"`
+	Volume string `json:"volume,omitempty"`
+
+	// Immutable. A reference to the NetAppVolume whose ID is volume, in its
+	// place: external (its full name), or the name (and namespace) of a
+	// NetAppVolume object, this repository's kind of that name first, then Config
+	// Connector's. Its name must be the start of this resource's: the same
+	// project and location. Set volume or this, not both.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="volumeRef is immutable"
+	VolumeRef *commonv1alpha1.ResourceRef `json:"volumeRef,omitempty"`
 
 	// Immutable. The resource's ID, the last part of its name. When unset,
 	// metadata.name is used.

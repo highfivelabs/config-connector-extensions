@@ -26,6 +26,7 @@ package discokind
 
 import (
 	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 	"sort"
@@ -143,6 +144,11 @@ type Kind struct {
 	// source files (openapiDocuments), which the spec sets, so the spec
 	// and the cloud would always differ.
 	GetQuery map[string]string
+	// ReadQuery are top-level spec fields the get and the delete also take
+	// as query parameters: an Apigee security profile is looked up by its
+	// ID and its riskAssessmentType, so without it one of API Hub's is
+	// never found, and is left behind on delete.
+	ReadQuery []string
 	// FakeDefaults are values of read-only fields the fake cloud sets on
 	// create (state: ACTIVE), where the real API sets them.
 	FakeDefaults map[string]any
@@ -182,6 +188,11 @@ type Kind struct {
 	// disabled: "Before deleting an OauthClientCredential, it should first
 	// be disabled"); the controller patches it to true first.
 	DisableBeforeDelete string
+	// Presence are top-level object fields that mean something by being set
+	// at all, even as {} (a BeyondCorp gateway's logging). Subset takes an
+	// empty object for an absent one, so without this, setting one on a
+	// resource that lacks it would change nothing and report Ready.
+	Presence []string
 	// Refs are the spec fields a reference beside them can fill
 	// (kinds.yaml refs; refs.go): the controller resolves each reference
 	// before it compares or writes.
@@ -191,6 +202,26 @@ type Kind struct {
 // SecretOutputSpec is the spec field that names the Secret a kind with
 // SecretOutputs writes to.
 const SecretOutputSpec = "secretOutput"
+
+// ReadQueryOf are the query parameters of a get and of a delete of the
+// resource spec describes (GetQuery, ReadQuery).
+func (k *Kind) ReadQueryOf(spec map[string]any) (get, del map[string]string) {
+	get = maps.Clone(k.GetQuery)
+	for _, f := range k.ReadQuery {
+		v, _ := spec[f].(string)
+		if v == "" {
+			continue
+		}
+		if get == nil {
+			get = map[string]string{}
+		}
+		if del == nil {
+			del = map[string]string{}
+		}
+		get[f], del[f] = v, v
+	}
+	return get, del
+}
 
 // Resend are the top-level fields Update sends again because the spec's
 // input-only fields may have changed: WriteOnlySet without CreateOnly.
