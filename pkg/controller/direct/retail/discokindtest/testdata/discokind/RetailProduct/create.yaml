@@ -1,0 +1,18 @@
+apiVersion: retail.gcp.hfl.dev/v1alpha1
+kind: RetailProduct
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: global
+  catalog: default_catalog
+  branch: default_branch
+  title: Walking boots
+  type: PRIMARY
+  categories: ['Shoes > Boots']
+  availability: IN_STOCK
+  ttl: 864000s
+  priceInfo:
+    currencyCode: USD
+    price: 120

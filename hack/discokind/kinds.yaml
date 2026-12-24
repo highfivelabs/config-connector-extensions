@@ -32,13 +32,19 @@
 # the ID itself, not the full name, as the body's name, and has no ID
 # parameter: Apigee's environment references); idField (with idInBody, the
 # body field the ID goes in when it is not name: a developer's email);
+# listRead (the API has no get, so a read lists the collection);
+# deleteMethod (the custom POST method that deletes, for an API with no
+# delete);
 # notCompared {field: why} (the API can answer another value than it was
 # sent, so the field is sent with every change and never compared);
 # presence (top-level object fields that mean something by being set, even
 # as {}; "*" for every such field at any depth); pathNames {part: name} (another name in the spec for a part of the
 # resource's name, where a field has the same one); serverAssignedID (the API
 # makes the ID and the create takes none; the name it answers goes to
-# status.externalRef, and spec.resourceID acquires one); projectNumber (the API
+# status.externalRef, and spec.resourceID acquires one); nameOmits (with
+# serverAssignedID, a parent collection the API leaves out of the names it
+# answers); createRuns (the create's operation ends when the resource's work
+# does, as a batch job's, so it is not waited for); projectNumber (the API
 # answers the name with the project's number, so the fake does too); patchWrapper (the
 # patch's body is a request message with the resource under this field
 # and the update mask beside it); skipOutputs {field: why} (read-only
@@ -2128,6 +2134,7 @@
     client: "names the tool that made the last change"
     clientVersion: "as client"
     etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"
+    containers[].sourceCode.inlinedSource: "for a Cloud Run service only, and never returned"
   refs:
     encryptionKey: {target: KMSCryptoKey}
   notCompared:
@@ -2279,6 +2286,7 @@
   softDelete: {field: state, value: STATE_TERMINATED}
   fakeDefaults: {state: STATE_DEPLOYED}
   presence: ["*"]
+  immutable: [instanceConfig]
   note: "A Contact Center AI Platform instance. It is a paid service that Google has to enable for the project; deleting the object deletes the contact center. The API keeps a deleted one until its purge time, and until then its ID may not be free for another."
 
 - kind: ContainerAnalysisLocationNote
@@ -2345,6 +2353,8 @@
   resource: projects.instances.backups
   parents: [project]
   immutable: [database, versionTime]
+  refs:
+    instance: {target: SpannerInstance}
   note: "One backup of a Spanner database, kept until expireTime, which can be changed. Once it expires Google deletes it, and an object that still exists cannot make it again, because its expireTime has passed. It is encrypted as the database is. For regular backups use Config Connector's SpannerBackupSchedule."
 
 - kind: AIPlatformSandboxEnvironmentTemplate
@@ -2368,6 +2378,8 @@
   parents: [project]
   sweepLocation: us-central1
   locationHost: true
+  refs:
+    cmekConfig.encryptionSpec.kmsKeyName: {target: KMSCryptoKey}
   note: "Settings, such as the encryption key, that a Vertex AI API uses for the requests it serves."
 
 - kind: AIPlatformEvaluationMetric
@@ -2402,6 +2414,8 @@
   discovery: apigee.v1
   resource: organizations.environments.traceConfig.overrides
   serverAssignedID: true
+  refs:
+    environment: {target: ApigeeEnvironment}
   note: "Distributed tracing settings for one API proxy in an Apigee environment, in place of the environment's own."
 
 - kind: CloudNumberRegistryRealm
@@ -2430,3 +2444,634 @@
   resource: organizations.locations.orgNumberRegistries
   parents: [organization]
   note: "Names the project that manages an organization's Cloud Number Registry. The API cannot change it, so every field is immutable."
+
+# Gaps with full create, read and delete, eighth batch (HFL-1710): two reads
+# go through a list and two deletes through a custom method.
+- kind: FirebaseAppleApp
+  group: firebase.gcp.hfl.dev
+  version: v1alpha1
+  discovery: firebase.v1beta1
+  resource: projects.iosApps
+  parents: [project]
+  terraform: google_firebase_apple_app
+  serverAssignedID: true
+  deleteMethod: remove
+  softDelete: {field: state, value: DELETED}
+  fakeDefaults: {state: ACTIVE}
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  note: "An app for Apple platforms in a Firebase project. The API makes its ID. Deleting the object removes the app from the project; Firebase keeps it for 30 days, in which it can be restored in the Firebase console."
+
+- kind: FirebaseAndroidAppSHACertificate
+  group: firebase.gcp.hfl.dev
+  version: v1alpha1
+  discovery: firebase.v1beta1
+  resource: projects.androidApps.sha
+  parents: [project]
+  serverAssignedID: true
+  listRead: true
+  patterns: {shaHash: '^([0-9a-f]{40}|[0-9a-f]{64})$'}
+  note: "The hash of a certificate that signs a Firebase Android app, which Google Sign-In and App Check need. androidApp is the app's ID. The API cannot change one, so both fields are immutable."
+
+- kind: DataFusionDNSPeering
+  group: datafusion.gcp.hfl.dev
+  version: v1alpha1
+  discovery: datafusion.v1
+  resource: projects.locations.instances.dnsPeerings
+  parents: [project]
+  listRead: true
+  sweepLocation: us-central1
+  note: "Lets a private Cloud Data Fusion instance resolve names in a DNS zone of another network. The API cannot change one, so every field is immutable."
+
+- kind: BareMetalSolutionSSHKey
+  group: baremetalsolution.gcp.hfl.dev
+  version: v1alpha1
+  discovery: baremetalsolution.v2
+  resource: projects.locations.sshKeys
+  parents: [project]
+  listRead: true
+  sweepLocation: global
+  note: "A public SSH key for the serial consoles of a project's Bare Metal Solution servers. Its location is global. The API cannot change one, so the key is immutable."
+
+- kind: DialogflowCXTestCase
+  group: dialogflowcx.gcp.hfl.dev
+  version: v1alpha1
+  discovery: dialogflow.v3
+  resource: projects.locations.agents.testCases
+  parents: [project]
+  terraform: google_dialogflow_cx_test_case
+  serverAssignedID: true
+  locationHost: true
+  deleteMethod: batchDelete
+  skip: {lastTestResult: "the result of the test's last run, which running it writes"}
+  note: "A test of a Dialogflow CX agent: a conversation, and what the agent should answer. The API makes its ID; agent is the agent's ID. Applying the object does not run the test."
+
+- kind: OracleDatabaseGoldengateConnection
+  group: oracledatabase.gcp.hfl.dev
+  version: v1alpha1
+  discovery: oracledatabase.v1
+  resource: projects.locations.goldengateConnections
+  parents: [project]
+  terraform: google_oracle_database_goldengate_connection
+  sweepLocation: us-east4
+  secrets:
+    - properties.amazonKinesisConnectionProperties.secretAccessKeySecret
+    - properties.amazonRedshiftConnectionProperties.password
+    - properties.amazonS3ConnectionProperties.secretAccessKeySecret
+    - properties.azureDataLakeStorageConnectionProperties.accountKeySecret
+    - properties.azureDataLakeStorageConnectionProperties.clientSecret
+    - properties.azureDataLakeStorageConnectionProperties.sasTokenSecret
+    - properties.azureSynapseAnalyticsConnectionProperties.password
+    - properties.databricksConnectionProperties.clientSecret
+    - properties.databricksConnectionProperties.password
+    - properties.db2ConnectionProperties.password
+    - properties.db2ConnectionProperties.sslClientKeystashFile
+    - properties.db2ConnectionProperties.sslClientKeystoredbFile
+    - properties.elasticsearchConnectionProperties.password
+    - properties.goldengateConnectionProperties.password
+    - properties.googleBigQueryConnectionProperties.serviceAccountKeyFile
+    - properties.googleCloudStorageConnectionProperties.serviceAccountKeyFile
+    - properties.googlePubsubConnectionProperties.serviceAccountKeyFile
+    - properties.icebergConnectionProperties.catalog.polarisIcebergCatalog.clientSecret
+    - properties.icebergConnectionProperties.storage.amazonS3IcebergStorage.secretAccessKeySecret
+    - properties.icebergConnectionProperties.storage.azureDataLakeStorageIcebergStorage.accountKeySecret
+    - properties.icebergConnectionProperties.storage.googleCloudStorageIcebergStorage.serviceAccountKeyFile
+    - properties.javaMessageServiceConnectionProperties.jndiSecurityCredentialsSecret
+    - properties.javaMessageServiceConnectionProperties.keyStoreFile
+    - properties.javaMessageServiceConnectionProperties.keyStorePassword
+    - properties.javaMessageServiceConnectionProperties.password
+    - properties.javaMessageServiceConnectionProperties.sslKeyPassword
+    - properties.javaMessageServiceConnectionProperties.trustStorePassword
+    - properties.kafkaConnectionProperties.keyStoreFile
+    - properties.kafkaConnectionProperties.keyStorePassword
+    - properties.kafkaConnectionProperties.password
+    - properties.kafkaConnectionProperties.sslKeyPassword
+    - properties.kafkaConnectionProperties.trustStorePassword
+    - properties.kafkaSchemaRegistryConnectionProperties.keyStoreFile
+    - properties.kafkaSchemaRegistryConnectionProperties.keyStorePassword
+    - properties.kafkaSchemaRegistryConnectionProperties.password
+    - properties.kafkaSchemaRegistryConnectionProperties.sslKeyPassword
+    - properties.kafkaSchemaRegistryConnectionProperties.trustStorePassword
+    - properties.microsoftFabricConnectionProperties.clientSecret
+    - properties.microsoftSqlserverConnectionProperties.password
+    - properties.mongodbConnectionProperties.password
+    - properties.mongodbConnectionProperties.tlsCertificateKeyFile
+    - properties.mongodbConnectionProperties.tlsCertificateKeyFilePassword
+    - properties.mysqlConnectionProperties.password
+    - properties.mysqlConnectionProperties.sslKeyFile
+    - properties.ociObjectStorageConnectionProperties.privateKeyFile
+    - properties.ociObjectStorageConnectionProperties.privateKeyPassphraseSecret
+    - properties.oracleAiDataPlatformConnectionProperties.privateKeyFile
+    - properties.oracleAiDataPlatformConnectionProperties.privateKeyPassphraseSecret
+    - properties.oracleConnectionProperties.password
+    - properties.oracleConnectionProperties.walletFile
+    - properties.oracleNosqlConnectionProperties.privateKeyFile
+    - properties.oracleNosqlConnectionProperties.privateKeyPassphraseSecret
+    - properties.postgresqlConnectionProperties.password
+    - properties.postgresqlConnectionProperties.sslKeyFile
+    - properties.redisConnectionProperties.keyStoreFile
+    - properties.redisConnectionProperties.keyStorePassword
+    - properties.redisConnectionProperties.password
+    - properties.redisConnectionProperties.trustStorePassword
+    - properties.snowflakeConnectionProperties.password
+    - properties.snowflakeConnectionProperties.privateKeyFile
+    - properties.snowflakeConnectionProperties.privateKeyPassphraseSecret
+    - properties.icebergConnectionProperties.catalog.restIcebergCatalog.properties
+    - properties.kafkaConnectionProperties.consumerPropertiesFile
+    - properties.kafkaConnectionProperties.producerPropertiesFile
+    - properties.hdfsConnectionProperties.coreSiteXml
+  inputOnly:
+    - properties.amazonRedshiftConnectionProperties.passwordSecretVersion
+    - properties.azureSynapseAnalyticsConnectionProperties.passwordSecretVersion
+    - properties.databricksConnectionProperties.passwordSecretVersion
+    - properties.db2ConnectionProperties.passwordSecretVersion
+    - properties.elasticsearchConnectionProperties.passwordSecretVersion
+    - properties.goldengateConnectionProperties.passwordSecretVersion
+    - properties.javaMessageServiceConnectionProperties.keyStorePasswordSecretVersion
+    - properties.javaMessageServiceConnectionProperties.passwordSecretVersion
+    - properties.javaMessageServiceConnectionProperties.sslKeyPasswordSecretVersion
+    - properties.javaMessageServiceConnectionProperties.trustStorePasswordSecretVersion
+    - properties.kafkaConnectionProperties.keyStorePasswordSecretVersion
+    - properties.kafkaConnectionProperties.passwordSecretVersion
+    - properties.kafkaConnectionProperties.sslKeyPasswordSecretVersion
+    - properties.kafkaConnectionProperties.trustStorePasswordSecretVersion
+    - properties.kafkaSchemaRegistryConnectionProperties.keyStorePasswordSecretVersion
+    - properties.kafkaSchemaRegistryConnectionProperties.passwordSecretVersion
+    - properties.kafkaSchemaRegistryConnectionProperties.sslKeyPasswordSecretVersion
+    - properties.kafkaSchemaRegistryConnectionProperties.trustStorePasswordSecretVersion
+    - properties.microsoftSqlserverConnectionProperties.passwordSecretVersion
+    - properties.mongodbConnectionProperties.passwordSecretVersion
+    - properties.mongodbConnectionProperties.tlsCertificateKeyFilePasswordSecretVersion
+    - properties.mysqlConnectionProperties.passwordSecretVersion
+    - properties.oracleConnectionProperties.passwordSecretVersion
+    - properties.postgresqlConnectionProperties.passwordSecretVersion
+    - properties.redisConnectionProperties.keyStorePasswordSecretVersion
+    - properties.redisConnectionProperties.passwordSecretVersion
+    - properties.redisConnectionProperties.trustStorePasswordSecretVersion
+    - properties.snowflakeConnectionProperties.passwordSecretVersion
+  refs:
+    odbNetwork: {target: OracleDatabaseODBNetwork}
+    odbSubnet: {target: OracleDatabaseODBSubnet}
+  note: "How an Oracle GoldenGate deployment reaches one database, message broker or store. Everything but its labels is fixed when it is made. A new value in a credential's Secret does not change the connection: delete the object and make it again."
+
+- kind: IntegrationsAuthConfig
+  group: integrations.gcp.hfl.dev
+  version: v1alpha1
+  discovery: integrations.v1
+  resource: projects.locations.authConfigs
+  parents: [project]
+  terraform: google_integrations_auth_config
+  serverAssignedID: true
+  sweepLocation: us-central1
+  secrets:
+    - decryptedCredential.usernameAndPassword.password
+    - decryptedCredential.authToken.token
+    - decryptedCredential.jwt.secret
+    - decryptedCredential.oauth2AuthorizationCode.clientSecret
+    - decryptedCredential.oauth2ClientCredentials.clientSecret
+    - decryptedCredential.oauth2ResourceOwnerCredentials.clientSecret
+    - decryptedCredential.oauth2ResourceOwnerCredentials.password
+  skip:
+    creatorEmail: "who made it, which the API sets"
+    lastModifierEmail: "who changed it last, which the API sets"
+    certificateId: "the ID of a client certificate the API stored; the create takes the certificate in query parameters, which this kind does not send"
+    encryptedCredential: "decryptedCredential encrypted by the API"
+    decryptedCredential.jwt.jwt: "the token the API makes from the header, the payload and the secret"
+    decryptedCredential.oauth2AuthorizationCode.authCode: "a code that works once, from a person's sign-in"
+    decryptedCredential.oauth2AuthorizationCode.accessToken: "a token the API fetches and renews"
+    decryptedCredential.oauth2ClientCredentials.accessToken: "a token the API fetches and renews"
+    decryptedCredential.oauth2ResourceOwnerCredentials.accessToken: "a token the API fetches and renews"
+    decryptedCredential.oidcToken.token: "a token the API fetches and renews"
+    decryptedCredential.oidcToken.tokenExpireTime: "when the token the API fetched ends"
+  note: "A credential that Application Integration's tasks sign in to other services with. The API makes its ID. Passwords, tokens and client secrets can come from Secrets, and a change made to them in Google Cloud is not seen. A client certificate cannot be given here, and an OAuth authorization code needs a person to sign in once."
+
+- kind: ContainerAnalysisLocationOccurrence
+  group: containeranalysis.gcp.hfl.dev
+  version: v1alpha1
+  discovery: containeranalysis.v1
+  resource: projects.locations.occurrences
+  parents: [project]
+  serverAssignedID: true
+  sweepLocation: us-central1
+  presence: ["*"]
+  refs:
+    noteName: {target: ContainerAnalysisLocationNote}
+  note: "One instance of a Container Analysis note on a resource, kept in one region, such as an attestation that an image passed a check. The API makes its ID."
+
+- kind: CESAppExample
+  group: ces.gcp.hfl.dev
+  version: v1alpha1
+  discovery: ces.v1
+  resource: projects.locations.apps.examples
+  parents: [project]
+  terraform: google_ces_example
+  sweepLocation: us
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  note: "A sample conversation that shows a Customer Engagement Suite app's agents what to do; app is the app's ID."
+
+- kind: ContactCenterInsightsIssue
+  group: contactcenterinsights.gcp.hfl.dev
+  version: v1alpha1
+  discovery: contactcenterinsights.v1
+  resource: projects.locations.issueModels.issues
+  parents: [project]
+  serverAssignedID: true
+  sweepLocation: us-central1
+  note: "A topic that a Customer Experience Insights issue model sorts conversations into. The API makes its ID; issueModel is the model's ID."
+
+- kind: HealthcareUserDataMapping
+  group: healthcare.gcp.hfl.dev
+  version: v1alpha1
+  discovery: healthcare.v1
+  resource: projects.locations.datasets.consentStores.userDataMappings
+  parents: [project]
+  serverAssignedID: true
+  sweepLocation: us-central1
+  refs:
+    consentStore: {target: HealthcareConsentStore}
+  note: "Says which user a piece of data belongs to and what kind of data it is, for a Cloud Healthcare consent store's access checks. The API makes its ID. The IDs of the user and the data are kept in the object: do not use ones that identify a person."
+
+- kind: AIPlatformTensorboardRun
+  group: aiplatform.gcp.hfl.dev
+  version: v1alpha1
+  discovery: aiplatform.v1
+  resource: projects.locations.tensorboards.experiments.runs
+  parents: [project]
+  terraform: google_vertex_ai_tensorboard_run
+  locationHost: true
+  sweepLocation: us-central1
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  refs:
+    tensorboard: {target: VertexAITensorboard}
+    experiment: {target: VertexAITensorboardExperiment}
+  note: "One run of a Vertex AI TensorBoard experiment, which holds its time series; tensorboard and experiment are their IDs."
+
+- kind: AIPlatformEvaluationItem
+  group: aiplatform.gcp.hfl.dev
+  version: v1alpha1
+  discovery: aiplatform.v1
+  resource: projects.locations.evaluationItems
+  parents: [project]
+  serverAssignedID: true
+  locationHost: true
+  sweepLocation: us-central1
+  skip:
+    evaluationRequest.prompt.agentData: "the recorded run of an agent, whose tools can hold API keys and access tokens; put the request in Cloud Storage and name it in gcsUri"
+    evaluationRequest.goldenResponse.agentData: "the recorded run of an agent, whose tools can hold API keys and access tokens; put the request in Cloud Storage and name it in gcsUri"
+    evaluationRequest.candidateResponses[].agentData: "the recorded run of an agent, whose tools can hold API keys and access tokens; put the request in Cloud Storage and name it in gcsUri"
+  skipOutputs: {evaluationResponse: "it repeats the request, with the agent run's keys and tokens in it"}
+  note: "One request, or one result, of a Vertex AI evaluation set. The API makes its ID and cannot change an item, so every field is immutable."
+
+- kind: AIPlatformDatasetVersion
+  group: aiplatform.gcp.hfl.dev
+  version: v1alpha1
+  discovery: aiplatform.v1
+  resource: projects.locations.datasets.datasetVersions
+  parents: [project]
+  serverAssignedID: true
+  locationHost: true
+  sweepLocation: us-central1
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  refs:
+    dataset: {target: VertexAIDataset}
+  note: "A saved copy of a Vertex AI dataset as it is when the version is made. The API makes its ID; dataset is the dataset's ID. A create that is cut off while its operation runs (a restart of the manager) is not resumed, and the next reconcile makes another version."
+
+- kind: AIPlatformMemory
+  group: aiplatform.gcp.hfl.dev
+  version: v1alpha1
+  discovery: aiplatform.v1
+  resource: projects.locations.memoryBanks.memories
+  parents: [project]
+  locationHost: true
+  sweepLocation: us-central1
+  inputOnly: [ttl]
+  notCompared:
+    disableMemoryRevisions: "it says what to do with the revision that this one request makes"
+    revisionExpireTime: "it says what to do with the revision that this one request makes"
+    revisionLabels: "it says what to do with the revision that this one request makes"
+    revisionTtl: "it says what to do with the revision that this one request makes"
+  note: "A fact that a Vertex AI memory bank gives an agent about the user or the scope it works for; memoryBank is the bank's ID."
+
+# Gaps with full create, read and delete, ninth batch (HFL-1710). Config
+# Connector has the two Security Command Center modules in v1alpha1 and for an
+# organization only, so ours are v1beta1 with all three parents (decisions 16
+# and 26).
+- kind: SecurityCenterSecurityHealthAnalyticsCustomModule
+  group: securitycenter.gcp.hfl.dev
+  version: v1beta1
+  discovery: securitycenter.v1
+  resource: projects.securityHealthAnalyticsSettings.customModules
+  parents: [project, folder, organization]
+  terraform: google_scc_project_custom_module
+  serverAssignedID: true
+  note: "A Security Health Analytics detector of your own, for a project, a folder or an organization: it raises a finding for each resource that matches customConfig.predicate. The API makes its ID. Config Connector's SecuritycenterSecurityHealthAnalyticsCustomModule takes an organization only."
+
+- kind: SecurityCenterEventThreatDetectionCustomModule
+  group: securitycenter.gcp.hfl.dev
+  version: v1beta1
+  discovery: securitycenter.v1
+  resource: projects.eventThreatDetectionSettings.customModules
+  parents: [project, folder, organization]
+  terraform: google_scc_event_threat_detection_custom_module
+  serverAssignedID: true
+  note: "An Event Threat Detection detector of your own, for a project, a folder or an organization: type names the module's template and config fills it in. The API makes its ID. Config Connector's SecuritycenterEventThreatDetectionCustomModule takes an organization only."
+
+- kind: ComputeResizeRequest
+  group: compute.gcp.hfl.dev
+  version: v1alpha1
+  discovery: compute.v1
+  resource: instanceGroupManagerResizeRequests
+  parents: [project]
+  terraform: google_compute_resize_request
+  fakeDefaults: {state: ACCEPTED}
+  cancelBeforeDelete: {method: cancel, field: state, values: [ACCEPTED]}
+  madeOnce: true
+  refs:
+    instanceGroupManager: {target: ComputeInstanceGroupManager}
+  note: "A request to add resizeBy virtual machines to a managed instance group at once, when the capacity for all of them is there (GPUs and other scarce machines). The API cannot change one, so every field is immutable. Deleting the object takes back a request that still waits. One that has been carried out stays as a record: deleting the object then removes the record and leaves the machines. If the record is removed some other way, the request is not made again."
+
+- kind: ComputeRegionResizeRequest
+  group: compute.gcp.hfl.dev
+  version: v1alpha1
+  discovery: compute.v1
+  resource: regionInstanceGroupManagerResizeRequests
+  parents: [project]
+  terraform: google_compute_region_resize_request
+  fakeDefaults: {state: ACCEPTED}
+  cancelBeforeDelete: {method: cancel, field: state, values: [ACCEPTED]}
+  madeOnce: true
+  refs:
+    instanceGroupManager: {target: ComputeInstanceGroupManager}
+  note: "A request to add resizeBy virtual machines to a managed instance group at once, when the capacity for all of them is there (GPUs and other scarce machines). The API cannot change one, so every field is immutable. Deleting the object takes back a request that still waits. One that has been carried out stays as a record: deleting the object then removes the record and leaves the machines. If the record is removed some other way, the request is not made again. This one is for a regional group."
+
+- kind: BareMetalSolutionVolumeSnapshot
+  group: baremetalsolution.gcp.hfl.dev
+  version: v1alpha1
+  discovery: baremetalsolution.v2
+  resource: projects.locations.volumes.snapshots
+  parents: [project]
+  serverAssignedID: true
+  note: "A snapshot of a Bare Metal Solution boot volume. The API makes its ID and cannot change a snapshot, so its description is immutable; volume is the volume's ID."
+
+- kind: APIHubAPIOperation
+  group: apihub.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apihub.v1
+  resource: projects.locations.apis.versions.operations
+  parents: [project]
+  note: "One operation of an API version in Apigee API hub, written by hand. Operations that API hub reads from a version's spec are not made with this kind. api and version are their IDs."
+
+- kind: DialogflowCXExperiment
+  group: dialogflowcx.gcp.hfl.dev
+  version: v1alpha1
+  discovery: dialogflow.v3
+  resource: projects.locations.agents.environments.experiments
+  parents: [project]
+  serverAssignedID: true
+  locationHost: true
+  skip:
+    createTime: "a time the API writes"
+    lastUpdateTime: "a time the API writes"
+    startTime: "set by starting the experiment, which is an action"
+    endTime: "set by stopping the experiment, which is an action"
+    state: "changed by starting and stopping the experiment, which are actions"
+    result: "the experiment's measurements, which the API writes"
+    rolloutState: "how far the rollout is, which the API writes"
+    rolloutFailureReason: "why the rollout failed, which the API writes"
+    variantsHistory: "the variants it had before, which the API writes"
+  note: "An experiment that splits a Dialogflow CX environment's traffic between versions of a flow. The API makes its ID; agent and environment are their IDs. Applying the object does not start the experiment: start it in the console or with the API."
+
+- kind: ApigeeSecurityProfile
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.securityProfiles
+  skip:
+    environments: "attached by calls of their own"
+    displayName: "deprecated: the API says not to use it"
+  presence: ["*"]
+  note: "How Apigee Advanced API Security scores an organization's proxies (the first version of its risk assessment; ApigeeSecurityProfileV2 is the second). Attaching it to an environment is a call of its own, which this kind does not make."
+
+- kind: AIPlatformAgent
+  group: aiplatform.gcp.hfl.dev
+  version: v1alpha1
+  discovery: aiplatform.v1
+  resource: projects.locations.agents
+  parents: [project]
+  locationHost: true
+  sweepLocation: us-central1
+  idInBody: true
+  idField: id
+  skip:
+    tools[].headers: "they carry the credential for a tool's server, and a list item cannot take one from a Secret"
+    base_environment: "the API describes it only as a string or any object, so what it may hold, credentials included, is not known"
+  refs:
+    encryptionSpec.kmsKeyName: {target: KMSCryptoKey}
+  softDelete: {field: status.state, value: DELETED}
+  note: "A managed agent on Vertex AI: its base agent, instructions, model and tools. A tool's request headers cannot be set, because they hold credentials, and neither can the base environment, whose fields the API does not describe."
+
+- kind: AgentRegistrySkill
+  group: agentregistry.gcp.hfl.dev
+  version: v1alpha1
+  discovery: agentregistry.v1
+  resource: projects.locations.skills
+  parents: [project]
+  skip:
+    initialRevision: "a revision has a kind of its own, AgentRegistrySkillRevision"
+  note: "A skill in Agent Registry, which agents can find and load. Its content is in its revisions (AgentRegistrySkillRevision); defaultRevision names the one served."
+
+- kind: AgentRegistrySkillRevision
+  group: agentregistry.gcp.hfl.dev
+  version: v1alpha1
+  discovery: agentregistry.v1
+  resource: projects.locations.skills.revisions
+  parents: [project]
+  inputOnly: [archiveUploadSource]
+  refs:
+    skill: {target: AgentRegistrySkill}
+  note: "One version of an Agent Registry skill's content, from an archive in Cloud Storage or in the object itself. The API cannot change one, so every field is immutable; skill is the skill's ID."
+
+- kind: APIMObservationSource
+  group: apim.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apim.v1alpha
+  resource: projects.locations.observationSources
+  parents: [project]
+  refs:
+    gclbObservationSource.pscNetworkConfigs[].network: {target: ComputeNetwork}
+    gclbObservationSource.pscNetworkConfigs[].subnetwork: {target: ComputeSubnetwork}
+  note: "The networks whose load balancers API observation watches for APIs nobody has written down. A region has one. The API cannot change one, so every field is immutable."
+
+- kind: APIMObservationJob
+  group: apim.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apim.v1alpha
+  resource: projects.locations.observationJobs
+  parents: [project]
+  refs:
+    sources: {target: APIMObservationSource}
+  note: "Watches the traffic of its observation sources for APIs. The API cannot change one, so its sources are immutable; turning the job on and off is an action, which this kind does not take."
+
+- kind: DiscoveryEngineDocument
+  group: discoveryengine.gcp.hfl.dev
+  version: v1alpha1
+  discovery: discoveryengine.v1
+  resource: projects.locations.collections.dataStores.branches.documents
+  parents: [project]
+  locationHost: true
+  pathNames: {branche: branch}
+  skip: {id: "the document's ID, which is resourceID"}
+  refs:
+    dataStore: {target: DiscoveryEngineDataStore}
+  note: "One document in a Vertex AI Search data store. For the few that belong with the application, such as a help page; import many of them instead."
+
+- kind: RetailProduct
+  group: retail.gcp.hfl.dev
+  version: v1alpha1
+  discovery: retail.v2
+  resource: projects.locations.catalogs.branches.products
+  parents: [project]
+  pathNames: {branche: branch}
+  inputOnly: [ttl]
+  skip: {id: "the product's ID, which is resourceID"}
+  sweepLocation: global
+  note: "One product in a Vertex AI Search for commerce catalog. For a few that belong with the application; import a catalog's products instead."
+
+- kind: CloudTalentSolutionJob
+  group: cloudtalentsolution.gcp.hfl.dev
+  version: v1alpha1
+  discovery: jobs.v4
+  resource: projects.tenants.jobs
+  parents: [project]
+  serverAssignedID: true
+  skip: {visibility: "deprecated: the job is only visible to its owner"}
+  note: "A job posting in Cloud Talent Solution. The API makes its ID. A posting expires by itself: set postingExpireTime."
+
+# Gaps with full create, read and delete, tenth batch (HFL-1710). Left out,
+# and why: an Application Integration version (the API will not delete a
+# draft, and a new version is one); a Migration Center data file and an
+# Apigee archive (their content goes to a signed address that the API makes
+# once); a Google Health subscriber (its create takes another message than the
+# resource, which the generator cannot express yet); an Audit Manager
+# schedule (Config Connector's main has a kind for it).
+- kind: StorageBatchOperationsJob
+  group: storagebatchoperations.gcp.hfl.dev
+  version: v1alpha1
+  discovery: storagebatchoperations.v1
+  resource: projects.locations.jobs
+  parents: [project]
+  terraform: google_storage_batch_operations_job
+  sweepLocation: global
+  cancelBeforeDelete: {method: cancel, field: state, values: [QUEUED, RUNNING]}
+  deleteQuery: {force: "true"}
+  createRuns: true
+  fakeDefaults: {state: RUNNING}
+  madeOnce: true
+  skip:
+    deleteObject: "it deletes a bucket's objects, which an object applied twice must never do; a bucket's lifecycle rules delete objects"
+  refs:
+    bucketList.buckets[].bucket: {target: StorageBucket, format: id}
+    rewriteObject.kmsKey: {target: KMSCryptoKey}
+  note: "One change made to many Cloud Storage objects: holds, metadata, access, or a rewrite with another key or storage class. It runs once, when the object is applied, and its location is global. Deleting the object cancels a job that still runs, and undoes nothing. If the job's record is removed some other way, the job is not run again. It cannot delete objects: use a bucket's lifecycle rules."
+
+- kind: BackupDRAutoProtectionPolicyBinding
+  group: backupdr.gcp.hfl.dev
+  version: v1alpha1
+  discovery: backupdr.v1
+  resource: projects.locations.autoProtectionPolicies.bindings
+  parents: [project]
+  sweepLocation: us-central1
+  deleteMethod: initiateDelete
+  softDelete: {field: state, value: DELETION_INITIATED}
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  refs:
+    autoProtectionPolicy: {target: BackupDRAutoProtectionPolicy}
+  note: "Applies a Backup and DR auto protection policy to a project. The API cannot change a binding, so every field is immutable."
+
+- kind: ApigeeAPIMServiceExtension
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.apimServiceExtensions
+  refs:
+    lbForwardingRule: {target: ComputeForwardingRule}
+    network: {target: ComputeNetwork}
+    networkConfigs[].subnet: {target: ComputeSubnetwork}
+  note: "Sends a load balancer's traffic through an Apigee proxy (the Apigee Extension Processor). Google makes the load balancer's traffic extension and the private connection it needs."
+
+- kind: ConnectorsEndUserAuthentication
+  group: connectors.gcp.hfl.dev
+  version: v1alpha1
+  discovery: connectors.v1
+  resource: projects.locations.connections.endUserAuthentications
+  parents: [project]
+  sweepLocation: us-central1
+  skip:
+    status: "the API sets it"
+    configVariables[].secretValue.secretValue: "a credential in plain text; secretVersion names it in Secret Manager"
+    endUserAuthenticationConfig.additionalVariables[].secretValue.secretValue: "as configVariables'"
+    endUserAuthenticationConfig.oauth2AuthCodeFlow.clientSecret.secretValue: "as configVariables'"
+    endUserAuthenticationConfig.oauth2ClientCredentials.clientSecret.secretValue: "as configVariables'"
+    endUserAuthenticationConfig.oauth2JwtBearer.clientKey.secretValue: "as configVariables'"
+    endUserAuthenticationConfig.sshPublicKey.sshClientCert.secretValue: "as configVariables'"
+    endUserAuthenticationConfig.sshPublicKey.sshClientCertPass.secretValue: "as configVariables'"
+    endUserAuthenticationConfig.userPassword.password.secretValue: "as configVariables'"
+    endUserAuthenticationConfig.oauth2AuthCodeFlow.authCode: "a code a person's sign-in gives once"
+    endUserAuthenticationConfig.oauth2AuthCodeFlow.oauthTokenData: "the tokens a sign-in gives, which the service keeps"
+    endUserAuthenticationConfig.oauth2AuthCodeFlow.pkceVerifier: "a secret of one sign-in"
+    endUserAuthenticationConfig.oauth2AuthCodeFlowGoogleManaged.authCode: "a code a person's sign-in gives once"
+    endUserAuthenticationConfig.oauth2AuthCodeFlowGoogleManaged.oauthTokenData: "the tokens a sign-in gives, which the service keeps"
+    notifyEndpointDestination.endpoint.headers: "a header can hold a credential, and it would stand in the object as plain text"
+  secretWaivers:
+    endUserAuthenticationConfig.oauth2AuthCodeFlow.clientSecret: "holds only secretVersion, the name of a Secret Manager version"
+    endUserAuthenticationConfig.oauth2ClientCredentials.clientSecret: "holds only secretVersion, the name of a Secret Manager version"
+    endUserAuthenticationConfig.userPassword.password: "holds only secretVersion, the name of a Secret Manager version"
+  refs:
+    notifyEndpointDestination.serviceAccount: {target: IAMServiceAccount}
+  note: "How one user of an application signs in through a connection. Credentials are named by their Secret Manager version (secretVersion); one in plain text, a sign-in's code or its tokens cannot be set."
+
+- kind: VMMigrationImageImport
+  group: vmmigration.gcp.hfl.dev
+  version: v1alpha1
+  discovery: vmmigration.v1
+  resource: projects.locations.imageImports
+  parents: [project]
+  sweepLocation: us-central1
+  madeOnce: true
+  refs:
+    diskImageTargetDefaults.encryption.kmsKey: {target: KMSCryptoKey}
+    encryption.kmsKey: {target: KMSCryptoKey}
+    machineImageTargetDefaults.encryption.kmsKey: {target: KMSCryptoKey}
+    machineImageTargetDefaults.networkInterfaces[].network: {target: ComputeNetwork}
+    machineImageTargetDefaults.networkInterfaces[].subnetwork: {target: ComputeSubnetwork}
+    machineImageTargetDefaults.serviceAccount.email: {target: IAMServiceAccount}
+  note: "Makes a Compute Engine image or machine image from a disk file in Cloud Storage. The import runs once, when the object is applied, and the API cannot change it. Deleting the object leaves the image. If the import's record is removed some other way, it is not run again."
+
+- kind: VMMigrationDiskMigrationJob
+  group: vmmigration.gcp.hfl.dev
+  version: v1alpha1
+  discovery: vmmigration.v1
+  resource: projects.locations.sources.diskMigrationJobs
+  parents: [project]
+  sweepLocation: us-central1
+  refs:
+    targetDetails.encryption.kmsKey: {target: KMSCryptoKey}
+  note: "Copies an unattached AWS disk to a Compute Engine disk. Applying the object defines the job; running it is an action, in the console or with gcloud. Deleting the object leaves the new disk."
+
+- kind: MigrationCenterAssetsExportJob
+  group: migrationcenter.gcp.hfl.dev
+  version: v1alpha1
+  discovery: migrationcenter.v1
+  resource: projects.locations.assetsExportJobs
+  parents: [project]
+  sweepLocation: us-central1
+  skipOutputs: {recentExecutions: "each has signed addresses that let anyone who holds one read the export"}
+  note: "What an export of Migration Center's assets holds, and in which format. Applying the object defines the export; running it is an action, in the console or with the API. The API cannot change one, so every field is immutable."
+
+- kind: CloudChannelPartnerLinkCustomer
+  group: cloudchannel.gcp.hfl.dev
+  version: v1alpha1
+  discovery: cloudchannel.v1
+  resource: accounts.channelPartnerLinks.customers
+  serverAssignedID: true
+  nameOmits: channelPartnerLinks
+  note: "A customer of one of a distributor's channel partners. The API makes its ID; account and channelPartnerLink are theirs. CloudchannelCustomer is the kind for a reseller's own customer. A customer with entitlements is not deleted."

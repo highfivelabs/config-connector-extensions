@@ -123,7 +123,7 @@ func run(t *testing.T, kindName, caseName string) {
 		s(t, env)
 	}
 	makeReferenced(t, env, dir, base)
-	api := &discokind.API{HTTP: env.HTTP, BaseURL: k.BaseURL, LocationHost: k.LocationHost}
+	api := discokind.NewAPI(env.HTTP, k)
 	createSpec, _, _ := unstructured.NestedMap(create.Object, "spec")
 	api.GetQuery, api.DeleteQuery = k.ReadQueryOf(createSpec)
 	if !mockenv.Live() {
@@ -158,7 +158,7 @@ func run(t *testing.T, kindName, caseName string) {
 		if err != nil {
 			t.Fatalf("reading %s: %v", name, err)
 		}
-		return k.SoftDelete != nil && got[k.SoftDelete.Field] == k.SoftDelete.Value
+		return k.SoftDelete.In(got)
 	}
 	// cleanup deletes the cloud resource if it is still there.
 	cleanup := func(name string) {
@@ -177,7 +177,16 @@ func run(t *testing.T, kindName, caseName string) {
 						return err
 					}
 				}
-				op, err := api.Do(env.Ctx, http.MethodDelete, name, api.DeleteQuery, nil)
+				if k.CancelBeforeDelete != nil {
+					got, err := api.Get(env.Ctx, name)
+					if err == nil {
+						err = api.Cancel(env.Ctx, k, name, got)
+					}
+					if err != nil {
+						return err
+					}
+				}
+				op, err := api.Delete(env.Ctx, name)
 				if err == nil && k.DeleteLRO {
 					_, err = api.Wait(env.Ctx, op)
 				}

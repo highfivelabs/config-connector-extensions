@@ -1,0 +1,16 @@
+apiVersion: healthcare.gcp.hfl.dev/v1alpha1
+kind: HealthcareUserDataMapping
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  dataset: trials
+  consentStoreRef:
+    external: projects/${PROJECT}/locations/us-central1/datasets/trials/consentStores/consents
+  dataId: records/1
+  userId: user-1
+  resourceAttributes:
+  - attributeDefinitionId: data_identifiable
+    values: [de-identified]

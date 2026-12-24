@@ -18,6 +18,8 @@ package fake
 import (
 	"context"
 	"errors"
+	"fmt"
+	"io"
 	"net/http"
 	"strings"
 	"testing"
@@ -441,6 +443,95 @@ func TestServerAssignedID(t *testing.T) {
 	if got, err = api.Get(ctx, "projects/p/releases/r1"); err != nil || got["rulesetName"] != "projects/p/rulesets/other" {
 		t.Errorf("after the patch: %v, %v", got, err)
 	}
+}
+
+// TestListReadAndDeleteVerb: a kind with no get is read through its list, one
+// with no delete is deleted by its own method, and the fake refuses the get
+// and the DELETE that the API does not have.
+func TestListReadAndDeleteVerb(t *testing.T) {
+	ctx := context.Background()
+	base := "https://example.googleapis.com/v1/"
+	key := &discokind.Kind{BaseURL: base, Name: "{parent}/keys/{id}", Parents: []string{"project"}, IDParam: "keyId", ListField: "keys"}
+	app := &discokind.Kind{BaseURL: base, Name: "{parent}/apps/{id}", Parents: []string{"project"}, IDParam: "appId", DeleteVerb: "remove"}
+	test := &discokind.Kind{BaseURL: base, Name: "{parent}/tests/{id}", Parents: []string{"project"}, IDParam: "testId", DeleteVerb: "batchDelete", DeleteBatch: true}
+	transport := &http.Client{Transport: New(unreachable{}, []*discokind.Kind{key, app, test})}
+	for _, c := range []struct {
+		k           *discokind.Kind
+		coll, param string
+	}{{key, "projects/p/keys", "keyId"}, {app, "projects/p/apps", "appId"}, {test, "projects/p/tests", "testId"}} {
+		api := discokind.NewAPI(transport, c.k)
+		for _, id := range []string{"a", "b"} {
+			if _, err := api.Do(ctx, http.MethodPost, c.coll, map[string]string{c.param: id}, map[string]any{"text": id}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if got, err := api.Get(ctx, c.coll+"/b"); err != nil || got["text"] != "b" {
+			t.Errorf("%s: read %v, %v", c.coll, got, err)
+		}
+		if _, err := api.Get(ctx, c.coll+"/c"); !direct.IsNotFound(err) {
+			t.Errorf("%s: reading one that is not there: %v, want not found", c.coll, err)
+		}
+		if _, err := api.Do(ctx, http.MethodGet, c.coll+"/b", nil, nil); c.k.ListField != "" && !direct.HasHTTPCode(err, 405) {
+			t.Errorf("%s: a get the API lacks: %v, want 405", c.coll, err)
+		}
+		if _, err := api.Do(ctx, http.MethodDelete, c.coll+"/b", nil, nil); c.k.DeleteVerb != "" && !direct.HasHTTPCode(err, 405) {
+			t.Errorf("%s: a DELETE the API lacks: %v, want 405", c.coll, err)
+		}
+		if _, err := api.Delete(ctx, c.coll+"/a"); err != nil {
+			t.Errorf("%s: %v", c.coll, err)
+		}
+		if _, err := api.Get(ctx, c.coll+"/a"); !direct.IsNotFound(err) {
+			t.Errorf("%s: after the delete: %v, want not found", c.coll, err)
+		}
+		if c.k.DeleteVerb != "" {
+			if _, err := api.Get(ctx, c.coll+"/b"); err != nil {
+				t.Errorf("%s: the delete took another one too: %v", c.coll, err)
+			}
+		}
+	}
+}
+
+// pages answers a collection's list one item to a page.
+type pages []string
+
+func (p pages) RoundTrip(req *http.Request) (*http.Response, error) {
+	i := 0
+	if t := req.URL.Query().Get("pageToken"); t != "" {
+		if _, err := fmt.Sscan(t, &i); err != nil {
+			return nil, err
+		}
+	}
+	body := fmt.Sprintf(`{"keys": [{"name": %q}], "nextPageToken": "%d"}`, p[i], i+1)
+	if i == len(p)-1 {
+		body = fmt.Sprintf(`{"keys": [{"name": %q}]}`, p[i])
+	}
+	return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": {"application/json"}}, Body: io.NopCloser(strings.NewReader(body)), Request: req}, nil
+}
+
+// TestListReadPages: a read through the list follows its pages, and takes a
+// name the API writes with the project's number, but not a name in another
+// collection that ends the same way.
+func TestListReadPages(t *testing.T) {
+	p := pages{"projects/123/apps/x/keys/a", "projects/123/apps/y/keys/b", "projects/123/apps/x/keys/b"}
+	api := &discokind.API{HTTP: &http.Client{Transport: p}, BaseURL: "https://example.googleapis.com/v1/", ListField: "keys"}
+	if got, err := api.Get(context.Background(), "projects/p/apps/x/keys/b"); err != nil || got["name"] != p[2] {
+		t.Errorf("read %v, %v, want %s", got, err, p[2])
+	}
+	if _, err := api.Get(context.Background(), "projects/p/apps/x/keys/c"); !direct.IsNotFound(err) {
+		t.Errorf("err = %v, want not found", err)
+	}
+	// A list that says it is incomplete is no proof that the name is gone.
+	api.HTTP = &http.Client{Transport: partial{}}
+	if _, err := api.Get(context.Background(), "projects/p/apps/x/keys/c"); err == nil || direct.IsNotFound(err) {
+		t.Errorf("a partial list: err = %v, want an error that is not \"not found\"", err)
+	}
+}
+
+// partial answers an empty list that could not reach a location.
+type partial struct{}
+
+func (partial) RoundTrip(req *http.Request) (*http.Response, error) {
+	return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": {"application/json"}}, Body: io.NopCloser(strings.NewReader(`{"unreachable": ["us-central1"]}`)), Request: req}, nil
 }
 
 // TestBigLakeCascade: deleting a BigLake catalog deletes its databases and

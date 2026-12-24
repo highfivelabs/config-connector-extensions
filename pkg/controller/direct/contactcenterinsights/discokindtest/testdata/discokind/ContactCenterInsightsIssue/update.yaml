@@ -1,0 +1,11 @@
+apiVersion: contactcenterinsights.gcp.hfl.dev/v1alpha1
+kind: ContactCenterInsightsIssue
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  issueModel: "1234567890"
+  displayName: Late deliveries
+  displayDescription: The order came late or not at all.

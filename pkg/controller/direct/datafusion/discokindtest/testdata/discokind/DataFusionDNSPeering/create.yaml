@@ -1,0 +1,13 @@
+apiVersion: datafusion.gcp.hfl.dev/v1alpha1
+kind: DataFusionDNSPeering
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  instance: pipelines
+  domain: corp.example.com.
+  targetProject: ${PROJECT}
+  targetNetwork: projects/${PROJECT}/global/networks/default
+  description: cce test

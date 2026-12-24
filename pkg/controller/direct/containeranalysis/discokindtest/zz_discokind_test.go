@@ -27,3 +27,8 @@ import (
 func TestContainerAnalysisLocationNote(t *testing.T) {
 	kindtest.Run(t, "ContainerAnalysisLocationNote")
 }
+
+// TestContainerAnalysisLocationOccurrence runs testdata/discokind/ContainerAnalysisLocationOccurrence/ on the fake cloud, or live.
+func TestContainerAnalysisLocationOccurrence(t *testing.T) {
+	kindtest.Run(t, "ContainerAnalysisLocationOccurrence")
+}

@@ -1,0 +1,12 @@
+apiVersion: agentregistry.gcp.hfl.dev/v1alpha1
+kind: AgentRegistrySkill
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  displayName: ${NAME}
+  description: how to read and change an order
+  type: SIMPLE
+  targetState: TARGET_STATE_DRAFT

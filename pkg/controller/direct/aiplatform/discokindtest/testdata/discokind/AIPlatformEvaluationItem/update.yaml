@@ -1,0 +1,18 @@
+apiVersion: aiplatform.gcp.hfl.dev/v1alpha1
+kind: AIPlatformEvaluationItem
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  displayName: cce test 2
+  evaluationItemType: REQUEST
+  evaluationRequest:
+    prompt:
+      text: What is the capital of France?
+    goldenResponse:
+      candidate: reference
+      text: Paris
+  labels:
+    purpose: test

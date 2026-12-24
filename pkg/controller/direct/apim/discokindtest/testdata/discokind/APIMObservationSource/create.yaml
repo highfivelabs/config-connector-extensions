@@ -1,0 +1,14 @@
+apiVersion: apim.gcp.hfl.dev/v1alpha1
+kind: APIMObservationSource
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  gclbObservationSource:
+    pscNetworkConfigs:
+    - networkRef:
+        external: projects/${PROJECT}/global/networks/default
+      subnetworkRef:
+        external: projects/${PROJECT}/regions/us-central1/subnetworks/default

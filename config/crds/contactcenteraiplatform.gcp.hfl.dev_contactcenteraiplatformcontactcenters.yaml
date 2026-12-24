@@ -202,6 +202,9 @@ spec:
                       One of INSTANCE_SIZE_UNSPECIFIED, STANDARD_SMALL, STANDARD_MEDIUM, STANDARD_LARGE, STANDARD_XLARGE, STANDARD_2XLARGE, STANDARD_3XLARGE, MULTIREGION_SMALL, MULTIREGION_MEDIUM, MULTIREGION_LARGE, MULTIREGION_XLARGE, MULTIREGION_2XLARGE, MULTIREGION_3XLARGE, DEV_SMALL, SANDBOX_SMALL, TRIAL_SMALL, TIME_LIMITED_TRIAL_SMALL.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: instanceConfig is immutable
+                  rule: self == oldSelf
               kmsKey:
                 description: Immutable. The KMS key name to encrypt the user input
                   (`ContactCenter`).

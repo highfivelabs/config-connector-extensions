@@ -1,0 +1,213 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: apigeesecurityprofiles.apigee.gcp.hfl.dev
+spec:
+  group: apigee.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: ApigeeSecurityProfile
+    listKind: ApigeeSecurityProfileList
+    plural: apigeesecurityprofiles
+    shortNames:
+    - hflapigeesecurityprofile
+    - hflapigeesecurityprofiles
+    singular: apigeesecurityprofile
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: ApigeeSecurityProfile is a apigee.v1 resource (https://apigee.googleapis.com/v1/organizations/{organization}/securityProfiles/{id}),
+          from its Discovery document apigee.v1 (hack/discokind). How Apigee Advanced
+          API Security scores an organization's proxies (the first version of its
+          risk assessment; ApigeeSecurityProfileV2 is the second). Attaching it to
+          an environment is a call of its own, which this kind does not make.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              description:
+                description: Description of the security profile.
+                type: string
+              organization:
+                description: Immutable. The organization, part of the resource's name
+                  (organizations/{organization}/securityProfiles/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: organization is immutable
+                  rule: self == oldSelf
+              profileConfig:
+                description: Required. Customized profile configuration that computes
+                  the security score.
+                properties:
+                  categories:
+                    description: List of categories of profile config.
+                    items:
+                      properties:
+                        abuse:
+                          description: Checks for abuse, which includes any requests
+                            sent to the API for purposes other than what it is intended
+                            for, such as high volumes of requests, data scraping,
+                            and abuse related to authorization.
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                        authorization:
+                          description: Checks to see if you have an authorization
+                            policy in place.
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                        cors:
+                          description: Checks to see if you have CORS policy in place.
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                        mediation:
+                          description: Checks to see if you have a mediation policy
+                            in place.
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                        mtls:
+                          description: Checks to see if you have configured mTLS for
+                            the target server.
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                        threat:
+                          description: Checks to see if you have a threat protection
+                            policy in place.
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                      type: object
+                    type: array
+                type: object
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              scoringConfigs:
+                description: List of profile scoring configs in this revision.
+                items:
+                  properties:
+                    description:
+                      description: Description of the config.
+                      type: string
+                    scorePath:
+                      description: Path of the component config used for scoring.
+                      type: string
+                    title:
+                      description: Title of the config.
+                      type: string
+                  type: object
+                type: array
+            required:
+            - organization
+            - profileConfig
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, organizations/{organization}/securityProfiles/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  maxScore:
+                    description: Output only. Maximum security score that can be generated
+                      by this profile.
+                    format: int32
+                    type: integer
+                  minScore:
+                    description: Output only. Minimum security score that can be generated
+                      by this profile.
+                    format: int32
+                    type: integer
+                  revisionCreateTime:
+                    description: Output only. The time when revision was created.
+                    type: string
+                  revisionId:
+                    description: Output only. Revision ID of the security profile.
+                    type: string
+                  revisionPublishTime:
+                    description: 'Output only. DEPRECATED: DO NOT USE The time when
+                      revision was published. Once published, the security profile
+                      revision cannot be updated further and can be attached to environments.'
+                    type: string
+                  revisionUpdateTime:
+                    description: Output only. The time when revision was updated.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

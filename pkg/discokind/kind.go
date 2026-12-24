@@ -37,6 +37,23 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
+// CancelBeforeDelete is Kind.CancelBeforeDelete: a POST to the resource's
+// Method while its output Field has one of Values.
+type CancelBeforeDelete struct {
+	Method, Field string
+	Values        []string
+}
+
+// Waiting reports whether got, a read's answer, must be cancelled before it
+// is deleted; nothing must for a nil CancelBeforeDelete.
+func (c *CancelBeforeDelete) Waiting(got map[string]any) bool {
+	if c == nil {
+		return false
+	}
+	v, _ := got[c.Field].(string)
+	return slices.Contains(c.Values, v)
+}
+
 // Kind describes one kind and the API collection behind it.
 type Kind struct {
 	GVK     schema.GroupVersionKind
@@ -106,6 +123,16 @@ type Kind struct {
 	// IDField is the body field an IDInBody kind's ID goes in, when it is
 	// not name (an Apigee developer's email).
 	IDField string
+	// ListField: the API has no get, so a read lists the collection and
+	// finds the resource by its name in this field of the answer (Firebase's
+	// SHA certificates).
+	ListField string
+	// DeleteVerb: the API deletes with this custom method, a POST to
+	// name:verb (Firebase's remove), or with DeleteBatch a POST to
+	// collection:verb with the name in the body (Dialogflow CX's
+	// batchDelete), not with DELETE.
+	DeleteVerb  string
+	DeleteBatch bool
 	// CreateWrapper: create's body is a request message holding the resource
 	// under this field (Data Loss Prevention's {discoveryConfig: ...}), with
 	// the ID, unless the API makes it, in the CreateWrapperID field beside it.
@@ -121,6 +148,11 @@ type Kind struct {
 	// before status records it leaves a resource the next create does not
 	// know about, as Terraform's would.
 	ServerAssignedID bool
+	// NameOmits is the parent collection of a ServerAssignedID kind that the
+	// API leaves out of the names it answers: a channel partner's customer
+	// is made in accounts/A/channelPartnerLinks/P/customers and named
+	// accounts/A/customers/C. It is still read at the longer name.
+	NameOmits string
 	// PatchWrapper: the patch's body is a request message holding the
 	// resource under this field and the update mask beside it
 	// (UpdateReleaseRequest's release and updateMask).
@@ -199,6 +231,22 @@ type Kind struct {
 	// disabled: "Before deleting an OauthClientCredential, it should first
 	// be disabled"); the controller patches it to true first.
 	DisableBeforeDelete string
+	// CancelBeforeDelete, when set, is the method that takes back a resource
+	// the API will not delete while it waits (a queued Compute Engine resize
+	// request). The controller calls it first when Field has one of Values.
+	CancelBeforeDelete *CancelBeforeDelete
+	// DeleteQuery are query parameters every delete sends (a batch job's
+	// force, which deletes its record for each bucket with it).
+	DeleteQuery map[string]string
+	// MadeOnce: creating the resource does something once (a resize request
+	// adds machines), so one this object made that is then gone is not made
+	// again: the object says so instead.
+	MadeOnce bool
+	// CreateRuns: the operation a create answers ends when the resource's
+	// work does (a batch job's), so the controller does not wait for it. It
+	// records the resource at once; deleting the object can then stop the
+	// work.
+	CreateRuns bool
 	// NotCompared are the InputOnly fields that the API does return, but can
 	// answer with another value than it was sent (a Cloud Run launch stage it
 	// lowers). An update of any other field sends them too, since what they
@@ -223,7 +271,7 @@ const SecretOutputSpec = "secretOutput"
 // ReadQueryOf are the query parameters of a get and of a delete of the
 // resource spec describes (GetQuery, ReadQuery).
 func (k *Kind) ReadQueryOf(spec map[string]any) (get, del map[string]string) {
-	get = maps.Clone(k.GetQuery)
+	get, del = maps.Clone(k.GetQuery), maps.Clone(k.DeleteQuery)
 	for _, f := range k.ReadQuery {
 		v, _ := spec[f].(string)
 		if v == "" {
@@ -303,10 +351,34 @@ func (k *Kind) WriteOnlySet(body map[string]any) []string {
 	return out
 }
 
-// FieldValue is a top-level field and a value of it.
+// FieldValue is a field, a dotted path when it is inside objects
+// (status.state), and a value of it.
 type FieldValue struct {
 	Field string
 	Value string
+}
+
+// In reports whether obj's field has the value; a nil FieldValue has none.
+func (f *FieldValue) In(obj map[string]any) bool {
+	if f == nil {
+		return false
+	}
+	v, _, _ := unstructured.NestedString(obj, strings.Split(f.Field, ".")...)
+	return v == f.Value
+}
+
+// Set gives obj's field the value.
+func (f *FieldValue) Set(obj map[string]any) {
+	path := strings.Split(f.Field, ".")
+	for _, p := range path[:len(path)-1] {
+		m, ok := obj[p].(map[string]any)
+		if !ok {
+			m = map[string]any{}
+			obj[p] = m
+		}
+		obj = m
+	}
+	obj[path[len(path)-1]] = f.Value
 }
 
 var paramRE = regexp.MustCompile(`\{([A-Za-z0-9_]+)\}`)

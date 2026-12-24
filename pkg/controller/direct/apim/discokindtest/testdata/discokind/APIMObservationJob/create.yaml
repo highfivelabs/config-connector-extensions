@@ -1,0 +1,10 @@
+apiVersion: apim.gcp.hfl.dev/v1alpha1
+kind: APIMObservationJob
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  sourceRefs:
+  - external: projects/${PROJECT}/locations/us-central1/observationSources/load-balancers

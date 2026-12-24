@@ -1,0 +1,276 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: apimobservationsources.apim.gcp.hfl.dev
+spec:
+  group: apim.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: APIMObservationSource
+    listKind: APIMObservationSourceList
+    plural: apimobservationsources
+    shortNames:
+    - hflapimobservationsource
+    - hflapimobservationsources
+    singular: apimobservationsource
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: APIMObservationSource is a apim.v1alpha resource (https://apim.googleapis.com/v1alpha/{parent}/locations/{location}/observationSources/{id}),
+          from its Discovery document apim.v1alpha (hack/discokind). The networks
+          whose load balancers API observation watches for APIs nobody has written
+          down. A region has one. The API cannot change one, so every field is immutable.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              gclbObservationSource:
+                description: The GCLB observation source
+                properties:
+                  pscNetworkConfigs:
+                    description: Required. The VPC networks where traffic will be
+                      observed. All load balancers within this network will be observed.
+                      Currently, this is limited to only one network.
+                    items:
+                      properties:
+                        network:
+                          description: 'Required. The VPC network. Format: `projects/{project_id}/global/networks/{network}`'
+                          type: string
+                        networkRef:
+                          description: 'A reference to the ComputeNetwork that fills
+                            network, in its place: external (the value network takes),
+                            or the name (and namespace) of a ComputeNetwork object,
+                            this repository''s kind of that name first, then Config
+                            Connector''s. Set network or this, not both.'
+                          oneOf:
+                          - not:
+                              required:
+                              - external
+                            required:
+                            - name
+                          - not:
+                              anyOf:
+                              - required:
+                                - name
+                              - required:
+                                - namespace
+                            required:
+                            - external
+                          properties:
+                            external:
+                              description: 'The value itself, as the string field
+                                beside the reference takes it: the resource''s name,
+                                or for a service account its email.'
+                              type: string
+                            name:
+                              description: 'The name of an object of the referenced
+                                kind: this repository''s kind of that name first,
+                                then Config Connector''s. The controller takes the
+                                value from the object''s status.'
+                              type: string
+                            namespace:
+                              description: The object's namespace; the referencing
+                                object's when unset.
+                              type: string
+                          type: object
+                        subnetwork:
+                          description: 'Required. The subnetwork in the source region
+                            that will be used to connect to the Cloud Load Balancers
+                            via PSC NEGs. Must belong to `network`. Format: projects/{project_id}/regions/{region}/subnetworks/{subnet}'
+                          type: string
+                        subnetworkRef:
+                          description: 'A reference to the ComputeSubnetwork that
+                            fills subnetwork, in its place: external (the value subnetwork
+                            takes), or the name (and namespace) of a ComputeSubnetwork
+                            object, this repository''s kind of that name first, then
+                            Config Connector''s. Set subnetwork or this, not both.'
+                          oneOf:
+                          - not:
+                              required:
+                              - external
+                            required:
+                            - name
+                          - not:
+                              anyOf:
+                              - required:
+                                - name
+                              - required:
+                                - namespace
+                            required:
+                            - external
+                          properties:
+                            external:
+                              description: 'The value itself, as the string field
+                                beside the reference takes it: the resource''s name,
+                                or for a service account its email.'
+                              type: string
+                            name:
+                              description: 'The name of an object of the referenced
+                                kind: this repository''s kind of that name first,
+                                then Config Connector''s. The controller takes the
+                                value from the object''s status.'
+                              type: string
+                            namespace:
+                              description: The object's namespace; the referencing
+                                object's when unset.
+                              type: string
+                          type: object
+                      type: object
+                      x-kubernetes-validations:
+                      - message: exactly one of network and networkRef is required
+                        rule: has(self.network) != has(self.networkRef)
+                      - message: exactly one of subnetwork and subnetworkRef is required
+                        rule: has(self.subnetwork) != has(self.subnetworkRef)
+                    type: array
+                required:
+                - pscNetworkConfigs
+                type: object
+                x-kubernetes-validations:
+                - message: gclbObservationSource is immutable
+                  rule: self == oldSelf
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/observationSources/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+            required:
+            - location
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/observationSources/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. [Output only] Create time stamp
+                    type: string
+                  state:
+                    description: Output only. The observation source state
+                    type: string
+                  updateTime:
+                    description: Output only. [Output only] Update time stamp
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

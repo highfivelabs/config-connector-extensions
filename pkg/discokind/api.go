@@ -47,13 +47,92 @@ type API struct {
 	// GetQuery are query parameters Get sends (Kind.GetQuery); an
 	// operation's read sends none.
 	GetQuery map[string]string
-	// DeleteQuery are query parameters Delete sends (Kind.ReadQuery).
+	// DeleteQuery are query parameters Delete sends (Kind.ReadQuery and
+	// Kind.DeleteQuery).
 	DeleteQuery map[string]string
+	// ListField, DeleteVerb and DeleteBatch are the Kind's.
+	ListField   string
+	DeleteVerb  string
+	DeleteBatch bool
 }
 
-// Get reads a resource.
+// NewAPI is a client for one of k's resources: every way the kind's API
+// differs from the usual one is set here, for the controller and the tests
+// alike.
+func NewAPI(client *http.Client, k *Kind) *API {
+	return &API{HTTP: client, BaseURL: k.BaseURL, LocationHost: k.LocationHost,
+		ListField: k.ListField, DeleteVerb: k.DeleteVerb, DeleteBatch: k.DeleteBatch, DeleteQuery: k.DeleteQuery}
+}
+
+// Cancel takes back a resource that waits (Kind.CancelBeforeDelete), and
+// waits for the operation; got is what a read answered. It does nothing when
+// the resource is not waiting.
+func (a *API) Cancel(ctx context.Context, k *Kind, name string, got map[string]any) error {
+	c := k.CancelBeforeDelete
+	if !c.Waiting(got) {
+		return nil
+	}
+	sep := ":"
+	if k.InsertStyle {
+		sep = "/" // Compute Engine's custom methods
+	}
+	op, err := a.Do(ctx, http.MethodPost, name+sep+c.Method, nil, nil)
+	if err == nil && k.DeleteLRO {
+		_, err = a.Wait(ctx, op)
+	}
+	return err
+}
+
+// Get reads a resource, from a list of its collection where the API has no
+// get (ListField): not found, as a get answers, when no page has it.
 func (a *API) Get(ctx context.Context, name string) (map[string]any, error) {
-	return a.Do(ctx, http.MethodGet, name, a.GetQuery, nil)
+	if a.ListField == "" {
+		return a.Do(ctx, http.MethodGet, name, a.GetQuery, nil)
+	}
+	coll, id := CollectionOf(name), name[strings.LastIndex(name, "/")+1:]
+	query := map[string]string{}
+	for k, v := range a.GetQuery {
+		query[k] = v
+	}
+	var unreachable []any
+	for page := 0; page < maxListPages; page++ {
+		out, err := a.Do(ctx, http.MethodGet, coll, query, nil)
+		if err != nil {
+			return nil, err
+		}
+		u, _ := out["unreachable"].([]any)
+		unreachable = append(unreachable, u...)
+		items, _ := out[a.ListField].([]any)
+		for _, it := range items {
+			obj, _ := it.(map[string]any)
+			n, _ := obj["name"].(string)
+			if n[strings.LastIndex(n, "/")+1:] == id && sameCollection(CollectionOf(n), coll) {
+				return obj, nil
+			}
+		}
+		token, _ := out["nextPageToken"].(string)
+		if token == "" {
+			if len(unreachable) > 0 {
+				// Not "not found": that would make it again, or end its delete.
+				return nil, fmt.Errorf("listing %s: the list is incomplete, %v could not be reached", coll, unreachable)
+			}
+			return nil, &googleapi.Error{Code: http.StatusNotFound, Message: name + " is not in its collection's list"}
+		}
+		query["pageToken"] = token
+	}
+	return nil, fmt.Errorf("listing %s: more than %d pages", coll, maxListPages)
+}
+
+// Delete deletes a resource, with the API's own method where it has no
+// DELETE (DeleteVerb).
+func (a *API) Delete(ctx context.Context, name string) (map[string]any, error) {
+	switch {
+	case a.DeleteVerb == "":
+		return a.Do(ctx, http.MethodDelete, name, a.DeleteQuery, nil)
+	case a.DeleteBatch:
+		return a.Do(ctx, http.MethodPost, CollectionOf(name)+":"+a.DeleteVerb, a.DeleteQuery, map[string]any{"names": []any{name}})
+	}
+	return a.Do(ctx, http.MethodPost, name+":"+a.DeleteVerb, a.DeleteQuery, map[string]any{})
 }
 
 // Do sends one request and decodes the answer.

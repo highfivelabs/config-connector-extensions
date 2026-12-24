@@ -1,0 +1,13 @@
+apiVersion: agentregistry.gcp.hfl.dev/v1alpha1
+kind: AgentRegistrySkillRevision
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  skillRef:
+    external: projects/${PROJECT}/locations/us-central1/skills/orders
+  gcsSource:
+    uri: gs://${PROJECT}-skills/orders.zip
+    generation: 1700000000000000

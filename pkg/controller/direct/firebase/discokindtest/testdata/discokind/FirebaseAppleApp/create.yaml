@@ -1,0 +1,10 @@
+apiVersion: firebase.gcp.hfl.dev/v1alpha1
+kind: FirebaseAppleApp
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  displayName: cce test
+  bundleId: dev.hfl.ccetest
+  teamId: A1B2C3D4E5

@@ -1,0 +1,178 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: firebaseandroidappshacertificates.firebase.gcp.hfl.dev
+spec:
+  group: firebase.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: FirebaseAndroidAppSHACertificate
+    listKind: FirebaseAndroidAppSHACertificateList
+    plural: firebaseandroidappshacertificates
+    shortNames:
+    - hflfirebaseandroidappshacertificate
+    - hflfirebaseandroidappshacertificates
+    singular: firebaseandroidappshacertificate
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: FirebaseAndroidAppSHACertificate is a firebase.v1beta1 resource
+          (https://firebase.googleapis.com/v1beta1/{parent}/androidApps/{androidApp}/sha/{id}),
+          from its Discovery document firebase.v1beta1 (hack/discokind). The hash
+          of a certificate that signs a Firebase Android app, which Google Sign-In
+          and App Check need. androidApp is the app's ID. The API cannot change one,
+          so both fields are immutable.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              androidApp:
+                description: Immutable. The androidApp, part of the resource's name
+                  ({parent}/androidApps/{androidApp}/sha/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: androidApp is immutable
+                  rule: self == oldSelf
+              certType:
+                description: |-
+                  The type of SHA certificate encoded in the hash.
+
+                  One of SHA_CERTIFICATE_TYPE_UNSPECIFIED, SHA_1, SHA_256.
+                type: string
+                x-kubernetes-validations:
+                - message: certType is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The ID of an existing resource to acquire,
+                  the last part of its name. When unset, the API makes the resource
+                  and its ID, and status.externalRef records its name.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              shaHash:
+                description: The certificate hash for the `AndroidApp`.
+                pattern: ^([0-9a-f]{40}|[0-9a-f]{64})$
+                type: string
+                x-kubernetes-validations:
+                - message: shaHash is immutable
+                  rule: self == oldSelf
+            required:
+            - androidApp
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/androidApps/{androidApp}/sha/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

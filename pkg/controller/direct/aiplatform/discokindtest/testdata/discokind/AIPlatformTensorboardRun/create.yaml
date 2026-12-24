@@ -1,0 +1,16 @@
+apiVersion: aiplatform.gcp.hfl.dev/v1alpha1
+kind: AIPlatformTensorboardRun
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  tensorboardRef:
+    external: projects/${PROJECT}/locations/us-central1/tensorboards/1234567890
+  experimentRef:
+    external: projects/${PROJECT}/locations/us-central1/tensorboards/1234567890/experiments/baseline
+  displayName: cce test
+  description: the first run
+  labels:
+    purpose: test

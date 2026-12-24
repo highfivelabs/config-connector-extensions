@@ -85,6 +85,46 @@ spec:
                 x-kubernetes-validations:
                 - message: instance is immutable
                   rule: self == oldSelf
+              instanceRef:
+                description: 'Immutable. A reference to the SpannerInstance whose
+                  ID is instance, in its place: external (its full name), or the name
+                  (and namespace) of a SpannerInstance object, this repository''s
+                  kind of that name first, then Config Connector''s. Its name must
+                  be the start of this resource''s: the same project and location.
+                  Set instance or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: instanceRef is immutable
+                  rule: self == oldSelf
               projectRef:
                 description: Immutable. The project the resource belongs to.
                 oneOf:
@@ -137,9 +177,11 @@ spec:
                 - message: versionTime is immutable
                   rule: self == oldSelf
             required:
-            - instance
             - projectRef
             type: object
+            x-kubernetes-validations:
+            - message: exactly one of instance and instanceRef is required
+              rule: has(self.instance) != has(self.instanceRef)
           status:
             properties:
               conditions:

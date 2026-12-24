@@ -182,6 +182,26 @@ kinds:
   ContainerAnalysisLocationNote: [containeranalysis.googleapis.com/LocationNote]
   # Not the collection without a project, which this kind cannot name.
   AIPlatformSandboxEnvironmentTemplate: [aiplatform.googleapis.com/LocationReasoningEngineSandboxEnvironmentTemplate]
+  # A region's; Config Connector's own kind is a global one.
+  ContainerAnalysisLocationOccurrence: [containeranalysis.googleapis.com/LocationOccurrence]
+  # Not the collections without a project or under a reasoning engine or a
+  # product, which these kinds cannot name.
+  AIPlatformDatasetVersion: [aiplatform.googleapis.com/LocationDatasetDatasetVersion]
+  AIPlatformMemory: [aiplatform.googleapis.com/MemoryBankMemory]
+  IntegrationsAuthConfig: [integrations.googleapis.com/AuthConfig]
+  AIPlatformTensorboardRun: [aiplatform.googleapis.com/TensorboardExperimentRun]
+  FirebaseAppleApp: [firebase.googleapis.com/IosApp]
+  # Each module on its own resource, at all three parents.
+  SecurityCenterSecurityHealthAnalyticsCustomModule: [securitycenter.googleapis.com/SecurityHealthAnalyticsSettingCustomModule, securitycenter.googleapis.com/organizations.securityHealthAnalyticsSettings.customModules, securitycenter.googleapis.com/projects.securityHealthAnalyticsSettings.customModules]
+  SecurityCenterEventThreatDetectionCustomModule: [securitycenter.googleapis.com/EventThreatDetectionSettingCustomModule, securitycenter.googleapis.com/organizations.eventThreatDetectionSettings.customModules, securitycenter.googleapis.com/projects.eventThreatDetectionSettings.customModules]
+  ComputeResizeRequest: [compute.googleapis.com/InstanceGroupManagerResizeRequest]
+  ComputeRegionResizeRequest: [compute.googleapis.com/RegionInstanceGroupManagerResizeRequest]
+  # Not the data stores outside a collection, which this kind cannot name.
+  DiscoveryEngineDocument: [discoveryengine.googleapis.com/CollectionDataStoreBranchDocument]
+  # Not a reseller's own customer, which is Config Connector's
+  # CloudchannelCustomer.
+  CloudChannelPartnerLinkCustomer: [cloudchannel.googleapis.com/AccountChannelPartnerLinkCustomer]
+  FirebaseAndroidAppSHACertificate: [firebase.googleapis.com/AndroidAppSha]
   # An organization's; Config Connector's own kinds are a project's.
   DLPOrganizationConnection: [dlp.googleapis.com/Connection]
   DLPOrganizationDiscoveryConfig: [dlp.googleapis.com/DiscoveryConfig]
@@ -361,6 +381,19 @@ no_kind:
   - why: "A credential the create returns once: the API can neither read nor delete it, so an object could not be reconciled"
     resources:
       - publicca.googleapis.com/ExternalAccountKey
+  # Google's deprecation pages, read 2026-12-23: Document AI Warehouse
+  # (docs.cloud.google.com/document-warehouse/docs/deprecations), 2025-01-16;
+  # AI Platform Data Labeling, 2025-01-31, and legacy AI Platform Prediction,
+  # 2025-04-07 (docs.cloud.google.com/vertex-ai/docs/deprecations).
+  - why: "Its service has been shut down (Document AI Warehouse, AI Platform Data Labeling and legacy AI Platform Prediction, all in 2025); the API's description is still published"
+    resources:
+      - contentwarehouse.googleapis.com/DocumentLink
+      - datalabeling.googleapis.com/Dataset
+      - ml.googleapis.com/ModelVersion
+  - why: "Google's sample API, which shows how to design one; no service runs behind it"
+    resources:
+      - library-example.googleapis.com/Book
+      - library-example.googleapis.com/Shelf
 
 # Kind-name prefix of a group when it is not the group's own name.
 prefixes: {}

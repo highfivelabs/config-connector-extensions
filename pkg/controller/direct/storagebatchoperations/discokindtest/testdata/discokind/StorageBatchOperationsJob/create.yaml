@@ -1,0 +1,21 @@
+apiVersion: storagebatchoperations.gcp.hfl.dev/v1alpha1
+kind: StorageBatchOperationsJob
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: global
+  description: hold the audit logs
+  bucketList:
+    buckets:
+    - bucketRef:
+        external: projects/${PROJECT}/buckets/${PROJECT}-audit
+      prefixList:
+        includedObjectPrefixes: [audit/2026]
+  putObjectHold:
+    temporaryHold: SET
+    eventBasedHold: UNSET
+  loggingConfig:
+    logActions: [TRANSFORM]
+    logActionStates: [FAILED]

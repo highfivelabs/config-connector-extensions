@@ -86,6 +86,7 @@ type ContactCenterAIPlatformContactCenterSpec struct {
 
 	// The configuration of this instance, it is currently immutable once created.
 	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="instanceConfig is immutable"
 	InstanceConfig *ContactCenterAIPlatformContactCenterInstanceConfig `json:"instanceConfig,omitempty"`
 
 	// Immutable. The KMS key name to encrypt the user input (`ContactCenter`).

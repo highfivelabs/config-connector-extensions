@@ -1,0 +1,20 @@
+apiVersion: cloudchannel.gcp.hfl.dev/v1alpha1
+kind: CloudChannelPartnerLinkCustomer
+metadata:
+  name: ${NAME}
+spec:
+  account: C012345
+  channelPartnerLink: partner-1
+  orgDisplayName: Example Shop
+  domain: shop.example.com
+  languageCode: en-US
+  orgPostalAddress:
+    regionCode: US
+    postalCode: "94043"
+    administrativeArea: CA
+    locality: Mountain View
+    addressLines: [1 Example Street]
+  primaryContactInfo:
+    firstName: Shop
+    lastName: Owner
+    email: owner@shop.example.com

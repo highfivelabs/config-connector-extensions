@@ -1,0 +1,340 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: vmmigrationdiskmigrationjobs.vmmigration.gcp.hfl.dev
+spec:
+  group: vmmigration.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: VMMigrationDiskMigrationJob
+    listKind: VMMigrationDiskMigrationJobList
+    plural: vmmigrationdiskmigrationjobs
+    shortNames:
+    - hflvmmigrationdiskmigrationjob
+    - hflvmmigrationdiskmigrationjobs
+    singular: vmmigrationdiskmigrationjob
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: VMMigrationDiskMigrationJob is a vmmigration.v1 resource (https://vmmigration.googleapis.com/v1/{parent}/locations/{location}/sources/{source}/diskMigrationJobs/{id}),
+          from its Discovery document vmmigration.v1 (hack/discokind). Copies an unattached
+          AWS disk to a Compute Engine disk. Applying the object defines the job;
+          running it is an action, in the console or with gcloud. Deleting the object
+          leaves the new disk.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              awsSourceDiskDetails:
+                description: Details of the unattached AWS source disk.
+                properties:
+                  volumeId:
+                    description: Required. AWS volume ID.
+                    type: string
+                required:
+                - volumeId
+                type: object
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/sources/{source}/diskMigrationJobs/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              source:
+                description: Immutable. The source, part of the resource's name ({parent}/locations/{location}/sources/{source}/diskMigrationJobs/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: source is immutable
+                  rule: self == oldSelf
+              targetDetails:
+                description: Required. Details of the target Disk in Compute Engine.
+                properties:
+                  encryption:
+                    description: Optional. The encryption to apply to the disk. If
+                      the DiskMigrationJob parent Source resource has an encryption,
+                      this field must be set to the same encryption key.
+                    properties:
+                      kmsKey:
+                        description: Required. The name of the encryption key that
+                          is stored in Google Cloud KMS.
+                        type: string
+                      kmsKeyRef:
+                        description: 'A reference to the KMSCryptoKey that fills kmsKey,
+                          in its place: external (the value kmsKey takes), or the
+                          name (and namespace) of a KMSCryptoKey object, this repository''s
+                          kind of that name first, then Config Connector''s. Set kmsKey
+                          or this, not both.'
+                        oneOf:
+                        - not:
+                            required:
+                            - external
+                          required:
+                          - name
+                        - not:
+                            anyOf:
+                            - required:
+                              - name
+                            - required:
+                              - namespace
+                          required:
+                          - external
+                        properties:
+                          external:
+                            description: 'The value itself, as the string field beside
+                              the reference takes it: the resource''s name, or for
+                              a service account its email.'
+                            type: string
+                          name:
+                            description: 'The name of an object of the referenced
+                              kind: this repository''s kind of that name first, then
+                              Config Connector''s. The controller takes the value
+                              from the object''s status.'
+                            type: string
+                          namespace:
+                            description: The object's namespace; the referencing object's
+                              when unset.
+                            type: string
+                        type: object
+                    type: object
+                    x-kubernetes-validations:
+                    - message: exactly one of kmsKey and kmsKeyRef is required
+                      rule: has(self.kmsKey) != has(self.kmsKeyRef)
+                  labels:
+                    additionalProperties:
+                      type: string
+                    description: Optional. A map of labels to associate with the disk.
+                    type: object
+                  targetDisk:
+                    description: Required. The target disk.
+                    properties:
+                      diskId:
+                        description: Optional. Target Compute Engine Disk ID. This
+                          is the resource ID segment of the Compute Engine Disk to
+                          create. In the resource name compute/v1/projects/{project}/zones/{zone}/disks/disk1
+                          "disk1" is the resource ID for the disk.
+                        type: string
+                      diskType:
+                        description: |-
+                          Required. The disk type to use.
+
+                          One of COMPUTE_ENGINE_DISK_TYPE_UNSPECIFIED, COMPUTE_ENGINE_DISK_TYPE_STANDARD, COMPUTE_ENGINE_DISK_TYPE_SSD, COMPUTE_ENGINE_DISK_TYPE_BALANCED, COMPUTE_ENGINE_DISK_TYPE_HYPERDISK_BALANCED, COMPUTE_ENGINE_DISK_TYPE_HYPERDISK_BALANCED_HIGH_AVAILABILITY.
+                        type: string
+                      replicaZones:
+                        description: 'Optional. Replication zones of the regional
+                          disk. Should be of the form: projects/{target-project}/locations/{replica-zone}
+                          Currently only one replica zone is supported.'
+                        items:
+                          type: string
+                        type: array
+                      zone:
+                        description: 'Required. The Compute Engine zone in which to
+                          create the disk. Should be of the form: projects/{target-project}/locations/{zone}'
+                        type: string
+                    required:
+                    - diskType
+                    - zone
+                    type: object
+                  targetProject:
+                    description: 'Required. The name of the resource of type TargetProject
+                      which represents the Compute Engine project in which to create
+                      the disk. Should be of the form: projects/{project}/locations/global/targetProjects/{target-project}'
+                    type: string
+                required:
+                - targetDisk
+                - targetProject
+                type: object
+            required:
+            - location
+            - projectRef
+            - source
+            - targetDetails
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/sources/{source}/diskMigrationJobs/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. The time the DiskMigrationJob resource
+                      was created.
+                    type: string
+                  errors:
+                    description: Output only. Provides details on the errors that
+                      led to the disk migration job's state in case of an error.
+                    items:
+                      properties:
+                        code:
+                          description: The status code, which should be an enum value
+                            of google.rpc.Code.
+                          format: int32
+                          type: integer
+                        details:
+                          description: A list of messages that carry the error details.
+                            There is a common set of message types for APIs to use.
+                          items:
+                            additionalProperties:
+                              x-kubernetes-preserve-unknown-fields: true
+                            type: object
+                          type: array
+                        message:
+                          description: A developer-facing error message, which should
+                            be in English. Any user-facing error message should be
+                            localized and sent in the google.rpc.Status.details field,
+                            or localized by the client.
+                          type: string
+                      type: object
+                    type: array
+                  state:
+                    description: Output only. State of the DiskMigrationJob.
+                    type: string
+                  steps:
+                    description: Output only. The disk migration steps list representing
+                      its progress.
+                    items:
+                      properties:
+                        copyingSourceDiskSnapshot:
+                          description: Copying source disk snapshot step.
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                        creatingSourceDiskSnapshot:
+                          description: Creating source disk snapshot step.
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                        endTime:
+                          description: Output only. The time the step has ended.
+                          type: string
+                        provisioningTargetDisk:
+                          description: Creating target disk step.
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                        startTime:
+                          description: Output only. The time the step has started.
+                          type: string
+                      type: object
+                    type: array
+                  updateTime:
+                    description: Output only. The last time the DiskMigrationJob resource
+                      was updated.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

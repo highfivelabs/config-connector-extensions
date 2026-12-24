@@ -751,9 +751,72 @@ one backup of a Looker instance and of a Spanner database; the Vertex AI
 sandbox template, serving profile, evaluation metric and evaluation set; an
 Apigee proxy's tracing override; and Cloud Number Registry's realm, range and
 organization registry. Proven on the fake; none has run live. Not built: the
-GoldenGate connection, some thirty of whose fields hold a credential that the
-API does not say it hides; the Vertex AI sandbox environment, which expires;
-and the Dialogflow CX test case, which only a batch method deletes.
+Vertex AI sandbox environment, which expires.
+Then fifteen more (`v1alpha1`, 2026-12-23, HFL-1710): the Firebase Apple app
+and the SHA certificate of a Firebase Android app; the GoldenGate connection
+and the Application Integration credential; the Dialogflow CX test case, the
+Customer Engagement Suite example and the Customer Experience Insights topic;
+a Vertex AI TensorBoard run, evaluation item, dataset version and memory; the
+Data Fusion DNS peering; the Bare Metal Solution SSH key; the Container
+Analysis occurrence of a region; and the Healthcare user data mapping. The
+generator learnt two shapes. An API with no get is read through its list
+(`listRead`), every page of it; a list that says it could not reach a location
+is an error, not "not found", which would make the resource again. An API with
+no delete is deleted with its own method (`deleteMethod`): Firebase's `remove`,
+Dialogflow CX's `batchDelete`. A GoldenGate connection has 65 fields that can
+hold a credential, whole configuration files among them, and the API says of only some that it never returns them: each
+can come from a Secret, is sent once and is never compared or put in status.
+An evaluation item leaves out the recorded run of an agent, whose tools can
+hold API keys. Three parents stay plain IDs although Config Connector has
+their kind (the Firebase Android app, the issue model, the Customer Engagement
+Suite app): a reference would let the manager read another API group. Proven
+on the fake; none has run live.
+Then sixteen more (2026-12-23, HFL-1710). The two Security Command Center
+custom modules are `v1beta1` with all three parents, by decisions 16 and 26:
+Config Connector's are `v1alpha1` and take an organization only. The others
+are `v1alpha1`: the resize requests of zonal and regional instance groups; the
+managed agent on Vertex AI, and the Agent Registry skill and its revisions;
+the API hub operation, the API observation source and job, and the first
+version of Apigee's security profile; the Dialogflow CX experiment; a Vertex
+AI Search document, a commerce catalog's product and a job posting; and the
+Bare Metal Solution volume snapshot. An experiment is declared, not started. A
+resize request adds machines once: while it still waits, deleting the object
+cancels it first (`cancelBeforeDelete`), and one that is gone is not made
+again (`madeOnce`). The generator refuses a kind that does not say how it
+treats a field the API calls "Input only."; six kinds from before the check
+are listed there (`knownInputOnly`, HFL-1737). A
+managed agent leaves out its tools' request headers, which hold credentials in
+a list that no Secret can fill, and its base environment, which the API does
+not describe. Held back: the Bare Metal Solution NFS share, a billed order
+whose ID the API makes, until a create that is cut off can be resumed. The
+CRD check (`hack/crdcheck`) now also runs each kind's test objects through the
+API server's validation, the update as a change to the create. Proven on the
+fake; none has run live.
+Then eight more (2026-12-23, HFL-1710), all `v1alpha1`: a Cloud Storage batch
+job, a VM migration image import and disk migration job, a Migration Center
+export, the binding of a Backup and DR auto protection policy, Apigee's load
+balancer extension, a connection's end user sign-in, and a channel partner's
+customer. A batch job and an image import do their work once (`madeOnce`). A
+batch job leaves out `deleteObject`: an object applied to a second cluster
+would delete a bucket's objects again, and a lifecycle rule does that work. Its
+delete sends `force` (`deleteQuery`), as the API recommends, and cancels a job
+that waits or runs; the create does not wait for the job to end (`createRuns`),
+so that deleting the object can stop it at any time. The API names a channel
+partner's customer without the partner (`nameOmits`). An export's status leaves out its executions, whose signed
+addresses would let a reader of the object fetch the export. A soft-deleted
+resource can now say so inside an object (`status.state` of the managed
+agent). Five resources have a recorded reason: three belong to services Google
+shut down in 2025, and two to Google's sample API. Proven on the fake; none
+has run live.
+
+Checked the same day against Config Connector's 1.163.0 (2026-12-14) and its
+`master` (`8d2c507d`): the coverage still counts 1.162.0, so some of its open
+gaps are kinds upstream has now (`FTPUser`, `MigrationCenterImportDataFile`,
+the Design Center, Lustre and BigLake Hive kinds). Of the kinds added under
+HFL-1710, upstream's 1.163.0 serves three (`NetAppStoragePool`,
+`NetAppVolume`, `DialogflowCXTool`), and its `master` eight more. They retire
+with the pin move (HFL-1563; section 3.4). It has the CRDs of others
+with no controller (the resize request), which ours still serve.
 
 Then `IAMPolicyBinding` (`iam.gcp.hfl.dev/v1alpha1`, 2026-11-13),
 hand-written: an IAM v3 policy binding, which binds a principal access
@@ -1099,7 +1162,7 @@ namespace):
 kind not in `slotLabelled` (`pkg/controller/slotlabels_test.go`), that is
 all but `SecretManagerSecret`, `ArtifactRegistryRepository`,
 `DNSResponsePolicy`, `RunService`, `RunJob`, `RunWorkerPool`, `ComputeVPNTunnel`, the three
-`NetworkSecurity*` kinds, the two `GKEHub*` kinds, the two `NetworkServicesAgent*` kinds and three `NetworkConnectivity*` kinds (the PSC authorization policy, the automated DNS record and the spoke gateway route), the four `GKEBackup*` kinds, `CertificateManagerCertificateIssuanceConfig`, `BackupDRManagementServer`, `NetworkSecurityDNSThreatDetector`, `NetworkSecurityAuthzPolicy`, the two `APIGateway*` kinds, the three `CloudDeploy*` kinds, `CloudFunctions2Function`, the five `Dataplex*` kinds, `AIPlatformReasoningEngine`, `SpannerInstanceConfig`, `DNSOutboundEndpoint`, `WorkflowsWorkflow`, `ManagedKafkaConnectCluster`, the four `NetApp*` kinds, `NetworkSecuritySACAttachment`, the two `NetworkServicesMulticast*` kinds, `NetworkServicesWasmPluginVersion`, `NetworkServicesProducerExtension`, `NetworkServicesExtensionBinding`, the `Connectors*` kinds but `ConnectorsEventSubscription`, the `OracleDatabase*` kinds, `ActiveDirectoryPeering`, `ActiveDirectoryDomainBackup`, `RunInstance`, the two `DocumentAI*` kinds, the six `Firebase{AppHosting,DataConnect}*` kinds, `NetworkManagementOrganizationVPCFlowLogsConfig`, `OSConfigPolicyOrchestrator`, `AIPlatformFeatureGroupFeature`, `DataplexDataDomain`, `BackupDRRestoreTemplate`, `BackupDRRestoreVerificationPlanAssociation`, `ContactCenterAIPlatformContactCenter`, `MigrationCenterDiscoveryClient`, `AIPlatformEvaluationMetric` and the three `CloudNumberRegistry*` kinds. These move the same
+`NetworkSecurity*` kinds, the two `GKEHub*` kinds, the two `NetworkServicesAgent*` kinds and three `NetworkConnectivity*` kinds (the PSC authorization policy, the automated DNS record and the spoke gateway route), the four `GKEBackup*` kinds, `CertificateManagerCertificateIssuanceConfig`, `BackupDRManagementServer`, `NetworkSecurityDNSThreatDetector`, `NetworkSecurityAuthzPolicy`, the two `APIGateway*` kinds, the three `CloudDeploy*` kinds, `CloudFunctions2Function`, the five `Dataplex*` kinds, `AIPlatformReasoningEngine`, `SpannerInstanceConfig`, `DNSOutboundEndpoint`, `WorkflowsWorkflow`, `ManagedKafkaConnectCluster`, the four `NetApp*` kinds, `NetworkSecuritySACAttachment`, the two `NetworkServicesMulticast*` kinds, `NetworkServicesWasmPluginVersion`, `NetworkServicesProducerExtension`, `NetworkServicesExtensionBinding`, the `Connectors*` kinds but `ConnectorsEventSubscription` and `ConnectorsEndUserAuthentication` (its labels are a list, not a map), `MigrationCenterAssetsExportJob`, the `OracleDatabase*` kinds, `ActiveDirectoryPeering`, `ActiveDirectoryDomainBackup`, `RunInstance`, the two `DocumentAI*` kinds, the six `Firebase{AppHosting,DataConnect}*` kinds, `NetworkManagementOrganizationVPCFlowLogsConfig`, `OSConfigPolicyOrchestrator`, `AIPlatformFeatureGroupFeature`, `DataplexDataDomain`, `BackupDRRestoreTemplate`, `BackupDRRestoreVerificationPlanAssociation`, `ContactCenterAIPlatformContactCenter`, `MigrationCenterDiscoveryClient`, `AIPlatformEvaluationMetric` and the three `CloudNumberRegistry*` kinds. These move the same
 way, but nothing in the cloud stops a resumed old slot, so Bundt must
 keep the old slot's object paused (or abandoned) for the whole move, as
 the `LoggingSavedQuery` move does. `StorageBucketObject` could carry the

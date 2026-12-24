@@ -264,6 +264,47 @@ has been released yet; each release moves its entries out of
   (`docs/kinds/PubSubSubscriptionFields.md`). Application queue row 1's
   second half.
 
+- **Cloud Storage batch jobs, disk and image migration and other kinds**
+  (`v1alpha1`; HFL-1710), generated from Discovery. Config Connector has none
+  of them: `StorageBatchOperationsJob`, which cannot delete objects;
+  `VMMigrationImageImport` and `VMMigrationDiskMigrationJob`;
+  `MigrationCenterAssetsExportJob`; `BackupDRAutoProtectionPolicyBinding`;
+  `ApigeeAPIMServiceExtension`; `ConnectorsEndUserAuthentication`, whose
+  credentials are named by their Secret Manager version; and
+  `CloudChannelPartnerLinkCustomer`. `ComputeRegionResizeRequest` takes its
+  instance group manager by reference. The operator's ClusterRoles gain the
+  `cloudchannel`, `storagebatchoperations` and `vmmigration` API groups. Not
+  yet run against the real API.
+
+- **Security Command Center modules, resize requests, agent skills and other
+  kinds** (HFL-1710), generated from Discovery.
+  `SecurityCenterSecurityHealthAnalyticsCustomModule` and
+  `SecurityCenterEventThreatDetectionCustomModule` (`v1beta1`) take a
+  project, a folder or an organization; Config Connector's take an
+  organization only. It has none of the others (`v1alpha1`):
+  `ComputeResizeRequest` and `ComputeRegionResizeRequest`; `AIPlatformAgent`,
+  `AgentRegistrySkill` and `AgentRegistrySkillRevision`; `APIHubAPIOperation`,
+  `APIMObservationSource` and `APIMObservationJob`; `ApigeeSecurityProfile`;
+  `DialogflowCXExperiment`; `DiscoveryEngineDocument`, `RetailProduct` and
+  `CloudTalentSolutionJob`; and `BareMetalSolutionVolumeSnapshot`. The
+  operator's ClusterRoles gain the `agentregistry`, `apihub`, `apim`,
+  `cloudtalentsolution` and `retail` API groups. Not yet run against the real
+  API.
+
+- **Firebase app, GoldenGate connection, test and credential kinds**
+  (`v1alpha1`; HFL-1710), generated from Discovery. Config Connector has none
+  of them: `FirebaseAppleApp` and `FirebaseAndroidAppSHACertificate`;
+  `OracleDatabaseGoldengateConnection` and `IntegrationsAuthConfig`, whose
+  passwords and keys can come from Secrets; `DialogflowCXTestCase`,
+  `CESAppExample` and `ContactCenterInsightsIssue`;
+  `AIPlatformTensorboardRun`, `AIPlatformEvaluationItem`,
+  `AIPlatformDatasetVersion` and `AIPlatformMemory`; `DataFusionDNSPeering`;
+  `BareMetalSolutionSSHKey`; `ContainerAnalysisLocationOccurrence`; and
+  `HealthcareUserDataMapping`. `SpannerBackup` takes an `instanceRef` and
+  `ApigeeTraceConfigOverride` an `environmentRef`. The operator's
+  ClusterRoles gain the `firebase`, `datafusion` and `baremetalsolution` API
+  groups. Not yet run against the real API.
+
 - **Backup, evaluation, address registry and other kinds** (`v1alpha1`;
   HFL-1710), generated from Discovery. Config Connector has none of them:
   `BackupDRRestoreVerificationPlanAssociation`, `LookerInstanceBackup` and

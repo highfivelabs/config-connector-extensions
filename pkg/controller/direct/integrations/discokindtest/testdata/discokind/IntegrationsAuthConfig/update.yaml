@@ -1,0 +1,18 @@
+apiVersion: integrations.gcp.hfl.dev/v1alpha1
+kind: IntegrationsAuthConfig
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  displayName: cce test
+  description: signs in to the orders service, version 2
+  visibility: CLIENT_VISIBLE
+  credentialType: USERNAME_AND_PASSWORD
+  decryptedCredential:
+    credentialType: USERNAME_AND_PASSWORD
+    usernameAndPassword:
+      username: orders2
+      password:
+        value: not-a-real-password

@@ -1,0 +1,13 @@
+apiVersion: compute.gcp.hfl.dev/v1alpha1
+kind: ComputeRegionResizeRequest
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  region: us-central1
+  instanceGroupManager: training
+  description: two machines for a training run
+  resizeBy: 2
+  requestedRunDuration:
+    seconds: 7200

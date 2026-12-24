@@ -148,7 +148,7 @@ func TestPresenceEverywhere(t *testing.T) {
 		"scope":   {Ref: "Output"},
 		"done":    {Ref: "Empty", ReadOnly: true},
 	}}
-	c := &Config{Skip: map[string]string{"targets.skipped": "x"}}
+	c := &Config{Skip: map[string]string{"targets[].skipped": "x"}}
 	if got, want := strings.Join(optionalObjects(c, d, s), " "), "scope targets[].dir targets[].disabled"; got != want {
 		t.Errorf("optionalObjects = %q, want %q", got, want)
 	}
@@ -170,6 +170,76 @@ func TestNotCompared(t *testing.T) {
 		c.NotCompared = nc
 		if _, err := build(c, wrapDiscovery(), nil); err == nil {
 			t.Errorf("%s: want an error", name)
+		}
+	}
+}
+
+// TestGoName: every JSON field becomes an exported Go field.
+func TestGoName(t *testing.T) {
+	for in, want := range map[string]string{"_type": "Type", "noteName": "NoteName", "gcsUri": "GcsURI", "apiKeyId": "ApiKeyID"} {
+		if got := goName(in); got != want {
+			t.Errorf("goName(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+// TestListReadAndDeleteMethod: an API with no get is read through its list,
+// and one with no delete is deleted with the method the kind names; neither
+// option is taken where the API has the usual method.
+func TestListReadAndDeleteMethod(t *testing.T) {
+	methods := func(d *Discovery) map[string]*Method {
+		return d.Resources["organizations"].Resources["schemas"].Resources["versions"].Methods
+	}
+	disco := func() *Discovery {
+		d := wrapDiscovery()
+		d.Schemas["ListVersionsResponse"] = &Schema{Properties: map[string]*Schema{
+			"items":         {Type: "array", Items: &Schema{Ref: "Version"}},
+			"unreachable":   {Type: "array", Items: &Schema{Type: "string"}},
+			"nextPageToken": {Type: "string"},
+		}}
+		d.Schemas["DeleteRequest"] = &Schema{Properties: map[string]*Schema{"names": {Type: "array", Items: &Schema{Type: "string"}}}}
+		m := methods(d)
+		m["create"].Request = &Schema{Ref: "Version"}
+		m["list"] = &Method{HTTPMethod: "GET", Response: &Schema{Ref: "ListVersionsResponse"}}
+		m["batchDelete"] = &Method{HTTPMethod: "POST", Request: &Schema{Ref: "DeleteRequest"}}
+		m["purge"] = &Method{HTTPMethod: "POST", Request: &Schema{Ref: "Version"}}
+		return d
+	}
+	config := func() *Config {
+		c := wrapConfig()
+		c.CreateWrapper, c.CreateWrapperID, c.ServerAssignedID = "", "", true
+		return c
+	}
+
+	d, c := disco(), config()
+	del, get := methods(d)["delete"], methods(d)["get"]
+	del.Path, del.FlatPath = get.Path, get.FlatPath
+	delete(methods(d), "get")
+	if _, err := build(c, d, nil); err == nil {
+		t.Error("no get and no listRead: want an error")
+	}
+	c = config()
+	c.ListRead = true
+	if k, err := build(c, d, nil); err != nil || k.listField != "items" || k.name != "{parent}/schemas/{parentSchema}/versions/{id}" {
+		t.Errorf("listRead: %+v, %v", k, err)
+	}
+	if _, err := build(c, disco(), nil); err == nil {
+		t.Error("listRead where the API has a get: want an error")
+	}
+
+	for verb, batch := range map[string]bool{"batchDelete": true, "purge": false} {
+		d, c := disco(), config()
+		c.DeleteMethod = verb
+		if _, err := build(c, d, nil); err == nil {
+			t.Errorf("deleteMethod %s where the API has a delete: want an error", verb)
+		}
+		delete(methods(d), "delete")
+		if k, err := build(c, d, nil); err != nil || k.deleteBatch != batch {
+			t.Errorf("deleteMethod %s: %+v, %v", verb, k, err)
+		}
+		c.DeleteMethod = "gone"
+		if _, err := build(c, d, nil); err == nil {
+			t.Error("deleteMethod names no method: want an error")
 		}
 	}
 }

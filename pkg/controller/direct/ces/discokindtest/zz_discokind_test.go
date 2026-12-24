@@ -23,5 +23,8 @@ import (
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind/kindtest"
 )
 
+// TestCESAppExample runs testdata/discokind/CESAppExample/ on the fake cloud, or live.
+func TestCESAppExample(t *testing.T) { kindtest.Run(t, "CESAppExample") }
+
 // TestCESAppVersion runs testdata/discokind/CESAppVersion/ on the fake cloud, or live.
 func TestCESAppVersion(t *testing.T) { kindtest.Run(t, "CESAppVersion") }

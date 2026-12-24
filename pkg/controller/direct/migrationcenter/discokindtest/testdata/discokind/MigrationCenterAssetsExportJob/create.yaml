@@ -1,0 +1,13 @@
+apiVersion: migrationcenter.gcp.hfl.dev/v1alpha1
+kind: MigrationCenterAssetsExportJob
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  condition:
+    filter: attributes.os = "linux"
+  inventory: {}
+  signedUriDestination:
+    fileFormat: XLSX

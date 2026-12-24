@@ -1,0 +1,15 @@
+apiVersion: cloudtalentsolution.gcp.hfl.dev/v1alpha1
+kind: CloudTalentSolutionJob
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  tenant: careers
+  company: projects/${PROJECT}/tenants/careers/companies/example
+  requisitionId: ${NAME}
+  title: Site reliability engineer
+  description: Keeps the order and payment services running.
+  employmentTypes: [FULL_TIME]
+  applicationInfo:
+    uris: ['https://careers.example.com/apply']

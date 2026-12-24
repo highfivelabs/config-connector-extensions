@@ -11,4 +11,5 @@ spec:
   scope: GEMINI_LIVE
   cmekConfig:
     encryptionSpec:
-      kmsKeyName: projects/${PROJECT}/locations/us-central1/keyRings/main/cryptoKeys/vertex
+      kmsKeyNameRef:
+        external: projects/${PROJECT}/locations/us-central1/keyRings/main/cryptoKeys/vertex

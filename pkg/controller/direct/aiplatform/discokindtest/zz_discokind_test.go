@@ -23,6 +23,15 @@ import (
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind/kindtest"
 )
 
+// TestAIPlatformAgent runs testdata/discokind/AIPlatformAgent/ on the fake cloud, or live.
+func TestAIPlatformAgent(t *testing.T) { kindtest.Run(t, "AIPlatformAgent") }
+
+// TestAIPlatformDatasetVersion runs testdata/discokind/AIPlatformDatasetVersion/ on the fake cloud, or live.
+func TestAIPlatformDatasetVersion(t *testing.T) { kindtest.Run(t, "AIPlatformDatasetVersion") }
+
+// TestAIPlatformEvaluationItem runs testdata/discokind/AIPlatformEvaluationItem/ on the fake cloud, or live.
+func TestAIPlatformEvaluationItem(t *testing.T) { kindtest.Run(t, "AIPlatformEvaluationItem") }
+
 // TestAIPlatformEvaluationMetric runs testdata/discokind/AIPlatformEvaluationMetric/ on the fake cloud, or live.
 func TestAIPlatformEvaluationMetric(t *testing.T) { kindtest.Run(t, "AIPlatformEvaluationMetric") }
 
@@ -33,6 +42,9 @@ func TestAIPlatformEvaluationSet(t *testing.T) { kindtest.Run(t, "AIPlatformEval
 func TestAIPlatformFeatureGroupFeature(t *testing.T) {
 	kindtest.Run(t, "AIPlatformFeatureGroupFeature")
 }
+
+// TestAIPlatformMemory runs testdata/discokind/AIPlatformMemory/ on the fake cloud, or live.
+func TestAIPlatformMemory(t *testing.T) { kindtest.Run(t, "AIPlatformMemory") }
 
 // TestAIPlatformSandboxEnvironmentTemplate runs testdata/discokind/AIPlatformSandboxEnvironmentTemplate/ on the fake cloud, or live.
 func TestAIPlatformSandboxEnvironmentTemplate(t *testing.T) {
@@ -46,3 +58,6 @@ func TestAIPlatformSemanticGovernancePolicy(t *testing.T) {
 
 // TestAIPlatformServingProfile runs testdata/discokind/AIPlatformServingProfile/ on the fake cloud, or live.
 func TestAIPlatformServingProfile(t *testing.T) { kindtest.Run(t, "AIPlatformServingProfile") }
+
+// TestAIPlatformTensorboardRun runs testdata/discokind/AIPlatformTensorboardRun/ on the fake cloud, or live.
+func TestAIPlatformTensorboardRun(t *testing.T) { kindtest.Run(t, "AIPlatformTensorboardRun") }

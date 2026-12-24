@@ -1,0 +1,211 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: firebaseappleapps.firebase.gcp.hfl.dev
+spec:
+  group: firebase.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: FirebaseAppleApp
+    listKind: FirebaseAppleAppList
+    plural: firebaseappleapps
+    shortNames:
+    - hflfirebaseappleapp
+    - hflfirebaseappleapps
+    singular: firebaseappleapp
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: FirebaseAppleApp is a firebase.v1beta1 resource (https://firebase.googleapis.com/v1beta1/{parent}/iosApps/{id}),
+          from its Discovery document firebase.v1beta1 (hack/discokind). Terraform's
+          google_firebase_apple_app. An app for Apple platforms in a Firebase project.
+          The API makes its ID. Deleting the object removes the app from the project;
+          Firebase keeps it for 30 days, in which it can be restored in the Firebase
+          console.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              apiKeyId:
+                description: The globally unique, Google-assigned identifier (UID)
+                  for the Firebase API key associated with the `IosApp`. Be aware
+                  that this value is the UID of the API key, _not_ the [`keyString`](https://cloud.google.com/api-keys/docs/reference/rest/v2/projects.locations.keys#Key.FIELDS.key_string)
+                  of the API key. The `keyString` is the value that can be found in
+                  the App's [configuration artifact](../../rest/v1beta1/projects.iosApps/getConfig).
+                  If `api_key_id` is not set in requests to [`iosApps.Create`](../../rest/v1beta1/projects.iosApps/create),
+                  then Firebase automatically associates an `api_key_id` with the
+                  `IosApp`. This auto-associated key may be an existing valid key
+                  or, if no valid key exists, a new one will be provisioned. In patch
+                  requests, `api_key_id` cannot be set to an empty value, and the
+                  new UID must have no restrictions or only have restrictions that
+                  are valid for the associated `IosApp`. We recommend using the [Google
+                  Cloud Console](https://console.cloud.google.com/apis/credentials)
+                  to manage API keys.
+                type: string
+              appStoreId:
+                description: The automatically generated Apple ID assigned to the
+                  iOS app by Apple in the iOS App Store.
+                type: string
+              bundleId:
+                description: Immutable. The canonical bundle ID of the iOS app as
+                  it would appear in the iOS AppStore.
+                type: string
+                x-kubernetes-validations:
+                - message: bundleId is immutable
+                  rule: self == oldSelf
+              displayName:
+                description: The user-assigned display name for the `IosApp`.
+                type: string
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The ID of an existing resource to acquire,
+                  the last part of its name. When unset, the API makes the resource
+                  and its ID, and status.externalRef records its name.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              teamId:
+                description: The Apple Developer Team ID associated with the App in
+                  the App Store.
+                type: string
+            required:
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/iosApps/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  appId:
+                    description: Output only. Immutable. The globally unique, Firebase-assigned
+                      identifier for the `IosApp`. This identifier should be treated
+                      as an opaque token, as the data format is not specified.
+                    type: string
+                  expireTime:
+                    description: Output only. If the App has been removed from the
+                      Project, this is the timestamp of when the App is considered
+                      expired and will be permanently deleted. After this time, the
+                      App cannot be undeleted (that is, restored to the Project).
+                      This value is only provided if the App is in the `DELETED` state.
+                    type: string
+                  projectId:
+                    description: Output only. Immutable. A user-assigned unique identifier
+                      of the parent FirebaseProject for the `IosApp`.
+                    type: string
+                  state:
+                    description: Output only. The lifecycle state of the App.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

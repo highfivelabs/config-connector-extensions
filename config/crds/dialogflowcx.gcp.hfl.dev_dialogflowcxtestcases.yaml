@@ -1,0 +1,1877 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: dialogflowcxtestcases.dialogflowcx.gcp.hfl.dev
+spec:
+  group: dialogflowcx.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: DialogflowCXTestCase
+    listKind: DialogflowCXTestCaseList
+    plural: dialogflowcxtestcases
+    shortNames:
+    - hfldialogflowcxtestcase
+    - hfldialogflowcxtestcases
+    singular: dialogflowcxtestcase
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: 'DialogflowCXTestCase is a dialogflow.v3 resource (https://dialogflow.googleapis.com/v3/{parent}/locations/{location}/agents/{agent}/testCases/{id}),
+          from its Discovery document dialogflow.v3 (hack/discokind). Terraform''s
+          google_dialogflow_cx_test_case. A test of a Dialogflow CX agent: a conversation,
+          and what the agent should answer. The API makes its ID; agent is the agent''s
+          ID. Applying the object does not run the test.'
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              agent:
+                description: Immutable. The agent, part of the resource's name ({parent}/locations/{location}/agents/{agent}/testCases/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: agent is immutable
+                  rule: self == oldSelf
+              displayName:
+                type: string
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/agents/{agent}/testCases/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              notes:
+                type: string
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The ID of an existing resource to acquire,
+                  the last part of its name. When unset, the API makes the resource
+                  and its ID, and status.externalRef records its name.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              tags:
+                items:
+                  type: string
+                type: array
+              testCaseConversationTurns:
+                items:
+                  properties:
+                    userInput:
+                      properties:
+                        enableSentimentAnalysis:
+                          type: boolean
+                        injectedParameters:
+                          x-kubernetes-preserve-unknown-fields: true
+                        input:
+                          properties:
+                            audio:
+                              properties:
+                                audio:
+                                  type: string
+                                config:
+                                  properties:
+                                    audioEncoding:
+                                      description: One of AUDIO_ENCODING_UNSPECIFIED,
+                                        AUDIO_ENCODING_LINEAR_16, AUDIO_ENCODING_FLAC,
+                                        AUDIO_ENCODING_MULAW, AUDIO_ENCODING_AMR,
+                                        AUDIO_ENCODING_AMR_WB, AUDIO_ENCODING_OGG_OPUS,
+                                        AUDIO_ENCODING_SPEEX_WITH_HEADER_BYTE, AUDIO_ENCODING_ALAW.
+                                      type: string
+                                    bargeInConfig:
+                                      properties:
+                                        noBargeInDuration:
+                                          type: string
+                                        totalDuration:
+                                          type: string
+                                      type: object
+                                    enableWordInfo:
+                                      type: boolean
+                                    model:
+                                      type: string
+                                    modelVariant:
+                                      description: One of SPEECH_MODEL_VARIANT_UNSPECIFIED,
+                                        USE_BEST_AVAILABLE, USE_STANDARD, USE_ENHANCED.
+                                      type: string
+                                    optOutConformerModelMigration:
+                                      type: boolean
+                                    phraseHints:
+                                      items:
+                                        type: string
+                                      type: array
+                                    sampleRateHertz:
+                                      format: int32
+                                      type: integer
+                                    singleUtterance:
+                                      type: boolean
+                                  type: object
+                              type: object
+                            dtmf:
+                              properties:
+                                digits:
+                                  type: string
+                                finishDigit:
+                                  type: string
+                              type: object
+                            event:
+                              properties:
+                                event:
+                                  type: string
+                              type: object
+                            intent:
+                              properties:
+                                intent:
+                                  type: string
+                              type: object
+                            languageCode:
+                              type: string
+                            text:
+                              properties:
+                                text:
+                                  type: string
+                              type: object
+                            toolCallResult:
+                              properties:
+                                action:
+                                  type: string
+                                error:
+                                  properties:
+                                    message:
+                                      type: string
+                                  type: object
+                                outputParameters:
+                                  x-kubernetes-preserve-unknown-fields: true
+                                tool:
+                                  type: string
+                              type: object
+                          type: object
+                        isWebhookEnabled:
+                          type: boolean
+                      type: object
+                    virtualAgentOutput:
+                      properties:
+                        currentPage:
+                          properties:
+                            advancedSettings:
+                              properties:
+                                audioExportGcsDestination:
+                                  properties:
+                                    uri:
+                                      type: string
+                                  type: object
+                                dtmfSettings:
+                                  properties:
+                                    enabled:
+                                      type: boolean
+                                    endpointingTimeoutDuration:
+                                      type: string
+                                    finishDigit:
+                                      type: string
+                                    interdigitTimeoutDuration:
+                                      type: string
+                                    maxDigits:
+                                      format: int32
+                                      type: integer
+                                  type: object
+                                loggingSettings:
+                                  properties:
+                                    enableConsentBasedRedaction:
+                                      type: boolean
+                                    enableInteractionLogging:
+                                      type: boolean
+                                    enableStackdriverLogging:
+                                      type: boolean
+                                  type: object
+                                speechSettings:
+                                  properties:
+                                    endpointerSensitivity:
+                                      format: int32
+                                      type: integer
+                                    models:
+                                      additionalProperties:
+                                        type: string
+                                      type: object
+                                    noSpeechTimeout:
+                                      type: string
+                                    useTimeoutBasedEndpointing:
+                                      type: boolean
+                                  type: object
+                              type: object
+                            description:
+                              type: string
+                            displayName:
+                              type: string
+                            entryFulfillment:
+                              properties:
+                                advancedSettings:
+                                  properties:
+                                    audioExportGcsDestination:
+                                      properties:
+                                        uri:
+                                          type: string
+                                      type: object
+                                    dtmfSettings:
+                                      properties:
+                                        enabled:
+                                          type: boolean
+                                        endpointingTimeoutDuration:
+                                          type: string
+                                        finishDigit:
+                                          type: string
+                                        interdigitTimeoutDuration:
+                                          type: string
+                                        maxDigits:
+                                          format: int32
+                                          type: integer
+                                      type: object
+                                    loggingSettings:
+                                      properties:
+                                        enableConsentBasedRedaction:
+                                          type: boolean
+                                        enableInteractionLogging:
+                                          type: boolean
+                                        enableStackdriverLogging:
+                                          type: boolean
+                                      type: object
+                                    speechSettings:
+                                      properties:
+                                        endpointerSensitivity:
+                                          format: int32
+                                          type: integer
+                                        models:
+                                          additionalProperties:
+                                            type: string
+                                          type: object
+                                        noSpeechTimeout:
+                                          type: string
+                                        useTimeoutBasedEndpointing:
+                                          type: boolean
+                                      type: object
+                                  type: object
+                                codeBlockFunction:
+                                  type: string
+                                conditionalCases:
+                                  items:
+                                    properties:
+                                      cases:
+                                        items:
+                                          properties:
+                                            caseContent:
+                                              items:
+                                                properties:
+                                                  additionalCases:
+                                                    type: object
+                                                    x-kubernetes-preserve-unknown-fields: true
+                                                  message:
+                                                    properties:
+                                                      channel:
+                                                        type: string
+                                                      conversationSuccess:
+                                                        properties:
+                                                          metadata:
+                                                            x-kubernetes-preserve-unknown-fields: true
+                                                        type: object
+                                                      knowledgeInfoCard:
+                                                        type: object
+                                                        x-kubernetes-preserve-unknown-fields: true
+                                                      liveAgentHandoff:
+                                                        properties:
+                                                          metadata:
+                                                            x-kubernetes-preserve-unknown-fields: true
+                                                        type: object
+                                                      outputAudioText:
+                                                        properties:
+                                                          ssml:
+                                                            type: string
+                                                          text:
+                                                            type: string
+                                                        type: object
+                                                      payload:
+                                                        x-kubernetes-preserve-unknown-fields: true
+                                                      playAudio:
+                                                        properties:
+                                                          audioUri:
+                                                            type: string
+                                                        type: object
+                                                      responseType:
+                                                        description: One of RESPONSE_TYPE_UNSPECIFIED,
+                                                          ENTRY_PROMPT, PARAMETER_PROMPT,
+                                                          HANDLER_PROMPT.
+                                                        type: string
+                                                      telephonyTransferCall:
+                                                        properties:
+                                                          phoneNumber:
+                                                            type: string
+                                                        type: object
+                                                      text:
+                                                        properties:
+                                                          text:
+                                                            items:
+                                                              type: string
+                                                            type: array
+                                                        type: object
+                                                      toolCall:
+                                                        properties:
+                                                          action:
+                                                            type: string
+                                                          inputParameters:
+                                                            x-kubernetes-preserve-unknown-fields: true
+                                                          tool:
+                                                            type: string
+                                                        type: object
+                                                    type: object
+                                                type: object
+                                              type: array
+                                            condition:
+                                              type: string
+                                          type: object
+                                        type: array
+                                    type: object
+                                  type: array
+                                enableGenerativeFallback:
+                                  type: boolean
+                                generators:
+                                  items:
+                                    properties:
+                                      generator:
+                                        type: string
+                                      inputParameters:
+                                        additionalProperties:
+                                          type: string
+                                        type: object
+                                      outputParameter:
+                                        type: string
+                                    type: object
+                                  type: array
+                                messages:
+                                  items:
+                                    properties:
+                                      channel:
+                                        type: string
+                                      conversationSuccess:
+                                        properties:
+                                          metadata:
+                                            x-kubernetes-preserve-unknown-fields: true
+                                        type: object
+                                      knowledgeInfoCard:
+                                        type: object
+                                        x-kubernetes-preserve-unknown-fields: true
+                                      liveAgentHandoff:
+                                        properties:
+                                          metadata:
+                                            x-kubernetes-preserve-unknown-fields: true
+                                        type: object
+                                      outputAudioText:
+                                        properties:
+                                          ssml:
+                                            type: string
+                                          text:
+                                            type: string
+                                        type: object
+                                      payload:
+                                        x-kubernetes-preserve-unknown-fields: true
+                                      playAudio:
+                                        properties:
+                                          audioUri:
+                                            type: string
+                                        type: object
+                                      responseType:
+                                        description: One of RESPONSE_TYPE_UNSPECIFIED,
+                                          ENTRY_PROMPT, PARAMETER_PROMPT, HANDLER_PROMPT.
+                                        type: string
+                                      telephonyTransferCall:
+                                        properties:
+                                          phoneNumber:
+                                            type: string
+                                        type: object
+                                      text:
+                                        properties:
+                                          text:
+                                            items:
+                                              type: string
+                                            type: array
+                                        type: object
+                                      toolCall:
+                                        properties:
+                                          action:
+                                            type: string
+                                          inputParameters:
+                                            x-kubernetes-preserve-unknown-fields: true
+                                          tool:
+                                            type: string
+                                        type: object
+                                    type: object
+                                  type: array
+                                returnPartialResponses:
+                                  type: boolean
+                                setParameterActions:
+                                  items:
+                                    properties:
+                                      parameter:
+                                        type: string
+                                      value:
+                                        type: object
+                                        x-kubernetes-preserve-unknown-fields: true
+                                    type: object
+                                  type: array
+                                tag:
+                                  type: string
+                                webhook:
+                                  type: string
+                              type: object
+                            eventHandlers:
+                              items:
+                                properties:
+                                  event:
+                                    type: string
+                                  targetFlow:
+                                    type: string
+                                  targetPage:
+                                    type: string
+                                  targetPlaybook:
+                                    type: string
+                                  triggerFulfillment:
+                                    properties:
+                                      advancedSettings:
+                                        properties:
+                                          audioExportGcsDestination:
+                                            properties:
+                                              uri:
+                                                type: string
+                                            type: object
+                                          dtmfSettings:
+                                            properties:
+                                              enabled:
+                                                type: boolean
+                                              endpointingTimeoutDuration:
+                                                type: string
+                                              finishDigit:
+                                                type: string
+                                              interdigitTimeoutDuration:
+                                                type: string
+                                              maxDigits:
+                                                format: int32
+                                                type: integer
+                                            type: object
+                                          loggingSettings:
+                                            properties:
+                                              enableConsentBasedRedaction:
+                                                type: boolean
+                                              enableInteractionLogging:
+                                                type: boolean
+                                              enableStackdriverLogging:
+                                                type: boolean
+                                            type: object
+                                          speechSettings:
+                                            properties:
+                                              endpointerSensitivity:
+                                                format: int32
+                                                type: integer
+                                              models:
+                                                additionalProperties:
+                                                  type: string
+                                                type: object
+                                              noSpeechTimeout:
+                                                type: string
+                                              useTimeoutBasedEndpointing:
+                                                type: boolean
+                                            type: object
+                                        type: object
+                                      codeBlockFunction:
+                                        type: string
+                                      conditionalCases:
+                                        items:
+                                          properties:
+                                            cases:
+                                              items:
+                                                properties:
+                                                  caseContent:
+                                                    items:
+                                                      properties:
+                                                        additionalCases:
+                                                          type: object
+                                                          x-kubernetes-preserve-unknown-fields: true
+                                                        message:
+                                                          properties:
+                                                            channel:
+                                                              type: string
+                                                            conversationSuccess:
+                                                              properties:
+                                                                metadata:
+                                                                  x-kubernetes-preserve-unknown-fields: true
+                                                              type: object
+                                                            knowledgeInfoCard:
+                                                              type: object
+                                                              x-kubernetes-preserve-unknown-fields: true
+                                                            liveAgentHandoff:
+                                                              properties:
+                                                                metadata:
+                                                                  x-kubernetes-preserve-unknown-fields: true
+                                                              type: object
+                                                            outputAudioText:
+                                                              properties:
+                                                                ssml:
+                                                                  type: string
+                                                                text:
+                                                                  type: string
+                                                              type: object
+                                                            payload:
+                                                              x-kubernetes-preserve-unknown-fields: true
+                                                            playAudio:
+                                                              properties:
+                                                                audioUri:
+                                                                  type: string
+                                                              type: object
+                                                            responseType:
+                                                              description: One of
+                                                                RESPONSE_TYPE_UNSPECIFIED,
+                                                                ENTRY_PROMPT, PARAMETER_PROMPT,
+                                                                HANDLER_PROMPT.
+                                                              type: string
+                                                            telephonyTransferCall:
+                                                              properties:
+                                                                phoneNumber:
+                                                                  type: string
+                                                              type: object
+                                                            text:
+                                                              properties:
+                                                                text:
+                                                                  items:
+                                                                    type: string
+                                                                  type: array
+                                                              type: object
+                                                            toolCall:
+                                                              properties:
+                                                                action:
+                                                                  type: string
+                                                                inputParameters:
+                                                                  x-kubernetes-preserve-unknown-fields: true
+                                                                tool:
+                                                                  type: string
+                                                              type: object
+                                                          type: object
+                                                      type: object
+                                                    type: array
+                                                  condition:
+                                                    type: string
+                                                type: object
+                                              type: array
+                                          type: object
+                                        type: array
+                                      enableGenerativeFallback:
+                                        type: boolean
+                                      generators:
+                                        items:
+                                          properties:
+                                            generator:
+                                              type: string
+                                            inputParameters:
+                                              additionalProperties:
+                                                type: string
+                                              type: object
+                                            outputParameter:
+                                              type: string
+                                          type: object
+                                        type: array
+                                      messages:
+                                        items:
+                                          properties:
+                                            channel:
+                                              type: string
+                                            conversationSuccess:
+                                              properties:
+                                                metadata:
+                                                  x-kubernetes-preserve-unknown-fields: true
+                                              type: object
+                                            knowledgeInfoCard:
+                                              type: object
+                                              x-kubernetes-preserve-unknown-fields: true
+                                            liveAgentHandoff:
+                                              properties:
+                                                metadata:
+                                                  x-kubernetes-preserve-unknown-fields: true
+                                              type: object
+                                            outputAudioText:
+                                              properties:
+                                                ssml:
+                                                  type: string
+                                                text:
+                                                  type: string
+                                              type: object
+                                            payload:
+                                              x-kubernetes-preserve-unknown-fields: true
+                                            playAudio:
+                                              properties:
+                                                audioUri:
+                                                  type: string
+                                              type: object
+                                            responseType:
+                                              description: One of RESPONSE_TYPE_UNSPECIFIED,
+                                                ENTRY_PROMPT, PARAMETER_PROMPT, HANDLER_PROMPT.
+                                              type: string
+                                            telephonyTransferCall:
+                                              properties:
+                                                phoneNumber:
+                                                  type: string
+                                              type: object
+                                            text:
+                                              properties:
+                                                text:
+                                                  items:
+                                                    type: string
+                                                  type: array
+                                              type: object
+                                            toolCall:
+                                              properties:
+                                                action:
+                                                  type: string
+                                                inputParameters:
+                                                  x-kubernetes-preserve-unknown-fields: true
+                                                tool:
+                                                  type: string
+                                              type: object
+                                          type: object
+                                        type: array
+                                      returnPartialResponses:
+                                        type: boolean
+                                      setParameterActions:
+                                        items:
+                                          properties:
+                                            parameter:
+                                              type: string
+                                            value:
+                                              type: object
+                                              x-kubernetes-preserve-unknown-fields: true
+                                          type: object
+                                        type: array
+                                      tag:
+                                        type: string
+                                      webhook:
+                                        type: string
+                                    type: object
+                                type: object
+                              type: array
+                            form:
+                              properties:
+                                parameters:
+                                  items:
+                                    properties:
+                                      advancedSettings:
+                                        properties:
+                                          audioExportGcsDestination:
+                                            properties:
+                                              uri:
+                                                type: string
+                                            type: object
+                                          dtmfSettings:
+                                            properties:
+                                              enabled:
+                                                type: boolean
+                                              endpointingTimeoutDuration:
+                                                type: string
+                                              finishDigit:
+                                                type: string
+                                              interdigitTimeoutDuration:
+                                                type: string
+                                              maxDigits:
+                                                format: int32
+                                                type: integer
+                                            type: object
+                                          loggingSettings:
+                                            properties:
+                                              enableConsentBasedRedaction:
+                                                type: boolean
+                                              enableInteractionLogging:
+                                                type: boolean
+                                              enableStackdriverLogging:
+                                                type: boolean
+                                            type: object
+                                          speechSettings:
+                                            properties:
+                                              endpointerSensitivity:
+                                                format: int32
+                                                type: integer
+                                              models:
+                                                additionalProperties:
+                                                  type: string
+                                                type: object
+                                              noSpeechTimeout:
+                                                type: string
+                                              useTimeoutBasedEndpointing:
+                                                type: boolean
+                                            type: object
+                                        type: object
+                                      defaultValue:
+                                        type: object
+                                        x-kubernetes-preserve-unknown-fields: true
+                                      displayName:
+                                        type: string
+                                      entityType:
+                                        type: string
+                                      fillBehavior:
+                                        properties:
+                                          initialPromptFulfillment:
+                                            properties:
+                                              advancedSettings:
+                                                properties:
+                                                  audioExportGcsDestination:
+                                                    properties:
+                                                      uri:
+                                                        type: string
+                                                    type: object
+                                                  dtmfSettings:
+                                                    properties:
+                                                      enabled:
+                                                        type: boolean
+                                                      endpointingTimeoutDuration:
+                                                        type: string
+                                                      finishDigit:
+                                                        type: string
+                                                      interdigitTimeoutDuration:
+                                                        type: string
+                                                      maxDigits:
+                                                        format: int32
+                                                        type: integer
+                                                    type: object
+                                                  loggingSettings:
+                                                    properties:
+                                                      enableConsentBasedRedaction:
+                                                        type: boolean
+                                                      enableInteractionLogging:
+                                                        type: boolean
+                                                      enableStackdriverLogging:
+                                                        type: boolean
+                                                    type: object
+                                                  speechSettings:
+                                                    properties:
+                                                      endpointerSensitivity:
+                                                        format: int32
+                                                        type: integer
+                                                      models:
+                                                        additionalProperties:
+                                                          type: string
+                                                        type: object
+                                                      noSpeechTimeout:
+                                                        type: string
+                                                      useTimeoutBasedEndpointing:
+                                                        type: boolean
+                                                    type: object
+                                                type: object
+                                              codeBlockFunction:
+                                                type: string
+                                              conditionalCases:
+                                                items:
+                                                  properties:
+                                                    cases:
+                                                      items:
+                                                        properties:
+                                                          caseContent:
+                                                            items:
+                                                              properties:
+                                                                additionalCases:
+                                                                  type: object
+                                                                  x-kubernetes-preserve-unknown-fields: true
+                                                                message:
+                                                                  properties:
+                                                                    channel:
+                                                                      type: string
+                                                                    conversationSuccess:
+                                                                      properties:
+                                                                        metadata:
+                                                                          x-kubernetes-preserve-unknown-fields: true
+                                                                      type: object
+                                                                    knowledgeInfoCard:
+                                                                      type: object
+                                                                      x-kubernetes-preserve-unknown-fields: true
+                                                                    liveAgentHandoff:
+                                                                      properties:
+                                                                        metadata:
+                                                                          x-kubernetes-preserve-unknown-fields: true
+                                                                      type: object
+                                                                    outputAudioText:
+                                                                      properties:
+                                                                        ssml:
+                                                                          type: string
+                                                                        text:
+                                                                          type: string
+                                                                      type: object
+                                                                    payload:
+                                                                      x-kubernetes-preserve-unknown-fields: true
+                                                                    playAudio:
+                                                                      properties:
+                                                                        audioUri:
+                                                                          type: string
+                                                                      type: object
+                                                                    responseType:
+                                                                      description: One
+                                                                        of RESPONSE_TYPE_UNSPECIFIED,
+                                                                        ENTRY_PROMPT,
+                                                                        PARAMETER_PROMPT,
+                                                                        HANDLER_PROMPT.
+                                                                      type: string
+                                                                    telephonyTransferCall:
+                                                                      properties:
+                                                                        phoneNumber:
+                                                                          type: string
+                                                                      type: object
+                                                                    text:
+                                                                      properties:
+                                                                        text:
+                                                                          items:
+                                                                            type: string
+                                                                          type: array
+                                                                      type: object
+                                                                    toolCall:
+                                                                      properties:
+                                                                        action:
+                                                                          type: string
+                                                                        inputParameters:
+                                                                          x-kubernetes-preserve-unknown-fields: true
+                                                                        tool:
+                                                                          type: string
+                                                                      type: object
+                                                                  type: object
+                                                              type: object
+                                                            type: array
+                                                          condition:
+                                                            type: string
+                                                        type: object
+                                                      type: array
+                                                  type: object
+                                                type: array
+                                              enableGenerativeFallback:
+                                                type: boolean
+                                              generators:
+                                                items:
+                                                  properties:
+                                                    generator:
+                                                      type: string
+                                                    inputParameters:
+                                                      additionalProperties:
+                                                        type: string
+                                                      type: object
+                                                    outputParameter:
+                                                      type: string
+                                                  type: object
+                                                type: array
+                                              messages:
+                                                items:
+                                                  properties:
+                                                    channel:
+                                                      type: string
+                                                    conversationSuccess:
+                                                      properties:
+                                                        metadata:
+                                                          x-kubernetes-preserve-unknown-fields: true
+                                                      type: object
+                                                    knowledgeInfoCard:
+                                                      type: object
+                                                      x-kubernetes-preserve-unknown-fields: true
+                                                    liveAgentHandoff:
+                                                      properties:
+                                                        metadata:
+                                                          x-kubernetes-preserve-unknown-fields: true
+                                                      type: object
+                                                    outputAudioText:
+                                                      properties:
+                                                        ssml:
+                                                          type: string
+                                                        text:
+                                                          type: string
+                                                      type: object
+                                                    payload:
+                                                      x-kubernetes-preserve-unknown-fields: true
+                                                    playAudio:
+                                                      properties:
+                                                        audioUri:
+                                                          type: string
+                                                      type: object
+                                                    responseType:
+                                                      description: One of RESPONSE_TYPE_UNSPECIFIED,
+                                                        ENTRY_PROMPT, PARAMETER_PROMPT,
+                                                        HANDLER_PROMPT.
+                                                      type: string
+                                                    telephonyTransferCall:
+                                                      properties:
+                                                        phoneNumber:
+                                                          type: string
+                                                      type: object
+                                                    text:
+                                                      properties:
+                                                        text:
+                                                          items:
+                                                            type: string
+                                                          type: array
+                                                      type: object
+                                                    toolCall:
+                                                      properties:
+                                                        action:
+                                                          type: string
+                                                        inputParameters:
+                                                          x-kubernetes-preserve-unknown-fields: true
+                                                        tool:
+                                                          type: string
+                                                      type: object
+                                                  type: object
+                                                type: array
+                                              returnPartialResponses:
+                                                type: boolean
+                                              setParameterActions:
+                                                items:
+                                                  properties:
+                                                    parameter:
+                                                      type: string
+                                                    value:
+                                                      type: object
+                                                      x-kubernetes-preserve-unknown-fields: true
+                                                  type: object
+                                                type: array
+                                              tag:
+                                                type: string
+                                              webhook:
+                                                type: string
+                                            type: object
+                                          repromptEventHandlers:
+                                            items:
+                                              properties:
+                                                event:
+                                                  type: string
+                                                targetFlow:
+                                                  type: string
+                                                targetPage:
+                                                  type: string
+                                                targetPlaybook:
+                                                  type: string
+                                                triggerFulfillment:
+                                                  properties:
+                                                    advancedSettings:
+                                                      properties:
+                                                        audioExportGcsDestination:
+                                                          properties:
+                                                            uri:
+                                                              type: string
+                                                          type: object
+                                                        dtmfSettings:
+                                                          properties:
+                                                            enabled:
+                                                              type: boolean
+                                                            endpointingTimeoutDuration:
+                                                              type: string
+                                                            finishDigit:
+                                                              type: string
+                                                            interdigitTimeoutDuration:
+                                                              type: string
+                                                            maxDigits:
+                                                              format: int32
+                                                              type: integer
+                                                          type: object
+                                                        loggingSettings:
+                                                          properties:
+                                                            enableConsentBasedRedaction:
+                                                              type: boolean
+                                                            enableInteractionLogging:
+                                                              type: boolean
+                                                            enableStackdriverLogging:
+                                                              type: boolean
+                                                          type: object
+                                                        speechSettings:
+                                                          properties:
+                                                            endpointerSensitivity:
+                                                              format: int32
+                                                              type: integer
+                                                            models:
+                                                              additionalProperties:
+                                                                type: string
+                                                              type: object
+                                                            noSpeechTimeout:
+                                                              type: string
+                                                            useTimeoutBasedEndpointing:
+                                                              type: boolean
+                                                          type: object
+                                                      type: object
+                                                    codeBlockFunction:
+                                                      type: string
+                                                    conditionalCases:
+                                                      items:
+                                                        properties:
+                                                          cases:
+                                                            items:
+                                                              properties:
+                                                                caseContent:
+                                                                  items:
+                                                                    properties:
+                                                                      additionalCases:
+                                                                        type: object
+                                                                        x-kubernetes-preserve-unknown-fields: true
+                                                                      message:
+                                                                        properties:
+                                                                          channel:
+                                                                            type: string
+                                                                          conversationSuccess:
+                                                                            properties:
+                                                                              metadata:
+                                                                                x-kubernetes-preserve-unknown-fields: true
+                                                                            type: object
+                                                                          knowledgeInfoCard:
+                                                                            type: object
+                                                                            x-kubernetes-preserve-unknown-fields: true
+                                                                          liveAgentHandoff:
+                                                                            properties:
+                                                                              metadata:
+                                                                                x-kubernetes-preserve-unknown-fields: true
+                                                                            type: object
+                                                                          outputAudioText:
+                                                                            properties:
+                                                                              ssml:
+                                                                                type: string
+                                                                              text:
+                                                                                type: string
+                                                                            type: object
+                                                                          payload:
+                                                                            x-kubernetes-preserve-unknown-fields: true
+                                                                          playAudio:
+                                                                            properties:
+                                                                              audioUri:
+                                                                                type: string
+                                                                            type: object
+                                                                          responseType:
+                                                                            description: One
+                                                                              of RESPONSE_TYPE_UNSPECIFIED,
+                                                                              ENTRY_PROMPT,
+                                                                              PARAMETER_PROMPT,
+                                                                              HANDLER_PROMPT.
+                                                                            type: string
+                                                                          telephonyTransferCall:
+                                                                            properties:
+                                                                              phoneNumber:
+                                                                                type: string
+                                                                            type: object
+                                                                          text:
+                                                                            properties:
+                                                                              text:
+                                                                                items:
+                                                                                  type: string
+                                                                                type: array
+                                                                            type: object
+                                                                          toolCall:
+                                                                            properties:
+                                                                              action:
+                                                                                type: string
+                                                                              inputParameters:
+                                                                                x-kubernetes-preserve-unknown-fields: true
+                                                                              tool:
+                                                                                type: string
+                                                                            type: object
+                                                                        type: object
+                                                                    type: object
+                                                                  type: array
+                                                                condition:
+                                                                  type: string
+                                                              type: object
+                                                            type: array
+                                                        type: object
+                                                      type: array
+                                                    enableGenerativeFallback:
+                                                      type: boolean
+                                                    generators:
+                                                      items:
+                                                        properties:
+                                                          generator:
+                                                            type: string
+                                                          inputParameters:
+                                                            additionalProperties:
+                                                              type: string
+                                                            type: object
+                                                          outputParameter:
+                                                            type: string
+                                                        type: object
+                                                      type: array
+                                                    messages:
+                                                      items:
+                                                        properties:
+                                                          channel:
+                                                            type: string
+                                                          conversationSuccess:
+                                                            properties:
+                                                              metadata:
+                                                                x-kubernetes-preserve-unknown-fields: true
+                                                            type: object
+                                                          knowledgeInfoCard:
+                                                            type: object
+                                                            x-kubernetes-preserve-unknown-fields: true
+                                                          liveAgentHandoff:
+                                                            properties:
+                                                              metadata:
+                                                                x-kubernetes-preserve-unknown-fields: true
+                                                            type: object
+                                                          outputAudioText:
+                                                            properties:
+                                                              ssml:
+                                                                type: string
+                                                              text:
+                                                                type: string
+                                                            type: object
+                                                          payload:
+                                                            x-kubernetes-preserve-unknown-fields: true
+                                                          playAudio:
+                                                            properties:
+                                                              audioUri:
+                                                                type: string
+                                                            type: object
+                                                          responseType:
+                                                            description: One of RESPONSE_TYPE_UNSPECIFIED,
+                                                              ENTRY_PROMPT, PARAMETER_PROMPT,
+                                                              HANDLER_PROMPT.
+                                                            type: string
+                                                          telephonyTransferCall:
+                                                            properties:
+                                                              phoneNumber:
+                                                                type: string
+                                                            type: object
+                                                          text:
+                                                            properties:
+                                                              text:
+                                                                items:
+                                                                  type: string
+                                                                type: array
+                                                            type: object
+                                                          toolCall:
+                                                            properties:
+                                                              action:
+                                                                type: string
+                                                              inputParameters:
+                                                                x-kubernetes-preserve-unknown-fields: true
+                                                              tool:
+                                                                type: string
+                                                            type: object
+                                                        type: object
+                                                      type: array
+                                                    returnPartialResponses:
+                                                      type: boolean
+                                                    setParameterActions:
+                                                      items:
+                                                        properties:
+                                                          parameter:
+                                                            type: string
+                                                          value:
+                                                            type: object
+                                                            x-kubernetes-preserve-unknown-fields: true
+                                                        type: object
+                                                      type: array
+                                                    tag:
+                                                      type: string
+                                                    webhook:
+                                                      type: string
+                                                  type: object
+                                              type: object
+                                            type: array
+                                        type: object
+                                      isList:
+                                        type: boolean
+                                      redact:
+                                        type: boolean
+                                      required:
+                                        type: boolean
+                                    type: object
+                                  type: array
+                              type: object
+                            knowledgeConnectorSettings:
+                              properties:
+                                dataStoreConnections:
+                                  items:
+                                    properties:
+                                      dataStore:
+                                        type: string
+                                      dataStoreType:
+                                        description: One of DATA_STORE_TYPE_UNSPECIFIED,
+                                          PUBLIC_WEB, UNSTRUCTURED, STRUCTURED.
+                                        type: string
+                                      documentProcessingMode:
+                                        description: One of DOCUMENT_PROCESSING_MODE_UNSPECIFIED,
+                                          DOCUMENTS, CHUNKS.
+                                        type: string
+                                    type: object
+                                  type: array
+                                enabled:
+                                  type: boolean
+                                targetFlow:
+                                  type: string
+                                targetPage:
+                                  type: string
+                                triggerFulfillment:
+                                  properties:
+                                    advancedSettings:
+                                      properties:
+                                        audioExportGcsDestination:
+                                          properties:
+                                            uri:
+                                              type: string
+                                          type: object
+                                        dtmfSettings:
+                                          properties:
+                                            enabled:
+                                              type: boolean
+                                            endpointingTimeoutDuration:
+                                              type: string
+                                            finishDigit:
+                                              type: string
+                                            interdigitTimeoutDuration:
+                                              type: string
+                                            maxDigits:
+                                              format: int32
+                                              type: integer
+                                          type: object
+                                        loggingSettings:
+                                          properties:
+                                            enableConsentBasedRedaction:
+                                              type: boolean
+                                            enableInteractionLogging:
+                                              type: boolean
+                                            enableStackdriverLogging:
+                                              type: boolean
+                                          type: object
+                                        speechSettings:
+                                          properties:
+                                            endpointerSensitivity:
+                                              format: int32
+                                              type: integer
+                                            models:
+                                              additionalProperties:
+                                                type: string
+                                              type: object
+                                            noSpeechTimeout:
+                                              type: string
+                                            useTimeoutBasedEndpointing:
+                                              type: boolean
+                                          type: object
+                                      type: object
+                                    codeBlockFunction:
+                                      type: string
+                                    conditionalCases:
+                                      items:
+                                        properties:
+                                          cases:
+                                            items:
+                                              properties:
+                                                caseContent:
+                                                  items:
+                                                    properties:
+                                                      additionalCases:
+                                                        type: object
+                                                        x-kubernetes-preserve-unknown-fields: true
+                                                      message:
+                                                        properties:
+                                                          channel:
+                                                            type: string
+                                                          conversationSuccess:
+                                                            properties:
+                                                              metadata:
+                                                                x-kubernetes-preserve-unknown-fields: true
+                                                            type: object
+                                                          knowledgeInfoCard:
+                                                            type: object
+                                                            x-kubernetes-preserve-unknown-fields: true
+                                                          liveAgentHandoff:
+                                                            properties:
+                                                              metadata:
+                                                                x-kubernetes-preserve-unknown-fields: true
+                                                            type: object
+                                                          outputAudioText:
+                                                            properties:
+                                                              ssml:
+                                                                type: string
+                                                              text:
+                                                                type: string
+                                                            type: object
+                                                          payload:
+                                                            x-kubernetes-preserve-unknown-fields: true
+                                                          playAudio:
+                                                            properties:
+                                                              audioUri:
+                                                                type: string
+                                                            type: object
+                                                          responseType:
+                                                            description: One of RESPONSE_TYPE_UNSPECIFIED,
+                                                              ENTRY_PROMPT, PARAMETER_PROMPT,
+                                                              HANDLER_PROMPT.
+                                                            type: string
+                                                          telephonyTransferCall:
+                                                            properties:
+                                                              phoneNumber:
+                                                                type: string
+                                                            type: object
+                                                          text:
+                                                            properties:
+                                                              text:
+                                                                items:
+                                                                  type: string
+                                                                type: array
+                                                            type: object
+                                                          toolCall:
+                                                            properties:
+                                                              action:
+                                                                type: string
+                                                              inputParameters:
+                                                                x-kubernetes-preserve-unknown-fields: true
+                                                              tool:
+                                                                type: string
+                                                            type: object
+                                                        type: object
+                                                    type: object
+                                                  type: array
+                                                condition:
+                                                  type: string
+                                              type: object
+                                            type: array
+                                        type: object
+                                      type: array
+                                    enableGenerativeFallback:
+                                      type: boolean
+                                    generators:
+                                      items:
+                                        properties:
+                                          generator:
+                                            type: string
+                                          inputParameters:
+                                            additionalProperties:
+                                              type: string
+                                            type: object
+                                          outputParameter:
+                                            type: string
+                                        type: object
+                                      type: array
+                                    messages:
+                                      items:
+                                        properties:
+                                          channel:
+                                            type: string
+                                          conversationSuccess:
+                                            properties:
+                                              metadata:
+                                                x-kubernetes-preserve-unknown-fields: true
+                                            type: object
+                                          knowledgeInfoCard:
+                                            type: object
+                                            x-kubernetes-preserve-unknown-fields: true
+                                          liveAgentHandoff:
+                                            properties:
+                                              metadata:
+                                                x-kubernetes-preserve-unknown-fields: true
+                                            type: object
+                                          outputAudioText:
+                                            properties:
+                                              ssml:
+                                                type: string
+                                              text:
+                                                type: string
+                                            type: object
+                                          payload:
+                                            x-kubernetes-preserve-unknown-fields: true
+                                          playAudio:
+                                            properties:
+                                              audioUri:
+                                                type: string
+                                            type: object
+                                          responseType:
+                                            description: One of RESPONSE_TYPE_UNSPECIFIED,
+                                              ENTRY_PROMPT, PARAMETER_PROMPT, HANDLER_PROMPT.
+                                            type: string
+                                          telephonyTransferCall:
+                                            properties:
+                                              phoneNumber:
+                                                type: string
+                                            type: object
+                                          text:
+                                            properties:
+                                              text:
+                                                items:
+                                                  type: string
+                                                type: array
+                                            type: object
+                                          toolCall:
+                                            properties:
+                                              action:
+                                                type: string
+                                              inputParameters:
+                                                x-kubernetes-preserve-unknown-fields: true
+                                              tool:
+                                                type: string
+                                            type: object
+                                        type: object
+                                      type: array
+                                    returnPartialResponses:
+                                      type: boolean
+                                    setParameterActions:
+                                      items:
+                                        properties:
+                                          parameter:
+                                            type: string
+                                          value:
+                                            type: object
+                                            x-kubernetes-preserve-unknown-fields: true
+                                        type: object
+                                      type: array
+                                    tag:
+                                      type: string
+                                    webhook:
+                                      type: string
+                                  type: object
+                              type: object
+                            name:
+                              type: string
+                            transitionRouteGroups:
+                              items:
+                                type: string
+                              type: array
+                            transitionRoutes:
+                              items:
+                                properties:
+                                  condition:
+                                    type: string
+                                  description:
+                                    type: string
+                                  intent:
+                                    type: string
+                                  targetFlow:
+                                    type: string
+                                  targetPage:
+                                    type: string
+                                  triggerFulfillment:
+                                    properties:
+                                      advancedSettings:
+                                        properties:
+                                          audioExportGcsDestination:
+                                            properties:
+                                              uri:
+                                                type: string
+                                            type: object
+                                          dtmfSettings:
+                                            properties:
+                                              enabled:
+                                                type: boolean
+                                              endpointingTimeoutDuration:
+                                                type: string
+                                              finishDigit:
+                                                type: string
+                                              interdigitTimeoutDuration:
+                                                type: string
+                                              maxDigits:
+                                                format: int32
+                                                type: integer
+                                            type: object
+                                          loggingSettings:
+                                            properties:
+                                              enableConsentBasedRedaction:
+                                                type: boolean
+                                              enableInteractionLogging:
+                                                type: boolean
+                                              enableStackdriverLogging:
+                                                type: boolean
+                                            type: object
+                                          speechSettings:
+                                            properties:
+                                              endpointerSensitivity:
+                                                format: int32
+                                                type: integer
+                                              models:
+                                                additionalProperties:
+                                                  type: string
+                                                type: object
+                                              noSpeechTimeout:
+                                                type: string
+                                              useTimeoutBasedEndpointing:
+                                                type: boolean
+                                            type: object
+                                        type: object
+                                      codeBlockFunction:
+                                        type: string
+                                      conditionalCases:
+                                        items:
+                                          properties:
+                                            cases:
+                                              items:
+                                                properties:
+                                                  caseContent:
+                                                    items:
+                                                      properties:
+                                                        additionalCases:
+                                                          type: object
+                                                          x-kubernetes-preserve-unknown-fields: true
+                                                        message:
+                                                          properties:
+                                                            channel:
+                                                              type: string
+                                                            conversationSuccess:
+                                                              properties:
+                                                                metadata:
+                                                                  x-kubernetes-preserve-unknown-fields: true
+                                                              type: object
+                                                            knowledgeInfoCard:
+                                                              type: object
+                                                              x-kubernetes-preserve-unknown-fields: true
+                                                            liveAgentHandoff:
+                                                              properties:
+                                                                metadata:
+                                                                  x-kubernetes-preserve-unknown-fields: true
+                                                              type: object
+                                                            outputAudioText:
+                                                              properties:
+                                                                ssml:
+                                                                  type: string
+                                                                text:
+                                                                  type: string
+                                                              type: object
+                                                            payload:
+                                                              x-kubernetes-preserve-unknown-fields: true
+                                                            playAudio:
+                                                              properties:
+                                                                audioUri:
+                                                                  type: string
+                                                              type: object
+                                                            responseType:
+                                                              description: One of
+                                                                RESPONSE_TYPE_UNSPECIFIED,
+                                                                ENTRY_PROMPT, PARAMETER_PROMPT,
+                                                                HANDLER_PROMPT.
+                                                              type: string
+                                                            telephonyTransferCall:
+                                                              properties:
+                                                                phoneNumber:
+                                                                  type: string
+                                                              type: object
+                                                            text:
+                                                              properties:
+                                                                text:
+                                                                  items:
+                                                                    type: string
+                                                                  type: array
+                                                              type: object
+                                                            toolCall:
+                                                              properties:
+                                                                action:
+                                                                  type: string
+                                                                inputParameters:
+                                                                  x-kubernetes-preserve-unknown-fields: true
+                                                                tool:
+                                                                  type: string
+                                                              type: object
+                                                          type: object
+                                                      type: object
+                                                    type: array
+                                                  condition:
+                                                    type: string
+                                                type: object
+                                              type: array
+                                          type: object
+                                        type: array
+                                      enableGenerativeFallback:
+                                        type: boolean
+                                      generators:
+                                        items:
+                                          properties:
+                                            generator:
+                                              type: string
+                                            inputParameters:
+                                              additionalProperties:
+                                                type: string
+                                              type: object
+                                            outputParameter:
+                                              type: string
+                                          type: object
+                                        type: array
+                                      messages:
+                                        items:
+                                          properties:
+                                            channel:
+                                              type: string
+                                            conversationSuccess:
+                                              properties:
+                                                metadata:
+                                                  x-kubernetes-preserve-unknown-fields: true
+                                              type: object
+                                            knowledgeInfoCard:
+                                              type: object
+                                              x-kubernetes-preserve-unknown-fields: true
+                                            liveAgentHandoff:
+                                              properties:
+                                                metadata:
+                                                  x-kubernetes-preserve-unknown-fields: true
+                                              type: object
+                                            outputAudioText:
+                                              properties:
+                                                ssml:
+                                                  type: string
+                                                text:
+                                                  type: string
+                                              type: object
+                                            payload:
+                                              x-kubernetes-preserve-unknown-fields: true
+                                            playAudio:
+                                              properties:
+                                                audioUri:
+                                                  type: string
+                                              type: object
+                                            responseType:
+                                              description: One of RESPONSE_TYPE_UNSPECIFIED,
+                                                ENTRY_PROMPT, PARAMETER_PROMPT, HANDLER_PROMPT.
+                                              type: string
+                                            telephonyTransferCall:
+                                              properties:
+                                                phoneNumber:
+                                                  type: string
+                                              type: object
+                                            text:
+                                              properties:
+                                                text:
+                                                  items:
+                                                    type: string
+                                                  type: array
+                                              type: object
+                                            toolCall:
+                                              properties:
+                                                action:
+                                                  type: string
+                                                inputParameters:
+                                                  x-kubernetes-preserve-unknown-fields: true
+                                                tool:
+                                                  type: string
+                                              type: object
+                                          type: object
+                                        type: array
+                                      returnPartialResponses:
+                                        type: boolean
+                                      setParameterActions:
+                                        items:
+                                          properties:
+                                            parameter:
+                                              type: string
+                                            value:
+                                              type: object
+                                              x-kubernetes-preserve-unknown-fields: true
+                                          type: object
+                                        type: array
+                                      tag:
+                                        type: string
+                                      webhook:
+                                        type: string
+                                    type: object
+                                type: object
+                              type: array
+                          type: object
+                        diagnosticInfo:
+                          x-kubernetes-preserve-unknown-fields: true
+                        sessionParameters:
+                          x-kubernetes-preserve-unknown-fields: true
+                        status:
+                          properties:
+                            code:
+                              format: int32
+                              type: integer
+                            details:
+                              items:
+                                additionalProperties:
+                                  x-kubernetes-preserve-unknown-fields: true
+                                type: object
+                              type: array
+                            message:
+                              type: string
+                          type: object
+                        textResponses:
+                          items:
+                            properties:
+                              text:
+                                items:
+                                  type: string
+                                type: array
+                            type: object
+                          type: array
+                        triggeredIntent:
+                          properties:
+                            description:
+                              type: string
+                            displayName:
+                              type: string
+                            dtmfPattern:
+                              type: string
+                            isFallback:
+                              type: boolean
+                            labels:
+                              additionalProperties:
+                                type: string
+                              type: object
+                            name:
+                              type: string
+                            parameters:
+                              items:
+                                properties:
+                                  entityType:
+                                    type: string
+                                  id:
+                                    type: string
+                                  isList:
+                                    type: boolean
+                                  redact:
+                                    type: boolean
+                                type: object
+                              type: array
+                            priority:
+                              format: int32
+                              type: integer
+                            trainingPhrases:
+                              items:
+                                properties:
+                                  parts:
+                                    items:
+                                      properties:
+                                        parameterId:
+                                          type: string
+                                        text:
+                                          type: string
+                                      type: object
+                                    type: array
+                                  repeatCount:
+                                    format: int32
+                                    type: integer
+                                type: object
+                              type: array
+                          type: object
+                      type: object
+                  type: object
+                type: array
+              testConfig:
+                properties:
+                  flow:
+                    type: string
+                  page:
+                    type: string
+                  trackingParameters:
+                    items:
+                      type: string
+                    type: array
+                type: object
+            required:
+            - agent
+            - location
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/agents/{agent}/testCases/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  creationTime:
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

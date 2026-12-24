@@ -114,7 +114,7 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 	if err != nil {
 		return nil, err
 	}
-	api := &API{HTTP: httpClient, BaseURL: m.kind.BaseURL, LocationHost: m.kind.LocationHost}
+	api := NewAPI(httpClient, m.kind)
 	spec, _, _ := unstructured.NestedMap(u.Object, "spec")
 	api.GetQuery, api.DeleteQuery = m.kind.ReadQueryOf(spec)
 	deleting := !u.GetDeletionTimestamp().IsZero()
@@ -428,15 +428,14 @@ func (a *adapter) Find(ctx context.Context) (bool, error) {
 }
 
 func (k *Kind) softDeleted(obj map[string]any) bool {
-	if k.SoftDelete == nil {
-		return false
-	}
-	v, _ := obj[k.SoftDelete.Field].(string)
-	return v == k.SoftDelete.Value
+	return k.SoftDelete.In(obj)
 }
 
 func (a *adapter) Create(ctx context.Context, op *directbase.CreateOperation) error {
 	log := klog.FromContext(ctx)
+	if a.kind.MadeOnce && a.recorded {
+		return fmt.Errorf("%s %s is gone, and making it again would repeat what it did: delete the object, and apply a new one if it should happen again", a.kind.GVK.Kind, a.name)
+	}
 	log.V(2).Info("creating", "kind", a.kind.GVK.Kind, "name", a.name)
 	if a.kind.PatchCreates {
 		// No create method: patch makes the resource.
@@ -494,7 +493,7 @@ func (a *adapter) Create(ctx context.Context, op *directbase.CreateOperation) er
 		return fmt.Errorf("creating %s %s: %w", a.kind.GVK.Kind, a.name, err)
 	}
 	created := resp
-	if a.kind.CreateLRO {
+	if done, _ := resp["done"].(bool); a.kind.CreateLRO && (done || !a.kind.CreateRuns) {
 		if created, err = a.api.Wait(ctx, resp); err != nil {
 			return fmt.Errorf("creating %s %s: %w", a.kind.GVK.Kind, a.name, err)
 		}
@@ -644,7 +643,7 @@ func (a *adapter) createAssigned(ctx context.Context, op *directbase.CreateOpera
 	if name != "" && !strings.Contains(name, "/") {
 		name = a.pending + "/" + name
 	}
-	if !sameCollection(CollectionOf(name), a.pending) {
+	if got := CollectionOf(name); !sameCollection(got, a.pending) && got != NameWithout(a.pending, a.kind.NameOmits) {
 		return fmt.Errorf("creating %s in %s: the answer's name %q is not in the collection", a.kind.GVK.Kind, a.pending, name)
 	}
 	// Under the project as the spec names it: the name found later is
@@ -674,6 +673,18 @@ func sameCollection(answered, asked string) bool {
 		return false
 	}
 	return slices.Equal(a[2:], b[2:])
+}
+
+// NameWithout is a name or a collection without the parent collection named
+// parent and its ID (Kind.NameOmits); all of it when parent is "".
+func NameWithout(name, parent string) string {
+	s := strings.Split(name, "/")
+	for i := 0; parent != "" && i+2 < len(s); i += 2 {
+		if s[i] == parent {
+			return strings.Join(slices.Delete(s, i, i+2), "/")
+		}
+	}
+	return name
 }
 
 var projectNumberRE = regexp.MustCompile(`^[0-9]+$`)
@@ -957,6 +968,11 @@ func (a *adapter) Delete(ctx context.Context, op *directbase.DeleteOperation) (b
 			return false, fmt.Errorf("disabling %s %s before deleting it: %w", a.kind.GVK.Kind, a.name, err)
 		}
 	}
+	if err := a.api.Cancel(ctx, a.kind, a.name, a.actual); err != nil && !direct.IsNotFound(err) {
+		// It may have stopped waiting since the read: the next reconcile
+		// reads it again.
+		return false, fmt.Errorf("cancelling %s %s before deleting it: %w", a.kind.GVK.Kind, a.name, err)
+	}
 	for {
 		err := a.deleteOnce(ctx)
 		if err == nil {
@@ -981,7 +997,7 @@ func (a *adapter) Delete(ctx context.Context, op *directbase.DeleteOperation) (b
 // the operation to end: the resource is gone only then, and an operation
 // that fails (an API Gateway config still in use) is the delete's error.
 func (a *adapter) deleteOnce(ctx context.Context) error {
-	resp, err := a.api.Do(ctx, http.MethodDelete, a.name, a.api.DeleteQuery, nil)
+	resp, err := a.api.Delete(ctx, a.name)
 	if err != nil {
 		if direct.IsNotFound(err) {
 			return nil

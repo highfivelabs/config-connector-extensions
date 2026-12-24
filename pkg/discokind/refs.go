@@ -31,12 +31,15 @@ import (
 	accesscontextmanagerv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/accesscontextmanager/v1beta1"
 	apigeev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/apigee/v1beta1"
 	artifactregistryv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/artifactregistry/v1beta1"
+	backupdrv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/backupdr/v1alpha1"
 	certificatemanagerv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/certificatemanager/v1alpha1"
 	certificatemanagerv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/certificatemanager/v1beta1"
 	cloudbuildv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/cloudbuild/v1beta1"
 	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	computev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
 	containerv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/container/v1beta1"
+	discoveryenginev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/discoveryengine/v1alpha1"
+	healthcarev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/healthcare/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/iamrefs"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	networksecurityv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networksecurity/v1alpha1"
@@ -45,7 +48,10 @@ import (
 	apirefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	secretmanagerv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/secretmanager/v1beta1"
+	spannerv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/spanner/v1beta1"
 	storagev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/storage/v1beta1"
+	vertexaiv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/vertexai/v1alpha1"
+	vertexaiv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/vertexai/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
@@ -148,16 +154,20 @@ var refTargets = map[string]refTarget{
 	"AccessContextManagerAccessLevel": {upstream: upstreamRef[accesscontextmanagerv1beta1.AccessLevelRef]()},
 	"ApigeeEnvironment":               {upstream: upstreamRef[apigeev1beta1.ApigeeEnvironmentRef]()},
 	"ArtifactRegistryRepository":      {upstream: upstreamRef[artifactregistryv1beta1.ArtifactRegistryRepositoryRef]()},
+	"BackupDRAutoProtectionPolicy":    {upstream: upstreamRef[backupdrv1alpha1.BackupDRAutoProtectionPolicyRef]()},
 	"CertificateManagerCertificate":   {upstream: upstreamRef[certificatemanagerv1beta1.CertificateManagerCertificateRef]()},
 	"CertificateManagerTrustConfig":   {upstream: upstreamRef[certificatemanagerv1alpha1.CertificateManagerTrustConfigRef]()},
 	"CloudBuildWorkerPool":            {upstream: upstreamRef[cloudbuildv1beta1.CloudBuildWorkerPoolRef]()},
 	"ComputeAddress":                  {upstream: upstreamRef[computev1beta1.ComputeAddressRef]()},
 	"ComputeForwardingRule":           {upstream: upstreamRef[computev1beta1.ForwardingRuleRef]()},
+	"ComputeInstanceGroupManager":     {upstream: upstreamRef[computev1beta1.ComputeInstanceGroupManagerRef]()},
 	"ComputeNetwork":                  {upstream: upstreamRef[computerefs.ComputeNetworkRef]()},
 	"ComputeRouter":                   {upstream: upstreamRef[computev1beta1.ComputeRouterRef]()},
 	"ComputeSubnetwork":               {upstream: upstreamRef[computev1beta1.ComputeSubnetworkRef]()},
 	"ContainerCluster":                {upstream: upstreamRef[containerv1beta1.ContainerClusterRef]()},
+	"HealthcareConsentStore":          {upstream: upstreamRef[healthcarev1alpha1.HealthcareConsentStoreRef]()},
 	"IAMServiceAccount":               {upstream: upstreamRef[iamrefs.IAMServiceAccountRef]()},
+	"DiscoveryEngineDataStore":        {upstream: upstreamRef[discoveryenginev1alpha1.DiscoveryEngineDataStoreRef]()},
 	"KMSCryptoKey":                    {upstream: upstreamRef[kmsv1beta1.KMSCryptoKeyRef]()},
 	"NetworkSecurityAddressGroup":     {upstream: upstreamRef[networksecurityv1alpha1.NetworkSecurityAddressGroupRef]()},
 	"NetworkSecurityGatewaySecurityPolicy": {
@@ -166,10 +176,14 @@ var refTargets = map[string]refTarget{
 	"NetworkSecurityTLSInspectionPolicy": {
 		upstream: upstreamRef[networksecurityv1alpha1.NetworkSecurityTLSInspectionPolicyRef](),
 	},
-	"PrivateCACAPool":     {upstream: upstreamRef[privatecarefs.PrivateCACAPoolRef]()},
-	"PubSubTopic":         {upstream: upstreamRef[pubsubv1beta1.PubSubTopicRef]()},
-	"SecretManagerSecret": {upstream: upstreamRef[secretmanagerv1beta1.SecretManagerSecretRef]()},
-	"StorageBucket":       {upstream: upstreamRef[storagev1beta1.StorageBucketRef]()},
+	"PrivateCACAPool":               {upstream: upstreamRef[privatecarefs.PrivateCACAPoolRef]()},
+	"PubSubTopic":                   {upstream: upstreamRef[pubsubv1beta1.PubSubTopicRef]()},
+	"SecretManagerSecret":           {upstream: upstreamRef[secretmanagerv1beta1.SecretManagerSecretRef]()},
+	"SpannerInstance":               {upstream: upstreamRef[spannerv1beta1.SpannerInstanceRef]()},
+	"StorageBucket":                 {upstream: upstreamRef[storagev1beta1.StorageBucketRef]()},
+	"VertexAIDataset":               {upstream: upstreamRef[vertexaiv1beta1.VertexAIDatasetRef]()},
+	"VertexAITensorboard":           {upstream: upstreamRef[vertexaiv1alpha1.VertexAITensorboardRef]()},
+	"VertexAITensorboardExperiment": {upstream: upstreamRef[vertexaiv1alpha1.VertexAITensorboardExperimentRef]()},
 	// Ours only (hand-written): its name is projects/_/buckets/B/objects/O,
 	// and an object's name may hold slashes.
 	"StorageBucketObject": {id: func(v string) string {

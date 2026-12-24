@@ -1,0 +1,14 @@
+apiVersion: compute.gcp.hfl.dev/v1alpha1
+kind: ComputeResizeRequest
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  zone: us-central1-a
+  instanceGroupManagerRef:
+    external: projects/${PROJECT}/zones/us-central1-a/instanceGroupManagers/training
+  description: two machines for a training run
+  resizeBy: 2
+  requestedRunDuration:
+    seconds: 7200

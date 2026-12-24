@@ -1,0 +1,17 @@
+apiVersion: securitycenter.gcp.hfl.dev/v1beta1
+kind: SecurityCenterSecurityHealthAnalyticsCustomModule
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  displayName: old_key_rotation
+  enablementState: DISABLED
+  customConfig:
+    description: A Cloud KMS key is rotated less often than every 30 days.
+    recommendation: Set a rotation period of 30 days or less.
+    severity: HIGH
+    predicate:
+      expression: resource.rotationPeriod > duration("2592000s")
+    resourceSelector:
+      resourceTypes: [cloudkms.googleapis.com/CryptoKey]

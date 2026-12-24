@@ -1,0 +1,23 @@
+apiVersion: oracledatabase.gcp.hfl.dev/v1alpha1
+kind: OracleDatabaseGoldengateConnection
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-east4
+  labels:
+    purpose: test2
+  properties:
+    displayName: cce test
+    connectionType: POSTGRESQL
+    postgresqlConnectionProperties:
+      technologyType: POSTGRESQL_SERVER
+      host: orders.example.com
+      port: 5432
+      database: orders
+      username: replicator
+      password:
+        value: not-a-real-password
+      securityProtocol: TLS
+      sslMode: REQUIRE

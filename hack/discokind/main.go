@@ -76,7 +76,7 @@ type Config struct {
 	// Terraform is the Terraform resource the kind matches, for the docs.
 	Terraform string `json:"terraform,omitempty"`
 	// SoftDelete: a deleted resource still answers get with this field
-	// and value.
+	// (a dotted path inside objects) and value.
 	SoftDelete *struct {
 		Field string `json:"field"`
 		Value string `json:"value"`
@@ -148,6 +148,15 @@ type Config struct {
 	// create answers goes to status.externalRef. spec.resourceID acquires
 	// an existing resource.
 	ServerAssignedID bool `json:"serverAssignedID,omitempty"`
+	// NameOmits is the parent collection the API leaves out of the names it
+	// answers (Kind.NameOmits).
+	NameOmits string `json:"nameOmits,omitempty"`
+	// ListRead: the API has no get; a read lists the collection
+	// (Kind.ListField).
+	ListRead bool `json:"listRead,omitempty"`
+	// DeleteMethod is the custom method that deletes the resource, for an
+	// API with no delete (Kind.DeleteVerb).
+	DeleteMethod string `json:"deleteMethod,omitempty"`
 	// CreateWrapper: the create's body is a request message holding the
 	// resource under this field (Data Loss Prevention's discoveryConfig),
 	// and CreateWrapperID the field beside it for the ID; without that, set
@@ -212,6 +221,22 @@ type Config struct {
 	// DisableBeforeDelete is a top-level writable boolean field the API
 	// wants true before a delete (Kind.DisableBeforeDelete).
 	DisableBeforeDelete string `json:"disableBeforeDelete,omitempty"`
+	// CancelBeforeDelete is the method that takes back a resource the API
+	// will not delete while its output field has one of the values
+	// (Kind.CancelBeforeDelete).
+	CancelBeforeDelete *struct {
+		Method string   `json:"method"`
+		Field  string   `json:"field"`
+		Values []string `json:"values"`
+	} `json:"cancelBeforeDelete,omitempty"`
+	// DeleteQuery are query parameters every delete sends (Kind.DeleteQuery).
+	DeleteQuery map[string]string `json:"deleteQuery,omitempty"`
+	// MadeOnce: creating it does something once, so one that is gone is not
+	// made again (Kind.MadeOnce).
+	MadeOnce bool `json:"madeOnce,omitempty"`
+	// CreateRuns: the create's operation ends when the resource's work does,
+	// so it is not waited for (Kind.CreateRuns).
+	CreateRuns bool `json:"createRuns,omitempty"`
 	// UpdateMethod names a method that replaces the resource with a PUT to
 	// its name, for an API with no patch whose update is not called
 	// update (Binary Authorization's replacePlatformPolicy): the kind
@@ -443,6 +468,8 @@ type built struct {
 	baseURL     string
 	name        string // the name template
 	pathParams  []string
+	listField   string
+	deleteBatch bool
 	presence    []string
 	idParam     string
 	createLRO   bool
@@ -503,7 +530,7 @@ func optionalObjects(c *Config, d *Discovery, s *Schema) []string {
 	walk = func(s *Schema, path string, seen []string) {
 		for f, p := range s.Properties {
 			at := path + f
-			if isOutput(p) || c.Skip[strings.ReplaceAll(at, "[]", "")] != "" {
+			if isOutput(p) || c.Skip[at] != "" {
 				continue
 			}
 			ref := p.Ref
@@ -527,6 +554,52 @@ func optionalObjects(c *Config, d *Discovery, s *Schema) []string {
 	walk(s, "", nil)
 	sort.Strings(out)
 	return out
+}
+
+// undeclaredInputOnly are the writable fields the API says it never returns
+// ("Input only.") that the kind does not list: compared with a read, each
+// would differ for good.
+func undeclaredInputOnly(c *Config, d *Discovery, s *Schema) []string {
+	var out []string
+	var walk func(s *Schema, path string, seen []string)
+	walk = func(s *Schema, path string, seen []string) {
+		for f, p := range s.Properties {
+			at := path + f
+			if isOutput(p) || c.Skip[at] != "" || c.NotCompared[at] != "" || contains(c.Secrets, at) || contains(c.InputOnly, at) {
+				continue
+			}
+			if inputOnlyText.MatchString(p.Description) {
+				out = append(out, at)
+				continue
+			}
+			ref := p.Ref
+			if p.Type == "array" && p.Items != nil {
+				ref, at = p.Items.Ref, at+"[]"
+			}
+			if m := d.Schemas[ref]; ref != "" && m != nil && !contains(seen, ref) {
+				walk(m, at+".", append(append([]string(nil), seen...), ref))
+			}
+		}
+	}
+	walk(s, "", nil)
+	sort.Strings(out)
+	return out
+}
+
+// inputOnlyText is how Discovery marks one: a sentence of its own, not
+// Compute Engine's "[Input Only]", which it also writes on fields it returns.
+var inputOnlyText = regexp.MustCompile(`(^|\. )Input only\.`)
+
+// knownInputOnly are the kinds that had such a field before this check, and
+// the fields: an object that sets one never settles (HFL-1737). Nothing is
+// added here; a kind leaves when its fields are declared.
+var knownInputOnly = map[string][]string{
+	"APIGatewayAPIConfig":                         {"grpcServices[].fileDescriptorSet"},
+	"CertificateManagerCertificateIssuanceConfig": {"tags"},
+	"ComputeInterconnectAttachment":               {"candidateSubnets", "edgeAvailabilityDomain", "params", "subnetLength"},
+	"ComputeRegionBackendBucket":                  {"params"},
+	"ComputeRegionInstanceTemplate":               {"properties.disks[].initializeParams.resourceManagerTags", "properties.resourceManagerTags"},
+	"ComputeSubnetwork":                           {"params"},
 }
 
 // isLRO reports whether a method answers a long-running operation: the
@@ -604,6 +677,32 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 		return nil, fmt.Errorf("no resource %s in %s", c.Resource, c.Discovery)
 	}
 	create, get, del := r.Methods["create"], r.Methods["get"], r.Methods["delete"]
+	if c.DeleteMethod != "" {
+		m := r.Methods[c.DeleteMethod]
+		if del != nil || m == nil || m.HTTPMethod != "POST" || m.Request == nil {
+			return nil, fmt.Errorf("deleteMethod %s: not a POST method of %s, or the collection has a delete", c.DeleteMethod, c.Resource)
+		}
+		del = m
+		if req := d.Schemas[m.Request.Ref]; req != nil && req.Properties["names"] != nil {
+			k.deleteBatch = true
+		}
+	}
+	if c.ListRead {
+		list := r.Methods["list"]
+		if get != nil || list == nil || list.Response == nil || create == nil || create.Request == nil || del == nil || c.DeleteMethod != "" {
+			return nil, fmt.Errorf("listRead: %s has a get, or no list, create or delete", c.Resource)
+		}
+		for f, s := range d.Schemas[list.Response.Ref].Properties {
+			if s.Type == "array" && s.Items != nil && s.Items.Ref == create.Request.Ref {
+				k.listField = f
+			}
+		}
+		if k.listField == "" {
+			return nil, fmt.Errorf("listRead: %s.list answers no list of %s", c.Resource, create.Request.Ref)
+		}
+		// The delete's path is the resource's name too.
+		get = &Method{HTTPMethod: "GET", Path: del.Path, FlatPath: del.FlatPath}
+	}
 	if create == nil && r.Methods["insert"] != nil {
 		// Compute Engine's shape: insert with the name in the body.
 		create = r.Methods["insert"]
@@ -832,6 +931,40 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 			return nil, fmt.Errorf("disableBeforeDelete: %s is not a top-level writable boolean field of %s that patch can set", p, create.Request.Ref)
 		}
 	}
+	if fs := undeclaredInputOnly(c, d, k.schema); strings.Join(fs, " ") != strings.Join(knownInputOnly[c.Kind], " ") {
+		return nil, fmt.Errorf("the API never returns [%s] (\"Input only.\"; knownInputOnly has [%s]): list each in inputOnly, secrets, notCompared or skip",
+			strings.Join(fs, ", "), strings.Join(knownInputOnly[c.Kind], ", "))
+	}
+	if sd := c.SoftDelete; sd != nil {
+		if f, _ := fieldAtPath(d, k.schema, sd.Field); f == nil || !contains(f.Enum, sd.Value) {
+			return nil, fmt.Errorf("softDelete: %s is not a field of %s that can be %s", sd.Field, create.Request.Ref, sd.Value)
+		}
+	}
+	if c.NameOmits != "" && (!c.ServerAssignedID || !contains(strings.Split(c.Resource, "."), c.NameOmits)) {
+		return nil, fmt.Errorf("nameOmits: %s is not a parent collection of %s, or the kind is not serverAssignedID", c.NameOmits, c.Resource)
+	}
+	if c.CreateRuns && (create.Response.Ref != "Operation" || c.ServerAssignedID) {
+		return nil, fmt.Errorf("createRuns: the create of %s answers no operation, or the API makes the ID", c.Resource)
+	}
+	for q := range c.DeleteQuery {
+		if del.Parameters[q] == nil {
+			return nil, fmt.Errorf("deleteQuery: the delete of %s takes no %s", c.Resource, q)
+		}
+	}
+	if cb := c.CancelBeforeDelete; cb != nil {
+		f := k.schema.Properties[cb.Field]
+		if f == nil || !isOutput(f) || len(cb.Values) == 0 {
+			return nil, fmt.Errorf("cancelBeforeDelete: %s is not a top-level read-only field of %s, or no value is given", cb.Field, create.Request.Ref)
+		}
+		for _, v := range cb.Values {
+			if !contains(f.Enum, v) {
+				return nil, fmt.Errorf("cancelBeforeDelete: %s is never %s", cb.Field, v)
+			}
+		}
+		if r.Methods[cb.Method] == nil {
+			return nil, fmt.Errorf("cancelBeforeDelete: %s has no %s", c.Resource, cb.Method)
+		}
+	}
 	for f, s := range k.schema.Properties {
 		if isOutput(s) || (k.insertStyle && f == "fingerprint") {
 			// A compute fingerprint is read and sent back by the
@@ -921,9 +1054,11 @@ func upperFirst(s string) string {
 	return strings.ToUpper(s[:1]) + s[1:]
 }
 
-// goName is a Go field name for a JSON field: initialisms as Go writes them.
+// goName is a Go field name for a JSON field: initialisms as Go writes them,
+// and no leading underscore (in-toto's _type), which would leave the field
+// unexported and out of the CRD.
 func goName(s string) string {
-	n := upperFirst(s)
+	n := upperFirst(strings.TrimLeft(s, "_"))
 	for _, r := range []struct{ from, to string }{{"Id", "ID"}, {"Uri", "URI"}, {"Url", "URL"}, {"Ip", "IP"}} {
 		if strings.HasSuffix(n, r.from) {
 			n = strings.TrimSuffix(n, r.from) + r.to

@@ -5,6 +5,7 @@ metadata:
 spec:
   projectRef:
     external: ${PROJECT}
-  instance: main
+  instanceRef:
+    external: projects/${PROJECT}/instances/main
   database: projects/${PROJECT}/instances/main/databases/orders
   expireTime: "2027-03-01T00:00:00Z"

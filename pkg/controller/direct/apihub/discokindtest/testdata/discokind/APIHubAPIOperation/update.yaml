@@ -1,0 +1,16 @@
+apiVersion: apihub.gcp.hfl.dev/v1alpha1
+kind: APIHubAPIOperation
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  api: orders
+  version: v1
+  details:
+    description: Lists a customer's orders, newest first.
+    httpOperation:
+      method: GET
+      path:
+        path: /customers/{customer}/orders

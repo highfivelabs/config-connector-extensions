@@ -172,7 +172,7 @@ func (c *Cloud) settle() {
 func (c *Cloud) remove(k *discokind.Kind, key string) {
 	if k.SoftDelete != nil {
 		if obj, ok := c.objects[key]; ok {
-			obj[k.SoftDelete.Field] = k.SoftDelete.Value
+			k.SoftDelete.Set(obj)
 		}
 		return
 	}
@@ -259,7 +259,13 @@ func (c *Cloud) RoundTrip(req *http.Request) (*http.Response, error) {
 	// (patch 0018). Without this, a kind's name pattern matched
 	// ".../lakes/l:getIamPolicy" as an object called "l:getIamPolicy" and
 	// answered 404.
+	if resp, ok, err := c.cancel(req, full); ok {
+		return resp, err
+	}
 	if last := full[strings.LastIndex(full, "/")+1:]; strings.Contains(last, ":") {
+		if resp, ok, err := c.deleteByVerb(req, full); ok {
+			return resp, err
+		}
 		return c.Next.RoundTrip(req)
 	}
 	for _, k := range c.Kinds {
@@ -279,6 +285,8 @@ func (c *Cloud) RoundTrip(req *http.Request) (*http.Response, error) {
 		}
 		re := k.NameRegexp()
 		switch {
+		case re.MatchString(path) && ((req.Method == http.MethodGet && k.ListField != "") || (req.Method == http.MethodDelete && k.DeleteVerb != "")):
+			return errorResponse(req, http.StatusMethodNotAllowed, "UNIMPLEMENTED", req.Method+" is not a method of this API's resource")
 		case re.MatchString(path):
 			return c.serveObject(req, k, path)
 		case req.Method == http.MethodPost && re.MatchString(path+"/x"):
@@ -288,6 +296,88 @@ func (c *Cloud) RoundTrip(req *http.Request) (*http.Response, error) {
 		}
 	}
 	return c.Next.RoundTrip(req)
+}
+
+// cancel serves the method that takes back a waiting resource
+// (Kind.CancelBeforeDelete); ok is false for any other request.
+func (c *Cloud) cancel(req *http.Request, full string) (resp *http.Response, ok bool, err error) {
+	for _, k := range c.Kinds {
+		cb := k.CancelBeforeDelete
+		if cb == nil || req.Method != http.MethodPost {
+			continue
+		}
+		sep := ":"
+		if k.InsertStyle {
+			sep = "/"
+		}
+		target, found := strings.CutSuffix(full, sep+cb.Method)
+		if !found {
+			continue
+		}
+		path, match, wrongHost := kindPath(k, target)
+		if !match || wrongHost || !k.NameRegexp().MatchString(path) {
+			continue
+		}
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		obj := c.objects[k.BaseURL+path]
+		if obj == nil {
+			resp, err := errorResponse(req, http.StatusNotFound, "NOT_FOUND", fmt.Sprintf("%s was not found", path))
+			return resp, true, err
+		}
+		if !cb.Waiting(obj) {
+			resp, err := errorResponse(req, http.StatusBadRequest, "FAILED_PRECONDITION", fmt.Sprintf("%s is not waiting", path))
+			return resp, true, err
+		}
+		obj[cb.Field] = "CANCELLED"
+		if k.DeleteLRO {
+			resp, err := c.doneOp(req, k, path, readable(k, obj))
+			return resp, true, err
+		}
+		resp, err := jsonResponse(req, http.StatusOK, readable(k, obj))
+		return resp, true, err
+	}
+	return nil, false, nil
+}
+
+// deleteByVerb serves the custom method that deletes a DeleteVerb kind's
+// resource; ok is false for any other.
+func (c *Cloud) deleteByVerb(req *http.Request, full string) (resp *http.Response, ok bool, err error) {
+	i := strings.LastIndex(full, ":")
+	for _, k := range c.Kinds {
+		if k.DeleteVerb == "" || k.DeleteVerb != full[i+1:] || req.Method != http.MethodPost {
+			continue
+		}
+		path, match, wrongHost := kindPath(k, full[:i])
+		if !match || wrongHost {
+			continue
+		}
+		if k.DeleteBatch {
+			body, err := readBody(req)
+			if err != nil {
+				return nil, true, err
+			}
+			names, _ := body["names"].([]any)
+			if len(names) != 1 {
+				resp, err := errorResponse(req, http.StatusBadRequest, "INVALID_ARGUMENT", "the fake deletes one name at a time")
+				return resp, true, err
+			}
+			name, _ := names[0].(string)
+			if discokind.CollectionOf(name) != path {
+				resp, err := errorResponse(req, http.StatusBadRequest, "INVALID_ARGUMENT", fmt.Sprintf("%q is not in %s", name, path))
+				return resp, true, err
+			}
+			path = name
+		}
+		if !k.NameRegexp().MatchString(path) {
+			continue
+		}
+		del := req.Clone(req.Context())
+		del.Method = http.MethodDelete
+		resp, err := c.serveObject(del, k, path)
+		return resp, true, err
+	}
+	return nil, false, nil
 }
 
 func (c *Cloud) create(req *http.Request, k *discokind.Kind, coll string) (*http.Response, error) {
@@ -338,13 +428,19 @@ func (c *Cloud) create(req *http.Request, k *discokind.Kind, coll string) (*http
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if old, ok := c.objects[key]; ok {
-		if k.SoftDelete != nil && old[k.SoftDelete.Field] == k.SoftDelete.Value {
+		if k.SoftDelete.In(old) {
 			return errorResponse(req, http.StatusConflict, "ALREADY_EXISTS", fmt.Sprintf("%s was deleted and its ID cannot be reused yet", name))
 		}
 		return errorResponse(req, http.StatusConflict, "ALREADY_EXISTS", fmt.Sprintf("%s already exists", name))
 	}
 	body = newObject(k, name, id, body)
 	c.objects[key] = body
+	if k.CreateRuns {
+		// The operation goes on for as long as the work does.
+		op := map[string]any{"name": opPrefix + uuid.NewString(), "done": false}
+		c.ops[k.BaseURL+op["name"].(string)] = op
+		return jsonResponse(req, http.StatusOK, op)
+	}
 	if k.CreateLRO {
 		return c.doneOp(req, k, name, k.Comparable(body))
 	}
@@ -385,6 +481,9 @@ func newObject(k *discokind.Kind, name, id string, body map[string]any) map[stri
 	body["name"] = name
 	if parts := strings.SplitN(name, "/", 3); k.ProjectNumber && len(parts) == 3 && parts[0] == "projects" {
 		body["name"] = "projects/123456789012/" + parts[2]
+	}
+	if k.NameOmits != "" {
+		body["name"] = discokind.NameWithout(name, k.NameOmits)
 	}
 	if k.InsertStyle || k.IDInBody {
 		// Compute Engine: name is the ID; the URL is selfLink. Apigee's
@@ -516,7 +615,7 @@ func (c *Cloud) serveObject(req *http.Request, k *discokind.Kind, name string) (
 			}
 		}
 	}
-	deleted := k.SoftDelete != nil && obj[k.SoftDelete.Field] == k.SoftDelete.Value
+	deleted := k.SoftDelete.In(obj)
 	switch req.Method {
 	case http.MethodGet:
 		// Input-only fields (Kind.InputOnly, Kind.Secrets) are kept but
@@ -623,6 +722,15 @@ func (c *Cloud) serveObject(req *http.Request, k *discokind.Kind, name string) (
 			// OauthClientCredential, it should first be disabled").
 			return errorResponse(req, http.StatusBadRequest, "FAILED_PRECONDITION", fmt.Sprintf("%s must be disabled (%s: true) before it is deleted", name, f))
 		}
+		if cb := k.CancelBeforeDelete; cb.Waiting(obj) {
+			// "Requests that are still active cannot be deleted."
+			return errorResponse(req, http.StatusBadRequest, "FAILED_PRECONDITION", fmt.Sprintf("%s is still active (%s: %s) and cannot be deleted", name, cb.Field, obj[cb.Field]))
+		}
+		for q, v := range k.DeleteQuery {
+			if req.URL.Query().Get(q) != v {
+				return errorResponse(req, http.StatusBadRequest, "FAILED_PRECONDITION", fmt.Sprintf("%s is deleted only with %s=%s", name, q, v))
+			}
+		}
 		refused := ""
 		if c.refuseInUse {
 			refused = c.inUse(k, key, name)
@@ -640,7 +748,7 @@ func (c *Cloud) serveObject(req *http.Request, k *discokind.Kind, name string) (
 		}
 		answer := map[string]any{}
 		if k.SoftDelete != nil {
-			obj[k.SoftDelete.Field] = k.SoftDelete.Value
+			k.SoftDelete.Set(obj)
 			answer = readable(k, obj)
 		} else {
 			delete(c.objects, key)
@@ -675,6 +783,9 @@ func (c *Cloud) list(req *http.Request, k *discokind.Kind, coll string) (*http.R
 	field := coll[strings.LastIndex(coll, "/")+1:]
 	if k.InsertStyle {
 		field = "items"
+	}
+	if k.ListField != "" {
+		field = k.ListField
 	}
 	out := map[string]any{}
 	if len(items) > 0 {
