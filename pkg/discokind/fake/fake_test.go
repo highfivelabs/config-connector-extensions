@@ -497,7 +497,9 @@ type pages []string
 func (p pages) RoundTrip(req *http.Request) (*http.Response, error) {
 	i := 0
 	if t := req.URL.Query().Get("pageToken"); t != "" {
-		fmt.Sscan(t, &i)
+		if _, err := fmt.Sscan(t, &i); err != nil {
+			return nil, err
+		}
 	}
 	body := fmt.Sprintf(`{"keys": [{"name": %q}], "nextPageToken": "%d"}`, p[i], i+1)
 	if i == len(p)-1 {

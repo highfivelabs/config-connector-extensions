@@ -36,7 +36,7 @@ func TestReadQuery(t *testing.T) {
 		if r.Method == http.MethodDelete {
 			deleted = true
 		}
-		w.Write([]byte(`{"riskAssessmentType":"API_HUB"}`))
+		_, _ = w.Write([]byte(`{"riskAssessmentType":"API_HUB"}`))
 	}))
 	defer srv.Close()
 	k := &Kind{ReadQuery: []string{"riskAssessmentType"}, GetQuery: map[string]string{"view": "FULL"}}
