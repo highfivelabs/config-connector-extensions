@@ -3,4 +3,3 @@ rank,service,resource,tier,category,terraform,upjet_kind,upjet_tested,external_n
 2,dialogflow.googleapis.com,dialogflow.googleapis.com/AgentEnvironmentSessionEntityType,2,application,google_dialogflow_entity_type,,no,provider,0,0,0,,DialogflowCXEntityType DialogflowEntityType,false
 3,dialogflow.googleapis.com,dialogflow.googleapis.com/AgentSessionEntityType,2,application,google_dialogflow_entity_type,,no,provider,0,0,0,,DialogflowCXEntityType DialogflowEntityType,false
 4,containeranalysis.googleapis.com,containeranalysis.googleapis.com/LocationNote,3,other,google_container_analysis_note,containeranalysis.gcp.upbound.io/Note,yes,template,0,0,1,,ContainerAnalysisNote GrafeasNote,false
-5,aiplatform.googleapis.com,aiplatform.googleapis.com/FeatureGroupFeature,2,application,google_vertex_ai_featurestore_entitytype_feature,,no,provider,0,0,0,,VertexAIFeaturestoreEntityTypeFeature,true

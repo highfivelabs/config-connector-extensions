@@ -1,0 +1,22 @@
+apiVersion: firebasedataconnect.gcp.hfl.dev/v1alpha1
+kind: FirebaseDataConnectConnector
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  serviceRef:
+    external: projects/${PROJECT}/locations/us-central1/services/movies
+  source:
+    files:
+    - path: queries.gql
+      content: |
+        query ListMovies @auth(level: USER) {
+          movies { id title year }
+        }
+  clientCache:
+    entityIdIncluded: true
+    strictValidationEnabled: true
+  labels:
+    purpose: test

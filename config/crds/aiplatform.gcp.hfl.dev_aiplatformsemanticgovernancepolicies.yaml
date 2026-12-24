@@ -1,0 +1,235 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: aiplatformsemanticgovernancepolicies.aiplatform.gcp.hfl.dev
+spec:
+  group: aiplatform.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: AIPlatformSemanticGovernancePolicy
+    listKind: AIPlatformSemanticGovernancePolicyList
+    plural: aiplatformsemanticgovernancepolicies
+    shortNames:
+    - hflaiplatformsemanticgovernancepolicy
+    - hflaiplatformsemanticgovernancepolicys
+    singular: aiplatformsemanticgovernancepolicy
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: AIPlatformSemanticGovernancePolicy is a aiplatform.v1 resource
+          (https://aiplatform.googleapis.com/v1/{parent}/locations/{location}/semanticGovernancePolicies/{id}),
+          from its Discovery document aiplatform.v1 (hack/discokind). Terraform's
+          google_vertex_ai_semantic_governance_policy. A rule in plain language that
+          the tool calls of an agent in Agent Registry must keep to.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              agent:
+                description: 'Required. The name of the agent in Agent Registry that
+                  is affected by this policy. Format: `projects/{project}/locations/{location}/agents/{agent}`'
+                type: string
+              agentResponseCustomization:
+                description: Optional. Settings for customizing the agent's response
+                  to end users when this policy is evaluated, such as messages displayed
+                  when the policy denies a request.
+                properties:
+                  denialMessage:
+                    description: Optional. Custom message shown to the end user when
+                      the policy check results in a denial. Use this to explain the
+                      rationale to the user. Max 1000 characters.
+                    type: string
+                type: object
+              description:
+                description: Optional. The description of the SemanticGovernancePolicy.
+                type: string
+              displayName:
+                description: Optional. The user-defined name of the SemanticGovernancePolicy.
+                type: string
+              dryRun:
+                description: 'Optional. If true, this policy is evaluated and its
+                  result is reported, but the policy is not enforced: a violation
+                  does not block the agent''s action. Use this to validate a policy
+                  against real traffic before turning enforcement on. Defaults to
+                  `false`, meaning the policy is enforced. This setting applies only
+                  to this policy. If the SemanticGovernancePolicyEngine for the project
+                  is itself in dry run, every policy behaves as dry run regardless
+                  of this field.'
+                type: boolean
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/semanticGovernancePolicies/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              mcpTools:
+                description: Optional. The McpTools that are affected by this policy.
+                items:
+                  properties:
+                    mcpServer:
+                      description: 'Required. The resource name of the McpServer in
+                        Agent Registry that is affected by this policy. Format: `projects/{project}/locations/{location}/mcpServers/{mcp_server}`'
+                      type: string
+                    tools:
+                      description: Required. The resource names of the tools used
+                        by the Agent that is affected by this policy. Currently, exactly
+                        one tool must be specified.
+                      items:
+                        type: string
+                      type: array
+                  required:
+                  - mcpServer
+                  - tools
+                  type: object
+                type: array
+              naturalLanguageConstraint:
+                description: Required. The natural language constraint of the SemanticGovernancePolicy.
+                type: string
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+            required:
+            - agent
+            - location
+            - naturalLanguageConstraint
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/semanticGovernancePolicies/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  agentIdentity:
+                    description: 'Output only. Represents the principal of the agent,
+                      used by the Policy Decision Point (PDP) for governance checks.
+                      For more information, see https://docs.cloud.google.com/agent-builder/agent-engine/agent-identity
+                      Format: `principal://TRUST_DOMAIN/NAMESPACE/AGENT_NAME` Example:
+                      `principal://agents.global.org-ORGANIZATION_ID.system.id.goog/resources/aiplatform/projects/PROJECT_NUMBER/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID`'
+                    type: string
+                  createTime:
+                    description: Output only. Timestamp when this SemanticGovernancePolicy
+                      was created.
+                    type: string
+                  updateTime:
+                    description: Output only. Timestamp when this SemanticGovernancePolicy
+                      was last updated.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

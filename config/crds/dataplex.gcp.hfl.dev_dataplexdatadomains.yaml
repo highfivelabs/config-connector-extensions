@@ -1,0 +1,285 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: dataplexdatadomains.dataplex.gcp.hfl.dev
+spec:
+  group: dataplex.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: DataplexDataDomain
+    listKind: DataplexDataDomainList
+    plural: dataplexdatadomains
+    shortNames:
+    - hfldataplexdatadomain
+    - hfldataplexdatadomains
+    singular: dataplexdatadomain
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: DataplexDataDomain is a dataplex.v1 resource (https://dataplex.googleapis.com/v1/{parent}/locations/{location}/dataDomains/{id}),
+          from its Discovery document dataplex.v1 (hack/discokind). A business domain
+          that data products and assets belong to, with the people to contact about
+          it.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              contacts:
+                description: Required. Contact info for the Data Domains.
+                properties:
+                  identities:
+                    description: Required. Identities of the business contacts.
+                    items:
+                      properties:
+                        contactId:
+                          description: Optional. Email ID or freeform ID of the Contact
+                            person.
+                          type: string
+                        contactName:
+                          description: Required. Name of the contact person for the
+                            Data Domain; unvalidated freeform text.
+                          type: string
+                        contactRole:
+                          description: 'Required. Designation of the person i.e. Data
+                            Steward or Data Analyst. Example values: owner, steward,
+                            producer, admin.'
+                          type: string
+                      required:
+                      - contactName
+                      - contactRole
+                      type: object
+                    type: array
+                required:
+                - identities
+                type: object
+              description:
+                description: Optional. User-provided description of the DataDomain.
+                type: string
+              displayName:
+                description: Required. User-friendly display name.
+                type: string
+              labels:
+                additionalProperties:
+                  type: string
+                description: Optional. User-defined labels for the DataDomain.
+                type: object
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/dataDomains/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              parentDataDomain:
+                description: 'Optional. Immutable. The resource name of the parent
+                  DataDomain. Empty if this is a top-level DataDomain. Format: projects/{project_id_or_number}/locations/{location}/dataDomains/{parent_data_domain_id}
+                  This field is immutable after creation.'
+                type: string
+                x-kubernetes-validations:
+                - message: parentDataDomain is immutable
+                  rule: self == oldSelf
+              parentDataDomainRef:
+                description: 'A reference to the DataplexDataDomain that fills parentDataDomain,
+                  in its place: external (the value parentDataDomain takes), or the
+                  name (and namespace) of a DataplexDataDomain object, this repository''s
+                  kind of that name first, then Config Connector''s. Set parentDataDomain
+                  or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: parentDataDomainRef is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+            required:
+            - contacts
+            - displayName
+            - location
+            - projectRef
+            type: object
+            x-kubernetes-validations:
+            - message: set parentDataDomain or parentDataDomainRef, not both
+              rule: '!(has(self.parentDataDomain) && has(self.parentDataDomainRef))'
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/dataDomains/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. The time at which the DataDomain was
+                      created.
+                    type: string
+                  policyMember:
+                    description: Output only. Output-only policy member strings of
+                      this resource.
+                    properties:
+                      iamPolicyNamePrincipal:
+                        description: 'Output only. IAM policy binding member referring
+                          to a Google Cloud resource by user-assigned name (https://google.aip.dev/122).
+                          If a resource is deleted and recreated with the same name,
+                          the binding will be applicable to the new resource.Example:
+                          principal://parametermanager.googleapis.com/projects/12345/name/locations/us-central1-a/parameters/my-parameter'
+                        type: string
+                      iamPolicyUidPrincipal:
+                        description: 'Output only. IAM policy binding member referring
+                          to a Google Cloud resource by system-assigned unique identifier
+                          (https://google.aip.dev/148#uid). If a resource is deleted
+                          and recreated with the same name, the binding will not be
+                          applicable to the new resourceExample: principal://parametermanager.googleapis.com/projects/12345/uid/locations/us-central1-a/parameters/a918fed5'
+                        type: string
+                    type: object
+                  uid:
+                    description: Output only. System-generated globally unique ID
+                      for the DataDomain.
+                    type: string
+                  updateTime:
+                    description: Output only. The time at which the DataDomain was
+                      last updated.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

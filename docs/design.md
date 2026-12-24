@@ -667,6 +667,25 @@ credentials (the API shows the password once), Redis's ACL policies (a rule
 can hold a password in plain text), and Apigee's security actions (a
 condition can hold API keys and access tokens).
 
+Then fifteen more of the same (`v1alpha1`, 2026-12-23, HFL-1710): the
+Firebase App Hosting backend, build and domain; the Firebase SQL Connect
+service, schema and connector; the Cloud Build configurations for Bitbucket
+Server and GitHub Enterprise; an organization's VPC Flow Logs; the Customer
+Engagement Suite app version; the OS Config policy orchestrator (a
+project's, folder's or organization's); the Vertex AI feature group feature
+and semantic governance policy; the Dataplex data domain; and the Backup and
+DR restore template. An app version's read-only `snapshot` is a copy of the
+whole app, which can hold its tools' bearer tokens and a private key, so it
+is in `skipOutputs`: neither the CRD nor the controller has it.
+`TestNoSecretInStatus` holds every kind of ours to that. The SQL Connect
+service leaves its schema and connectors to their own kinds. The Vertex AI
+kinds go to their location's own host (`locationHost`). An app version's app
+and a feature's group are plain IDs, not references: the manager may not
+read Config Connector's `CESApp`, and nothing resolves
+`VertexAIFeatureGroup` yet. Proven on the fake; none has run live. Config
+Connector's `ObservabilityLink`, `FTPUser` and the other kinds its `master`
+has and no release does are not built here: question 13 decides how.
+
 Then `IAMPolicyBinding` (`iam.gcp.hfl.dev/v1alpha1`, 2026-11-13),
 hand-written: an IAM v3 policy binding, which binds a principal access
 boundary policy to the principals of an organization, folder or project
@@ -1011,7 +1030,7 @@ namespace):
 kind not in `slotLabelled` (`pkg/controller/slotlabels_test.go`), that is
 all but `SecretManagerSecret`, `ArtifactRegistryRepository`,
 `DNSResponsePolicy`, `RunService`, `RunJob`, `RunWorkerPool`, `ComputeVPNTunnel`, the three
-`NetworkSecurity*` kinds, the two `GKEHub*` kinds, the two `NetworkServicesAgent*` kinds and three `NetworkConnectivity*` kinds (the PSC authorization policy, the automated DNS record and the spoke gateway route), the four `GKEBackup*` kinds, `CertificateManagerCertificateIssuanceConfig`, `BackupDRManagementServer`, `NetworkSecurityDNSThreatDetector`, `NetworkSecurityAuthzPolicy`, the two `APIGateway*` kinds, the three `CloudDeploy*` kinds, `CloudFunctions2Function`, the five `Dataplex*` kinds, `AIPlatformReasoningEngine`, `SpannerInstanceConfig`, `DNSOutboundEndpoint`, `WorkflowsWorkflow`, `ManagedKafkaConnectCluster`, the four `NetApp*` kinds, `NetworkSecuritySACAttachment`, the two `NetworkServicesMulticast*` kinds, `NetworkServicesWasmPluginVersion`, `NetworkServicesProducerExtension`, `NetworkServicesExtensionBinding`, the two `Connectors*` kinds, the four `OracleDatabase*` kinds and `ActiveDirectoryPeering`. These move the same
+`NetworkSecurity*` kinds, the two `GKEHub*` kinds, the two `NetworkServicesAgent*` kinds and three `NetworkConnectivity*` kinds (the PSC authorization policy, the automated DNS record and the spoke gateway route), the four `GKEBackup*` kinds, `CertificateManagerCertificateIssuanceConfig`, `BackupDRManagementServer`, `NetworkSecurityDNSThreatDetector`, `NetworkSecurityAuthzPolicy`, the two `APIGateway*` kinds, the three `CloudDeploy*` kinds, `CloudFunctions2Function`, the five `Dataplex*` kinds, `AIPlatformReasoningEngine`, `SpannerInstanceConfig`, `DNSOutboundEndpoint`, `WorkflowsWorkflow`, `ManagedKafkaConnectCluster`, the four `NetApp*` kinds, `NetworkSecuritySACAttachment`, the two `NetworkServicesMulticast*` kinds, `NetworkServicesWasmPluginVersion`, `NetworkServicesProducerExtension`, `NetworkServicesExtensionBinding`, the two `Connectors*` kinds, the four `OracleDatabase*` kinds, `ActiveDirectoryPeering`, the six `Firebase{AppHosting,DataConnect}*` kinds, `NetworkManagementOrganizationVPCFlowLogsConfig`, `OSConfigPolicyOrchestrator`, `AIPlatformFeatureGroupFeature`, `DataplexDataDomain` and `BackupDRRestoreTemplate`. These move the same
 way, but nothing in the cloud stops a resumed old slot, so Bundt must
 keep the old slot's object paused (or abandoned) for the whole move, as
 the `LoggingSavedQuery` move does. `StorageBucketObject` could carry the

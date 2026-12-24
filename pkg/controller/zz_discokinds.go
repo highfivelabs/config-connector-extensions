@@ -21,13 +21,16 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 
 	accesscontextmanagerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/accesscontextmanager/v1alpha1"
+	aiplatformv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/aiplatform/v1alpha1"
 	apigatewayv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/apigateway/v1beta1"
 	apigeev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/apigee/v1alpha1"
+	backupdrv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/backupdr/v1alpha1"
 	backupdrv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/backupdr/v1beta1"
 	beyondcorpv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/beyondcorp/v1alpha1"
 	biglakev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/biglake/v1beta1"
 	binaryauthorizationv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/binaryauthorization/v1beta1"
 	certificatemanagerv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/certificatemanager/v1beta1"
+	cesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/ces/v1alpha1"
 	cloudbuildv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/cloudbuild/v1alpha1"
 	cloudbuildv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudbuild/v1beta1"
 	clouddeployv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/clouddeploy/v1beta1"
@@ -36,10 +39,13 @@ import (
 	computev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1alpha1"
 	computev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1beta1"
 	connectorsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/connectors/v1alpha1"
+	dataplexv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dataplex/v1alpha1"
 	dataplexv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/dataplex/v1beta1"
 	dialogflowcxv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dialogflowcx/v1alpha1"
 	discoveryenginev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/discoveryengine/v1alpha1"
 	dnsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dns/v1alpha1"
+	firebaseapphostingv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebaseapphosting/v1alpha1"
+	firebasedataconnectv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebasedataconnect/v1alpha1"
 	firebaserulesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firebaserules/v1alpha1"
 	firestorev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/firestore/v1alpha1"
 	gkebackupv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/gkebackup/v1beta1"
@@ -59,6 +65,7 @@ import (
 	networkservicesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/networkservices/v1alpha1"
 	networkservicesv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/networkservices/v1beta1"
 	oracledatabasev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/oracledatabase/v1alpha1"
+	osconfigv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/osconfig/v1alpha1"
 	parametermanagerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/parametermanager/v1alpha1"
 	resourcemanagerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/resourcemanager/v1alpha1"
 	securesourcemanagerv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securesourcemanager/v1beta1"
@@ -1593,6 +1600,201 @@ var discoKinds = []*discokind.Kind{
 		Updatable: false,
 		Output:    []string{"createTime", "startTime", "updateTime"},
 	},
+	{
+		GVK:       firebaseapphostingv1alpha1.FirebaseAppHostingBackendGVK,
+		CRDName:   "firebaseapphostingbackends.firebaseapphosting.gcp.hfl.dev",
+		BaseURL:   "https://firebaseapphosting.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/backends/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "backendId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "deleteTime", "etag", "managedResources", "reconciling", "uid", "updateTime", "uri"},
+		Refs: []discokind.Ref{
+			{Path: "serviceAccount", Target: "IAMServiceAccount"},
+		},
+	},
+	{
+		GVK:       firebaseapphostingv1alpha1.FirebaseAppHostingBuildGVK,
+		CRDName:   "firebaseapphostingbuilds.firebaseapphosting.gcp.hfl.dev",
+		BaseURL:   "https://firebaseapphosting.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/backends/{backend}/builds/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "buildId",
+		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"buildLogsUri", "createTime", "deleteTime", "environment", "errors", "etag", "image", "reconciling", "state", "uid", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "backend", NamePart: true, Target: "FirebaseAppHostingBackend"},
+		},
+	},
+	{
+		GVK:       firebaseapphostingv1alpha1.FirebaseAppHostingDomainGVK,
+		CRDName:   "firebaseapphostingdomains.firebaseapphosting.gcp.hfl.dev",
+		BaseURL:   "https://firebaseapphosting.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/backends/{backend}/domains/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "domainId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "customDomainStatus", "deleteTime", "etag", "reconciling", "type", "uid", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "backend", NamePart: true, Target: "FirebaseAppHostingBackend"},
+		},
+	},
+	{
+		GVK:       firebasedataconnectv1alpha1.FirebaseDataConnectServiceGVK,
+		CRDName:   "firebasedataconnectservices.firebasedataconnect.gcp.hfl.dev",
+		BaseURL:   "https://firebasedataconnect.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/services/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "serviceId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "etag", "reconciling", "uid", "updateTime"},
+		InputOnly: []string{"sqlSource"},
+	},
+	{
+		GVK:       firebasedataconnectv1alpha1.FirebaseDataConnectSchemaGVK,
+		CRDName:   "firebasedataconnectschemas.firebasedataconnect.gcp.hfl.dev",
+		BaseURL:   "https://firebasedataconnect.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/services/{service}/schemas/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "schemaId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "etag", "reconciling", "uid", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "service", NamePart: true, Target: "FirebaseDataConnectService"},
+		},
+	},
+	{
+		GVK:       firebasedataconnectv1alpha1.FirebaseDataConnectConnectorGVK,
+		CRDName:   "firebasedataconnectconnectors.firebasedataconnect.gcp.hfl.dev",
+		BaseURL:   "https://firebasedataconnect.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/services/{service}/connectors/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "connectorId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "etag", "reconciling", "uid", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "service", NamePart: true, Target: "FirebaseDataConnectService"},
+		},
+	},
+	{
+		GVK:       cloudbuildv1alpha1.CloudBuildBitbucketServerConfigGVK,
+		CRDName:   "cloudbuildbitbucketserverconfigs.cloudbuild.gcp.hfl.dev",
+		BaseURL:   "https://cloudbuild.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/bitbucketServerConfigs/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "bitbucketServerConfigId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable:  true,
+		Output:     []string{"connectedRepositories", "webhookKey"},
+		Secrets:    []string{"apiKey"},
+		CreateOnly: []string{"apiKey"},
+		Refs: []discokind.Ref{
+			{Path: "peeredNetwork", Target: "ComputeNetwork"},
+		},
+	},
+	{
+		GVK:       cloudbuildv1alpha1.CloudBuildGitHubEnterpriseConfigGVK,
+		CRDName:   "cloudbuildgithubenterpriseconfigs.cloudbuild.gcp.hfl.dev",
+		BaseURL:   "https://cloudbuild.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/githubEnterpriseConfigs/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "gheConfigId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime"},
+		Secrets:   []string{"webhookKey"},
+		Refs: []discokind.Ref{
+			{Path: "peeredNetwork", Target: "ComputeNetwork"},
+		},
+	},
+	{
+		GVK:       networkmanagementv1alpha1.NetworkManagementOrganizationVPCFlowLogsConfigGVK,
+		CRDName:   "networkmanagementorganizationvpcflowlogsconfigs.networkmanagement.gcp.hfl.dev",
+		BaseURL:   "https://networkmanagement.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/vpcFlowLogsConfigs/{id}",
+		Parents:   []string{"organization"},
+		IDParam:   "vpcFlowLogsConfigId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "targetResourceState", "updateTime"},
+	},
+	{
+		GVK:       cesv1alpha1.CESAppVersionGVK,
+		CRDName:   "cesappversions.ces.gcp.hfl.dev",
+		BaseURL:   "https://ces.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/apps/{app}/versions/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "appVersionId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "creator", "etag", "updateTime"},
+	},
+	{
+		GVK:       osconfigv1alpha1.OSConfigPolicyOrchestratorGVK,
+		CRDName:   "osconfigpolicyorchestrators.osconfig.gcp.hfl.dev",
+		BaseURL:   "https://osconfig.googleapis.com/v2/",
+		Name:      "{parent}/locations/global/policyOrchestrators/{id}",
+		Parents:   []string{"project", "folder", "organization"},
+		IDParam:   "policyOrchestratorId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "etag", "orchestrationState", "reconciling", "updateTime"},
+	},
+	{
+		GVK:          aiplatformv1alpha1.AIPlatformFeatureGroupFeatureGVK,
+		CRDName:      "aiplatformfeaturegroupfeatures.aiplatform.gcp.hfl.dev",
+		BaseURL:      "https://aiplatform.googleapis.com/v1/",
+		Name:         "{parent}/locations/{location}/featureGroups/{featureGroup}/features/{id}",
+		Parents:      []string{"project"},
+		IDParam:      "featureId",
+		LocationHost: true,
+		CreateLRO:    true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "monitoringStatsAnomalies", "updateTime"},
+	},
+	{
+		GVK:          aiplatformv1alpha1.AIPlatformSemanticGovernancePolicyGVK,
+		CRDName:      "aiplatformsemanticgovernancepolicies.aiplatform.gcp.hfl.dev",
+		BaseURL:      "https://aiplatform.googleapis.com/v1/",
+		Name:         "{parent}/locations/{location}/semanticGovernancePolicies/{id}",
+		Parents:      []string{"project"},
+		IDParam:      "semanticGovernancePolicyId",
+		LocationHost: true,
+		CreateLRO:    true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"agentIdentity", "createTime", "updateTime"},
+	},
+	{
+		GVK:       dataplexv1alpha1.DataplexDataDomainGVK,
+		CRDName:   "dataplexdatadomains.dataplex.gcp.hfl.dev",
+		BaseURL:   "https://dataplex.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/dataDomains/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "dataDomainId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "policyMember", "uid", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "parentDataDomain", Target: "DataplexDataDomain"},
+		},
+	},
+	{
+		GVK:       backupdrv1alpha1.BackupDRRestoreTemplateGVK,
+		CRDName:   "backupdrrestoretemplates.backupdr.gcp.hfl.dev",
+		BaseURL:   "https://backupdr.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/restoreTemplates/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "restoreTemplateId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "executionSummary", "state", "updateTime"},
+	},
 }
 
 var discoSchemes = []func(*runtime.Scheme) error{
@@ -1642,6 +1844,13 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	oracledatabasev1alpha1.AddToScheme,
 	parametermanagerv1alpha1.AddToScheme,
 	firestorev1alpha1.AddToScheme,
+	firebaseapphostingv1alpha1.AddToScheme,
+	firebasedataconnectv1alpha1.AddToScheme,
+	cesv1alpha1.AddToScheme,
+	osconfigv1alpha1.AddToScheme,
+	aiplatformv1alpha1.AddToScheme,
+	dataplexv1alpha1.AddToScheme,
+	backupdrv1alpha1.AddToScheme,
 }
 
 func init() {

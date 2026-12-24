@@ -32,7 +32,8 @@
 # makes the ID and the create takes none; the name it answers goes to
 # status.externalRef, and spec.resourceID acquires one); patchWrapper (the
 # patch's body is a request message with the resource under this field
-# and the update mask beside it).
+# and the update mask beside it); skipOutputs {field: why} (read-only
+# fields left out of status, such as one that can hold a secret).
 
 - kind: LoggingSavedQuery
   group: logging.gcp.hfl.dev
@@ -1505,3 +1506,196 @@
   terraform: google_firestore_change_stream
   skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
   note: "A record of the changes to a Firestore database or one of its collection groups, kept for a period. The API cannot change one, so every field is immutable."
+
+# Foundation gaps, third batch (HFL-1710): Firebase App Hosting and SQL
+# Connect, Cloud Build hosts, OS policies, agents, data domains.
+
+- kind: FirebaseAppHostingBackend
+  group: firebaseapphosting.gcp.hfl.dev
+  version: v1alpha1
+  discovery: firebaseapphosting.v1
+  resource: projects.locations.backends
+  parents: [project]
+  terraform: google_firebase_app_hosting_backend
+  sweepLocation: us-central1
+  skip: {mode: "deprecated by the API for environment, which sets the same thing"}
+  note: "A web app's hosting on Firebase App Hosting. The API refuses to delete a backend that still has builds or domains."
+  refs:
+    serviceAccount: {target: IAMServiceAccount}
+
+- kind: FirebaseAppHostingBuild
+  group: firebaseapphosting.gcp.hfl.dev
+  version: v1alpha1
+  discovery: firebaseapphosting.v1
+  resource: projects.locations.backends.builds
+  parents: [project]
+  terraform: google_firebase_app_hosting_build
+  sweepLocation: us-central1
+  skip:
+    source.archive.author: "deprecated: the API does not use it"
+    source.archive.externalSignedUri: "a signed URL is a credential, and it would stand in the object as plain text; userStorageUri takes the archive from a bucket"
+  note: "One build of a Firebase App Hosting backend, from a repository, an archive or a container image; backend is the backend's ID. The API cannot change a build, so every field is immutable. An environment variable's value is plain text; use its secret field for anything private."
+  refs:
+    backend: {target: FirebaseAppHostingBackend}
+
+- kind: FirebaseAppHostingDomain
+  group: firebaseapphosting.gcp.hfl.dev
+  version: v1alpha1
+  discovery: firebaseapphosting.v1
+  resource: projects.locations.backends.domains
+  parents: [project]
+  terraform: google_firebase_app_hosting_domain
+  sweepLocation: us-central1
+  note: "A custom domain of a Firebase App Hosting backend. Its ID is the domain name itself, and backend is the backend's ID. status shows the DNS records to add."
+  refs:
+    backend: {target: FirebaseAppHostingBackend}
+
+- kind: FirebaseDataConnectService
+  group: firebasedataconnect.gcp.hfl.dev
+  version: v1alpha1
+  discovery: firebasedataconnect.v1
+  resource: projects.locations.services
+  parents: [project]
+  terraform: google_firebase_data_connect_service
+  sweepLocation: us-central1
+  inputOnly: [sqlSource]
+  skipOutputs: {connectors: "every connector with its whole source, which FirebaseDataConnectConnector shows"}
+  skip:
+    source: "deprecated by the API for sqlSource and graphqlSource"
+    graphqlSource: "it writes the service's schema and connectors, which FirebaseDataConnectSchema and FirebaseDataConnectConnector own"
+    schemas: "a summary of the service's schemas, which FirebaseDataConnectSchema owns"
+  note: "A Firebase SQL Connect (Data Connect) service. The API refuses to delete a service that still has a schema or connectors."
+
+- kind: FirebaseDataConnectSchema
+  group: firebasedataconnect.gcp.hfl.dev
+  version: v1alpha1
+  discovery: firebasedataconnect.v1
+  resource: projects.locations.services.schemas
+  parents: [project]
+  sweepLocation: us-central1
+  note: "The application schema of a Firebase SQL Connect service; service is the service's ID. The API takes one schema for each service, whose ID is main. Set schemaMigration to let the API change the database to fit."
+  refs:
+    service: {target: FirebaseDataConnectService}
+
+- kind: FirebaseDataConnectConnector
+  group: firebasedataconnect.gcp.hfl.dev
+  version: v1alpha1
+  discovery: firebasedataconnect.v1
+  resource: projects.locations.services.connectors
+  parents: [project]
+  sweepLocation: us-central1
+  note: "The queries and mutations a client may run on a Firebase SQL Connect service; service is the service's ID. The service needs its schema first."
+  refs:
+    service: {target: FirebaseDataConnectService}
+
+- kind: CloudBuildBitbucketServerConfig
+  group: cloudbuild.gcp.hfl.dev
+  version: v1alpha1
+  discovery: cloudbuild.v1
+  resource: projects.locations.bitbucketServerConfigs
+  parents: [project]
+  terraform: google_cloudbuild_bitbucket_server_config
+  secrets: [apiKey]
+  skip: {createTime: "the API sets it"}
+  sweepLocation: us-central1
+  note: "Connects Cloud Build to a Bitbucket Server host. The tokens are Secret Manager secret versions, named in secrets."
+  refs:
+    peeredNetwork: {target: ComputeNetwork}
+
+- kind: CloudBuildGitHubEnterpriseConfig
+  group: cloudbuild.gcp.hfl.dev
+  version: v1alpha1
+  discovery: cloudbuild.v1
+  resource: projects.locations.githubEnterpriseConfigs
+  parents: [project]
+  idParam: gheConfigId
+  secrets: [webhookKey]
+  sweepLocation: us-central1
+  note: "Connects Cloud Build to a GitHub Enterprise server. The app's keys are Secret Manager secrets, named in secrets."
+  refs:
+    peeredNetwork: {target: ComputeNetwork}
+
+- kind: NetworkManagementOrganizationVPCFlowLogsConfig
+  group: networkmanagement.gcp.hfl.dev
+  version: v1alpha1
+  discovery: networkmanagement.v1
+  resource: organizations.locations.vpcFlowLogsConfigs
+  parents: [organization]
+  terraform: google_network_management_organization_vpc_flow_logs_config
+  skip:
+    network: "for a project's configuration only, which Config Connector's NetworkManagementVPCFlowLogsConfig makes"
+    subnet: "for a project's configuration only, as network"
+    interconnectAttachment: "for a project's configuration only, as network"
+    vpnTunnel: "for a project's configuration only, as network"
+  note: "VPC Flow Logs for every network of an organization. Config Connector's NetworkManagementVPCFlowLogsConfig is a project's."
+
+- kind: CESAppVersion
+  group: ces.gcp.hfl.dev
+  version: v1alpha1
+  discovery: ces.v1
+  resource: projects.locations.apps.versions
+  parents: [project]
+  terraform: google_ces_app_version
+  sweepLocation: us
+  skipOutputs: {snapshot: "a copy of the whole app, which can hold its tools' bearer tokens and a client certificate's private key and passphrase"}
+  note: "A saved copy of a Customer Engagement Suite app as it is when the version is made; app is the app's ID. Only its name and description can change."
+
+- kind: OSConfigPolicyOrchestrator
+  group: osconfig.gcp.hfl.dev
+  version: v1alpha1
+  discovery: osconfig.v2
+  resource: projects.locations.global.policyOrchestrators
+  parents: [project, folder, organization]
+  terraform: google_os_config_v2_policy_orchestrator
+  skip:
+    orchestratedResource.osPolicyAssignmentV1Payload.name: "the API ignores it and makes the name"
+    orchestratedResource.osPolicyAssignmentV1Payload.etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"
+  note: "Rolls one OS policy assignment out to the projects and zones of a project, folder or organization, or removes it. Deleting the object stops the rollout and leaves the assignments it made; set action to DELETE first to remove them."
+
+- kind: AIPlatformFeatureGroupFeature
+  group: aiplatform.gcp.hfl.dev
+  version: v1alpha1
+  discovery: aiplatform.v1
+  resource: projects.locations.featureGroups.features
+  parents: [project]
+  locationHost: true
+  terraform: google_vertex_ai_feature_group_feature
+  sweepLocation: us-central1
+  skip:
+    valueType: "for a feature of the older Feature Store (an entity type) only"
+    disableMonitoring: "for a feature of the older Feature Store (an entity type) only"
+    etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"
+  note: "One feature (a BigQuery column) of a Vertex AI feature group; featureGroup is the group's ID. A feature's ID takes underscores and no hyphens, so set resourceID when the object's name has one."
+
+- kind: AIPlatformSemanticGovernancePolicy
+  group: aiplatform.gcp.hfl.dev
+  version: v1alpha1
+  discovery: aiplatform.v1
+  resource: projects.locations.semanticGovernancePolicies
+  parents: [project]
+  locationHost: true
+  terraform: google_vertex_ai_semantic_governance_policy
+  sweepLocation: us-central1
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  note: "A rule in plain language that the tool calls of an agent in Agent Registry must keep to."
+
+- kind: DataplexDataDomain
+  group: dataplex.gcp.hfl.dev
+  version: v1alpha1
+  discovery: dataplex.v1
+  resource: projects.locations.dataDomains
+  parents: [project]
+  sweepLocation: us-central1
+  note: "A business domain that data products and assets belong to, with the people to contact about it."
+  refs:
+    parentDataDomain: {target: DataplexDataDomain}
+
+- kind: BackupDRRestoreTemplate
+  group: backupdr.gcp.hfl.dev
+  version: v1alpha1
+  discovery: backupdr.v1
+  resource: projects.locations.restoreTemplates
+  parents: [project]
+  sweepLocation: us-central1
+  skip: {etag: "the API's optimistic-locking token, which it generates; a spec that held it would go stale with every change"}
+  note: "How Backup and DR restores a workload, with the jobs to run before, after and to check it. Making the template restores nothing."

@@ -1,0 +1,510 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: firebaseapphostingdomains.firebaseapphosting.gcp.hfl.dev
+spec:
+  group: firebaseapphosting.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: FirebaseAppHostingDomain
+    listKind: FirebaseAppHostingDomainList
+    plural: firebaseapphostingdomains
+    shortNames:
+    - hflfirebaseapphostingdomain
+    - hflfirebaseapphostingdomains
+    singular: firebaseapphostingdomain
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: FirebaseAppHostingDomain is a firebaseapphosting.v1 resource
+          (https://firebaseapphosting.googleapis.com/v1/{parent}/locations/{location}/backends/{backend}/domains/{id}),
+          from its Discovery document firebaseapphosting.v1 (hack/discokind). Terraform's
+          google_firebase_app_hosting_domain. A custom domain of a Firebase App Hosting
+          backend. Its ID is the domain name itself, and backend is the backend's
+          ID. status shows the DNS records to add.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              annotations:
+                additionalProperties:
+                  type: string
+                description: Optional. Annotations as key value pairs.
+                type: object
+              backend:
+                description: Immutable. The backend, part of the resource's name ({parent}/locations/{location}/backends/{backend}/domains/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: backend is immutable
+                  rule: self == oldSelf
+              backendRef:
+                description: 'Immutable. A reference to the FirebaseAppHostingBackend
+                  whose ID is backend, in its place: external (its full name), or
+                  the name (and namespace) of a FirebaseAppHostingBackend object,
+                  this repository''s kind of that name first, then Config Connector''s.
+                  Its name must be the start of this resource''s: the same project
+                  and location. Set backend or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: backendRef is immutable
+                  rule: self == oldSelf
+              disabled:
+                description: Optional. Whether the domain is disabled. Defaults to
+                  false.
+                type: boolean
+              displayName:
+                description: Optional. Mutable human-readable name for the domain.
+                  63 character limit. e.g. `prod domain`.
+                type: string
+              labels:
+                additionalProperties:
+                  type: string
+                description: Optional. Labels as key value pairs.
+                type: object
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/backends/{backend}/domains/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              serve:
+                description: Optional. The serving behavior of the domain. If specified,
+                  the domain will serve content other than its backend's live content.
+                properties:
+                  redirect:
+                    description: Optional. Redirect behavior for a domain, if provided.
+                    properties:
+                      status:
+                        description: Optional. The status code to use in a redirect
+                          response. Must be a valid HTTP 3XX status code. Defaults
+                          to 302 if not present.
+                        format: int64
+                        type: integer
+                      uri:
+                        description: Required. The URI of the redirect's intended
+                          destination. This URI will be prepended to the original
+                          request path. URI without a scheme are assumed to be HTTPS.
+                        type: string
+                    required:
+                    - uri
+                    type: object
+                type: object
+            required:
+            - location
+            - projectRef
+            type: object
+            x-kubernetes-validations:
+            - message: exactly one of backend and backendRef is required
+              rule: has(self.backend) != has(self.backendRef)
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/backends/{backend}/domains/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. Time at which the domain was created.
+                    type: string
+                  customDomainStatus:
+                    description: Output only. Represents the state and configuration
+                      of a `CUSTOM` type domain. It is only present on Domains of
+                      that type.
+                    properties:
+                      certState:
+                        description: Output only. Tracks SSL certificate status for
+                          the domain.
+                        type: string
+                      hostState:
+                        description: Output only. Tracks whether a custom domain is
+                          detected as appropriately directing traffic to App Hosting.
+                        type: string
+                      issues:
+                        description: Output only. A list of issues with domain configuration.
+                          Allows users to self-correct problems with DNS records.
+                        items:
+                          properties:
+                            code:
+                              description: The status code, which should be an enum
+                                value of google.rpc.Code.
+                              format: int32
+                              type: integer
+                            details:
+                              description: A list of messages that carry the error
+                                details. There is a common set of message types for
+                                APIs to use.
+                              items:
+                                additionalProperties:
+                                  x-kubernetes-preserve-unknown-fields: true
+                                type: object
+                              type: array
+                            message:
+                              description: A developer-facing error message, which
+                                should be in English. Any user-facing error message
+                                should be localized and sent in the google.rpc.Status.details
+                                field, or localized by the client.
+                              type: string
+                          type: object
+                        type: array
+                      ownershipState:
+                        description: Output only. Tracks whether the backend is permitted
+                          to serve content on the domain, based off the domain's DNS
+                          records.
+                        type: string
+                      requiredDnsUpdates:
+                        description: Output only. Lists the records that must added
+                          or removed to a custom domain's DNS in order to finish setup
+                          and start serving content. Field is present during onboarding.
+                          Also present after onboarding if one or more of the above
+                          states is not *_ACTIVE, indicating the domain's DNS records
+                          are in a bad state.
+                        items:
+                          properties:
+                            checkTime:
+                              description: Output only. The last time App Hosting
+                                checked your custom domain's DNS records.
+                              type: string
+                            desired:
+                              description: Output only. The set of DNS records App
+                                Hosting needs in order to be able to serve secure
+                                content on the domain.
+                              items:
+                                properties:
+                                  checkError:
+                                    description: 'Output only. An error App Hosting
+                                      services encountered when querying your domain''s
+                                      DNS records. Note: App Hosting ignores `NXDOMAIN`
+                                      errors, as those generally just mean that a
+                                      domain name hasn''t been set up yet.'
+                                    properties:
+                                      code:
+                                        description: The status code, which should
+                                          be an enum value of google.rpc.Code.
+                                        format: int32
+                                        type: integer
+                                      details:
+                                        description: A list of messages that carry
+                                          the error details. There is a common set
+                                          of message types for APIs to use.
+                                        items:
+                                          additionalProperties:
+                                            x-kubernetes-preserve-unknown-fields: true
+                                          type: object
+                                        type: array
+                                      message:
+                                        description: A developer-facing error message,
+                                          which should be in English. Any user-facing
+                                          error message should be localized and sent
+                                          in the google.rpc.Status.details field,
+                                          or localized by the client.
+                                        type: string
+                                    type: object
+                                  domainName:
+                                    description: Output only. The domain name the
+                                      record set pertains to.
+                                    type: string
+                                  records:
+                                    description: Output only. Records on the domain.
+                                    items:
+                                      properties:
+                                        domainName:
+                                          description: Output only. The domain the
+                                            record pertains to, e.g. `foo.bar.com.`.
+                                          type: string
+                                        rdata:
+                                          description: 'Output only. The data of the
+                                            record. The meaning of the value depends
+                                            on record type: - A and AAAA: IP addresses
+                                            for the domain. - CNAME: Another domain
+                                            to check for records. - TXT: Arbitrary
+                                            text strings associated with the domain.
+                                            App Hosting uses TXT records to determine
+                                            which Firebase projects have permission
+                                            to act on the domain''s behalf. - CAA:
+                                            The record''s flags, tag, and value, e.g.
+                                            `0 issue "pki.goog"`.'
+                                          type: string
+                                        relevantState:
+                                          description: Output only. An enum that indicates
+                                            which state(s) this DNS record applies
+                                            to. Populated for all records with an
+                                            `ADD` or `REMOVE` required action.
+                                          items:
+                                            type: string
+                                          type: array
+                                        requiredAction:
+                                          description: Output only. An enum that indicates
+                                            the a required action for this record.
+                                            Populated when the record is part of a
+                                            required change in a `DnsUpdates` `discovered`
+                                            or `desired` record set.
+                                          type: string
+                                        type:
+                                          description: Output only. The record's type,
+                                            which determines what data the record
+                                            contains.
+                                          type: string
+                                      type: object
+                                    type: array
+                                type: object
+                              type: array
+                            discovered:
+                              description: Output only. The set of DNS records App
+                                Hosting discovered when inspecting a domain.
+                              items:
+                                properties:
+                                  checkError:
+                                    description: 'Output only. An error App Hosting
+                                      services encountered when querying your domain''s
+                                      DNS records. Note: App Hosting ignores `NXDOMAIN`
+                                      errors, as those generally just mean that a
+                                      domain name hasn''t been set up yet.'
+                                    properties:
+                                      code:
+                                        description: The status code, which should
+                                          be an enum value of google.rpc.Code.
+                                        format: int32
+                                        type: integer
+                                      details:
+                                        description: A list of messages that carry
+                                          the error details. There is a common set
+                                          of message types for APIs to use.
+                                        items:
+                                          additionalProperties:
+                                            x-kubernetes-preserve-unknown-fields: true
+                                          type: object
+                                        type: array
+                                      message:
+                                        description: A developer-facing error message,
+                                          which should be in English. Any user-facing
+                                          error message should be localized and sent
+                                          in the google.rpc.Status.details field,
+                                          or localized by the client.
+                                        type: string
+                                    type: object
+                                  domainName:
+                                    description: Output only. The domain name the
+                                      record set pertains to.
+                                    type: string
+                                  records:
+                                    description: Output only. Records on the domain.
+                                    items:
+                                      properties:
+                                        domainName:
+                                          description: Output only. The domain the
+                                            record pertains to, e.g. `foo.bar.com.`.
+                                          type: string
+                                        rdata:
+                                          description: 'Output only. The data of the
+                                            record. The meaning of the value depends
+                                            on record type: - A and AAAA: IP addresses
+                                            for the domain. - CNAME: Another domain
+                                            to check for records. - TXT: Arbitrary
+                                            text strings associated with the domain.
+                                            App Hosting uses TXT records to determine
+                                            which Firebase projects have permission
+                                            to act on the domain''s behalf. - CAA:
+                                            The record''s flags, tag, and value, e.g.
+                                            `0 issue "pki.goog"`.'
+                                          type: string
+                                        relevantState:
+                                          description: Output only. An enum that indicates
+                                            which state(s) this DNS record applies
+                                            to. Populated for all records with an
+                                            `ADD` or `REMOVE` required action.
+                                          items:
+                                            type: string
+                                          type: array
+                                        requiredAction:
+                                          description: Output only. An enum that indicates
+                                            the a required action for this record.
+                                            Populated when the record is part of a
+                                            required change in a `DnsUpdates` `discovered`
+                                            or `desired` record set.
+                                          type: string
+                                        type:
+                                          description: Output only. The record's type,
+                                            which determines what data the record
+                                            contains.
+                                          type: string
+                                      type: object
+                                    type: array
+                                type: object
+                              type: array
+                            domainName:
+                              description: Output only. The domain name the DNS updates
+                                pertain to.
+                              type: string
+                          type: object
+                        type: array
+                    type: object
+                  deleteTime:
+                    description: Output only. Time at which the domain was deleted.
+                    type: string
+                  etag:
+                    description: Output only. Server-computed checksum based on other
+                      values; may be sent on update or delete to ensure operation
+                      is done on expected resource.
+                    type: string
+                  reconciling:
+                    description: Output only. A field that, if true, indicates that
+                      the build has an ongoing LRO.
+                    type: boolean
+                  type:
+                    description: Output only. The type of the domain.
+                    type: string
+                  uid:
+                    description: Output only. System-assigned, unique identifier.
+                    type: string
+                  updateTime:
+                    description: Output only. Time at which the domain was last updated.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

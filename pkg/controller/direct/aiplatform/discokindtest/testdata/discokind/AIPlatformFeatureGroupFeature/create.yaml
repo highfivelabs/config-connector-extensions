@@ -1,0 +1,15 @@
+apiVersion: aiplatform.gcp.hfl.dev/v1alpha1
+kind: AIPlatformFeatureGroupFeature
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  resourceID: total_spend
+  featureGroup: customers
+  description: cce test
+  versionColumnName: total_spend
+  pointOfContact: data@example.com
+  labels:
+    purpose: test

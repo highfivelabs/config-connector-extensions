@@ -1,0 +1,1310 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: osconfigpolicyorchestrators.osconfig.gcp.hfl.dev
+spec:
+  group: osconfig.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: OSConfigPolicyOrchestrator
+    listKind: OSConfigPolicyOrchestratorList
+    plural: osconfigpolicyorchestrators
+    shortNames:
+    - hflosconfigpolicyorchestrator
+    - hflosconfigpolicyorchestrators
+    singular: osconfigpolicyorchestrator
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: OSConfigPolicyOrchestrator is a osconfig.v2 resource (https://osconfig.googleapis.com/v2/{parent}/locations/global/policyOrchestrators/{id}),
+          from its Discovery document osconfig.v2 (hack/discokind). Terraform's google_os_config_v2_policy_orchestrator.
+          Rolls one OS policy assignment out to the projects and zones of a project,
+          folder or organization, or removes it. Deleting the object stops the rollout
+          and leaves the assignments it made; set action to DELETE first to remove
+          them.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              action:
+                description: 'Required. Action to be done by the orchestrator in `projects/{project_id}/zones/{zone_id}`
+                  locations defined by the `orchestration_scope`. Allowed values:
+                  - `UPSERT` - Orchestrator will create or update target resources.
+                  - `DELETE` - Orchestrator will delete target resources, if they
+                  exist'
+                type: string
+              description:
+                description: Optional. Freeform text describing the purpose of the
+                  resource.
+                type: string
+              folderRef:
+                description: Immutable. The folder the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The 'name' field of a folder, when not managed by
+                      Config Connector. This field must be set when 'name' field is
+                      not set.
+                    type: string
+                  name:
+                    description: The 'name' field of a 'Folder' resource. This field
+                      must be set when 'external' field is not set.
+                    type: string
+                  namespace:
+                    description: The 'namespace' field of a 'Folder' resource. If
+                      unset, the namespace is defaulted to the namespace of the referencer
+                      resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: folderRef is immutable
+                  rule: self == oldSelf
+              labels:
+                additionalProperties:
+                  type: string
+                description: Optional. Labels as key value pairs
+                type: object
+              orchestratedResource:
+                description: Required. Resource to be orchestrated by the policy orchestrator.
+                properties:
+                  id:
+                    description: 'Optional. ID of the resource to be used while generating
+                      set of affected resources. For UPSERT action the value is auto-generated
+                      during PolicyOrchestrator creation when not set. When the value
+                      is set it should following next restrictions: * Must contain
+                      only lowercase letters, numbers, and hyphens. * Must start with
+                      a letter. * Must be between 1-63 characters. * Must end with
+                      a number or a letter. * Must be unique within the project. For
+                      DELETE action, ID must be specified explicitly during PolicyOrchestrator
+                      creation.'
+                    type: string
+                  osPolicyAssignmentV1Payload:
+                    description: Optional. OSPolicyAssignment resource to be created,
+                      updated or deleted. Name field is ignored and replace with a
+                      generated value. With this field set, orchestrator will perform
+                      actions on `project/{project}/locations/{zone}/osPolicyAssignments/{resource_id}`
+                      resources, where `project` and `zone` pairs come from the expanded
+                      scope, and `resource_id` comes from the `resource_id` field
+                      of orchestrator resource.
+                    properties:
+                      description:
+                        description: OS policy assignment description. Length of the
+                          description is limited to 1024 characters.
+                        type: string
+                      instanceFilter:
+                        description: Required. Filter to select VMs.
+                        properties:
+                          all:
+                            description: Target all VMs in the project. If true, no
+                              other criteria is permitted.
+                            type: boolean
+                          exclusionLabels:
+                            description: List of label sets used for VM exclusion.
+                              If the list has more than one label set, the VM is excluded
+                              if any of the label sets are applicable for the VM.
+                            items:
+                              properties:
+                                labels:
+                                  additionalProperties:
+                                    type: string
+                                  description: Labels are identified by key/value
+                                    pairs in this map. A VM should contain all the
+                                    key/value pairs specified in this map to be selected.
+                                  type: object
+                              type: object
+                            type: array
+                          inclusionLabels:
+                            description: List of label sets used for VM inclusion.
+                              If the list has more than one `LabelSet`, the VM is
+                              included if any of the label sets are applicable for
+                              the VM.
+                            items:
+                              properties:
+                                labels:
+                                  additionalProperties:
+                                    type: string
+                                  description: Labels are identified by key/value
+                                    pairs in this map. A VM should contain all the
+                                    key/value pairs specified in this map to be selected.
+                                  type: object
+                              type: object
+                            type: array
+                          inventories:
+                            description: List of inventories to select VMs. A VM is
+                              selected if its inventory data matches at least one
+                              of the following inventories.
+                            items:
+                              properties:
+                                osShortName:
+                                  description: Required. The OS short name
+                                  type: string
+                                osVersion:
+                                  description: The OS version Prefix matches are supported
+                                    if asterisk(*) is provided as the last character.
+                                    For example, to match all versions with a major
+                                    version of `7`, specify the following value for
+                                    this field `7.*` An empty string matches all OS
+                                    versions.
+                                  type: string
+                              required:
+                              - osShortName
+                              type: object
+                            type: array
+                        type: object
+                      osPolicies:
+                        description: Required. List of OS policies to be applied to
+                          the VMs.
+                        items:
+                          properties:
+                            allowNoResourceGroupMatch:
+                              description: This flag determines the OS policy compliance
+                                status when none of the resource groups within the
+                                policy are applicable for a VM. Set this value to
+                                `true` if the policy needs to be reported as compliant
+                                even if the policy has nothing to validate or enforce.
+                              type: boolean
+                            description:
+                              description: Policy description. Length of the description
+                                is limited to 1024 characters.
+                              type: string
+                            id:
+                              description: 'Required. The id of the OS policy with
+                                the following restrictions: * Must contain only lowercase
+                                letters, numbers, and hyphens. * Must start with a
+                                letter. * Must be between 1-63 characters. * Must
+                                end with a number or a letter. * Must be unique within
+                                the assignment.'
+                              type: string
+                            mode:
+                              description: |-
+                                Required. Policy mode
+
+                                One of MODE_UNSPECIFIED, VALIDATION, ENFORCEMENT.
+                              type: string
+                            resourceGroups:
+                              description: Required. List of resource groups for the
+                                policy. For a particular VM, resource groups are evaluated
+                                in the order specified and the first resource group
+                                that is applicable is selected and the rest are ignored.
+                                If none of the resource groups are applicable for
+                                a VM, the VM is considered to be non-compliant w.r.t
+                                this policy. This behavior can be toggled by the flag
+                                `allow_no_resource_group_match`
+                              items:
+                                properties:
+                                  inventoryFilters:
+                                    description: 'List of inventory filters for the
+                                      resource group. The resources in this resource
+                                      group are applied to the target VM if it satisfies
+                                      at least one of the following inventory filters.
+                                      For example, to apply this resource group to
+                                      VMs running either `RHEL` or `CentOS` operating
+                                      systems, specify 2 items for the list with following
+                                      values: inventory_filters[0].os_short_name=''rhel''
+                                      and inventory_filters[1].os_short_name=''centos''
+                                      If the list is empty, this resource group will
+                                      be applied to the target VM unconditionally.'
+                                    items:
+                                      properties:
+                                        osShortName:
+                                          description: Required. The OS short name
+                                          type: string
+                                        osVersion:
+                                          description: The OS version Prefix matches
+                                            are supported if asterisk(*) is provided
+                                            as the last character. For example, to
+                                            match all versions with a major version
+                                            of `7`, specify the following value for
+                                            this field `7.*` An empty string matches
+                                            all OS versions.
+                                          type: string
+                                      required:
+                                      - osShortName
+                                      type: object
+                                    type: array
+                                  resources:
+                                    description: Required. List of resources configured
+                                      for this resource group. The resources are executed
+                                      in the exact order specified here.
+                                    items:
+                                      properties:
+                                        exec:
+                                          description: Exec resource
+                                          properties:
+                                            enforce:
+                                              description: What to run to bring this
+                                                resource into the desired state. An
+                                                exit code of 100 indicates "success",
+                                                any other exit code indicates a failure
+                                                running enforce.
+                                              properties:
+                                                args:
+                                                  description: Optional arguments
+                                                    to pass to the source during execution.
+                                                  items:
+                                                    type: string
+                                                  type: array
+                                                file:
+                                                  description: A remote or local file.
+                                                  properties:
+                                                    allowInsecure:
+                                                      description: 'Defaults to false.
+                                                        When false, files are subject
+                                                        to validations based on the
+                                                        file type: Remote: A checksum
+                                                        must be specified. Cloud Storage:
+                                                        An object generation number
+                                                        must be specified.'
+                                                      type: boolean
+                                                    gcs:
+                                                      description: A Cloud Storage
+                                                        object.
+                                                      properties:
+                                                        bucket:
+                                                          description: Required. Bucket
+                                                            of the Cloud Storage object.
+                                                          type: string
+                                                        generation:
+                                                          description: Generation
+                                                            number of the Cloud Storage
+                                                            object.
+                                                          format: int64
+                                                          type: integer
+                                                        object:
+                                                          description: Required. Name
+                                                            of the Cloud Storage object.
+                                                          type: string
+                                                      required:
+                                                      - bucket
+                                                      - object
+                                                      type: object
+                                                    localPath:
+                                                      description: A local path within
+                                                        the VM to use.
+                                                      type: string
+                                                    remote:
+                                                      description: A generic remote
+                                                        file.
+                                                      properties:
+                                                        sha256Checksum:
+                                                          description: SHA256 checksum
+                                                            of the remote file.
+                                                          type: string
+                                                        uri:
+                                                          description: Required. URI
+                                                            from which to fetch the
+                                                            object. It should contain
+                                                            both the protocol and
+                                                            path following the format
+                                                            `{protocol}://{location}`.
+                                                          type: string
+                                                      required:
+                                                      - uri
+                                                      type: object
+                                                  type: object
+                                                interpreter:
+                                                  description: |-
+                                                    Required. The script interpreter to use.
+
+                                                    One of INTERPRETER_UNSPECIFIED, NONE, SHELL, POWERSHELL.
+                                                  type: string
+                                                outputFilePath:
+                                                  description: Only recorded for enforce
+                                                    Exec. Path to an output file (that
+                                                    is created by this Exec) whose
+                                                    content will be recorded in OSPolicyResourceCompliance
+                                                    after a successful run. Absence
+                                                    or failure to read this file will
+                                                    result in this ExecResource being
+                                                    non-compliant. Output file size
+                                                    is limited to 500K bytes.
+                                                  type: string
+                                                script:
+                                                  description: An inline script. The
+                                                    size of the script is limited
+                                                    to 32KiB.
+                                                  type: string
+                                              required:
+                                              - interpreter
+                                              type: object
+                                            validate:
+                                              description: Required. What to run to
+                                                validate this resource is in the desired
+                                                state. An exit code of 100 indicates
+                                                "in desired state", and exit code
+                                                of 101 indicates "not in desired state".
+                                                Any other exit code indicates a failure
+                                                running validate.
+                                              properties:
+                                                args:
+                                                  description: Optional arguments
+                                                    to pass to the source during execution.
+                                                  items:
+                                                    type: string
+                                                  type: array
+                                                file:
+                                                  description: A remote or local file.
+                                                  properties:
+                                                    allowInsecure:
+                                                      description: 'Defaults to false.
+                                                        When false, files are subject
+                                                        to validations based on the
+                                                        file type: Remote: A checksum
+                                                        must be specified. Cloud Storage:
+                                                        An object generation number
+                                                        must be specified.'
+                                                      type: boolean
+                                                    gcs:
+                                                      description: A Cloud Storage
+                                                        object.
+                                                      properties:
+                                                        bucket:
+                                                          description: Required. Bucket
+                                                            of the Cloud Storage object.
+                                                          type: string
+                                                        generation:
+                                                          description: Generation
+                                                            number of the Cloud Storage
+                                                            object.
+                                                          format: int64
+                                                          type: integer
+                                                        object:
+                                                          description: Required. Name
+                                                            of the Cloud Storage object.
+                                                          type: string
+                                                      required:
+                                                      - bucket
+                                                      - object
+                                                      type: object
+                                                    localPath:
+                                                      description: A local path within
+                                                        the VM to use.
+                                                      type: string
+                                                    remote:
+                                                      description: A generic remote
+                                                        file.
+                                                      properties:
+                                                        sha256Checksum:
+                                                          description: SHA256 checksum
+                                                            of the remote file.
+                                                          type: string
+                                                        uri:
+                                                          description: Required. URI
+                                                            from which to fetch the
+                                                            object. It should contain
+                                                            both the protocol and
+                                                            path following the format
+                                                            `{protocol}://{location}`.
+                                                          type: string
+                                                      required:
+                                                      - uri
+                                                      type: object
+                                                  type: object
+                                                interpreter:
+                                                  description: |-
+                                                    Required. The script interpreter to use.
+
+                                                    One of INTERPRETER_UNSPECIFIED, NONE, SHELL, POWERSHELL.
+                                                  type: string
+                                                outputFilePath:
+                                                  description: Only recorded for enforce
+                                                    Exec. Path to an output file (that
+                                                    is created by this Exec) whose
+                                                    content will be recorded in OSPolicyResourceCompliance
+                                                    after a successful run. Absence
+                                                    or failure to read this file will
+                                                    result in this ExecResource being
+                                                    non-compliant. Output file size
+                                                    is limited to 500K bytes.
+                                                  type: string
+                                                script:
+                                                  description: An inline script. The
+                                                    size of the script is limited
+                                                    to 32KiB.
+                                                  type: string
+                                              required:
+                                              - interpreter
+                                              type: object
+                                          required:
+                                          - validate
+                                          type: object
+                                        file:
+                                          description: File resource
+                                          properties:
+                                            content:
+                                              description: A file with this content.
+                                                The size of the content is limited
+                                                to 32KiB.
+                                              type: string
+                                            file:
+                                              description: A remote or local source.
+                                              properties:
+                                                allowInsecure:
+                                                  description: 'Defaults to false.
+                                                    When false, files are subject
+                                                    to validations based on the file
+                                                    type: Remote: A checksum must
+                                                    be specified. Cloud Storage: An
+                                                    object generation number must
+                                                    be specified.'
+                                                  type: boolean
+                                                gcs:
+                                                  description: A Cloud Storage object.
+                                                  properties:
+                                                    bucket:
+                                                      description: Required. Bucket
+                                                        of the Cloud Storage object.
+                                                      type: string
+                                                    generation:
+                                                      description: Generation number
+                                                        of the Cloud Storage object.
+                                                      format: int64
+                                                      type: integer
+                                                    object:
+                                                      description: Required. Name
+                                                        of the Cloud Storage object.
+                                                      type: string
+                                                  required:
+                                                  - bucket
+                                                  - object
+                                                  type: object
+                                                localPath:
+                                                  description: A local path within
+                                                    the VM to use.
+                                                  type: string
+                                                remote:
+                                                  description: A generic remote file.
+                                                  properties:
+                                                    sha256Checksum:
+                                                      description: SHA256 checksum
+                                                        of the remote file.
+                                                      type: string
+                                                    uri:
+                                                      description: Required. URI from
+                                                        which to fetch the object.
+                                                        It should contain both the
+                                                        protocol and path following
+                                                        the format `{protocol}://{location}`.
+                                                      type: string
+                                                  required:
+                                                  - uri
+                                                  type: object
+                                              type: object
+                                            path:
+                                              description: Required. The absolute
+                                                path of the file within the VM.
+                                              type: string
+                                            permissions:
+                                              description: 'Consists of three octal
+                                                digits which represent, in order,
+                                                the permissions of the owner, group,
+                                                and other users for the file (similarly
+                                                to the numeric mode used in the linux
+                                                chmod utility). Each digit represents
+                                                a three bit number with the 4 bit
+                                                corresponding to the read permissions,
+                                                the 2 bit corresponds to the write
+                                                bit, and the one bit corresponds to
+                                                the execute permission. Default behavior
+                                                is 755. Below are some examples of
+                                                permissions and their associated values:
+                                                read, write, and execute: 7 read and
+                                                execute: 5 read and write: 6 read
+                                                only: 4'
+                                              type: string
+                                            state:
+                                              description: |-
+                                                Required. Desired state of the file.
+
+                                                One of DESIRED_STATE_UNSPECIFIED, PRESENT, ABSENT, CONTENTS_MATCH.
+                                              type: string
+                                          required:
+                                          - path
+                                          - state
+                                          type: object
+                                        id:
+                                          description: 'Required. The id of the resource
+                                            with the following restrictions: * Must
+                                            contain only lowercase letters, numbers,
+                                            and hyphens. * Must start with a letter.
+                                            * Must be between 1-63 characters. * Must
+                                            end with a number or a letter. * Must
+                                            be unique within the OS policy.'
+                                          type: string
+                                        pkg:
+                                          description: Package resource
+                                          properties:
+                                            apt:
+                                              description: A package managed by Apt.
+                                              properties:
+                                                name:
+                                                  description: Required. Package name.
+                                                  type: string
+                                              required:
+                                              - name
+                                              type: object
+                                            deb:
+                                              description: A deb package file.
+                                              properties:
+                                                pullDeps:
+                                                  description: 'Whether dependencies
+                                                    should also be installed. - install
+                                                    when false: `dpkg -i package`
+                                                    - install when true: `apt-get
+                                                    update && apt-get -y install package.deb`'
+                                                  type: boolean
+                                                source:
+                                                  description: Required. A deb package.
+                                                  properties:
+                                                    allowInsecure:
+                                                      description: 'Defaults to false.
+                                                        When false, files are subject
+                                                        to validations based on the
+                                                        file type: Remote: A checksum
+                                                        must be specified. Cloud Storage:
+                                                        An object generation number
+                                                        must be specified.'
+                                                      type: boolean
+                                                    gcs:
+                                                      description: A Cloud Storage
+                                                        object.
+                                                      properties:
+                                                        bucket:
+                                                          description: Required. Bucket
+                                                            of the Cloud Storage object.
+                                                          type: string
+                                                        generation:
+                                                          description: Generation
+                                                            number of the Cloud Storage
+                                                            object.
+                                                          format: int64
+                                                          type: integer
+                                                        object:
+                                                          description: Required. Name
+                                                            of the Cloud Storage object.
+                                                          type: string
+                                                      required:
+                                                      - bucket
+                                                      - object
+                                                      type: object
+                                                    localPath:
+                                                      description: A local path within
+                                                        the VM to use.
+                                                      type: string
+                                                    remote:
+                                                      description: A generic remote
+                                                        file.
+                                                      properties:
+                                                        sha256Checksum:
+                                                          description: SHA256 checksum
+                                                            of the remote file.
+                                                          type: string
+                                                        uri:
+                                                          description: Required. URI
+                                                            from which to fetch the
+                                                            object. It should contain
+                                                            both the protocol and
+                                                            path following the format
+                                                            `{protocol}://{location}`.
+                                                          type: string
+                                                      required:
+                                                      - uri
+                                                      type: object
+                                                  type: object
+                                              required:
+                                              - source
+                                              type: object
+                                            desiredState:
+                                              description: |-
+                                                Required. The desired state the agent should maintain for this package.
+
+                                                One of DESIRED_STATE_UNSPECIFIED, INSTALLED, REMOVED.
+                                              type: string
+                                            googet:
+                                              description: A package managed by GooGet.
+                                              properties:
+                                                name:
+                                                  description: Required. Package name.
+                                                  type: string
+                                              required:
+                                              - name
+                                              type: object
+                                            msi:
+                                              description: An MSI package.
+                                              properties:
+                                                properties:
+                                                  description: Additional properties
+                                                    to use during installation. This
+                                                    should be in the format of Property=Setting.
+                                                    Appended to the defaults of `ACTION=INSTALL
+                                                    REBOOT=ReallySuppress`.
+                                                  items:
+                                                    type: string
+                                                  type: array
+                                                source:
+                                                  description: Required. The MSI package.
+                                                  properties:
+                                                    allowInsecure:
+                                                      description: 'Defaults to false.
+                                                        When false, files are subject
+                                                        to validations based on the
+                                                        file type: Remote: A checksum
+                                                        must be specified. Cloud Storage:
+                                                        An object generation number
+                                                        must be specified.'
+                                                      type: boolean
+                                                    gcs:
+                                                      description: A Cloud Storage
+                                                        object.
+                                                      properties:
+                                                        bucket:
+                                                          description: Required. Bucket
+                                                            of the Cloud Storage object.
+                                                          type: string
+                                                        generation:
+                                                          description: Generation
+                                                            number of the Cloud Storage
+                                                            object.
+                                                          format: int64
+                                                          type: integer
+                                                        object:
+                                                          description: Required. Name
+                                                            of the Cloud Storage object.
+                                                          type: string
+                                                      required:
+                                                      - bucket
+                                                      - object
+                                                      type: object
+                                                    localPath:
+                                                      description: A local path within
+                                                        the VM to use.
+                                                      type: string
+                                                    remote:
+                                                      description: A generic remote
+                                                        file.
+                                                      properties:
+                                                        sha256Checksum:
+                                                          description: SHA256 checksum
+                                                            of the remote file.
+                                                          type: string
+                                                        uri:
+                                                          description: Required. URI
+                                                            from which to fetch the
+                                                            object. It should contain
+                                                            both the protocol and
+                                                            path following the format
+                                                            `{protocol}://{location}`.
+                                                          type: string
+                                                      required:
+                                                      - uri
+                                                      type: object
+                                                  type: object
+                                              required:
+                                              - source
+                                              type: object
+                                            rpm:
+                                              description: An rpm package file.
+                                              properties:
+                                                pullDeps:
+                                                  description: 'Whether dependencies
+                                                    should also be installed. - install
+                                                    when false: `rpm --upgrade --replacepkgs
+                                                    package.rpm` - install when true:
+                                                    `yum -y install package.rpm` or
+                                                    `zypper -y install package.rpm`'
+                                                  type: boolean
+                                                source:
+                                                  description: Required. An rpm package.
+                                                  properties:
+                                                    allowInsecure:
+                                                      description: 'Defaults to false.
+                                                        When false, files are subject
+                                                        to validations based on the
+                                                        file type: Remote: A checksum
+                                                        must be specified. Cloud Storage:
+                                                        An object generation number
+                                                        must be specified.'
+                                                      type: boolean
+                                                    gcs:
+                                                      description: A Cloud Storage
+                                                        object.
+                                                      properties:
+                                                        bucket:
+                                                          description: Required. Bucket
+                                                            of the Cloud Storage object.
+                                                          type: string
+                                                        generation:
+                                                          description: Generation
+                                                            number of the Cloud Storage
+                                                            object.
+                                                          format: int64
+                                                          type: integer
+                                                        object:
+                                                          description: Required. Name
+                                                            of the Cloud Storage object.
+                                                          type: string
+                                                      required:
+                                                      - bucket
+                                                      - object
+                                                      type: object
+                                                    localPath:
+                                                      description: A local path within
+                                                        the VM to use.
+                                                      type: string
+                                                    remote:
+                                                      description: A generic remote
+                                                        file.
+                                                      properties:
+                                                        sha256Checksum:
+                                                          description: SHA256 checksum
+                                                            of the remote file.
+                                                          type: string
+                                                        uri:
+                                                          description: Required. URI
+                                                            from which to fetch the
+                                                            object. It should contain
+                                                            both the protocol and
+                                                            path following the format
+                                                            `{protocol}://{location}`.
+                                                          type: string
+                                                      required:
+                                                      - uri
+                                                      type: object
+                                                  type: object
+                                              required:
+                                              - source
+                                              type: object
+                                            yum:
+                                              description: A package managed by YUM.
+                                              properties:
+                                                name:
+                                                  description: Required. Package name.
+                                                  type: string
+                                              required:
+                                              - name
+                                              type: object
+                                            zypper:
+                                              description: A package managed by Zypper.
+                                              properties:
+                                                name:
+                                                  description: Required. Package name.
+                                                  type: string
+                                              required:
+                                              - name
+                                              type: object
+                                          required:
+                                          - desiredState
+                                          type: object
+                                        repository:
+                                          description: Package repository resource
+                                          properties:
+                                            apt:
+                                              description: An Apt Repository.
+                                              properties:
+                                                archiveType:
+                                                  description: |-
+                                                    Required. Type of archive files in this repository.
+
+                                                    One of ARCHIVE_TYPE_UNSPECIFIED, DEB, DEB_SRC.
+                                                  type: string
+                                                components:
+                                                  description: Required. List of components
+                                                    for this repository. Must contain
+                                                    at least one item.
+                                                  items:
+                                                    type: string
+                                                  type: array
+                                                distribution:
+                                                  description: Required. Distribution
+                                                    of this repository.
+                                                  type: string
+                                                gpgKey:
+                                                  description: URI of the key file
+                                                    for this repository. The agent
+                                                    maintains a keyring at `/etc/apt/trusted.gpg.d/osconfig_agent_managed.gpg`.
+                                                  type: string
+                                                uri:
+                                                  description: Required. URI for this
+                                                    repository.
+                                                  type: string
+                                              required:
+                                              - archiveType
+                                              - components
+                                              - distribution
+                                              - uri
+                                              type: object
+                                            goo:
+                                              description: A Goo Repository.
+                                              properties:
+                                                name:
+                                                  description: Required. The name
+                                                    of the repository.
+                                                  type: string
+                                                url:
+                                                  description: Required. The url of
+                                                    the repository.
+                                                  type: string
+                                              required:
+                                              - name
+                                              - url
+                                              type: object
+                                            yum:
+                                              description: A Yum Repository.
+                                              properties:
+                                                baseUrl:
+                                                  description: Required. The location
+                                                    of the repository directory.
+                                                  type: string
+                                                displayName:
+                                                  description: The display name of
+                                                    the repository.
+                                                  type: string
+                                                gpgKeys:
+                                                  description: URIs of GPG keys.
+                                                  items:
+                                                    type: string
+                                                  type: array
+                                                id:
+                                                  description: Required. A one word,
+                                                    unique name for this repository.
+                                                    This is the `repo id` in the yum
+                                                    config file and also the `display_name`
+                                                    if `display_name` is omitted.
+                                                    This id is also used as the unique
+                                                    identifier when checking for resource
+                                                    conflicts.
+                                                  type: string
+                                              required:
+                                              - baseUrl
+                                              - id
+                                              type: object
+                                            zypper:
+                                              description: A Zypper Repository.
+                                              properties:
+                                                baseUrl:
+                                                  description: Required. The location
+                                                    of the repository directory.
+                                                  type: string
+                                                displayName:
+                                                  description: The display name of
+                                                    the repository.
+                                                  type: string
+                                                gpgKeys:
+                                                  description: URIs of GPG keys.
+                                                  items:
+                                                    type: string
+                                                  type: array
+                                                id:
+                                                  description: Required. A one word,
+                                                    unique name for this repository.
+                                                    This is the `repo id` in the zypper
+                                                    config file and also the `display_name`
+                                                    if `display_name` is omitted.
+                                                    This id is also used as the unique
+                                                    identifier when checking for GuestPolicy
+                                                    conflicts.
+                                                  type: string
+                                              required:
+                                              - baseUrl
+                                              - id
+                                              type: object
+                                          type: object
+                                      required:
+                                      - id
+                                      type: object
+                                    type: array
+                                required:
+                                - resources
+                                type: object
+                              type: array
+                          required:
+                          - id
+                          - mode
+                          - resourceGroups
+                          type: object
+                        type: array
+                      rollout:
+                        description: 'Required. Rollout to deploy the OS policy assignment.
+                          A rollout is triggered in the following situations: 1) OSPolicyAssignment
+                          is created. 2) OSPolicyAssignment is updated and the update
+                          contains changes to one of the following fields: - instance_filter
+                          - os_policies 3) OSPolicyAssignment is deleted.'
+                        properties:
+                          disruptionBudget:
+                            description: Required. The maximum number (or percentage)
+                              of VMs per zone to disrupt at any given moment.
+                            properties:
+                              fixed:
+                                description: Specifies a fixed value.
+                                format: int32
+                                type: integer
+                              percent:
+                                description: Specifies the relative value defined
+                                  as a percentage, which will be multiplied by a reference
+                                  value.
+                                format: int32
+                                type: integer
+                            type: object
+                          minWaitDuration:
+                            description: Required. This determines the minimum duration
+                              of time to wait after the configuration changes are
+                              applied through the current rollout. A VM continues
+                              to count towards the `disruption_budget` at least until
+                              this duration of time has passed after configuration
+                              changes are applied.
+                            type: string
+                        required:
+                        - disruptionBudget
+                        - minWaitDuration
+                        type: object
+                    required:
+                    - instanceFilter
+                    - osPolicies
+                    - rollout
+                    type: object
+                type: object
+              orchestrationScope:
+                description: 'Optional. Defines scope for the orchestration, in context
+                  of the enclosing PolicyOrchestrator resource. Scope is expanded
+                  into a list of pairs, in which the rollout action will take place.
+                  Expansion starts with a Folder resource parenting the PolicyOrchestrator
+                  resource: - All the descendant projects are listed. - List of project
+                  is cross joined with a list of all available zones. - Resulting
+                  list of pairs is filtered according to the selectors.'
+                properties:
+                  selectors:
+                    description: Optional. Selectors of the orchestration scope. Each
+                      `Selector` entry can specify either a `ResourceHierarchySelector`
+                      or a `LocationSelector`, but not both. To filter by both resource
+                      hierarchy and location, specify separate `Selector` entries
+                      for each selector type. There is a logical AND between each
+                      selector defined. When there is no explicit `ResourceHierarchySelector`
+                      selector specified, the scope is by default bounded to the parent
+                      of the policy orchestrator resource.
+                    items:
+                      properties:
+                        locationSelector:
+                          description: Selector for selecting locations.
+                          properties:
+                            includedLocations:
+                              description: 'Optional. Names of the locations in scope.
+                                Format: `us-central1-a`'
+                              items:
+                                type: string
+                              type: array
+                          type: object
+                        resourceHierarchySelector:
+                          description: Selector for selecting resource hierarchy.
+                          properties:
+                            includedFolders:
+                              description: 'Optional. Names of the folders in scope.
+                                Format: `folders/{folder_id}`'
+                              items:
+                                type: string
+                              type: array
+                            includedProjects:
+                              description: 'Optional. Names of the projects in scope.
+                                Format: `projects/{project_number}`'
+                              items:
+                                type: string
+                              type: array
+                          type: object
+                      type: object
+                    type: array
+                type: object
+              organizationRef:
+                description: Immutable. The organization the resource belongs to.
+                properties:
+                  external:
+                    description: The 'name' field of an organization, when not managed
+                      by Config Connector.
+                    type: string
+                required:
+                - external
+                type: object
+                x-kubernetes-validations:
+                - message: organizationRef is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              state:
+                description: 'Optional. State of the orchestrator. Can be updated
+                  to change orchestrator behaviour. Allowed values: - `ACTIVE` - orchestrator
+                  is actively looking for actions to be taken. - `STOPPED` - orchestrator
+                  won''t make any changes. Note: There might be more states added
+                  in the future. We use string here instead of an enum, to avoid the
+                  need of propagating new states to all the client code.'
+                type: string
+            required:
+            - action
+            - orchestratedResource
+            type: object
+            x-kubernetes-validations:
+            - message: exactly one of projectRef, folderRef, organizationRef is required
+              rule: '[has(self.projectRef), has(self.folderRef), has(self.organizationRef)].filter(x,
+                x).size() == 1'
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/global/policyOrchestrators/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. Timestamp when the policy orchestrator
+                      resource was created.
+                    type: string
+                  etag:
+                    description: Output only. This checksum is computed by the server
+                      based on the value of other fields, and may be sent on update
+                      and delete requests to ensure the client has an up-to-date value
+                      before proceeding.
+                    type: string
+                  orchestrationState:
+                    description: Output only. State of the orchestration.
+                    properties:
+                      currentIterationState:
+                        description: Output only. Current Wave iteration state.
+                        properties:
+                          error:
+                            description: Output only. Error thrown in the wave iteration.
+                            properties:
+                              code:
+                                description: The status code, which should be an enum
+                                  value of google.rpc.Code.
+                                format: int32
+                                type: integer
+                              details:
+                                description: A list of messages that carry the error
+                                  details. There is a common set of message types
+                                  for APIs to use.
+                                items:
+                                  additionalProperties:
+                                    x-kubernetes-preserve-unknown-fields: true
+                                  type: object
+                                type: array
+                              message:
+                                description: A developer-facing error message, which
+                                  should be in English. Any user-facing error message
+                                  should be localized and sent in the google.rpc.Status.details
+                                  field, or localized by the client.
+                                type: string
+                            type: object
+                          failedActions:
+                            description: Output only. Number of orchestration actions
+                              which failed so far. For more details, query the Cloud
+                              Logs.
+                            type: string
+                          finishTime:
+                            description: Output only. Finish time of the wave iteration.
+                            type: string
+                          iterationId:
+                            description: Output only. Unique identifier of the iteration.
+                            type: string
+                          performedActions:
+                            description: Output only. Overall number of actions done
+                              by the orchestrator so far.
+                            type: string
+                          progress:
+                            description: Output only. An estimated percentage of the
+                              progress. Number between 0 and 100.
+                            type: number
+                          startTime:
+                            description: Output only. Start time of the wave iteration.
+                            type: string
+                          state:
+                            description: Output only. State of the iteration.
+                            type: string
+                        type: object
+                      previousIterationState:
+                        description: Output only. Previous Wave iteration state.
+                        properties:
+                          error:
+                            description: Output only. Error thrown in the wave iteration.
+                            properties:
+                              code:
+                                description: The status code, which should be an enum
+                                  value of google.rpc.Code.
+                                format: int32
+                                type: integer
+                              details:
+                                description: A list of messages that carry the error
+                                  details. There is a common set of message types
+                                  for APIs to use.
+                                items:
+                                  additionalProperties:
+                                    x-kubernetes-preserve-unknown-fields: true
+                                  type: object
+                                type: array
+                              message:
+                                description: A developer-facing error message, which
+                                  should be in English. Any user-facing error message
+                                  should be localized and sent in the google.rpc.Status.details
+                                  field, or localized by the client.
+                                type: string
+                            type: object
+                          failedActions:
+                            description: Output only. Number of orchestration actions
+                              which failed so far. For more details, query the Cloud
+                              Logs.
+                            type: string
+                          finishTime:
+                            description: Output only. Finish time of the wave iteration.
+                            type: string
+                          iterationId:
+                            description: Output only. Unique identifier of the iteration.
+                            type: string
+                          performedActions:
+                            description: Output only. Overall number of actions done
+                              by the orchestrator so far.
+                            type: string
+                          progress:
+                            description: Output only. An estimated percentage of the
+                              progress. Number between 0 and 100.
+                            type: number
+                          startTime:
+                            description: Output only. Start time of the wave iteration.
+                            type: string
+                          state:
+                            description: Output only. State of the iteration.
+                            type: string
+                        type: object
+                    type: object
+                  reconciling:
+                    description: Output only. Set to true, if there are ongoing changes
+                      being applied by the orchestrator.
+                    type: boolean
+                  updateTime:
+                    description: Output only. Timestamp when the policy orchestrator
+                      resource was last modified.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

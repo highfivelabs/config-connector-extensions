@@ -29,6 +29,9 @@ func TestDataplexAspectType(t *testing.T) { kindtest.Run(t, "DataplexAspectType"
 // TestDataplexAsset runs testdata/discokind/DataplexAsset/ on the fake cloud, or live.
 func TestDataplexAsset(t *testing.T) { kindtest.Run(t, "DataplexAsset") }
 
+// TestDataplexDataDomain runs testdata/discokind/DataplexDataDomain/ on the fake cloud, or live.
+func TestDataplexDataDomain(t *testing.T) { kindtest.Run(t, "DataplexDataDomain") }
+
 // TestDataplexDataScan runs testdata/discokind/DataplexDataScan/ on the fake cloud, or live.
 func TestDataplexDataScan(t *testing.T) { kindtest.Run(t, "DataplexDataScan") }
 

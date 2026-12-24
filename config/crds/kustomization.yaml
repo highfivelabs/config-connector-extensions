@@ -5,7 +5,9 @@ resources:
 - accesscontextmanager.gcp.hfl.dev_accesscontextmanagerauthorizedorgsdescs.yaml
 - accesscontextmanager.gcp.hfl.dev_accesscontextmanagergcpuseraccessbindings.yaml
 - accesscontextmanager.gcp.hfl.dev_accesscontextmanagerserviceperimeters.yaml
+- aiplatform.gcp.hfl.dev_aiplatformfeaturegroupfeatures.yaml
 - aiplatform.gcp.hfl.dev_aiplatformreasoningengines.yaml
+- aiplatform.gcp.hfl.dev_aiplatformsemanticgovernancepolicies.yaml
 - apigateway.gcp.hfl.dev_apigatewayapiconfigs.yaml
 - apigateway.gcp.hfl.dev_apigatewaygateways.yaml
 - apigee.gcp.hfl.dev_apigeedatacollectors.yaml
@@ -22,6 +24,7 @@ resources:
 - artifactregistry.gcp.hfl.dev_artifactregistrytags.yaml
 - asset.gcp.hfl.dev_assetfeeds.yaml
 - backupdr.gcp.hfl.dev_backupdrmanagementservers.yaml
+- backupdr.gcp.hfl.dev_backupdrrestoretemplates.yaml
 - beyondcorp.gcp.hfl.dev_beyondcorpsecuritygatewayapplications.yaml
 - beyondcorp.gcp.hfl.dev_beyondcorpsecuritygateways.yaml
 - biglake.gcp.hfl.dev_biglakecatalogs.yaml
@@ -31,10 +34,13 @@ resources:
 - binaryauthorization.gcp.hfl.dev_binaryauthorizationplatformpolicies.yaml
 - certificatemanager.gcp.hfl.dev_certificatemanagercertificateissuanceconfigs.yaml
 - certificatemanager.gcp.hfl.dev_certificatemanagertrustconfigs.yaml
+- ces.gcp.hfl.dev_cesappversions.yaml
 - chronicle.gcp.hfl.dev_chroniclereferencelists.yaml
 - chronicle.gcp.hfl.dev_chronicleruledeployments.yaml
 - chronicle.gcp.hfl.dev_chroniclerules.yaml
+- cloudbuild.gcp.hfl.dev_cloudbuildbitbucketserverconfigs.yaml
 - cloudbuild.gcp.hfl.dev_cloudbuildconnections.yaml
+- cloudbuild.gcp.hfl.dev_cloudbuildgithubenterpriseconfigs.yaml
 - cloudbuild.gcp.hfl.dev_cloudbuildrepositories.yaml
 - clouddeploy.gcp.hfl.dev_clouddeployautomations.yaml
 - clouddeploy.gcp.hfl.dev_clouddeploydeploypolicies.yaml
@@ -99,6 +105,7 @@ resources:
 - datacatalog.gcp.hfl.dev_datacatalogtags.yaml
 - dataplex.gcp.hfl.dev_dataplexaspecttypes.yaml
 - dataplex.gcp.hfl.dev_dataplexassets.yaml
+- dataplex.gcp.hfl.dev_dataplexdatadomains.yaml
 - dataplex.gcp.hfl.dev_dataplexdatascans.yaml
 - dataplex.gcp.hfl.dev_dataplexlakes.yaml
 - dataplex.gcp.hfl.dev_dataplexzones.yaml
@@ -108,6 +115,12 @@ resources:
 - dns.gcp.hfl.dev_dnspolicyfields.yaml
 - dns.gcp.hfl.dev_dnsresponsepolicies.yaml
 - dns.gcp.hfl.dev_dnsresponsepolicyrules.yaml
+- firebaseapphosting.gcp.hfl.dev_firebaseapphostingbackends.yaml
+- firebaseapphosting.gcp.hfl.dev_firebaseapphostingbuilds.yaml
+- firebaseapphosting.gcp.hfl.dev_firebaseapphostingdomains.yaml
+- firebasedataconnect.gcp.hfl.dev_firebasedataconnectconnectors.yaml
+- firebasedataconnect.gcp.hfl.dev_firebasedataconnectschemas.yaml
+- firebasedataconnect.gcp.hfl.dev_firebasedataconnectservices.yaml
 - firebaserules.gcp.hfl.dev_firebaserulesreleases.yaml
 - firebaserules.gcp.hfl.dev_firebaserulesrulesets.yaml
 - firestore.gcp.hfl.dev_firestorebackupschedules.yaml
@@ -154,6 +167,7 @@ resources:
 - networkconnectivity.gcp.hfl.dev_networkconnectivitypscauthorizationpolicies.yaml
 - networkconnectivity.gcp.hfl.dev_networkconnectivityspokegatewayadvertisedroutes.yaml
 - networkmanagement.gcp.hfl.dev_networkmanagementnetworkmonitoringproviders.yaml
+- networkmanagement.gcp.hfl.dev_networkmanagementorganizationvpcflowlogsconfigs.yaml
 - networksecurity.gcp.hfl.dev_networksecurityaddressgroups.yaml
 - networksecurity.gcp.hfl.dev_networksecurityauthzpolicies.yaml
 - networksecurity.gcp.hfl.dev_networksecuritydnsthreatdetectors.yaml
@@ -177,6 +191,7 @@ resources:
 - oracledatabase.gcp.hfl.dev_oracledatabaseexascaledbstoragevaults.yaml
 - oracledatabase.gcp.hfl.dev_oracledatabaseodbnetworks.yaml
 - oracledatabase.gcp.hfl.dev_oracledatabaseodbsubnets.yaml
+- osconfig.gcp.hfl.dev_osconfigpolicyorchestrators.yaml
 - parametermanager.gcp.hfl.dev_parametermanagertemplateversions.yaml
 - privateca.gcp.hfl.dev_privatecacapoolfields.yaml
 - privateca.gcp.hfl.dev_privatecacertificateauthorities.yaml

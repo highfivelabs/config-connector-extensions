@@ -23,8 +23,18 @@ import (
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind/kindtest"
 )
 
+// TestCloudBuildBitbucketServerConfig runs testdata/discokind/CloudBuildBitbucketServerConfig/ on the fake cloud, or live.
+func TestCloudBuildBitbucketServerConfig(t *testing.T) {
+	kindtest.Run(t, "CloudBuildBitbucketServerConfig")
+}
+
 // TestCloudBuildConnection runs testdata/discokind/CloudBuildConnection/ on the fake cloud, or live.
 func TestCloudBuildConnection(t *testing.T) { kindtest.Run(t, "CloudBuildConnection") }
+
+// TestCloudBuildGitHubEnterpriseConfig runs testdata/discokind/CloudBuildGitHubEnterpriseConfig/ on the fake cloud, or live.
+func TestCloudBuildGitHubEnterpriseConfig(t *testing.T) {
+	kindtest.Run(t, "CloudBuildGitHubEnterpriseConfig")
+}
 
 // TestCloudBuildRepository runs testdata/discokind/CloudBuildRepository/ on the fake cloud, or live.
 func TestCloudBuildRepository(t *testing.T) { kindtest.Run(t, "CloudBuildRepository") }

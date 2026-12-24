@@ -1,0 +1,11 @@
+apiVersion: ces.gcp.hfl.dev/v1alpha1
+kind: CESAppVersion
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us
+  app: support
+  displayName: cce test
+  description: before the holiday changes

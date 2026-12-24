@@ -25,3 +25,6 @@ import (
 
 // TestBackupDRManagementServer runs testdata/discokind/BackupDRManagementServer/ on the fake cloud, or live.
 func TestBackupDRManagementServer(t *testing.T) { kindtest.Run(t, "BackupDRManagementServer") }
+
+// TestBackupDRRestoreTemplate runs testdata/discokind/BackupDRRestoreTemplate/ on the fake cloud, or live.
+func TestBackupDRRestoreTemplate(t *testing.T) { kindtest.Run(t, "BackupDRRestoreTemplate") }

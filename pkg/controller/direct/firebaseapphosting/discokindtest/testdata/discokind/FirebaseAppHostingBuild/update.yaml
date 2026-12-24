@@ -1,0 +1,30 @@
+apiVersion: firebaseapphosting.gcp.hfl.dev/v1alpha1
+kind: FirebaseAppHostingBuild
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  backendRef:
+    external: projects/${PROJECT}/locations/us-central1/backends/app
+  displayName: cce test 2
+  source:
+    container:
+      image: us-docker.pkg.dev/cloudrun/container/hello
+  config:
+    env:
+    - variable: GREETING
+      value: hello
+      availability: [RUNTIME]
+    - variable: API_KEY
+      secret: projects/${PROJECT}/secrets/app-key/versions/1
+      availability: [RUNTIME]
+    runConfig:
+      concurrency: 80
+      cpu: 1
+      memoryMib: 512
+      maxInstances: 3
+      minInstances: 0
+  labels:
+    purpose: test

@@ -1,0 +1,17 @@
+apiVersion: dataplex.gcp.hfl.dev/v1alpha1
+kind: DataplexDataDomain
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  displayName: cce test
+  description: Orders, invoices and refunds
+  contacts:
+    identities:
+    - contactName: Data team
+      contactRole: owner
+      contactId: data@example.com
+  labels:
+    purpose: test

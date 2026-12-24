@@ -1,0 +1,308 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: cloudbuildgithubenterpriseconfigs.cloudbuild.gcp.hfl.dev
+spec:
+  group: cloudbuild.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: CloudBuildGitHubEnterpriseConfig
+    listKind: CloudBuildGitHubEnterpriseConfigList
+    plural: cloudbuildgithubenterpriseconfigs
+    shortNames:
+    - hflcloudbuildgithubenterpriseconfig
+    - hflcloudbuildgithubenterpriseconfigs
+    singular: cloudbuildgithubenterpriseconfig
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: CloudBuildGitHubEnterpriseConfig is a cloudbuild.v1 resource
+          (https://cloudbuild.googleapis.com/v1/{parent}/locations/{location}/githubEnterpriseConfigs/{id}),
+          from its Discovery document cloudbuild.v1 (hack/discokind). Connects Cloud
+          Build to a GitHub Enterprise server. The app's keys are Secret Manager secrets,
+          named in secrets.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              appId:
+                description: Required. The GitHub app id of the Cloud Build app on
+                  the GitHub Enterprise server.
+                format: int64
+                type: integer
+              displayName:
+                description: Optional. Name to display for this config.
+                type: string
+              hostUrl:
+                description: The URL of the github enterprise host the configuration
+                  is for.
+                type: string
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/githubEnterpriseConfigs/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              peeredNetwork:
+                description: Optional. The network to be used when reaching out to
+                  the GitHub Enterprise server. The VPC network must be enabled for
+                  private service connection. This should be set if the GitHub Enterprise
+                  server is hosted on-premises and not reachable by public internet.
+                  If this field is left empty, no network peering will occur and calls
+                  to the GitHub Enterprise server will be made over the public internet.
+                  Must be in the format `projects/{project}/global/networks/{network}`,
+                  where {project} is a project number or id and {network} is the name
+                  of a VPC network in the project.
+                type: string
+              peeredNetworkRef:
+                description: 'A reference to the ComputeNetwork that fills peeredNetwork,
+                  in its place: external (the value peeredNetwork takes), or the name
+                  (and namespace) of a ComputeNetwork object, this repository''s kind
+                  of that name first, then Config Connector''s. Set peeredNetwork
+                  or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              secrets:
+                description: Optional. Names of secrets in Secret Manager.
+                properties:
+                  oauthClientIdName:
+                    description: The resource name for the OAuth client ID secret
+                      in Secret Manager.
+                    type: string
+                  oauthClientIdVersionName:
+                    description: The resource name for the OAuth client ID secret
+                      version in Secret Manager.
+                    type: string
+                  oauthSecretName:
+                    description: The resource name for the OAuth secret in Secret
+                      Manager.
+                    type: string
+                  oauthSecretVersionName:
+                    description: The resource name for the OAuth secret secret version
+                      in Secret Manager.
+                    type: string
+                  privateKeyName:
+                    description: The resource name for the private key secret.
+                    type: string
+                  privateKeyVersionName:
+                    description: The resource name for the private key secret version.
+                    type: string
+                  webhookSecretName:
+                    description: The resource name for the webhook secret in Secret
+                      Manager.
+                    type: string
+                  webhookSecretVersionName:
+                    description: The resource name for the webhook secret secret version
+                      in Secret Manager.
+                    type: string
+                type: object
+              sslCa:
+                description: Optional. SSL certificate to use for requests to GitHub
+                  Enterprise.
+                type: string
+              webhookKey:
+                description: |-
+                  The key that should be attached to webhook calls to the ReceiveWebhook
+                  endpoint.
+
+                  Takes value, or valueFrom.secretKeyRef (name, key) of a Secret in the
+                  object's namespace, which the controller reads and sends; the API never
+                  returns it.
+                properties:
+                  value:
+                    description: Value of the field. Cannot be used if 'valueFrom'
+                      is specified.
+                    type: string
+                  valueFrom:
+                    description: Source for the field's value. Cannot be used if 'value'
+                      is specified.
+                    properties:
+                      secretKeyRef:
+                        description: Reference to a value with the given key in the
+                          given Secret in the resource's namespace.
+                        properties:
+                          key:
+                            description: Key that identifies the value to be extracted.
+                            type: string
+                          name:
+                            description: Name of the Secret to extract a value from.
+                            type: string
+                        required:
+                        - key
+                        - name
+                        type: object
+                    type: object
+                type: object
+            required:
+            - appId
+            - location
+            - projectRef
+            type: object
+            x-kubernetes-validations:
+            - message: set peeredNetwork or peeredNetworkRef, not both
+              rule: '!(has(self.peeredNetwork) && has(self.peeredNetworkRef))'
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/githubEnterpriseConfigs/{id}.
+                type: string
+              inputVersion:
+                description: 'A digest of the input-only fields last sent (webhookKey):
+                  their values, and each Secret''s name, key and resourceVersion,
+                  never its value. The API never returns these fields, so they are
+                  sent again when it changes.'
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. Time when the installation was associated
+                      with the project.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

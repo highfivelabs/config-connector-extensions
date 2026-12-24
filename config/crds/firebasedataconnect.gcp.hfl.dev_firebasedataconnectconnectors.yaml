@@ -1,0 +1,294 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: firebasedataconnectconnectors.firebasedataconnect.gcp.hfl.dev
+spec:
+  group: firebasedataconnect.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: FirebaseDataConnectConnector
+    listKind: FirebaseDataConnectConnectorList
+    plural: firebasedataconnectconnectors
+    shortNames:
+    - hflfirebasedataconnectconnector
+    - hflfirebasedataconnectconnectors
+    singular: firebasedataconnectconnector
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: FirebaseDataConnectConnector is a firebasedataconnect.v1 resource
+          (https://firebasedataconnect.googleapis.com/v1/{parent}/locations/{location}/services/{service}/connectors/{id}),
+          from its Discovery document firebasedataconnect.v1 (hack/discokind). The
+          queries and mutations a client may run on a Firebase SQL Connect service;
+          service is the service's ID. The service needs its schema first.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              annotations:
+                additionalProperties:
+                  type: string
+                description: Optional. Stores small amounts of arbitrary data.
+                type: object
+              clientCache:
+                description: Optional. The client cache settings of the connector.
+                properties:
+                  entityIdIncluded:
+                    description: Optional. A field that, if true, means that responses
+                      served by this connector will include entityIds in GraphQL response
+                      extensions. This helps the client SDK cache responses in an
+                      improved way, known as "normalized caching", if caching is enabled
+                      on the client. Each entityId is a stable key based on primary
+                      key values. Therefore, this field should only be set to true
+                      if the primary keys of accessed tables do not contain sensitive
+                      information.
+                    type: boolean
+                  strictValidationEnabled:
+                    description: Optional. A field that, if true, enables stricter
+                      validation on the connector source code to make sure the operation
+                      response shapes are suitable for client-side caching. This can
+                      include additional errors and warnings. For example, using the
+                      same alias for different fields is disallowed, as it may cause
+                      conflicts or confusion with normalized caching. (This field
+                      is off by default for compatibility, but enabling it is highly
+                      recommended to catch common caching pitfalls.)
+                    type: boolean
+                type: object
+              displayName:
+                description: Optional. Mutable human-readable name. 63 character limit.
+                type: string
+              labels:
+                additionalProperties:
+                  type: string
+                description: Optional. Labels as key value pairs.
+                type: object
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/services/{service}/connectors/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              service:
+                description: Immutable. The service, part of the resource's name ({parent}/locations/{location}/services/{service}/connectors/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: service is immutable
+                  rule: self == oldSelf
+              serviceRef:
+                description: 'Immutable. A reference to the FirebaseDataConnectService
+                  whose ID is service, in its place: external (its full name), or
+                  the name (and namespace) of a FirebaseDataConnectService object,
+                  this repository''s kind of that name first, then Config Connector''s.
+                  Its name must be the start of this resource''s: the same project
+                  and location. Set service or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: serviceRef is immutable
+                  rule: self == oldSelf
+              source:
+                description: Required. The source files that comprise the connector.
+                properties:
+                  files:
+                    description: Required. The files that comprise the source set.
+                    items:
+                      properties:
+                        content:
+                          description: Required. The file's textual content.
+                          type: string
+                        path:
+                          description: Required. The file name including folder path,
+                            if applicable. The path should be relative to a local
+                            workspace (e.g. dataconnect/(schema|connector)/*.gql)
+                            and not an absolute path (e.g. /absolute/path/(schema|connector)/*.gql).
+                          type: string
+                      required:
+                      - content
+                      - path
+                      type: object
+                    type: array
+                required:
+                - files
+                type: object
+            required:
+            - location
+            - projectRef
+            - source
+            type: object
+            x-kubernetes-validations:
+            - message: exactly one of service and serviceRef is required
+              rule: has(self.service) != has(self.serviceRef)
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/services/{service}/connectors/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. [Output only] Create time stamp.
+                    type: string
+                  etag:
+                    description: Output only. This checksum is computed by the server
+                      based on the value of other fields, and may be sent on update
+                      and delete requests to ensure the client has an up-to-date value
+                      before proceeding. [AIP-154](https://google.aip.dev/154)
+                    type: string
+                  reconciling:
+                    description: Output only. A field that if true, indicates that
+                      the system is working to compile and deploy the connector.
+                    type: boolean
+                  uid:
+                    description: Output only. System-assigned, unique identifier.
+                    type: string
+                  updateTime:
+                    description: Output only. [Output only] Update time stamp.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

@@ -99,6 +99,17 @@ var slotLabelled = map[string]slotguard.LabelSource{
 	"OracleDatabaseExascaleDBStorageVault":            slotguard.Spec,
 	"OracleDatabaseODBNetwork":                        slotguard.Spec,
 	"OracleDatabaseODBSubnet":                         slotguard.Spec,
+	"AIPlatformFeatureGroupFeature":                   slotguard.Spec,
+	"BackupDRRestoreTemplate":                         slotguard.Spec,
+	"DataplexDataDomain":                              slotguard.Spec,
+	"FirebaseAppHostingBackend":                       slotguard.Spec,
+	"FirebaseAppHostingBuild":                         slotguard.Spec,
+	"FirebaseAppHostingDomain":                        slotguard.Spec,
+	"FirebaseDataConnectConnector":                    slotguard.Spec,
+	"FirebaseDataConnectSchema":                       slotguard.Spec,
+	"FirebaseDataConnectService":                      slotguard.Spec,
+	"NetworkManagementOrganizationVPCFlowLogsConfig":  slotguard.Spec,
+	"OSConfigPolicyOrchestrator":                      slotguard.Spec,
 }
 
 func TestSlotLabelSources(t *testing.T) {

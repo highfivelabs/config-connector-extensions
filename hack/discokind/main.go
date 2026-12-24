@@ -52,6 +52,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -179,6 +180,11 @@ type Config struct {
 	// CreateOnlyOutputs are SecretOutputs the API returns only in the
 	// create's answer (a SCIM token's securityToken; Kind.CreateOnlyOutputs).
 	CreateOnlyOutputs []string `json:"createOnlyOutputs,omitempty"`
+	// SkipOutputs are top-level read-only fields left out of status, with
+	// why: one whose value can hold a secret deep inside (a copy of an app
+	// with its tools' tokens), or that repeats what other kinds own. The
+	// controller never writes them (they are not in Kind.Output).
+	SkipOutputs map[string]string `json:"skipOutputs,omitempty"`
 	// DisableBeforeDelete is a top-level writable boolean field the API
 	// wants true before a delete (Kind.DisableBeforeDelete).
 	DisableBeforeDelete string `json:"disableBeforeDelete,omitempty"`
@@ -700,6 +706,23 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 			return nil, fmt.Errorf("createOnlyOutputs: %s is not in secretOutputs", p)
 		}
 	}
+	// A write-only field the API calls Immutable is sent on create only
+	// (createOnly), as if kinds.yaml's immutable listed it: sending it again
+	// when its Secret changes would fail every update after that.
+	for _, p := range append(slices.Clone(c.InputOnly), c.Secrets...) {
+		top, _, _ := strings.Cut(p, ".")
+		if f := k.schema.Properties[top]; f != nil && strings.Contains(f.Description, "Immutable.") && !contains(c.Immutable, top) {
+			c.Immutable = append(c.Immutable, top)
+		}
+	}
+	for p, why := range c.SkipOutputs {
+		if f := k.schema.Properties[p]; f == nil || !isOutput(f) || p == "name" || contains(c.SecretOutputs, p) {
+			return nil, fmt.Errorf("skipOutputs: %s is not a top-level read-only field of %s that status would have", p, create.Request.Ref)
+		}
+		if strings.TrimSpace(why) == "" {
+			return nil, fmt.Errorf("skipOutputs: %s gives no reason", p)
+		}
+	}
 	if p := c.DisableBeforeDelete; p != "" {
 		f := k.schema.Properties[p]
 		if f == nil || isOutput(f) || f.Type != "boolean" || !k.updatable {
@@ -710,7 +733,9 @@ func build(c *Config, d *Discovery, upjet *upjetFacts) (*built, error) {
 		if isOutput(s) || (k.insertStyle && f == "fingerprint") {
 			// A compute fingerprint is read and sent back by the
 			// controller, never set by the spec.
-			k.output = append(k.output, f)
+			if c.SkipOutputs[f] == "" {
+				k.output = append(k.output, f)
+			}
 		} else if contains(k.pathParams, f) || (len(c.Parents) > 0 && f == c.Parents[0]) {
 			// The name's parts are the spec's own fields.
 			if c.Skip == nil {

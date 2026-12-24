@@ -264,6 +264,21 @@ has been released yet; each release moves its entries out of
   (`docs/kinds/PubSubSubscriptionFields.md`). Application queue row 1's
   second half.
 
+- **Firebase, Cloud Build, OS Config, Vertex AI and other kinds**
+  (`v1alpha1`; HFL-1710), generated from Discovery. Config Connector has none
+  of them: `FirebaseAppHostingBackend`, `FirebaseAppHostingBuild` and
+  `FirebaseAppHostingDomain`; `FirebaseDataConnectService`,
+  `FirebaseDataConnectSchema` and `FirebaseDataConnectConnector`;
+  `CloudBuildBitbucketServerConfig` and `CloudBuildGitHubEnterpriseConfig`;
+  `NetworkManagementOrganizationVPCFlowLogsConfig`; `CESAppVersion`;
+  `OSConfigPolicyOrchestrator`; `AIPlatformFeatureGroupFeature` and
+  `AIPlatformSemanticGovernancePolicy`; `DataplexDataDomain`; and
+  `BackupDRRestoreTemplate`. Deleting an `OSConfigPolicyOrchestrator` leaves
+  the policy assignments it made. A `CESAppVersion`'s status leaves out the
+  copy of the app the API returns, which can hold credentials. The operator's
+  ClusterRoles gain the `firebaseapphosting`, `firebasedataconnect`, `ces` and
+  `osconfig` API groups. Not yet run against the real API.
+
 - **BeyondCorp, Integration Connectors, Oracle Database, Apigee and other
   kinds** (`v1alpha1`; HFL-1710), generated from Discovery. Config Connector
   has none of them: `BeyondCorpSecurityGateway` and
