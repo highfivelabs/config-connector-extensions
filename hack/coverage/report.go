@@ -275,6 +275,7 @@ func statsSection(m *model, ov *Overrides, total counts, split bool) string {
 	fmt.Fprintf(&b, "| Attributes, per path (attributes.csv rows) | %d |\n", total.attrs)
 	fmt.Fprintf(&b, "| Resources with an official kind | %d |\n", total.resOff)
 	fmt.Fprintf(&b, "| Resources covered only by our kinds | %d |\n", total.resBeyond)
+	fmt.Fprintf(&b, "| Resources with no kind: a reason recorded / still open | %d / %d |\n", len(m.noKind), total.resources-total.resOff-total.resBeyond-len(m.noKind))
 	fmt.Fprintf(&b, "| Attributes, distinct: official / ours beyond official / uncovered | %d / %d / %d |\n", total.dOff, total.dBeyond, total.dUncovered)
 	fmt.Fprintf(&b, "| Attributes, per path: official / ours beyond official / uncovered | %d / %d / %d |\n", total.off, total.beyond, total.uncovered)
 	fmt.Fprintf(&b, "| Official kinds (Config Connector CRDs in `*.cnrm.cloud.google.com`) | %d |\n", len(m.offCRDs))
@@ -296,6 +297,13 @@ func statsSection(m *model, ov *Overrides, total counts, split bool) string {
 	}
 	for _, u := range m.oursUnmap {
 		fmt.Fprintf(&b, "- `%s` (%s): %s\n", u.crd.Kind, u.crd.Group, u.reason)
+	}
+	b.WriteString("\n### Resources that cannot be a kind\n\n")
+	b.WriteString("Each is still counted as uncovered in every total: the reason (`no_kind` in `overrides.yaml`) explains the gap and does not shrink it.\n\n")
+	for _, g := range ov.NoKind {
+		ids := append([]string(nil), g.Resources...)
+		sort.Strings(ids)
+		fmt.Fprintf(&b, "- %s (%d): `%s`\n", strings.TrimSpace(g.Why), len(ids), strings.Join(ids, "`, `"))
 	}
 	b.WriteString("\n### Official kinds that could not be mapped to a resource\n\n")
 	b.WriteString("These are in the official column of no row, so the official percentages undercount them. By reason:\n\n")

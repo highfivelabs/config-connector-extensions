@@ -49,6 +49,7 @@ type model struct {
 	docs       map[string][]*dDoc
 	excluded   []string
 	offUnmap   []unmappedKind
+	noKind     map[string]string // resource -> why it cannot be a kind
 	oursUnmap  []unmappedKind
 	offCRDs    []*CRD
 	oursCRDs   []*CRD
@@ -254,6 +255,12 @@ func buildModel(repo, kccDir, discDir, protoDir string) (*model, *Overrides, err
 	}()
 	apply(m.offCRDs, false)
 	apply(m.oursCRDs, true)
+	if m.noKind, err = noKindReasons(ov.NoKind, func(id string) (bool, bool) {
+		rr := index[id]
+		return rr != nil && len(rr.off)+len(rr.ours) > 0, rr != nil
+	}); err != nil {
+		return nil, nil, err
+	}
 	for _, rows := range m.byHost {
 		for _, rr := range rows {
 			rr.offPath = pathsOf(rr.off)
@@ -507,6 +514,9 @@ func generate(repo, kccDir, discDir, protoDir string, src *Sources) (map[string]
 					}
 					notes = append(notes, fmt.Sprintf("%s-spec-fields-unmatched=%d/%d", side.name, n, len(mm.CRD.Paths)))
 				}
+			}
+			if why := m.noKind[rr.r.ID()]; why != "" {
+				notes = append(notes, "no-kind: "+why)
 			}
 			resRows = append(resRows, []string{h, rr.r.ID(), strconv.Itoa(c.attrs), kindList(rr.off), strconv.Itoa(c.off), kindList(rr.ours), strconv.Itoa(c.beyond), strconv.Itoa(c.uncovered), b2s(rr.fromPR), strings.Join(notes, "; "), strconv.Itoa(c.dAttrs), strconv.Itoa(c.dOff), strconv.Itoa(c.dBeyond), strconv.Itoa(c.dUncovered)})
 			for i, a := range rr.r.Attrs {
