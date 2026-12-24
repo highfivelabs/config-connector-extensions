@@ -1,0 +1,13 @@
+apiVersion: cloudnumberregistry.gcp.hfl.dev/v1alpha1
+kind: CloudNumberRegistryOrgNumberRegistry
+metadata:
+  name: ${NAME}
+spec:
+  organizationRef:
+    external: organizations/${ORGANIZATION}
+  location: global
+  adminProject: projects/${PROJECT}
+  targetScopes:
+  - organizations/${ORGANIZATION}
+  labels:
+    purpose: test

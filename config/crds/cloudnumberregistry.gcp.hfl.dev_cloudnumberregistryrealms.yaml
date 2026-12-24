@@ -1,0 +1,250 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: cloudnumberregistryrealms.cloudnumberregistry.gcp.hfl.dev
+spec:
+  group: cloudnumberregistry.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: CloudNumberRegistryRealm
+    listKind: CloudNumberRegistryRealmList
+    plural: cloudnumberregistryrealms
+    shortNames:
+    - hflcloudnumberregistryrealm
+    - hflcloudnumberregistryrealms
+    singular: cloudnumberregistryrealm
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: CloudNumberRegistryRealm is a cloudnumberregistry.v1alpha resource
+          (https://cloudnumberregistry.googleapis.com/v1alpha/{parent}/locations/{location}/realms/{id}),
+          from its Discovery document cloudnumberregistry.v1alpha (hack/discokind).
+          A set of IP addresses with no overlaps in Cloud Number Registry, such as
+          a company's private network. A realm that has ranges is not deleted.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              ipVersion:
+                description: |-
+                  Optional. IP version of the Realm.
+
+                  One of IP_VERSION_UNSPECIFIED, IPV4, IPV6.
+                type: string
+              labels:
+                additionalProperties:
+                  type: string
+                description: Optional. User-defined labels.
+                type: object
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/realms/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              managementType:
+                description: |-
+                  Optional. Management type of the Realm.
+
+                  One of MANAGEMENT_TYPE_UNSPECIFIED, CNR, USER.
+                type: string
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              registryBook:
+                description: Required. Name of the RegistryBook that claims the Realm.
+                type: string
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              trafficType:
+                description: |-
+                  Required. Traffic type of the Realm.
+
+                  One of TRAFFIC_TYPE_UNSPECIFIED, UNSET, INTERNET, PRIVATE, LINKLOCAL.
+                type: string
+            required:
+            - location
+            - projectRef
+            - registryBook
+            - trafficType
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/realms/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  aggregatedData:
+                    description: Output only. Aggregated data for the Realm. Populated
+                      only when the view is AGGREGATE.
+                    properties:
+                      customRangesCount:
+                        description: Output only. Number of CustomRanges in the Realm.
+                        format: int32
+                        type: integer
+                      discoveredRangesCount:
+                        description: Output only. Number of DiscoveredRanges in the
+                          Realm.
+                        format: int32
+                        type: integer
+                    type: object
+                  createTime:
+                    description: Output only. The time at which the Realm was created.
+                    type: string
+                  discoveryMetadata:
+                    description: Output only. Discovery metadata of the Realm.
+                    properties:
+                      createTime:
+                        description: Output only. The time when the resource was created.
+                        type: string
+                      eventTime:
+                        description: Output only. The time when the event happened.
+                        type: string
+                      resource:
+                        description: 'Output only. The resource name of the discovered
+                          resource, should be API-agnostic. Example: "projects/{project_number}/networks/{network_id}".'
+                        type: string
+                      resourceUri:
+                        description: Output only. The resource uri of the discovered
+                          resource.
+                        type: string
+                      sourceId:
+                        description: Output only. The canonical google.aip.dev/122
+                          name of the source resource.
+                        type: string
+                      sourceSubId:
+                        description: Output only. A single source resource can be
+                          the source of multiple CNR resources. This sub_id is used
+                          to distinguish between the different CNR resources derived
+                          from the same upstream resource. For example, a single subnetwork
+                          can be the source of multiple Ranges, one for each protocol.
+                          In this case, the sub_id could be "private-ipv4" or "private-ipv6".
+                        type: string
+                      state:
+                        description: Output only. The state of the resource.
+                        type: string
+                      updateTime:
+                        description: Output only. The time when the resource was last
+                          modified.
+                        type: string
+                    type: object
+                  updateTime:
+                    description: Output only. The time at which the Realm was last
+                      updated.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

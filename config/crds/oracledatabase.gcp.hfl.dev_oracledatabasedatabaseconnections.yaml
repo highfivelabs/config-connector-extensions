@@ -1,0 +1,269 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: oracledatabasedatabaseconnections.oracledatabase.gcp.hfl.dev
+spec:
+  group: oracledatabase.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: OracleDatabaseDatabaseConnection
+    listKind: OracleDatabaseDatabaseConnectionList
+    plural: oracledatabasedatabaseconnections
+    shortNames:
+    - hfloracledatabasedatabaseconnection
+    - hfloracledatabasedatabaseconnections
+    singular: oracledatabasedatabaseconnection
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: OracleDatabaseDatabaseConnection is a oracledatabase.v1 resource
+          (https://oracledatabase.googleapis.com/v1/{parent}/locations/{location}/databaseConnections/{id}),
+          from its Discovery document oracledatabase.v1 (hack/discokind). How Google's
+          tools reach an Oracle database. The password and the wallet are Secret Manager
+          versions' names, not values.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              connectionString:
+                description: 'Required. Immutable. Oracle Easy Connect or TNS connection
+                  string. Example: "your-db-host.example.com:1521/YOUR_SERVICE_NAME"'
+                type: string
+                x-kubernetes-validations:
+                - message: connectionString is immutable
+                  rule: self == oldSelf
+              displayName:
+                description: Optional. Immutable. User-friendly display name for the
+                  connection.
+                type: string
+                x-kubernetes-validations:
+                - message: displayName is immutable
+                  rule: self == oldSelf
+              labels:
+                additionalProperties:
+                  type: string
+                description: 'Optional. Optional: Labels as key-value pairs to organize
+                  the resource.'
+                type: object
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/databaseConnections/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              odbNetwork:
+                description: 'Optional. Immutable. For Oracle Database@Google cloud
+                  resources. Format: projects/{project}/locations/{location}/odbNetworks/{odbNetwork}'
+                type: string
+                x-kubernetes-validations:
+                - message: odbNetwork is immutable
+                  rule: self == oldSelf
+              odbNetworkRef:
+                description: 'A reference to the OracleDatabaseODBNetwork that fills
+                  odbNetwork, in its place: external (the value odbNetwork takes),
+                  or the name (and namespace) of an OracleDatabaseODBNetwork object,
+                  this repository''s kind of that name first, then Config Connector''s.
+                  Set odbNetwork or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: odbNetworkRef is immutable
+                  rule: self == oldSelf
+              passwordSecretVersion:
+                description: 'Optional. The resource name of the GCP Secret Manager
+                  secret version containing the password for the specified username.
+                  Format: projects/{project}/secrets/{secret_id}/versions/{version_id}
+                  The service''s Per-Product Per-Project Service Account (P4SA) must
+                  have the ''secretmanager.secretAccessor'' permission on this secret.'
+                type: string
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The resource's ID, the last part of its name.
+                  When unset, metadata.name is used.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              username:
+                description: Optional. Immutable. The default database username to
+                  use for connections.
+                type: string
+                x-kubernetes-validations:
+                - message: username is immutable
+                  rule: self == oldSelf
+              walletSecretVersion:
+                description: 'Optional. Optional: The resource name of the GCP Secret
+                  Manager secret version containing base64 encoded content of the
+                  Oracle Wallet ZIP file required for mTLS/TLS connections. Format:
+                  projects/{project}/secrets/{secret_id}/versions/{version_id} The
+                  service''s Per-Product Per-Project Service Account (P4SA) must have
+                  the ''secretmanager.secretAccessor'' permission on this secret.'
+                type: string
+            required:
+            - connectionString
+            - location
+            - projectRef
+            type: object
+            x-kubernetes-validations:
+            - message: set odbNetwork or odbNetworkRef, not both
+              rule: '!(has(self.odbNetwork) && has(self.odbNetworkRef))'
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/databaseConnections/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. The create time of the resource.
+                    type: string
+                  lifecycleDetails:
+                    description: Output only. Additional information about the current
+                      state of the connection.
+                    type: string
+                  state:
+                    description: Output only. The current state of the connection.
+                    type: string
+                  updateTime:
+                    description: Output only. The update time of the resource.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

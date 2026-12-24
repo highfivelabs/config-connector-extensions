@@ -35,11 +35,15 @@ import (
 	cloudbuildv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudbuild/v1beta1"
 	clouddeployv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/clouddeploy/v1beta1"
 	cloudfunctions2v1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudfunctions2/v1beta1"
+	cloudnumberregistryv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/cloudnumberregistry/v1alpha1"
 	cloudtasksv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/cloudtasks/v1beta1"
 	computev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1alpha1"
 	computev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/compute/v1beta1"
 	connectorsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/connectors/v1alpha1"
+	contactcenteraiplatformv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/contactcenteraiplatform/v1alpha1"
 	contactcenterinsightsv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/contactcenterinsights/v1alpha1"
+	containeranalysisv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/containeranalysis/v1alpha1"
+	dataflowv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dataflow/v1alpha1"
 	datapipelinesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/datapipelines/v1alpha1"
 	dataplexv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/dataplex/v1alpha1"
 	dataplexv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/dataplex/v1beta1"
@@ -67,6 +71,7 @@ import (
 	lookerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/looker/v1alpha1"
 	managedidentitiesv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/managedidentities/v1alpha1"
 	managedkafkav1beta1 "github.com/highfivelabs/config-connector-extensions/apis/managedkafka/v1beta1"
+	migrationcenterv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/migrationcenter/v1alpha1"
 	netappv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/netapp/v1alpha1"
 	networkconnectivityv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/networkconnectivity/v1alpha1"
 	networkmanagementv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/networkmanagement/v1alpha1"
@@ -81,6 +86,7 @@ import (
 	runv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/run/v1alpha1"
 	securesourcemanagerv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securesourcemanager/v1beta1"
 	securitycenterv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/securitycenter/v1beta1"
+	spannerv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/spanner/v1alpha1"
 	vmwareenginev1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/vmwareengine/v1alpha1"
 	vmwareenginev1beta1 "github.com/highfivelabs/config-connector-extensions/apis/vmwareengine/v1beta1"
 	workflowsv1beta1 "github.com/highfivelabs/config-connector-extensions/apis/workflows/v1beta1"
@@ -2360,6 +2366,230 @@ var discoKinds = []*discokind.Kind{
 			{Path: "domain", NamePart: true, Target: "ActiveDirectoryDomain"},
 		},
 	},
+	{
+		GVK:       backupdrv1alpha1.BackupDRRestoreVerificationPlanAssociationGVK,
+		CRDName:   "backupdrrestoreverificationplanassociations.backupdr.gcp.hfl.dev",
+		BaseURL:   "https://backupdr.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/restoreVerificationPlans/{restoreVerificationPlan}/associations/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "restoreVerificationPlanAssociationId",
+		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"createTime", "name", "state", "triggerSummary", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "restoreTemplate", Target: "BackupDRRestoreTemplate"},
+		},
+	},
+	{
+		GVK:       dataflowv1alpha1.DataflowConfigStoreSettingGVK,
+		CRDName:   "dataflowconfigstoresettings.dataflow.gcp.hfl.dev",
+		BaseURL:   "https://dataflow.googleapis.com/v1b3/",
+		Name:      "{parent}/locations/{location}/configStoreSettings/{id}",
+		Parents:   []string{"project", "folder", "organization"},
+		IDParam:   "configStoreSettingId",
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: false,
+	},
+	{
+		GVK:       contactcenteraiplatformv1alpha1.ContactCenterAIPlatformContactCenterGVK,
+		CRDName:   "contactcenteraiplatformcontactcenters.contactcenteraiplatform.gcp.hfl.dev",
+		BaseURL:   "https://contactcenteraiplatform.googleapis.com/v1alpha1/",
+		Name:      "{parent}/locations/{location}/contactCenters/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "contactCenterId",
+		Presence:  []string{"adminUser", "critical.peakHours[].endTime", "critical.peakHours[].startTime", "early", "featureConfig", "instanceConfig", "normal", "privateAccess", "privateAccess.pscSetting", "samlParams"},
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable:  true,
+		Output:     []string{"createTime", "deleteTime", "expireTime", "privateComponents", "purgeTime", "releaseVersion", "state", "updateTime", "uris"},
+		SoftDelete: &discokind.FieldValue{Field: "state", Value: "STATE_TERMINATED"},
+		Refs: []discokind.Ref{
+			{Path: "kmsKey", Target: "KMSCryptoKey"},
+		},
+		FakeDefaults: map[string]any{"state": "STATE_DEPLOYED"},
+	},
+	{
+		GVK:       containeranalysisv1alpha1.ContainerAnalysisLocationNoteGVK,
+		CRDName:   "containeranalysislocationnotes.containeranalysis.gcp.hfl.dev",
+		BaseURL:   "https://containeranalysis.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/notes/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "noteId",
+		Presence:  []string{"aiSkillAnalysis", "attestation", "compliance", "compliance.cisBenchmark", "dsseAttestation", "package.license", "sbomReference", "secret", "upgrade", "upgrade.windowsUpdate", "upgrade.windowsUpdate.identity", "vulnerability", "vulnerability.cvssV2", "vulnerability.cvssV3", "vulnerability.cvssV4", "vulnerabilityAssessment", "vulnerabilityAssessment.assessment", "vulnerabilityAssessment.assessment.justification", "vulnerabilityAssessment.assessment.remediations[].remediationUri", "vulnerabilityAssessment.product", "vulnerabilityAssessment.publisher"},
+		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "kind", "name", "updateTime"},
+	},
+	{
+		GVK:       oracledatabasev1alpha1.OracleDatabaseDatabaseConnectionGVK,
+		CRDName:   "oracledatabasedatabaseconnections.oracledatabase.gcp.hfl.dev",
+		BaseURL:   "https://oracledatabase.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/databaseConnections/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "databaseConnectionId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "lifecycleDetails", "state", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "odbNetwork", Target: "OracleDatabaseODBNetwork"},
+		},
+	},
+	{
+		GVK:       oracledatabasev1alpha1.OracleDatabaseGoldengateConnectionAssignmentGVK,
+		CRDName:   "oracledatabasegoldengateconnectionassignments.oracledatabase.gcp.hfl.dev",
+		BaseURL:   "https://oracledatabase.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/goldengateConnectionAssignments/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "goldengateConnectionAssignmentId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "entitlementId"},
+		Refs: []discokind.Ref{
+			{Path: "properties.goldengateDeployment", Target: "OracleDatabaseGoldengateDeployment"},
+		},
+	},
+	{
+		GVK:       migrationcenterv1alpha1.MigrationCenterDiscoveryClientGVK,
+		CRDName:   "migrationcenterdiscoveryclients.migrationcenter.gcp.hfl.dev",
+		BaseURL:   "https://migrationcenter.googleapis.com/v1/",
+		Name:      "{parent}/locations/{location}/discoveryClients/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "discoveryClientId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "errors", "heartbeatTime", "name", "signalsEndpoint", "state", "updateTime", "version"},
+		Refs: []discokind.Ref{
+			{Path: "serviceAccount", Target: "IAMServiceAccount"},
+		},
+	},
+	{
+		GVK:              lookerv1alpha1.LookerInstanceBackupGVK,
+		CRDName:          "lookerinstancebackups.looker.gcp.hfl.dev",
+		BaseURL:          "https://looker.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/instances/{instance}/backups/{id}",
+		Parents:          []string{"project"},
+		ServerAssignedID: true,
+		CreateLRO:        true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"createTime", "encryptionConfig", "expireTime", "state"},
+		Refs: []discokind.Ref{
+			{Path: "instance", NamePart: true, Target: "LookerInstance"},
+		},
+	},
+	{
+		GVK:       spannerv1alpha1.SpannerBackupGVK,
+		CRDName:   "spannerbackups.spanner.gcp.hfl.dev",
+		BaseURL:   "https://spanner.googleapis.com/v1/",
+		Name:      "{parent}/instances/{instance}/backups/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "backupId",
+		CreateLRO: true, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"backupSchedules", "createTime", "databaseDialect", "encryptionInfo", "encryptionInformation", "exclusiveSizeBytes", "freeableSizeBytes", "incrementalBackupChainId", "instancePartitions", "maxExpireTime", "minimumRestorableEdition", "name", "oldestVersionTime", "referencingBackups", "referencingDatabases", "sizeBytes", "state"},
+	},
+	{
+		GVK:              aiplatformv1alpha1.AIPlatformSandboxEnvironmentTemplateGVK,
+		CRDName:          "aiplatformsandboxenvironmenttemplates.aiplatform.gcp.hfl.dev",
+		BaseURL:          "https://aiplatform.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/reasoningEngines/{reasoningEngine}/sandboxEnvironmentTemplates/{id}",
+		Parents:          []string{"project"},
+		LocationHost:     true,
+		ServerAssignedID: true,
+		CreateLRO:        true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"createTime", "state", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "reasoningEngine", NamePart: true, Target: "AIPlatformReasoningEngine"},
+		},
+	},
+	{
+		GVK:          aiplatformv1alpha1.AIPlatformServingProfileGVK,
+		CRDName:      "aiplatformservingprofiles.aiplatform.gcp.hfl.dev",
+		BaseURL:      "https://aiplatform.googleapis.com/v1/",
+		Name:         "{parent}/locations/{location}/servingProfiles/{id}",
+		Parents:      []string{"project"},
+		IDParam:      "servingProfileId",
+		LocationHost: true,
+		CreateLRO:    true, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+		Output:    []string{"createTime", "updateTime"},
+	},
+	{
+		GVK:          aiplatformv1alpha1.AIPlatformEvaluationMetricGVK,
+		CRDName:      "aiplatformevaluationmetrics.aiplatform.gcp.hfl.dev",
+		BaseURL:      "https://aiplatform.googleapis.com/v1/",
+		Name:         "{parent}/locations/{location}/evaluationMetrics/{id}",
+		Parents:      []string{"project"},
+		IDParam:      "evaluationMetricId",
+		LocationHost: true,
+		Presence:     []string{"metric", "metric.bleuSpec", "metric.exactMatchSpec", "metric.llmBasedMetricSpec.judgeAutoraterConfig", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.audioTranscriptionConfig", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.audioTranscriptionConfig.languageAuto", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.imageConfig", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.imageConfig.imageOutputOptions", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.responseFormat[].audio", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.responseFormat[].image", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.responseFormat[].text", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.responseFormat[].video", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.responseSchema", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.routingConfig", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.routingConfig.autoMode", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.routingConfig.manualMode", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.speechConfig", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.speechConfig.multiSpeakerVoiceConfig.speakerVoiceConfigs[].voiceConfig", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.speechConfig.multiSpeakerVoiceConfig.speakerVoiceConfigs[].voiceConfig.prebuiltVoiceConfig", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.speechConfig.multiSpeakerVoiceConfig.speakerVoiceConfigs[].voiceConfig.replicatedVoiceConfig", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.speechConfig.voiceConfig", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.speechConfig.voiceConfig.replicatedVoiceConfig", "metric.llmBasedMetricSpec.judgeAutoraterConfig.generationConfig.thinkingConfig", "metric.llmBasedMetricSpec.resultParserConfig", "metric.llmBasedMetricSpec.rubricGenerationSpec", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.audioTranscriptionConfig", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.audioTranscriptionConfig.languageAuto", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.imageConfig", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.imageConfig.imageOutputOptions", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.responseFormat[].audio", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.responseFormat[].image", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.responseFormat[].text", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.responseFormat[].video", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.responseSchema", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.routingConfig", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.routingConfig.autoMode", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.routingConfig.manualMode", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.speechConfig", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.speechConfig.multiSpeakerVoiceConfig.speakerVoiceConfigs[].voiceConfig", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.speechConfig.multiSpeakerVoiceConfig.speakerVoiceConfigs[].voiceConfig.prebuiltVoiceConfig", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.speechConfig.multiSpeakerVoiceConfig.speakerVoiceConfigs[].voiceConfig.replicatedVoiceConfig", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.speechConfig.voiceConfig", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.speechConfig.voiceConfig.replicatedVoiceConfig", "metric.llmBasedMetricSpec.rubricGenerationSpec.modelConfig.generationConfig.thinkingConfig", "metric.metadata", "metric.pairwiseMetricSpec.customOutputFormatConfig", "metric.pointwiseMetricSpec.customOutputFormatConfig", "metric.rougeSpec"},
+		CreateLRO:    false, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"createTime", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "encryptionSpec.kmsKeyName", Target: "KMSCryptoKey"},
+		},
+	},
+	{
+		GVK:              aiplatformv1alpha1.AIPlatformEvaluationSetGVK,
+		CRDName:          "aiplatformevaluationsets.aiplatform.gcp.hfl.dev",
+		BaseURL:          "https://aiplatform.googleapis.com/v1/",
+		Name:             "{parent}/locations/{location}/evaluationSets/{id}",
+		Parents:          []string{"project"},
+		LocationHost:     true,
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"createTime", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "encryptionSpec.kmsKeyName", Target: "KMSCryptoKey"},
+		},
+	},
+	{
+		GVK:              apigeev1alpha1.ApigeeTraceConfigOverrideGVK,
+		CRDName:          "apigeetraceconfigoverrides.apigee.gcp.hfl.dev",
+		BaseURL:          "https://apigee.googleapis.com/v1/",
+		Name:             "organizations/{organization}/environments/{environment}/traceConfig/overrides/{id}",
+		ServerAssignedID: true,
+		CreateLRO:        false, UpdateLRO: false, DeleteLRO: false,
+		Updatable: true,
+	},
+	{
+		GVK:       cloudnumberregistryv1alpha1.CloudNumberRegistryRealmGVK,
+		CRDName:   "cloudnumberregistryrealms.cloudnumberregistry.gcp.hfl.dev",
+		BaseURL:   "https://cloudnumberregistry.googleapis.com/v1alpha/",
+		Name:      "{parent}/locations/{location}/realms/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "realmId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"aggregatedData", "createTime", "discoveryMetadata", "updateTime"},
+	},
+	{
+		GVK:       cloudnumberregistryv1alpha1.CloudNumberRegistryCustomRangeGVK,
+		CRDName:   "cloudnumberregistrycustomranges.cloudnumberregistry.gcp.hfl.dev",
+		BaseURL:   "https://cloudnumberregistry.googleapis.com/v1alpha/",
+		Name:      "{parent}/locations/{location}/customRanges/{id}",
+		Parents:   []string{"project"},
+		IDParam:   "customRangeId",
+		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
+		Updatable: true,
+		Output:    []string{"registryBook"},
+		Refs: []discokind.Ref{
+			{Path: "parentRange", Target: "CloudNumberRegistryCustomRange"},
+			{Path: "realm", Target: "CloudNumberRegistryRealm"},
+		},
+	},
+	{
+		GVK:       cloudnumberregistryv1alpha1.CloudNumberRegistryOrgNumberRegistryGVK,
+		CRDName:   "cloudnumberregistryorgnumberregistries.cloudnumberregistry.gcp.hfl.dev",
+		BaseURL:   "https://cloudnumberregistry.googleapis.com/v1alpha/",
+		Name:      "{parent}/locations/{location}/orgNumberRegistries/{id}",
+		Parents:   []string{"organization"},
+		IDParam:   "orgNumberRegistryId",
+		CreateLRO: true, UpdateLRO: false, DeleteLRO: true,
+		Updatable: false,
+		Output:    []string{"createTime", "updateTime"},
+	},
 }
 
 var discoSchemes = []func(*runtime.Scheme) error{
@@ -2428,6 +2658,12 @@ var discoSchemes = []func(*runtime.Scheme) error{
 	integrationsv1alpha1.AddToScheme,
 	documentaiv1alpha1.AddToScheme,
 	firebaseappdistributionv1alpha1.AddToScheme,
+	dataflowv1alpha1.AddToScheme,
+	contactcenteraiplatformv1alpha1.AddToScheme,
+	containeranalysisv1alpha1.AddToScheme,
+	migrationcenterv1alpha1.AddToScheme,
+	spannerv1alpha1.AddToScheme,
+	cloudnumberregistryv1alpha1.AddToScheme,
 }
 
 func init() {

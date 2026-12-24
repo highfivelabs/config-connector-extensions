@@ -28,3 +28,8 @@ func TestBackupDRManagementServer(t *testing.T) { kindtest.Run(t, "BackupDRManag
 
 // TestBackupDRRestoreTemplate runs testdata/discokind/BackupDRRestoreTemplate/ on the fake cloud, or live.
 func TestBackupDRRestoreTemplate(t *testing.T) { kindtest.Run(t, "BackupDRRestoreTemplate") }
+
+// TestBackupDRRestoreVerificationPlanAssociation runs testdata/discokind/BackupDRRestoreVerificationPlanAssociation/ on the fake cloud, or live.
+func TestBackupDRRestoreVerificationPlanAssociation(t *testing.T) {
+	kindtest.Run(t, "BackupDRRestoreVerificationPlanAssociation")
+}

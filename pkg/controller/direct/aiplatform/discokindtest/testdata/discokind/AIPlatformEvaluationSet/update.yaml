@@ -1,0 +1,12 @@
+apiVersion: aiplatform.gcp.hfl.dev/v1alpha1
+kind: AIPlatformEvaluationSet
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  displayName: cce test 2
+  evaluationItems:
+  - projects/${PROJECT}/locations/us-central1/evaluationItems/1
+  - projects/${PROJECT}/locations/us-central1/evaluationItems/2

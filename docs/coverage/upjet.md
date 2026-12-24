@@ -244,10 +244,9 @@ Fields Upjet's hand-written examples set (for the kind's own resource) that no f
 
 ## Gaps Upjet has a resource for (ranked)
 
-API resources with an Upjet resource and no kind here, Config Connector's or ours: 3, of which 0 are Upjet gaps: the other 3's Terraform resources are served here through another API resource (`terraform_served_by`; Upjet's join put the resource on a second path too, such as `projects.locations.jobs` beside `projects.jobs`), and they are ranked last. Ranked by tier, then Upjet's tested flag, a hand-written example, and references to kinds served here; a Terraform name that shares no word with the API resource is flagged (`check_mapping`) and ranked after its tier. All are in [`upjet-gaps.csv`](upjet-gaps.csv). A resource leaves the list when a kind here maps to it.
+API resources with an Upjet resource and no kind here, Config Connector's or ours: 2, of which 0 are Upjet gaps: the other 2's Terraform resources are served here through another API resource (`terraform_served_by`; Upjet's join put the resource on a second path too, such as `projects.locations.jobs` beside `projects.jobs`), and they are ranked last. Ranked by tier, then Upjet's tested flag, a hand-written example, and references to kinds served here; a Terraform name that shares no word with the API resource is flagged (`check_mapping`) and ranked after its tier. All are in [`upjet-gaps.csv`](upjet-gaps.csv). A resource leaves the list when a kind here maps to it.
 
 | Rank | Resource | Tier | Category | Terraform | Tested | References (to served) | Hand examples |
 | ---: | --- | ---: | --- | --- | --- | ---: | ---: |
 | 1 | `dialogflow.googleapis.com/AgentEnvironmentSessionEntityType` | 2 | application | `google_dialogflow_entity_type`; served by `DialogflowCXEntityType`, `DialogflowEntityType` | no | 0 (0) | 0 |
 | 2 | `dialogflow.googleapis.com/AgentSessionEntityType` | 2 | application | `google_dialogflow_entity_type`; served by `DialogflowCXEntityType`, `DialogflowEntityType` | no | 0 (0) | 0 |
-| 3 | `containeranalysis.googleapis.com/LocationNote` | 3 | other | `google_container_analysis_note`; served by `ContainerAnalysisNote`, `GrafeasNote` | yes | 0 (0) | 1 |

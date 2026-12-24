@@ -1,0 +1,151 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: apigeetraceconfigoverrides.apigee.gcp.hfl.dev
+spec:
+  group: apigee.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: ApigeeTraceConfigOverride
+    listKind: ApigeeTraceConfigOverrideList
+    plural: apigeetraceconfigoverrides
+    shortNames:
+    - hflapigeetraceconfigoverride
+    - hflapigeetraceconfigoverrides
+    singular: apigeetraceconfigoverride
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: ApigeeTraceConfigOverride is a apigee.v1 resource (https://apigee.googleapis.com/v1/organizations/{organization}/environments/{environment}/traceConfig/overrides/{id}),
+          from its Discovery document apigee.v1 (hack/discokind). Distributed tracing
+          settings for one API proxy in an Apigee environment, in place of the environment's
+          own.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              apiProxy:
+                description: ID of the API proxy that will have its trace configuration
+                  overridden.
+                type: string
+              environment:
+                description: Immutable. The environment, part of the resource's name
+                  (organizations/{organization}/environments/{environment}/traceConfig/overrides/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: environment is immutable
+                  rule: self == oldSelf
+              organization:
+                description: Immutable. The organization, part of the resource's name
+                  (organizations/{organization}/environments/{environment}/traceConfig/overrides/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: organization is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The ID of an existing resource to acquire,
+                  the last part of its name. When unset, the API makes the resource
+                  and its ID, and status.externalRef records its name.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+              samplingConfig:
+                description: Trace configuration to override.
+                properties:
+                  sampler:
+                    description: |-
+                      Sampler of distributed tracing. OFF is the default value.
+
+                      One of SAMPLER_UNSPECIFIED, OFF, PROBABILITY.
+                    type: string
+                  samplingRate:
+                    description: Field sampling rate. This value is only applicable
+                      when using the PROBABILITY sampler. The supported values are
+                      > 0 and <= 0.5.
+                    type: number
+                type: object
+            required:
+            - environment
+            - organization
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, organizations/{organization}/environments/{environment}/traceConfig/overrides/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

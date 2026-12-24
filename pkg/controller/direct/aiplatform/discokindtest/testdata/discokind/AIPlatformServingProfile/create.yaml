@@ -1,0 +1,14 @@
+apiVersion: aiplatform.gcp.hfl.dev/v1alpha1
+kind: AIPlatformServingProfile
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  displayName: cce test
+  description: requests from the orders app
+  scope: GEMINI_LIVE
+  cmekConfig:
+    encryptionSpec:
+      kmsKeyName: projects/${PROJECT}/locations/us-central1/keyRings/main/cryptoKeys/vertex

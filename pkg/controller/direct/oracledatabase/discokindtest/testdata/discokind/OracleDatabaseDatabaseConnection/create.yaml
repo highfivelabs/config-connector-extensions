@@ -1,0 +1,16 @@
+apiVersion: oracledatabase.gcp.hfl.dev/v1alpha1
+kind: OracleDatabaseDatabaseConnection
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-east4
+  displayName: cce test
+  connectionString: db.example.com:1521/ORDERS
+  odbNetworkRef:
+    external: projects/${PROJECT}/locations/us-east4/odbNetworks/main
+  username: app
+  passwordSecretVersion: projects/${PROJECT}/secrets/orders-db/versions/1
+  labels:
+    purpose: test

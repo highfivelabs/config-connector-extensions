@@ -1,0 +1,15 @@
+apiVersion: cloudnumberregistry.gcp.hfl.dev/v1alpha1
+kind: CloudNumberRegistryCustomRange
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: global
+  description: cce test
+  realmRef:
+    external: projects/${PROJECT}/locations/global/realms/corp
+  ipv4CidrRange: 10.20.0.0/16
+  attributes:
+  - key: team
+    value: orders

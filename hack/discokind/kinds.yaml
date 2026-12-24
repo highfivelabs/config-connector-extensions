@@ -2238,3 +2238,195 @@
   refs:
     domain: {target: ActiveDirectoryDomain}
   note: "An on-demand backup of a Managed Microsoft AD domain. Deleting the object deletes the backup."
+
+# Backups, notes, evaluations, address registries and other parts of
+# services this repository or Config Connector already serves (HFL-1710).
+# Config Connector has no kind for them on master (read 2026-12-23). Oracle's
+# GoldenGate connection is not here: some thirty of its fields hold a
+# credential that the API does not say it hides. Nor are the Vertex AI
+# sandbox environment, which expires, and the Dialogflow CX test case, which
+# only a batch method deletes.
+
+- kind: BackupDRRestoreVerificationPlanAssociation
+  group: backupdr.gcp.hfl.dev
+  version: v1alpha1
+  discovery: backupdr.v1
+  resource: projects.locations.restoreVerificationPlans.associations
+  parents: [project]
+  sweepLocation: us-central1
+  refs:
+    restoreTemplate: {target: BackupDRRestoreTemplate}
+  note: "Has a restore verification plan test one restore template. The API cannot change an association, so every field is immutable. Each test restores a resource, which is billed while it exists."
+
+- kind: DataflowConfigStoreSetting
+  group: dataflow.gcp.hfl.dev
+  version: v1alpha1
+  discovery: dataflow.v1b3
+  resource: projects.locations.configStoreSettings
+  parents: [project, folder, organization]
+  sweepLocation: us-central1
+  note: "One Dataflow setting for a project, folder or organization; its ID is the setting's name. The API cannot change a setting, so the value is immutable: replace the object to change it."
+
+- kind: ContactCenterAIPlatformContactCenter
+  group: contactcenteraiplatform.gcp.hfl.dev
+  version: v1alpha1
+  discovery: contactcenteraiplatform.v1alpha1
+  resource: projects.locations.contactCenters
+  parents: [project]
+  sweepLocation: us-central1
+  refs:
+    kmsKey: {target: KMSCryptoKey}
+  softDelete: {field: state, value: STATE_TERMINATED}
+  fakeDefaults: {state: STATE_DEPLOYED}
+  presence: ["*"]
+  note: "A Contact Center AI Platform instance. It is a paid service that Google has to enable for the project; deleting the object deletes the contact center. The API keeps a deleted one until its purge time, and until then its ID may not be free for another."
+
+- kind: ContainerAnalysisLocationNote
+  group: containeranalysis.gcp.hfl.dev
+  version: v1alpha1
+  discovery: containeranalysis.v1
+  resource: projects.locations.notes
+  parents: [project]
+  sweepLocation: us-central1
+  presence: ["*"]
+  note: "A Container Analysis note kept in one region, such as an attestation authority's. Config Connector's ContainerAnalysisNote is a global one."
+
+- kind: OracleDatabaseDatabaseConnection
+  group: oracledatabase.gcp.hfl.dev
+  version: v1alpha1
+  discovery: oracledatabase.v1
+  resource: projects.locations.databaseConnections
+  parents: [project]
+  sweepLocation: us-east4
+  refs:
+    odbNetwork: {target: OracleDatabaseODBNetwork}
+  note: "How Google's tools reach an Oracle database. The password and the wallet are Secret Manager versions' names, not values."
+
+- kind: OracleDatabaseGoldengateConnectionAssignment
+  group: oracledatabase.gcp.hfl.dev
+  version: v1alpha1
+  discovery: oracledatabase.v1
+  resource: projects.locations.goldengateConnectionAssignments
+  parents: [project]
+  sweepLocation: us-east4
+  refs:
+    properties.goldengateDeployment: {target: OracleDatabaseGoldengateDeployment}
+  note: "Lets a GoldenGate deployment use a GoldenGate connection. The API can change only its labels."
+
+- kind: MigrationCenterDiscoveryClient
+  group: migrationcenter.gcp.hfl.dev
+  version: v1alpha1
+  discovery: migrationcenter.v1
+  resource: projects.locations.discoveryClients
+  parents: [project]
+  sweepLocation: us-central1
+  skip:
+    ttl: "input only, and another way to write expireTime"
+  refs:
+    serviceAccount: {target: IAMServiceAccount}
+  note: "Registers a Migration Center discovery client: which source it reports to and as which service account. Installing the client is separate."
+
+- kind: LookerInstanceBackup
+  group: looker.gcp.hfl.dev
+  version: v1alpha1
+  discovery: looker.v1
+  resource: projects.locations.instances.backups
+  parents: [project]
+  sweepLocation: us-central1
+  serverAssignedID: true
+  refs:
+    instance: {target: LookerInstance}
+  note: "One backup of a Looker instance. It has no settings. Google deletes a backup when it expires, and the object then makes a new one unless it is deleted. A create that is cut off while its operation runs (a restart of the manager) is not resumed, and the next reconcile makes another backup."
+
+- kind: SpannerBackup
+  group: spanner.gcp.hfl.dev
+  version: v1alpha1
+  discovery: spanner.v1
+  resource: projects.instances.backups
+  parents: [project]
+  immutable: [database, versionTime]
+  note: "One backup of a Spanner database, kept until expireTime, which can be changed. Once it expires Google deletes it, and an object that still exists cannot make it again, because its expireTime has passed. It is encrypted as the database is. For regular backups use Config Connector's SpannerBackupSchedule."
+
+- kind: AIPlatformSandboxEnvironmentTemplate
+  group: aiplatform.gcp.hfl.dev
+  version: v1alpha1
+  discovery: aiplatform.v1
+  resource: projects.locations.reasoningEngines.sandboxEnvironmentTemplates
+  parents: [project]
+  sweepLocation: us-central1
+  serverAssignedID: true
+  locationHost: true
+  refs:
+    reasoningEngine: {target: AIPlatformReasoningEngine}
+  note: "What a Vertex AI agent's sandboxes run: the container, its resources and its network access. The API cannot change a template, so every field is immutable. A create that is cut off while its operation runs (a restart of the manager) is not resumed, and the next reconcile makes another template."
+
+- kind: AIPlatformServingProfile
+  group: aiplatform.gcp.hfl.dev
+  version: v1alpha1
+  discovery: aiplatform.v1
+  resource: projects.locations.servingProfiles
+  parents: [project]
+  sweepLocation: us-central1
+  locationHost: true
+  note: "Settings, such as the encryption key, that a Vertex AI API uses for the requests it serves."
+
+- kind: AIPlatformEvaluationMetric
+  group: aiplatform.gcp.hfl.dev
+  version: v1alpha1
+  discovery: aiplatform.v1
+  resource: projects.locations.evaluationMetrics
+  parents: [project]
+  sweepLocation: us-central1
+  refs:
+    encryptionSpec.kmsKeyName: {target: KMSCryptoKey}
+  locationHost: true
+  presence: ["*"]
+  note: "A metric that Vertex AI evaluations can use by name: a judge model's prompt or a function. The API cannot change a metric, so every field is immutable."
+
+- kind: AIPlatformEvaluationSet
+  group: aiplatform.gcp.hfl.dev
+  version: v1alpha1
+  discovery: aiplatform.v1
+  resource: projects.locations.evaluationSets
+  parents: [project]
+  sweepLocation: us-central1
+  serverAssignedID: true
+  refs:
+    encryptionSpec.kmsKeyName: {target: KMSCryptoKey}
+  locationHost: true
+  note: "A list of evaluation items that Vertex AI evaluations run over. The items are made through the API's own methods."
+
+- kind: ApigeeTraceConfigOverride
+  group: apigee.gcp.hfl.dev
+  version: v1alpha1
+  discovery: apigee.v1
+  resource: organizations.environments.traceConfig.overrides
+  serverAssignedID: true
+  note: "Distributed tracing settings for one API proxy in an Apigee environment, in place of the environment's own."
+
+- kind: CloudNumberRegistryRealm
+  group: cloudnumberregistry.gcp.hfl.dev
+  version: v1alpha1
+  discovery: cloudnumberregistry.v1alpha
+  resource: projects.locations.realms
+  parents: [project]
+  note: "A set of IP addresses with no overlaps in Cloud Number Registry, such as a company's private network. A realm that has ranges is not deleted."
+
+- kind: CloudNumberRegistryCustomRange
+  group: cloudnumberregistry.gcp.hfl.dev
+  version: v1alpha1
+  discovery: cloudnumberregistry.v1alpha
+  resource: projects.locations.customRanges
+  parents: [project]
+  refs:
+    realm: {target: CloudNumberRegistryRealm}
+    parentRange: {target: CloudNumberRegistryCustomRange}
+  note: "A range of IP addresses recorded in Cloud Number Registry. It records a use; it does not reserve the addresses in a network."
+
+- kind: CloudNumberRegistryOrgNumberRegistry
+  group: cloudnumberregistry.gcp.hfl.dev
+  version: v1alpha1
+  discovery: cloudnumberregistry.v1alpha
+  resource: organizations.locations.orgNumberRegistries
+  parents: [organization]
+  note: "Names the project that manages an organization's Cloud Number Registry. The API cannot change it, so every field is immutable."

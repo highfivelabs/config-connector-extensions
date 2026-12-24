@@ -1,0 +1,240 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations: {}
+  creationTimestamp: null
+  labels:
+    gcp.hfl.dev/gap: "true"
+  name: aiplatformevaluationsets.aiplatform.gcp.hfl.dev
+spec:
+  group: aiplatform.gcp.hfl.dev
+  names:
+    categories:
+    - gcp
+    - hfl
+    kind: AIPlatformEvaluationSet
+    listKind: AIPlatformEvaluationSetList
+    plural: aiplatformevaluationsets
+    shortNames:
+    - hflaiplatformevaluationset
+    - hflaiplatformevaluationsets
+    singular: aiplatformevaluationset
+  preserveUnknownFields: false
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    - description: When 'True', the most recent reconcile of the resource succeeded
+      jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - description: The reason for the value in 'Ready'
+      jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Status
+      type: string
+    - description: The last transition time for the value in 'Status'
+      jsonPath: .status.conditions[?(@.type=='Ready')].lastTransitionTime
+      name: Status Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: AIPlatformEvaluationSet is a aiplatform.v1 resource (https://aiplatform.googleapis.com/v1/{parent}/locations/{location}/evaluationSets/{id}),
+          from its Discovery document aiplatform.v1 (hack/discokind). A list of evaluation
+          items that Vertex AI evaluations run over. The items are made through the
+          API's own methods.
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              agentConfigs:
+                description: 'Optional. Static configurations for each agent associated
+                  with the items in this set. Key: `agent_id` (matches the `author`
+                  field in `events`). Value: The static configuration of the agent.'
+                x-kubernetes-preserve-unknown-fields: true
+              displayName:
+                description: Required. The display name of the EvaluationSet.
+                type: string
+              encryptionSpec:
+                description: Optional. Customer-managed encryption key spec for this
+                  EvaluationSet. If set, this EvaluationSet and its sub-resources
+                  will be secured by this key.
+                properties:
+                  kmsKeyName:
+                    description: Required. Resource name of the Cloud KMS key used
+                      to protect the resource. The Cloud KMS key must be in the same
+                      region as the resource. It must have the format `projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`.
+                    type: string
+                  kmsKeyNameRef:
+                    description: 'A reference to the KMSCryptoKey that fills kmsKeyName,
+                      in its place: external (the value kmsKeyName takes), or the
+                      name (and namespace) of a KMSCryptoKey object, this repository''s
+                      kind of that name first, then Config Connector''s. Set kmsKeyName
+                      or this, not both.'
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: 'The value itself, as the string field beside
+                          the reference takes it: the resource''s name, or for a service
+                          account its email.'
+                        type: string
+                      name:
+                        description: 'The name of an object of the referenced kind:
+                          this repository''s kind of that name first, then Config
+                          Connector''s. The controller takes the value from the object''s
+                          status.'
+                        type: string
+                      namespace:
+                        description: The object's namespace; the referencing object's
+                          when unset.
+                        type: string
+                    type: object
+                type: object
+                x-kubernetes-validations:
+                - message: exactly one of kmsKeyName and kmsKeyNameRef is required
+                  rule: has(self.kmsKeyName) != has(self.kmsKeyNameRef)
+              evaluationItems:
+                description: Required. The EvaluationItems that are part of this dataset.
+                items:
+                  type: string
+                type: array
+              location:
+                description: Immutable. The location, part of the resource's name
+                  ({parent}/locations/{location}/evaluationSets/{id}).
+                type: string
+                x-kubernetes-validations:
+                - message: location is immutable
+                  rule: self == oldSelf
+              metadata:
+                description: Optional. Metadata for the EvaluationSet.
+                type: object
+                x-kubernetes-preserve-unknown-fields: true
+              projectRef:
+                description: Immutable. The project the resource belongs to.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: The `projectID` field of a project, when not managed
+                      by Config Connector.
+                    type: string
+                  kind:
+                    description: The kind of the Project resource; optional but must
+                      be `Project` if provided.
+                    type: string
+                  name:
+                    description: The `name` field of a `Project` resource.
+                    type: string
+                  namespace:
+                    description: The `namespace` field of a `Project` resource.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: projectRef is immutable
+                  rule: self == oldSelf
+              resourceID:
+                description: Immutable. The ID of an existing resource to acquire,
+                  the last part of its name. When unset, the API makes the resource
+                  and its ID, and status.externalRef records its name.
+                type: string
+                x-kubernetes-validations:
+                - message: resourceID is immutable
+                  rule: self == oldSelf
+            required:
+            - displayName
+            - evaluationItems
+            - location
+            - projectRef
+            type: object
+          status:
+            properties:
+              conditions:
+                description: Conditions represent the latest available observations
+                  of the object's current state.
+                items:
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition. Can be True,
+                        False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              externalRef:
+                description: The resource's name, {parent}/locations/{location}/evaluationSets/{id}.
+                type: string
+              observedGeneration:
+                description: ObservedGeneration is the generation of the resource
+                  that was most recently observed by the controller.
+                format: int64
+                type: integer
+              observedState:
+                description: The API's read-only fields.
+                properties:
+                  createTime:
+                    description: Output only. Timestamp when this item was created.
+                    type: string
+                  updateTime:
+                    description: Output only. Timestamp when this item was last updated.
+                    type: string
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

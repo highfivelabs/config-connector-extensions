@@ -1,0 +1,15 @@
+apiVersion: backupdr.gcp.hfl.dev/v1alpha1
+kind: BackupDRRestoreVerificationPlanAssociation
+metadata:
+  name: ${NAME}
+spec:
+  projectRef:
+    external: ${PROJECT}
+  location: us-central1
+  restoreVerificationPlan: monthly
+  description: cce test 2
+  resourceType: compute.googleapis.com/Instance
+  restoreTemplateRef:
+    external: projects/${PROJECT}/locations/us-central1/restoreTemplates/vm
+  labels:
+    purpose: test
