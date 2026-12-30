@@ -9,11 +9,13 @@ output format with text on every update, so an Avro export (and its
 useTopicSchema) was lost. A Bigtable export reads as ACTIVE, as the other
 exports do. Upstream candidate: yes.
 
+diff --git a/mockgcp/mockpubsub/subscription.go b/mockgcp/mockpubsub/subscription.go
+index 6d4a4f5b3..960f8772b 100644
 --- a/mockgcp/mockpubsub/subscription.go
 +++ b/mockgcp/mockpubsub/subscription.go
-@@ -92,6 +92,12 @@
- 	if obj.CloudStorageConfig != nil {
- 		obj.CloudStorageConfig.State = pb.CloudStorageConfig_ACTIVE
+@@ -105,6 +105,12 @@ func (s *subscriberService) populateDefaultsForSubscription(obj *pb.Subscription
+ 			obj.AckDeadlineSeconds = int32(secs)
+ 		}
  	}
 +	// config-connector-extensions patch 0065: a Bigtable export's state.
 +	if obj.BigtableConfig != nil {
@@ -24,7 +26,7 @@ exports do. Upstream candidate: yes.
  
  	if obj.ExpirationPolicy == nil {
  		obj.ExpirationPolicy = &pb.ExpirationPolicy{
-@@ -163,13 +169,23 @@
+@@ -182,6 +188,12 @@ func (s *subscriberService) UpdateSubscription(ctx context.Context, req *pb.Upda
  			updated.RetainAckedMessages = req.GetSubscription().RetainAckedMessages
  		case "messageRetentionDuration", "message_retention_duration":
  			updated.MessageRetentionDuration = req.GetSubscription().MessageRetentionDuration
@@ -36,16 +38,4 @@ exports do. Upstream candidate: yes.
 +			updated.BigtableConfig = req.GetSubscription().GetBigtableConfig()
  		default:
  			return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q not supported by mock", path)
- 		}
- 	}
- 
- 	if updated.CloudStorageConfig != nil {
--		updated.CloudStorageConfig.OutputFormat = &pb.CloudStorageConfig_TextConfig_{}
-+		// config-connector-extensions patch 0065: text is the default
-+		// format; an Avro format sent is kept (it was replaced by text).
-+		if updated.CloudStorageConfig.OutputFormat == nil {
-+			updated.CloudStorageConfig.OutputFormat = &pb.CloudStorageConfig_TextConfig_{}
-+		}
- 		if updated.CloudStorageConfig.MaxDuration != nil && int64(updated.AckDeadlineSeconds) < updated.CloudStorageConfig.MaxDuration.Seconds {
- 			updated.AckDeadlineSeconds = int32(updated.CloudStorageConfig.MaxDuration.Seconds)
  		}

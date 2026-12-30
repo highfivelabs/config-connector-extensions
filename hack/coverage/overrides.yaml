@@ -303,8 +303,8 @@ no_kind:
   - why: "One run, like the ones above, whose record the API can also delete: deleting it forgets the run and undoes nothing"
     resources:
       - dataform.googleapis.com/RepositoryWorkflowInvocation
-      - dlp.googleapis.com/DlpJob
-      - dlp.googleapis.com/LocationDlpJob
+      # DlpJob and LocationDlpJob need no reason: Config Connector's master
+      # has the DLPJob kind, though no release does yet.
       - contactcenterinsights.googleapis.com/ConversationAnalyse
       - enterpriseknowledgegraph.googleapis.com/EntityReconciliationJob
   - why: "A set of record changes applied at once, with no delete; the DNSRecordSet kind declares the records themselves"

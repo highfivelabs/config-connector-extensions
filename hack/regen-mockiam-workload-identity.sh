@@ -8,8 +8,7 @@
 # mockgcp/apis/mockgcp/iam/v1/ (upstream pull requests #14209's and #14418's
 # mockgcp/apis/google/iam/v1/ protos, moved to package mockgcp.iam.v1; the
 # provider key proto is written here from the API's discovery document).
-# Uses mockgcp's own toolchain, as
-# hack/regen-mocksql-users.sh does: protoc 3.12.4, protoc-gen-go v1.28.1,
+# Uses mockgcp's own toolchain: protoc 3.12.4, protoc-gen-go v1.28.1,
 # protoc-gen-go-grpc v1.2.0, grpc-gateway v2.11.3, and googleapis at
 # mockgcp's pin for the imported annotations.
 

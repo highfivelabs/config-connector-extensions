@@ -98,7 +98,7 @@ func getIdentityFromApigeeNATAddressSpec(ctx context.Context, reader client.Read
 		if err := instanceIdentity.FromExternal(trimmed); err != nil {
 			return nil, fmt.Errorf("invalid instanceId %q: %w", obj.Spec.InstanceId, err)
 		}
-		orgID = instanceIdentity.ParentID.ResourceID
+		orgID = instanceIdentity.ParentID.ID()
 		instanceID = instanceIdentity.ResourceID
 	} else {
 		if reader == nil {
@@ -115,7 +115,7 @@ func getIdentityFromApigeeNATAddressSpec(ctx context.Context, reader client.Read
 		if err := instanceIdentity.FromExternal(identity.StripReferencePrefixes(instanceRef.External, "apigee.googleapis.com")); err != nil {
 			return nil, fmt.Errorf("parsing resolved instance reference %q: %w", instanceRef.External, err)
 		}
-		orgID = instanceIdentity.ParentID.ResourceID
+		orgID = instanceIdentity.ParentID.ID()
 		instanceID = instanceIdentity.ResourceID
 	}
 

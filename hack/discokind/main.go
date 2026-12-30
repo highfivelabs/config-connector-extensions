@@ -110,6 +110,9 @@ type Config struct {
 	Presence []string `json:"presence,omitempty"`
 	// Note is a sentence for the kind's doc comment.
 	Note string `json:"note,omitempty"`
+	// Deprecated is the API server's warning on the kind's version: set when
+	// a Config Connector release has the kind (docs/design.md section 3.4).
+	Deprecated string `json:"deprecated,omitempty"`
 	// SweepLocation is the location the live sweeper lists the kind's
 	// collection in, for a collection that has no global location
 	// (default global); the kind's live fixtures use it.

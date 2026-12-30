@@ -615,6 +615,7 @@ func VolumeMount_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.VolumeMoun
 	out := &krmrunv1beta1.VolumeMount{}
 	out.Name = direct.LazyPtr(in.GetName())
 	out.MountPath = direct.LazyPtr(in.GetMountPath())
+	out.SubPath = direct.LazyPtr(in.GetSubPath())
 	return out
 }
 func VolumeMount_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.VolumeMount) *pb.VolumeMount {
@@ -624,6 +625,7 @@ func VolumeMount_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.V
 	out := &pb.VolumeMount{}
 	out.Name = direct.ValueOf(in.Name)
 	out.MountPath = direct.ValueOf(in.MountPath)
+	out.SubPath = direct.ValueOf(in.SubPath)
 	return out
 }
 func RevisionTemplate_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.RevisionTemplate) *krmrunv1beta1.RevisionTemplate {

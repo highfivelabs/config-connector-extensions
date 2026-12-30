@@ -10,15 +10,15 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Application | 549 | 384 | 9888 | 53.1% | 10.2% | 36.7% |
+| Application | 549 | 396 | 9888 | 54.9% | 9.7% | 35.4% |
 
 By service:
 
 | Category | Service | Resources | Attributes | Official | Ours beyond | Uncovered |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| application | `aiplatform.googleapis.com` | 62 | 1433 | 54.3% | 10.1% | 35.6% |
-| application | `compute.googleapis.com` | 63 | 1093 | 62.4% | 8.4% | 29.2% |
-| application | `dialogflow.googleapis.com` | 44 | 599 | 47.1% | 19.2% | 33.7% |
+| application | `aiplatform.googleapis.com` | 62 | 1433 | 55.1% | 10.2% | 34.7% |
+| application | `compute.googleapis.com` | 63 | 1093 | 64.8% | 7.8% | 27.4% |
+| application | `dialogflow.googleapis.com` | 44 | 599 | 58.1% | 14.7% | 27.2% |
 | application | `apigee.googleapis.com` | 55 | 419 | 19.3% | 28.2% | 52.5% |
 | application | `dlp.googleapis.com` | 22 | 417 | 71.5% | 9.8% | 18.7% |
 | application | `monitoring.googleapis.com` | 12 | 412 | 56.3% | 2.4% | 41.3% |
@@ -26,14 +26,14 @@ By service:
 | application | `bigquery.googleapis.com` | 5 | 394 | 37.1% | 3.0% | 59.9% |
 | application | `dataproc.googleapis.com` | 9 | 326 | 74.2% | 0.0% | 25.8% |
 | application | `networkservices.googleapis.com` | 21 | 314 | 54.5% | 35.0% | 10.5% |
-| application | `dataplex.googleapis.com` | 22 | 295 | 83.1% | 11.2% | 5.8% |
-| application | `discoveryengine.googleapis.com` | 27 | 270 | 51.5% | 4.4% | 44.1% |
+| application | `dataplex.googleapis.com` | 22 | 295 | 82.0% | 11.2% | 6.8% |
+| application | `discoveryengine.googleapis.com` | 27 | 270 | 57.4% | 4.4% | 38.1% |
 | application | `run.googleapis.com` | 6 | 258 | 46.1% | 28.3% | 25.6% |
-| application | `cloudbuild.googleapis.com` | 10 | 246 | 57.3% | 11.4% | 31.3% |
+| application | `cloudbuild.googleapis.com` | 10 | 246 | 72.0% | 11.4% | 16.7% |
 | application | `servicemanagement.googleapis.com` | 3 | 245 | 0.0% | 0.0% | 100.0% |
-| application | `sqladmin.googleapis.com` | 6 | 245 | 41.6% | 0.4% | 58.0% |
+| application | `sqladmin.googleapis.com` | 6 | 245 | 42.9% | 0.4% | 56.7% |
 | application | `dataflow.googleapis.com` | 7 | 191 | 8.9% | 1.6% | 89.5% |
-| application | `clouddeploy.googleapis.com` | 7 | 168 | 81.5% | 3.6% | 14.9% |
+| application | `clouddeploy.googleapis.com` | 7 | 168 | 83.9% | 3.6% | 12.5% |
 | application | `storage.googleapis.com` | 10 | 167 | 38.3% | 7.2% | 54.5% |
 | application | `appengine.googleapis.com` | 7 | 159 | 67.9% | 1.9% | 30.2% |
 | application | `notebooks.googleapis.com` | 5 | 116 | 90.5% | 0.0% | 9.5% |
@@ -45,8 +45,8 @@ By service:
 | application | `composer.googleapis.com` | 3 | 86 | 95.3% | 0.0% | 4.7% |
 | application | `vmwareengine.googleapis.com` | 12 | 80 | 83.8% | 16.2% | 0.0% |
 | application | `eventarc.googleapis.com` | 7 | 78 | 88.5% | 0.0% | 11.5% |
-| application | `redis.googleapis.com` | 3 | 74 | 68.9% | 0.0% | 31.1% |
-| application | `backupdr.googleapis.com` | 9 | 70 | 57.1% | 25.7% | 17.1% |
+| application | `redis.googleapis.com` | 3 | 74 | 73.0% | 0.0% | 27.0% |
+| application | `backupdr.googleapis.com` | 9 | 70 | 74.3% | 8.6% | 17.1% |
 | application | `dataform.googleapis.com` | 8 | 67 | 74.6% | 0.0% | 25.4% |
 | application | `artifactregistry.googleapis.com` | 4 | 63 | 68.3% | 27.0% | 4.8% |
 | application | `cloudfunctions.googleapis.com` | 1 | 61 | 80.3% | 19.7% | 0.0% |
@@ -58,7 +58,7 @@ By service:
 | application | `analyticshub.googleapis.com` | 3 | 42 | 66.7% | 0.0% | 33.3% |
 | application | `tpu.googleapis.com` | 2 | 42 | 95.2% | 0.0% | 4.8% |
 | application | `bigqueryconnection.googleapis.com` | 1 | 41 | 39.0% | 0.0% | 61.0% |
-| application | `firestore.googleapis.com` | 5 | 38 | 34.2% | 10.5% | 55.3% |
+| application | `firestore.googleapis.com` | 5 | 38 | 39.5% | 10.5% | 50.0% |
 | application | `datafusion.googleapis.com` | 2 | 36 | 33.3% | 13.9% | 52.8% |
 | application | `bigqueryreservation.googleapis.com` | 4 | 32 | 53.1% | 0.0% | 46.9% |
 | application | `modelarmor.googleapis.com` | 1 | 29 | 65.5% | 0.0% | 34.5% |
@@ -97,7 +97,7 @@ What these numbers miss, for the application services:
 | 3 | [Monitoring uptime checks and alert policies fields](#3-monitoring-uptime-checks-and-alert-policies-fields) | A | field | 2 | M | 20 / 117 (74.4%) | none found for these fields; `MonitoringAlertPolicy` has an opt-in direct controller on master |
 | 4 | [Artifact Registry repository fields (vulnerability scanning, platform logs)](#4-artifact-registry-repository-fields-vulnerability-scanning-platform-logs) | A | field | 1 | S | 3 / 47 (61.7%) | none: upstream's direct types generate `vulnerabilityScanningConfig` as unreachable and leave the others out; our `ArtifactRegistryRepositor... |
 | 5 | [BigQuery dataset fields (external catalog options, linked datasets, resource tags)](#5-bigquery-dataset-fields-external-catalog-options-linked-datasets-resource-tags) | A | field | 1 | S | 2 / 40 (65.0%) | master's direct `BigQueryDataset` (opt-in) has none of them; no pull request adds them. |
-| 6 | [Cloud Run job and worker pool template fields](#6-cloud-run-job-and-worker-pool-template-fields) | A | field | 1 | L | 90 / 254 (59.1%) | both kinds have opt-in direct controllers on master; not read further. |
+| 6 | [Cloud Run job and worker pool template fields](#6-cloud-run-job-and-worker-pool-template-fields) | A | field | 1 | L | 88 / 254 (59.1%) | both kinds have opt-in direct controllers on master; not read further. |
 | 7 | [Cloud SQL instance fields](#7-cloud-sql-instance-fields) | A | field | 1 | L | 116 / 199 (41.7%) | in progress: PRs #14854, #7227, #14419, #14431 on the direct kind (design section 6.3, rank 4). |
 | 8 | [Cloud Run domain mappings](#8-cloud-run-domain-mappings) | C | whole | 0 | M | 28 / 32 (0.0%) | none: no kind on master or in a pull request. |
 
@@ -136,7 +136,7 @@ What these numbers miss, for the application services:
   - uncovered in `monitoring.googleapis.com/UptimeCheckConfig` (measured): `checkerType`, `contentMatchers[].jsonPathMatcher.jsonMatcher`, `contentMatchers[].jsonPathMatcher.jsonPath`, `disabled`, `internalCheckers[].displayName`, `internalCheckers[].gcpZone`, `internalCheckers[].name`, `internalCheckers[].network`, `internalCheckers[].peerProjectId`, `internalCheckers[].state` and 4 more
   - uncovered in `monitoring.googleapis.com/AlertPolicy` (measured): `conditions[].conditionPrometheusQueryLanguage.disableMetricValidation`, `creationRecord.mutateTime`, `creationRecord.mutatedBy`, `mutationRecord.mutateTime`, `mutationRecord.mutatedBy`, `userLabels{}`
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-23): none found for these fields; `MonitoringAlertPolicy` has an opt-in direct controller on master. `MonitoringUptimeCheckConfig` is DCL-based on master too; read again 2026-11-23 (master `a5456d80`, open pull request heads to #16337): no pull request touches either kind's fields.
-- **Build:** Field kinds (decision 37). DCL's uptime check update sends a mask of the nested paths it changed (`dcl.UpdateMask`), so fields DCL lacks are safe beside it. Built 2026-11-23: `MonitoringUptimeCheckConfigFields` (`monitoring.gcp.hfl.dev/v1alpha1`) owns `userLabels` and the HTTP check's `customContentType`, `acceptedResponseStatusCodes`, `pingConfig` and `serviceAgentAuthentication`, patched by their own (nested) mask paths; mockgcp patch 0066; live pending. Not built: `checkerType` and `syntheticMonitor` (create only), `contentMatchers[].jsonPathMatcher` (in a list Config Connector owns), `disabled` and `logCheckFailures` (newer than mockgcp's protos). Alert policies: Terraform's update (the default) sends `documentation` and `alertStrategy` whole, so their `subject`, `links` and `notificationPrompts` are the partial case (as a node pool's `kubeletConfig` is). Built 2026-11-23: `MonitoringAlertPolicyFields` owns them, sending `documentation` and `alertStrategy` as read with its fields set; mockgcp patch 0067; live pending. Not built: a PromQL condition's `disableMetricValidation` (in a list Config Connector owns); `userLabels` is the object's `metadata.labels` (naming).
+- **Build:** Field kinds (decision 37). DCL's uptime check update sends a mask of the nested paths it changed (`dcl.UpdateMask`), so fields DCL lacks are safe beside it. Built 2026-11-23: `MonitoringUptimeCheckConfigFields` (`monitoring.gcp.hfl.dev/v1alpha1`) owns `userLabels` and the HTTP check's `customContentType`, `acceptedResponseStatusCodes`, `pingConfig` and `serviceAgentAuthentication`, patched by their own (nested) mask paths; mockgcp patch 0066; live pending. Not built: `checkerType` and `syntheticMonitor` (create only), `contentMatchers[].jsonPathMatcher` (in a list Config Connector owns), `disabled` and `logCheckFailures` (newer than mockgcp's protos). Alert policies: Terraform's update (the default) sends `documentation` and `alertStrategy` whole, so their `subject`, `links` and `notificationPrompts` are the partial case (as a node pool's `kubeletConfig` is). Built 2026-11-23: `MonitoringAlertPolicyFields` owns them, sending `documentation` and `alertStrategy` as read with its fields set; the upstream fake accepts the alert strategy mask; live pending. Not built: a PromQL condition's `disableMetricValidation` (in a list Config Connector owns); `userLabels` is the object's `metadata.labels` (naming).
 
 ### 4. Artifact Registry repository fields (vulnerability scanning, platform logs)
 
@@ -164,12 +164,12 @@ What these numbers miss, for the application services:
 
 - **Importance** A, **gap** field, **size** L, **modules** 1 (cloud-run-v2).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `run.googleapis.com/Job`: 68 / 12 / 48 of 128; RunJob, RunJob (ours)
-  - `run.googleapis.com/WorkerPool`: 82 / 2 / 42 of 126; RunWorkerPool (alpha), RunWorkerPool (ours)
+  - `run.googleapis.com/Job`: 68 / 13 / 47 of 128; RunJob, RunJob (ours)
+  - `run.googleapis.com/WorkerPool`: 82 / 3 / 41 of 126; RunWorkerPool (alpha), RunWorkerPool (ours)
 - **Missing, whole resources:** Measured as most of `template`: much of it is naming (Terraform's `template.template`), to be measured by hand before building; `binaryAuthorization` policies by name, `startExecutionToken`.
 - **Missing, attributes that matter:** To be measured by hand.
-  - uncovered in `run.googleapis.com/Job` (measured): `functionalType`, `runExecutionToken`, `startExecutionToken`, `template.client`, `template.clientVersion`, `template.delayExecution`, `template.template.containers[].buildConfig.buildpacksBuild.buildBaseImageUri`, `template.template.containers[].buildConfig.buildpacksBuild.cacheImageUri`, `template.template.containers[].buildConfig.buildpacksBuild.environmentVariables{}`, `template.template.containers[].buildConfig.dockerBuild` and 38 more
-  - uncovered in `run.googleapis.com/WorkerPool` (measured): `template.client`, `template.clientVersion`, `template.containers[].buildConfig.buildpacksBuild.buildBaseImageUri`, `template.containers[].buildConfig.buildpacksBuild.cacheImageUri`, `template.containers[].buildConfig.buildpacksBuild.environmentVariables{}`, `template.containers[].buildConfig.dockerBuild`, `template.containers[].buildConfig.imageRepositoryUri`, `template.containers[].buildConfig.serviceAccount`, `template.containers[].buildConfig.tags[]`, `template.containers[].buildConfig.workerConfiguration.cloudBuildWorkerConfiguration.machineType` and 32 more
+  - uncovered in `run.googleapis.com/Job` (measured): `functionalType`, `runExecutionToken`, `startExecutionToken`, `template.client`, `template.clientVersion`, `template.delayExecution`, `template.template.containers[].buildConfig.buildpacksBuild.buildBaseImageUri`, `template.template.containers[].buildConfig.buildpacksBuild.cacheImageUri`, `template.template.containers[].buildConfig.buildpacksBuild.environmentVariables{}`, `template.template.containers[].buildConfig.dockerBuild` and 37 more
+  - uncovered in `run.googleapis.com/WorkerPool` (measured): `template.client`, `template.clientVersion`, `template.containers[].buildConfig.buildpacksBuild.buildBaseImageUri`, `template.containers[].buildConfig.buildpacksBuild.cacheImageUri`, `template.containers[].buildConfig.buildpacksBuild.environmentVariables{}`, `template.containers[].buildConfig.dockerBuild`, `template.containers[].buildConfig.imageRepositoryUri`, `template.containers[].buildConfig.serviceAccount`, `template.containers[].buildConfig.tags[]`, `template.containers[].buildConfig.workerConfiguration.cloudBuildWorkerConfiguration.machineType` and 31 more
 - **Upstream** (Config Connector `master` at the pin and open pull requests, read 2026-11-23): both kinds have opt-in direct controllers on master; not read further.
 - **Build:** Not yet: measure what is really missing first. Our `RunService` (decision 11) is the pattern if a whole-object kind is needed. Measured by hand 2026-11-23 for `RunJob` (Terraform by default): most of the list is naming or not configuration (the run tokens start executions; readiness probes, `cpuIdle` and `startupCpuBoost` are a service's), or preview (`buildConfig`, `sourceCode`, `sandboxes`, `workloadIdentityConfig`, Filestore volumes). Really missing: `labels` and `template.labels` (Config Connector's service mapping ignores both), GPUs (`template.template.nodeSelector.accelerator`, `gpuZonalRedundancyDisabled`), gRPC probes, `volumeMounts[].subPath`, `binaryAuthorization.policy`, `baseImageUri`. A field kind is unsafe: Terraform's `google_cloud_run_v2_job` update is a PATCH of the whole job with no update mask (read at the pin's fork), as for services (decision 11). So it is a whole-object `RunJob` of ours, copied from master's opt-in direct controller as `RunService` was from `RunWorkerPool` (size L, next). `RunWorkerPool` is direct-only upstream (alpha); its measured gaps are mostly preview build fields. Built 2026-11-23 for jobs: `RunJob` (`run.gcp.hfl.dev/v1alpha1`), copied from Config Connector's direct `RunJob` (upstream read again: master `5d27e1c6`'s job code is the pin's, and no open pull request touches it), with `metadata.labels`, `template.labels`, the task template's `nodeSelector` and `gpuZonalRedundancyDisabled`, gRPC probes (our `RunService`'s container type) and `binaryAuthorization.policy`; compared like our `RunService`, updated whole (`UpdateJob` takes no mask); mockgcp patch 0069; live pending. `baseImageUri` is no gap for a job (the API takes it only for services; CEL refuses it). Not built: `volumeMounts[].subPath` (mockgcp's protos lack it) and the preview fields. Built 2026-11-23 for worker pools: `RunWorkerPool` (`run.gcp.hfl.dev/v1beta1`), the stable equivalent of Config Connector's alpha kind (decision 26), copied from it, with the template's `labels` and `binaryAuthorization.policy` (shared with `RunService`); live pending. Not built for worker pools: `gpuZonalRedundancyDisabled` and `subPath` (mockgcp's protos lack them), `template.client` and `clientVersion` (newer than the pinned Go client), the preview fields.
 
@@ -208,8 +208,8 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | AIPlatformEvaluationSet | aiplatform.googleapis.com/EvaluationSet | 5 | false |
 | AIPlatformFeatureGroupFeature | aiplatform.googleapis.com/FeatureGroupFeature | 5 | false |
 | AIPlatformMemory | aiplatform.googleapis.com/MemoryBankMemory | 14 | false |
-| AIPlatformReasoningEngine | aiplatform.googleapis.com/LocationReasoningEngine | 0 | false |
-| AIPlatformReasoningEngine | aiplatform.googleapis.com/ReasoningEngine | 0 | false |
+| AIPlatformReasoningEngine | aiplatform.googleapis.com/LocationReasoningEngine | 1 | false |
+| AIPlatformReasoningEngine | aiplatform.googleapis.com/ReasoningEngine | 1 | false |
 | AIPlatformSandboxEnvironmentTemplate | aiplatform.googleapis.com/LocationReasoningEngineSandboxEnvironmentTemplate | 19 | false |
 | AIPlatformSemanticGovernancePolicy | aiplatform.googleapis.com/SemanticGovernancePolicy | 9 | false |
 | AIPlatformServingProfile | aiplatform.googleapis.com/ServingProfile | 5 | false |
@@ -243,7 +243,7 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | ArtifactRegistryTag | artifactregistry.googleapis.com/RepositoryPackageTag | 2 | false |
 | BackupDRAutoProtectionPolicyBinding | backupdr.googleapis.com/AutoProtectionPolicyBinding | 2 | false |
 | BackupDRManagementServer | backupdr.googleapis.com/ManagementServer | 0 | false |
-| BackupDRRestoreTemplate | backupdr.googleapis.com/RestoreTemplate | 12 | false |
+| BackupDRRestoreTemplate | backupdr.googleapis.com/RestoreTemplate | 0 | false |
 | BackupDRRestoreVerificationPlanAssociation | backupdr.googleapis.com/RestoreVerificationPlanAssociation | 4 | false |
 | BigLakeCatalog | biglake.googleapis.com/Catalog | 0 | false |
 | BigLakeDatabase | biglake.googleapis.com/CatalogDatabase | 0 | false |
@@ -265,14 +265,14 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | ComputeGlobalNetworkEndpointGroup | compute.googleapis.com/GlobalNetworkEndpointGroup | 11 | false |
 | ComputeGlobalVmExtensionPolicy | compute.googleapis.com/GlobalVmExtensionPolicy | 0 | false |
 | ComputeRegionBackendBucket | compute.googleapis.com/RegionBackendBucket | 21 | false |
-| ComputeRegionCompositeHealthCheck | compute.googleapis.com/RegionCompositeHealthCheck | 4 | false |
+| ComputeRegionCompositeHealthCheck | compute.googleapis.com/RegionCompositeHealthCheck | 0 | false |
 | ComputeRegionHealthAggregationPolicy | compute.googleapis.com/RegionHealthAggregationPolicy | 0 | false |
 | ComputeRegionHealthCheckService | compute.googleapis.com/RegionHealthCheckService | 0 | false |
 | ComputeRegionHealthSource | compute.googleapis.com/RegionHealthSource | 0 | false |
 | ComputeRegionInstanceTemplate | compute.googleapis.com/RegionInstanceTemplate | 79 | false |
 | ComputeRegionNotificationEndpoint | compute.googleapis.com/RegionNotificationEndpoint | 0 | false |
 | ComputeRegionResizeRequest | compute.googleapis.com/RegionInstanceGroupManagerResizeRequest | 6 | false |
-| ComputeResizeRequest | compute.googleapis.com/InstanceGroupManagerResizeRequest | 6 | false |
+| ComputeResizeRequest | compute.googleapis.com/InstanceGroupManagerResizeRequest | 3 | false |
 | ComputeRolloutPlan | compute.googleapis.com/RolloutPlan | 0 | false |
 | ComputeZoneVmExtensionPolicy | compute.googleapis.com/ZoneVmExtensionPolicy | 0 | false |
 | DLPOrganizationConnection | dlp.googleapis.com/Connection | 7 | false |
@@ -291,7 +291,7 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | DialogflowCXExperiment | dialogflow.googleapis.com/AgentEnvironmentExperiment | 13 | false |
 | DialogflowCXPlaybookExample | dialogflow.googleapis.com/AgentPlaybookExample | 21 | false |
 | DialogflowCXTestCase | dialogflow.googleapis.com/AgentTestCase | 424 | false |
-| DialogflowCXTool | dialogflow.googleapis.com/AgentTool | 27 | false |
+| DialogflowCXTool | dialogflow.googleapis.com/AgentTool | 0 | false |
 | DialogflowCXVersion | dialogflow.googleapis.com/AgentFlowVersion | 3 | false |
 | DialogflowCXVersion | dialogflow.googleapis.com/AgentPlaybookVersion | 2 | false |
 | DialogflowCXVersion | dialogflow.googleapis.com/AgentToolVersion | 3 | false |
@@ -326,9 +326,9 @@ Our kinds in the application category, from the coverage data (the gaps above ar
 | RunDomainMapping | run.googleapis.com/NamespaceDomainmapping | 4 | false |
 | RunDomainMapping | run.googleapis.com/Domainmapping | 4 | false |
 | RunInstance | run.googleapis.com/Instance | 117 | false |
-| RunJob | run.googleapis.com/Job | 12 | false |
-| RunService | run.googleapis.com/Service | 21 | false |
-| RunWorkerPool | run.googleapis.com/WorkerPool | 2 | false |
+| RunJob | run.googleapis.com/Job | 13 | false |
+| RunService | run.googleapis.com/Service | 22 | false |
+| RunWorkerPool | run.googleapis.com/WorkerPool | 3 | false |
 | SQLAdminBackup | sqladmin.googleapis.com/BackupRun | 0 | true |
 | SQLUser | sqladmin.googleapis.com/User | 1 | false |
 | SecureSourceManagerBranchRule | securesourcemanager.googleapis.com/RepositoryBranchRule | 0 | false |
@@ -362,6 +362,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | AIPlatformFeatureView | aiplatform.googleapis.com/FeatureOnlineStoreFeatureView | 19 |
 | AIPlatformHyperparameterTuningJob | aiplatform.googleapis.com/HyperparameterTuningJob | 93 |
 | AIPlatformModelDeploymentMonitoringJob | aiplatform.googleapis.com/ModelDeploymentMonitoringJob | 29 |
+| AIPlatformNasJob | aiplatform.googleapis.com/NasJob | 108 |
 | AIPlatformNotebookExecutionJob | aiplatform.googleapis.com/NotebookExecutionJob | 29 |
 | AIPlatformNotebookRuntimeTemplate | aiplatform.googleapis.com/NotebookRuntimeTemplate | 30 |
 | AIPlatformOnlineEvaluator | aiplatform.googleapis.com/OnlineEvaluator | 96 |
@@ -387,9 +388,14 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | ArtifactRegistryRule | artifactregistry.googleapis.com/RepositoryRule | 8 |
 | BackupDRAutoProtectionPolicy | backupdr.googleapis.com/AutoProtectionPolicy | 5 |
 | BackupDRManagementServer | backupdr.googleapis.com/ManagementServer | 5 |
+| BackupDRRestoreTemplate | backupdr.googleapis.com/RestoreTemplate | 12 |
 | BackupDRRestoreVerificationPlan | backupdr.googleapis.com/RestoreVerificationPlan | 7 |
 | BigLakeCatalog | biglake.googleapis.com/Catalog | 0 |
 | BigLakeDatabase | biglake.googleapis.com/CatalogDatabase | 3 |
+| BigLakeHiveCatalog | biglake.googleapis.com/Catalog | 0 |
+| BigLakeHiveDatabase | biglake.googleapis.com/CatalogDatabase | 2 |
+| BigLakeHiveTable | biglake.googleapis.com/CatalogDatabaseTable | 4 |
+| BigLakeIcebergCatalog | biglake.googleapis.com/Catalog | 0 |
 | BigQueryAnalyticsHubQueryTemplate | analyticshub.googleapis.com/DataExchangeQueryTemplate | 7 |
 | BigQueryDatasetAccess | bigquery.googleapis.com/Dataset | 13 |
 | BigQueryReservationCapacityCommitment | bigqueryreservation.googleapis.com/CapacityCommitment | 4 |
@@ -409,28 +415,34 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | ChronicleReferenceList | chronicle.googleapis.com/ReferenceList | 4 |
 | ChronicleRule | chronicle.googleapis.com/Rule | 4 |
 | ChronicleWatchlist | chronicle.googleapis.com/ReferenceList | 2 |
+| CloudBuildBuild | cloudbuild.googleapis.com/Build | 84 |
+| CloudBuildBuild | cloudbuild.googleapis.com/LocationBuild | 84 |
 | CloudBuildConnection | cloudbuild.googleapis.com/Connection | 30 |
 | CloudDeployAutomation | clouddeploy.googleapis.com/DeliveryPipelineAutomation | 25 |
 | CloudDeployCustomTargetType | clouddeploy.googleapis.com/CustomTargetType | 13 |
 | CloudDeployDeployPolicy | clouddeploy.googleapis.com/DeployPolicy | 32 |
 | CloudDeployRelease | clouddeploy.googleapis.com/DeliveryPipelineRelease | 9 |
+| CloudDeployRollout | clouddeploy.googleapis.com/DeliveryPipelineReleaseRollout | 4 |
 | CloudDeployTarget | clouddeploy.googleapis.com/Target | 29 |
 | CloudFunctions2Function | cloudfunctions.googleapis.com/Function | 46 |
 | ComposerUserWorkloadsConfigMap | composer.googleapis.com/EnvironmentUserWorkloadsConfigMap | 2 |
 | ComposerUserWorkloadsSecret | composer.googleapis.com/EnvironmentUserWorkloadsSecret | 2 |
 | ComputeAutoscaler | compute.googleapis.com/Autoscaler | 18 |
 | ComputeAutoscaler | compute.googleapis.com/RegionAutoscaler | 18 |
+| ComputeCompositeHealthCheck | compute.googleapis.com/RegionCompositeHealthCheck | 4 |
 | ComputeFutureReservation | compute.googleapis.com/FutureReservation | 36 |
 | ComputeGlobalNetworkEndpointGroup | compute.googleapis.com/GlobalNetworkEndpointGroup | 4 |
 | ComputeGlobalVMExtensionPolicy | compute.googleapis.com/GlobalVmExtensionPolicy | 10 |
 | ComputeHealthAggregationPolicy | compute.googleapis.com/RegionHealthAggregationPolicy | 5 |
 | ComputeHealthCheckService | compute.googleapis.com/RegionHealthCheckService | 6 |
 | ComputeHealthSource | compute.googleapis.com/RegionHealthSource | 5 |
+| ComputeInstanceGroupManagerResizeRequest | compute.googleapis.com/InstanceGroupManagerResizeRequest | 3 |
 | ComputeInstanceGroupNamedPort | compute.googleapis.com/InstanceGroup | 1 |
 | ComputeInstantSnapshot | compute.googleapis.com/InstantSnapshot | 3 |
 | ComputeInstantSnapshot | compute.googleapis.com/RegionInstantSnapshot | 3 |
 | ComputeInstantSnapshotGroup | compute.googleapis.com/InstantSnapshotGroup | 3 |
 | ComputeInstantSnapshotGroup | compute.googleapis.com/RegionInstantSnapshotGroup | 3 |
+| ComputeLicense | compute.googleapis.com/License | 15 |
 | ComputeMachineImage | compute.googleapis.com/MachineImage | 8 |
 | ComputeNotificationEndpoint | compute.googleapis.com/RegionNotificationEndpoint | 8 |
 | ComputeRegionAutoscaler | compute.googleapis.com/RegionAutoscaler | 18 |
@@ -449,14 +461,13 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | DataplexAspectType | dataplex.googleapis.com/AspectType | 21 |
 | DataplexAsset | dataplex.googleapis.com/LakeZoneAsset | 14 |
 | DataplexDataAsset | dataplex.googleapis.com/DataProductDataAsset | 3 |
-| DataplexDataAttributeBinding | dataplex.googleapis.com/DataDomainBinding | 2 |
 | DataplexDataProduct | dataplex.googleapis.com/DataProduct | 7 |
 | DataplexDataScan | dataplex.googleapis.com/DataScan | 55 |
 | DataplexEncryptionConfig | dataplex.googleapis.com/EncryptionConfig | 3 |
 | DataplexEntity | dataplex.googleapis.com/LakeZoneEntity | 25 |
 | DataplexEntry | dataplex.googleapis.com/EntryGroupEntry | 18 |
 | DataplexEntryGroup | dataplex.googleapis.com/EntryGroup | 2 |
-| DataplexEntryLink | dataplex.googleapis.com/EntryGroupEntryLink | 8 |
+| DataplexEntryLink | dataplex.googleapis.com/EntryGroupEntryLink | 7 |
 | DataplexEntryType | dataplex.googleapis.com/EntryType | 7 |
 | DataplexGlossary | dataplex.googleapis.com/Glossary | 3 |
 | DataplexGlossaryCategory | dataplex.googleapis.com/GlossaryCategory | 3 |
@@ -476,8 +487,10 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | DialogflowCXAgent | dialogflow.googleapis.com/Agent | 11 |
 | DialogflowCXEntityType | dialogflow.googleapis.com/AgentEntityType | 7 |
 | DialogflowCXFlow | dialogflow.googleapis.com/AgentFlow | 42 |
+| DialogflowCXGenerator | dialogflow.googleapis.com/AgentGenerator | 9 |
 | DialogflowCXIntent | dialogflow.googleapis.com/AgentIntent | 12 |
 | DialogflowCXPage | dialogflow.googleapis.com/AgentFlowPage | 89 |
+| DialogflowCXTool | dialogflow.googleapis.com/AgentTool | 27 |
 | DialogflowCXWebhook | dialogflow.googleapis.com/AgentWebhook | 11 |
 | DialogflowCompanionAgent | dialogflow.googleapis.com/CompanionAgent | 19 |
 | DialogflowConversationDataset | dialogflow.googleapis.com/ConversationDataset | 2 |
@@ -489,6 +502,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | DialogflowEnvironment | dialogflow.googleapis.com/AgentEnvironment | 48 |
 | DialogflowFlow | dialogflow.googleapis.com/AgentFlow | 211 |
 | DialogflowGenerator | dialogflow.googleapis.com/AgentGenerator | 2 |
+| DialogflowGeneratorEvaluation | dialogflow.googleapis.com/GeneratorEvaluation | 32 |
 | DialogflowIntent | dialogflow.googleapis.com/AgentIntent | 4 |
 | DialogflowKnowledgeBase | dialogflow.googleapis.com/AgentKnowledgeBase | 3 |
 | DialogflowKnowledgeBase | dialogflow.googleapis.com/KnowledgeBase | 3 |
@@ -500,6 +514,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | DialogflowTransitionRouteGroup | dialogflow.googleapis.com/AgentFlowTransitionRouteGroup | 60 |
 | DialogflowTransitionRouteGroup | dialogflow.googleapis.com/AgentTransitionRouteGroup | 60 |
 | DialogflowWebhook | dialogflow.googleapis.com/AgentWebhook | 33 |
+| DiscoveryEngineAssistant | discoveryengine.googleapis.com/CollectionEngineAssistant | 16 |
 | DiscoveryEngineControl | discoveryengine.googleapis.com/CollectionDataStoreControl | 29 |
 | DiscoveryEngineControl | discoveryengine.googleapis.com/CollectionEngineControl | 29 |
 | DiscoveryEngineControl | discoveryengine.googleapis.com/DataStoreControl | 29 |
@@ -553,8 +568,10 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | NotebooksExecution | notebooks.googleapis.com/Execution | 19 |
 | NotebooksRuntime | notebooks.googleapis.com/Runtime | 40 |
 | NotebooksSchedule | notebooks.googleapis.com/Schedule | 21 |
+| RedisACLPolicy | redis.googleapis.com/AclPolicy | 3 |
 | RunWorkerPool | run.googleapis.com/WorkerPool | 82 |
 | SQLAdminBackup | sqladmin.googleapis.com/BackupRun | 5 |
+| SQLBlueGreenDeployment | sqladmin.googleapis.com/BlueGreenDeployment | 3 |
 | SecureSourceManagerBranchRule | securesourcemanager.googleapis.com/RepositoryBranchRule | 11 |
 | SecureSourceManagerHook | securesourcemanager.googleapis.com/RepositoryHook | 6 |
 | SpannerInstanceConfig | spanner.googleapis.com/InstanceConfig | 8 |
@@ -624,7 +641,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `aiplatform.googleapis.com/LocationBatchPredictionJob` | AIPlatformBatchPredictionJob (alpha) | - | 142 | 140 | 0 | 2 | - |
 | application | `aiplatform.googleapis.com/LocationDataset` | VertexAIDataset | - | 10 | 3 | 0 | 7 | - |
 | application | `aiplatform.googleapis.com/LocationDatasetDatasetVersion` | - | AIPlatformDatasetVersion | 1 | 0 | 1 | 0 | - |
-| application | `aiplatform.googleapis.com/LocationReasoningEngine` | AIPlatformReasoningEngine (alpha) | AIPlatformReasoningEngine | 118 | 24 | 0 | 94 | - |
+| application | `aiplatform.googleapis.com/LocationReasoningEngine` | AIPlatformReasoningEngine (alpha) | AIPlatformReasoningEngine | 118 | 24 | 1 | 93 | - |
 | application | `aiplatform.googleapis.com/LocationReasoningEngineSandboxEnvironment` | - | - | 10 | 0 | 0 | 10 | - |
 | application | `aiplatform.googleapis.com/LocationReasoningEngineSandboxEnvironmentTemplate` | - | AIPlatformSandboxEnvironmentTemplate | 19 | 0 | 19 | 0 | - |
 | application | `aiplatform.googleapis.com/MemoryBankMemory` | - | AIPlatformMemory | 18 | 0 | 14 | 4 | - |
@@ -634,14 +651,14 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `aiplatform.googleapis.com/MetadataStoreExecution` | AIPlatformExecution (alpha) | - | 7 | 6 | 0 | 1 | - |
 | application | `aiplatform.googleapis.com/MetadataStoreMetadataSchema` | - | - | 4 | 0 | 0 | 4 | - |
 | application | `aiplatform.googleapis.com/ModelDeploymentMonitoringJob` | AIPlatformModelDeploymentMonitoringJob (alpha) | - | 33 | 29 | 0 | 4 | - |
-| application | `aiplatform.googleapis.com/NasJob` | - | - | 114 | 0 | 0 | 114 | - |
+| application | `aiplatform.googleapis.com/NasJob` | AIPlatformNasJob (alpha) | - | 114 | 108 | 0 | 6 | - |
 | application | `aiplatform.googleapis.com/NotebookExecutionJob` | AIPlatformNotebookExecutionJob (alpha) | - | 35 | 29 | 0 | 6 | - |
 | application | `aiplatform.googleapis.com/NotebookRuntimeTemplate` | AIPlatformNotebookRuntimeTemplate (alpha) | - | 34 | 30 | 0 | 4 | - |
 | application | `aiplatform.googleapis.com/OnlineEvaluator` | AIPlatformOnlineEvaluator (alpha) | - | 249 | 96 | 0 | 153 | - |
 | application | `aiplatform.googleapis.com/PersistentResource` | AIPlatformPersistentResource (alpha) | - | 34 | 31 | 0 | 3 | - |
 | application | `aiplatform.googleapis.com/PipelineJob` | AIPlatformPipelineJob (alpha) | - | 20 | 15 | 0 | 5 | - |
 | application | `aiplatform.googleapis.com/RagCorpora` | AIPlatformRAGCorpus (alpha) | - | 13 | 12 | 0 | 1 | - |
-| application | `aiplatform.googleapis.com/ReasoningEngine` | AIPlatformReasoningEngine (alpha) | AIPlatformReasoningEngine | 118 | 24 | 0 | 94 | - |
+| application | `aiplatform.googleapis.com/ReasoningEngine` | AIPlatformReasoningEngine (alpha) | AIPlatformReasoningEngine | 118 | 24 | 1 | 93 | - |
 | application | `aiplatform.googleapis.com/ReasoningEngineMemory` | - | - | 18 | 0 | 0 | 18 | - |
 | application | `aiplatform.googleapis.com/ReasoningEngineSandboxEnvironment` | - | - | 10 | 0 | 0 | 10 | - |
 | application | `aiplatform.googleapis.com/ReasoningEngineSandboxEnvironmentTemplate` | - | - | 19 | 0 | 0 | 19 | - |
@@ -740,12 +757,12 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `backupdr.googleapis.com/BackupPlanAssociation` | BackupDRBackupPlanAssociation | - | 3 | 3 | 0 | 0 | - |
 | application | `backupdr.googleapis.com/BackupVault` | BackupDRBackupVault | - | 8 | 5 | 0 | 3 | - |
 | application | `backupdr.googleapis.com/ManagementServer` | BackupDRManagementServer (alpha) | BackupDRManagementServer | 5 | 5 | 0 | 0 | - |
-| application | `backupdr.googleapis.com/RestoreTemplate` | - | BackupDRRestoreTemplate | 12 | 0 | 12 | 0 | - |
+| application | `backupdr.googleapis.com/RestoreTemplate` | BackupDRRestoreTemplate (alpha) | BackupDRRestoreTemplate | 12 | 12 | 0 | 0 | - |
 | application | `backupdr.googleapis.com/RestoreVerificationPlan` | BackupDRRestoreVerificationPlan (alpha) | - | 8 | 7 | 0 | 1 | - |
 | application | `backupdr.googleapis.com/RestoreVerificationPlanAssociation` | - | BackupDRRestoreVerificationPlanAssociation | 4 | 0 | 4 | 0 | - |
-| application | `biglake.googleapis.com/Catalog` | BigLakeCatalog (alpha) | BigLakeCatalog | 0 | 0 | 0 | 0 | - |
-| application | `biglake.googleapis.com/CatalogDatabase` | BigLakeDatabase (alpha) | BigLakeDatabase | 3 | 3 | 0 | 0 | - |
-| application | `biglake.googleapis.com/CatalogDatabaseTable` | BigLakeTable | BigLakeTable | 7 | 7 | 0 | 0 | - |
+| application | `biglake.googleapis.com/Catalog` | BigLakeCatalog (alpha), BigLakeHiveCatalog (alpha), BigLakeIcebergCatalog (alpha) | BigLakeCatalog | 0 | 0 | 0 | 0 | - |
+| application | `biglake.googleapis.com/CatalogDatabase` | BigLakeDatabase (alpha), BigLakeHiveDatabase (alpha) | BigLakeDatabase | 3 | 3 | 0 | 0 | - |
+| application | `biglake.googleapis.com/CatalogDatabaseTable` | BigLakeHiveTable (alpha), BigLakeTable | BigLakeTable | 7 | 7 | 0 | 0 | - |
 | application | `bigquery.googleapis.com/Dataset` | BigQueryDatasetAccess (alpha), BigQueryDataset | BigQueryDataset | 40 | 26 | 12 | 2 | 5 |
 | application | `bigquery.googleapis.com/Job` | BigQueryJob | - | 254 | 58 | 0 | 196 | - |
 | application | `bigquery.googleapis.com/Routine` | BigQueryRoutine | - | 60 | 9 | 0 | 51 | - |
@@ -776,11 +793,11 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `chronicle.googleapis.com/Retrohunt` | - | - | 2 | 0 | 0 | 2 | - |
 | application | `chronicle.googleapis.com/Rule` | ChronicleRule (alpha) | ChronicleRule | 4 | 4 | 0 | 0 | - |
 | application | `cloudbuild.googleapis.com/BitbucketServerConfig` | - | CloudBuildBitbucketServerConfig | 11 | 0 | 10 | 1 | - |
-| application | `cloudbuild.googleapis.com/Build` | - | - | 108 | 0 | 0 | 108 | - |
+| application | `cloudbuild.googleapis.com/Build` | CloudBuildBuild (alpha) | - | 108 | 84 | 0 | 24 | - |
 | application | `cloudbuild.googleapis.com/Connection` | CloudBuildConnection (alpha) | CloudBuildConnection | 30 | 30 | 0 | 0 | - |
 | application | `cloudbuild.googleapis.com/ConnectionRepository` | - | CloudBuildRepository | 3 | 0 | 3 | 0 | - |
 | application | `cloudbuild.googleapis.com/GithubEnterpriseConfig` | - | CloudBuildGitHubEnterpriseConfig | 15 | 0 | 15 | 0 | - |
-| application | `cloudbuild.googleapis.com/LocationBuild` | - | - | 108 | 0 | 0 | 108 | - |
+| application | `cloudbuild.googleapis.com/LocationBuild` | CloudBuildBuild (alpha) | - | 108 | 84 | 0 | 24 | - |
 | application | `cloudbuild.googleapis.com/LocationGithubEnterpriseConfig` | - | CloudBuildGitHubEnterpriseConfig | 15 | 0 | 15 | 0 | - |
 | application | `cloudbuild.googleapis.com/LocationTrigger` | CloudBuildTrigger | - | 182 | 111 | 0 | 71 | - |
 | application | `cloudbuild.googleapis.com/Trigger` | CloudBuildTrigger | - | 182 | 111 | 0 | 71 | - |
@@ -789,7 +806,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `clouddeploy.googleapis.com/DeliveryPipeline` | CloudDeployDeliveryPipeline | - | 104 | 37 | 0 | 67 | - |
 | application | `clouddeploy.googleapis.com/DeliveryPipelineAutomation` | CloudDeployAutomation (alpha) | CloudDeployAutomation | 27 | 25 | 2 | 0 | - |
 | application | `clouddeploy.googleapis.com/DeliveryPipelineRelease` | CloudDeployRelease (alpha) | - | 16 | 9 | 0 | 7 | - |
-| application | `clouddeploy.googleapis.com/DeliveryPipelineReleaseRollout` | - | - | 5 | 0 | 0 | 5 | - |
+| application | `clouddeploy.googleapis.com/DeliveryPipelineReleaseRollout` | CloudDeployRollout (alpha) | - | 5 | 4 | 0 | 1 | - |
 | application | `clouddeploy.googleapis.com/DeployPolicy` | CloudDeployDeployPolicy (alpha) | CloudDeployDeployPolicy | 35 | 32 | 3 | 0 | - |
 | application | `clouddeploy.googleapis.com/Target` | CloudDeployTarget (alpha) | CloudDeployTarget | 30 | 29 | 1 | 0 | - |
 | application | `cloudfunctions.googleapis.com/Function` | CloudFunctions2Function (alpha), CloudFunctionsFunction | CloudFunctions2Function | 61 | 49 | 12 | 0 | - |
@@ -802,7 +819,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `composer.googleapis.com/EnvironmentUserWorkloadsSecret` | ComposerUserWorkloadsSecret (alpha) | - | 2 | 2 | 0 | 0 | - |
 | application | `compute.googleapis.com/Autoscaler` | ComputeAutoscaler (alpha) | ComputeAutoscaler | 25 | 18 | 0 | 7 | - |
 | application | `compute.googleapis.com/BackendBucket` | ComputeBackendBucket | - | 21 | 19 | 0 | 2 | - |
-| application | `compute.googleapis.com/BackendService` | ComputeBackendService | - | 135 | 84 | 0 | 51 | - |
+| application | `compute.googleapis.com/BackendService` | ComputeBackendService | - | 135 | 88 | 0 | 47 | - |
 | application | `compute.googleapis.com/Disk` | ComputeDisk | - | 48 | 27 | 0 | 21 | - |
 | application | `compute.googleapis.com/ForwardingRule` | ComputeForwardingRule | - | 31 | 27 | 0 | 4 | - |
 | application | `compute.googleapis.com/FutureReservation` | ComputeFutureReservation (alpha) | - | 47 | 36 | 0 | 11 | - |
@@ -816,20 +833,20 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `compute.googleapis.com/Instance` | ComputeInstance | - | 161 | 63 | 0 | 98 | - |
 | application | `compute.googleapis.com/InstanceGroup` | ComputeInstanceGroupNamedPort (alpha), ComputeInstanceGroup | - | 4 | 4 | 0 | 0 | - |
 | application | `compute.googleapis.com/InstanceGroupManager` | ComputeInstanceGroupManager | - | 85 | 26 | 0 | 59 | - |
-| application | `compute.googleapis.com/InstanceGroupManagerResizeRequest` | - | ComputeResizeRequest | 17 | 0 | 6 | 11 | - |
+| application | `compute.googleapis.com/InstanceGroupManagerResizeRequest` | ComputeInstanceGroupManagerResizeRequest (alpha) | ComputeResizeRequest | 17 | 3 | 3 | 11 | - |
 | application | `compute.googleapis.com/InstanceTemplate` | ComputeInstanceTemplate | - | 150 | 65 | 0 | 85 | - |
 | application | `compute.googleapis.com/InstantSnapshot` | ComputeInstantSnapshot (alpha) | - | 5 | 3 | 0 | 2 | - |
 | application | `compute.googleapis.com/InstantSnapshotGroup` | ComputeInstantSnapshotGroup (alpha) | - | 3 | 3 | 0 | 0 | - |
-| application | `compute.googleapis.com/License` | - | - | 16 | 0 | 0 | 16 | - |
+| application | `compute.googleapis.com/License` | ComputeLicense (alpha) | - | 16 | 15 | 0 | 1 | - |
 | application | `compute.googleapis.com/MachineImage` | ComputeMachineImage (alpha) | - | 20 | 8 | 0 | 12 | - |
 | application | `compute.googleapis.com/NetworkEndpointGroup` | ComputeNetworkEndpointGroup | - | 17 | 6 | 0 | 11 | - |
 | application | `compute.googleapis.com/NodeGroup` | ComputeNodeGroup | - | 12 | 10 | 0 | 2 | - |
 | application | `compute.googleapis.com/NodeTemplate` | ComputeNodeTemplate | - | 14 | 8 | 0 | 6 | - |
 | application | `compute.googleapis.com/RegionAutoscaler` | ComputeAutoscaler (alpha), ComputeRegionAutoscaler (alpha) | ComputeAutoscaler, ComputeRegionAutoscaler | 25 | 18 | 0 | 7 | - |
 | application | `compute.googleapis.com/RegionBackendBucket` | - | ComputeRegionBackendBucket | 21 | 0 | 21 | 0 | - |
-| application | `compute.googleapis.com/RegionBackendService` | ComputeBackendService | - | 135 | 84 | 0 | 51 | - |
+| application | `compute.googleapis.com/RegionBackendService` | ComputeBackendService | - | 135 | 88 | 0 | 47 | - |
 | application | `compute.googleapis.com/RegionCommitment` | - | - | 49 | 0 | 0 | 49 | - |
-| application | `compute.googleapis.com/RegionCompositeHealthCheck` | - | ComputeRegionCompositeHealthCheck | 4 | 0 | 4 | 0 | - |
+| application | `compute.googleapis.com/RegionCompositeHealthCheck` | ComputeCompositeHealthCheck (alpha) | ComputeRegionCompositeHealthCheck | 4 | 4 | 0 | 0 | - |
 | application | `compute.googleapis.com/RegionDisk` | ComputeDisk | - | 48 | 27 | 0 | 21 | - |
 | application | `compute.googleapis.com/RegionHealthAggregationPolicy` | ComputeHealthAggregationPolicy (alpha) | ComputeRegionHealthAggregationPolicy | 5 | 5 | 0 | 0 | - |
 | application | `compute.googleapis.com/RegionHealthCheck` | ComputeHealthCheck | - | 49 | 45 | 0 | 4 | - |
@@ -884,14 +901,14 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `datafusion.googleapis.com/InstanceDnsPeering` | - | DataFusionDNSPeering | 5 | 0 | 5 | 0 | - |
 | application | `dataplex.googleapis.com/AspectType` | DataplexAspectType (alpha) | DataplexAspectType | 23 | 21 | 2 | 0 | - |
 | application | `dataplex.googleapis.com/DataDomain` | - | DataplexDataDomain | 8 | 0 | 8 | 0 | - |
-| application | `dataplex.googleapis.com/DataDomainBinding` | DataplexDataAttributeBinding (alpha) | - | 2 | 2 | 0 | 0 | - |
+| application | `dataplex.googleapis.com/DataDomainBinding` | - | - | 2 | 0 | 0 | 2 | - |
 | application | `dataplex.googleapis.com/DataProduct` | DataplexDataProduct (alpha) | - | 13 | 7 | 0 | 6 | - |
 | application | `dataplex.googleapis.com/DataProductDataAsset` | DataplexDataAsset (alpha) | - | 4 | 3 | 0 | 1 | - |
 | application | `dataplex.googleapis.com/DataScan` | DataplexDataScan (alpha) | DataplexDataScan | 74 | 55 | 19 | 0 | - |
 | application | `dataplex.googleapis.com/EncryptionConfig` | DataplexEncryptionConfig (alpha) | - | 3 | 3 | 0 | 0 | - |
 | application | `dataplex.googleapis.com/EntryGroup` | DataplexEntryGroup (alpha) | - | 5 | 2 | 0 | 3 | - |
 | application | `dataplex.googleapis.com/EntryGroupEntry` | DataplexEntry (alpha) | - | 18 | 18 | 0 | 0 | - |
-| application | `dataplex.googleapis.com/EntryGroupEntryLink` | DataplexEntryLink (alpha) | - | 8 | 8 | 0 | 0 | - |
+| application | `dataplex.googleapis.com/EntryGroupEntryLink` | DataplexEntryLink (alpha) | - | 8 | 7 | 0 | 1 | - |
 | application | `dataplex.googleapis.com/EntryType` | DataplexEntryType (alpha) | - | 8 | 7 | 0 | 1 | - |
 | application | `dataplex.googleapis.com/Glossary` | DataplexGlossary (alpha) | - | 3 | 3 | 0 | 0 | - |
 | application | `dataplex.googleapis.com/GlossaryCategory` | DataplexGlossaryCategory (alpha) | - | 4 | 3 | 0 | 1 | - |
@@ -924,7 +941,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `dialogflow.googleapis.com/AgentFlowPage` | DialogflowCXPage (alpha), DialogflowPage (alpha) | - | 373 | 373 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentFlowTransitionRouteGroup` | DialogflowTransitionRouteGroup (alpha) | - | 60 | 60 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentFlowVersion` | - | DialogflowCXVersion | 3 | 0 | 3 | 0 | - |
-| application | `dialogflow.googleapis.com/AgentGenerator` | DialogflowGenerator (alpha) | - | 11 | 2 | 0 | 9 | - |
+| application | `dialogflow.googleapis.com/AgentGenerator` | DialogflowCXGenerator (alpha), DialogflowGenerator (alpha) | - | 11 | 9 | 0 | 2 | - |
 | application | `dialogflow.googleapis.com/AgentIntent` | DialogflowCXIntent (alpha), DialogflowIntent (alpha) | - | 14 | 12 | 0 | 2 | - |
 | application | `dialogflow.googleapis.com/AgentKnowledgeBase` | DialogflowKnowledgeBase (alpha) | - | 3 | 3 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentKnowledgeBaseDocument` | - | DialogflowKnowledgeBaseDocument | 8 | 0 | 8 | 0 | - |
@@ -934,7 +951,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `dialogflow.googleapis.com/AgentSessionContext` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `dialogflow.googleapis.com/AgentSessionEntityType` | - | - | 4 | 0 | 0 | 4 | - |
 | application | `dialogflow.googleapis.com/AgentTestCase` | - | DialogflowCXTestCase | 845 | 0 | 424 | 421 | - |
-| application | `dialogflow.googleapis.com/AgentTool` | - | DialogflowCXTool | 27 | 0 | 27 | 0 | - |
+| application | `dialogflow.googleapis.com/AgentTool` | DialogflowCXTool (alpha) | DialogflowCXTool | 27 | 27 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentToolVersion` | - | DialogflowCXVersion | 29 | 0 | 3 | 26 | - |
 | application | `dialogflow.googleapis.com/AgentTransitionRouteGroup` | DialogflowTransitionRouteGroup (alpha) | - | 60 | 60 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/AgentWebhook` | DialogflowCXWebhook (alpha), DialogflowWebhook (alpha) | - | 41 | 33 | 0 | 8 | - |
@@ -945,7 +962,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `dialogflow.googleapis.com/ConversationModelEvaluation` | - | - | 7 | 0 | 0 | 7 | - |
 | application | `dialogflow.googleapis.com/ConversationParticipant` | - | - | 6 | 0 | 0 | 6 | - |
 | application | `dialogflow.googleapis.com/ConversationProfile` | DialogflowConversationProfile (alpha) | - | 124 | 87 | 0 | 37 | - |
-| application | `dialogflow.googleapis.com/GeneratorEvaluation` | - | - | 98 | 0 | 0 | 98 | - |
+| application | `dialogflow.googleapis.com/GeneratorEvaluation` | DialogflowGeneratorEvaluation (alpha) | - | 98 | 32 | 0 | 66 | - |
 | application | `dialogflow.googleapis.com/KnowledgeBase` | DialogflowKnowledgeBase (alpha) | - | 3 | 3 | 0 | 0 | - |
 | application | `dialogflow.googleapis.com/KnowledgeBaseDocument` | - | DialogflowKnowledgeBaseDocument | 8 | 0 | 8 | 0 | - |
 | application | `dialogflow.googleapis.com/LocationAgentEnvironmentUserSessionContext` | - | - | 3 | 0 | 0 | 3 | - |
@@ -968,7 +985,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `discoveryengine.googleapis.com/CollectionDataStoreSiteSearchEngineSitemap` | DiscoveryEngineSitemap (alpha) | - | 1 | 1 | 0 | 0 | - |
 | application | `discoveryengine.googleapis.com/CollectionDataStoreSiteSearchEngineTargetSite` | DiscoveryEngineDataStoreTargetSite (alpha) | - | 3 | 3 | 0 | 0 | - |
 | application | `discoveryengine.googleapis.com/CollectionEngine` | DiscoveryEngineEngine (alpha) | - | 51 | 15 | 0 | 36 | - |
-| application | `discoveryengine.googleapis.com/CollectionEngineAssistant` | - | - | 18 | 0 | 0 | 18 | - |
+| application | `discoveryengine.googleapis.com/CollectionEngineAssistant` | DiscoveryEngineAssistant (alpha) | - | 18 | 16 | 0 | 2 | - |
 | application | `discoveryengine.googleapis.com/CollectionEngineAssistantAgentA2aV1TaskPushNotificationConfig` | - | - | 6 | 0 | 0 | 6 | - |
 | application | `discoveryengine.googleapis.com/CollectionEngineControl` | DiscoveryEngineControl (alpha) | - | 29 | 29 | 0 | 0 | - |
 | application | `discoveryengine.googleapis.com/CollectionEngineConversation` | DiscoveryEngineConversation (alpha) | - | 19 | 19 | 0 | 0 | - |
@@ -1014,10 +1031,10 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `eventarc.googleapis.com/MessageBus` | EventarcMessageBus (alpha) | - | 6 | 6 | 0 | 0 | - |
 | application | `eventarc.googleapis.com/Pipeline` | EventarcPipeline (alpha) | - | 26 | 26 | 0 | 0 | - |
 | application | `eventarc.googleapis.com/Trigger` | EventarcTrigger | - | 22 | 19 | 0 | 3 | - |
-| application | `firestore.googleapis.com/Database` | FirestoreDatabase | - | 13 | 5 | 0 | 8 | - |
+| application | `firestore.googleapis.com/Database` | FirestoreDatabase | - | 13 | 6 | 0 | 7 | - |
 | application | `firestore.googleapis.com/DatabaseBackupSchedule` | FirestoreBackupSchedule (alpha) | FirestoreBackupSchedule | 3 | 3 | 0 | 0 | - |
 | application | `firestore.googleapis.com/DatabaseChangeStream` | - | FirestoreChangeStream | 4 | 0 | 4 | 0 | - |
-| application | `firestore.googleapis.com/DatabaseCollectionGroupIndex` | FirestoreIndex | - | 17 | 5 | 0 | 12 | - |
+| application | `firestore.googleapis.com/DatabaseCollectionGroupIndex` | FirestoreIndex | - | 17 | 6 | 0 | 11 | - |
 | application | `firestore.googleapis.com/DatabaseUserCred` | - | - | 1 | 0 | 0 | 1 | - |
 | application | `gkebackup.googleapis.com/BackupChannel` | GKEBackupBackupChannel (alpha) | GKEBackupBackupChannel | 4 | 4 | 0 | 0 | - |
 | application | `gkebackup.googleapis.com/BackupPlan` | GKEBackupBackupPlan (alpha) | GKEBackupBackupPlan | 30 | 25 | 3 | 2 | - |
@@ -1081,15 +1098,15 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `pubsub.googleapis.com/Snapshot` | PubSubSnapshot | - | 3 | 1 | 0 | 2 | - |
 | application | `pubsub.googleapis.com/Subscription` | PubSubSubscription | PubSubSubscriptionFields | 55 | 29 | 17 | 9 | 1 |
 | application | `pubsub.googleapis.com/Topic` | PubSubTopic | PubSubTopicFields | 48 | 8 | 34 | 6 | 1 |
-| application | `redis.googleapis.com/AclPolicy` | - | - | 3 | 0 | 0 | 3 | - |
+| application | `redis.googleapis.com/AclPolicy` | RedisACLPolicy (alpha) | - | 3 | 3 | 0 | 0 | - |
 | application | `redis.googleapis.com/Cluster` | RedisCluster | - | 48 | 32 | 0 | 16 | - |
 | application | `redis.googleapis.com/Instance` | RedisInstance | - | 31 | 27 | 0 | 4 | - |
 | application | `run.googleapis.com/Domainmapping` | - | RunDomainMapping | 32 | 0 | 4 | 28 | 8 |
 | application | `run.googleapis.com/Instance` | - | RunInstance | 121 | 0 | 117 | 4 | - |
-| application | `run.googleapis.com/Job` | RunJob | RunJob | 128 | 68 | 12 | 48 | 6 |
+| application | `run.googleapis.com/Job` | RunJob | RunJob | 128 | 68 | 13 | 47 | 6 |
 | application | `run.googleapis.com/NamespaceDomainmapping` | - | RunDomainMapping | 32 | 0 | 4 | 28 | - |
-| application | `run.googleapis.com/Service` | RunService | RunService | 160 | 78 | 21 | 61 | - |
-| application | `run.googleapis.com/WorkerPool` | RunWorkerPool (alpha) | RunWorkerPool | 126 | 82 | 2 | 42 | 6 |
+| application | `run.googleapis.com/Service` | RunService | RunService | 160 | 78 | 22 | 60 | - |
+| application | `run.googleapis.com/WorkerPool` | RunWorkerPool (alpha) | RunWorkerPool | 126 | 82 | 3 | 41 | 6 |
 | application | `securesourcemanager.googleapis.com/Instance` | SecureSourceManagerInstance | - | 7 | 5 | 0 | 2 | - |
 | application | `securesourcemanager.googleapis.com/Repository` | SecureSourceManagerRepository | - | 7 | 6 | 0 | 1 | - |
 | application | `securesourcemanager.googleapis.com/RepositoryBranchRule` | SecureSourceManagerBranchRule (alpha) | SecureSourceManagerBranchRule | 11 | 11 | 0 | 0 | - |
@@ -1112,7 +1129,7 @@ Kinds Config Connector has only as `v1alpha1`, in the application category. The 
 | application | `spanner.googleapis.com/InstanceDatabaseSession` | - | - | 3 | 0 | 0 | 3 | - |
 | application | `spanner.googleapis.com/InstanceInstancePartition` | SpannerInstancePartition (alpha) | - | 22 | 5 | 0 | 17 | - |
 | application | `sqladmin.googleapis.com/BackupRun` | SQLAdminBackup (alpha) | SQLAdminBackup | 18 | 5 | 0 | 13 | - |
-| application | `sqladmin.googleapis.com/BlueGreenDeployment` | - | - | 3 | 0 | 0 | 3 | - |
+| application | `sqladmin.googleapis.com/BlueGreenDeployment` | SQLBlueGreenDeployment (alpha) | - | 3 | 3 | 0 | 0 | - |
 | application | `sqladmin.googleapis.com/Database` | SQLDatabase | - | 7 | 4 | 0 | 3 | - |
 | application | `sqladmin.googleapis.com/Instance` | SQLInstance | - | 199 | 83 | 0 | 116 | 7 |
 | application | `sqladmin.googleapis.com/SslCert` | SQLSSLCert | - | 1 | 1 | 0 | 0 | - |

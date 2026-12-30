@@ -8,7 +8,7 @@ apiVersion: appengine.gcp.hfl.dev/v1alpha1
 
 **Gap it fills.** the URL dispatch rules of a project's App Engine application (`google_app_engine_application_url_dispatch_rules`); Config Connector has no App Engine application kind, in its code or a pull request (read 2026-11-29)
 
-**Source.** written here after the API (`apps.get`, `apps.patch` with the mask `dispatch_rules`), following `pkg/fieldkind`; patch 0080 gives mockgcp App Engine applications
+**Source.** written here after the API (`apps.get`, `apps.patch` with the mask `dispatch_rules`), following `pkg/fieldkind`; upstream mockgcp serves App Engine applications and patch 0080 retains the rule limit
 
 ## Notes
 

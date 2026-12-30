@@ -158,10 +158,11 @@ func ParseSecretExternal(external string) (*SecretIdentity, error) {
 	if external == "" {
 		return nil, fmt.Errorf("missing external value")
 	}
+	external = identity.StripReferencePrefixes(external, "secretmanager.googleapis.com")
 	external = strings.TrimPrefix(external, "/")
 	tokens := strings.Split(external, "/")
 
-	if len(tokens) == 4 && tokens[0] == "projects" && tokens[2] == "secrets" {
+	if len(tokens) == 4 && tokens[0] == "projects" && tokens[1] != "" && tokens[2] == "secrets" && tokens[3] != "" {
 		return &SecretIdentity{
 			parent: &SecretParent{ProjectID: tokens[1], Location: "global"},
 			id:     tokens[3],
@@ -169,7 +170,7 @@ func ParseSecretExternal(external string) (*SecretIdentity, error) {
 	}
 
 	// Check for regional secret format: projects/{{projectId}}/locations/{{location}}/secrets/{{secretID}}
-	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "secrets" {
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[1] != "" && tokens[2] == "locations" && tokens[3] != "" && tokens[4] == "secrets" && tokens[5] != "" {
 		return &SecretIdentity{
 			parent: &SecretParent{ProjectID: tokens[1], Location: tokens[3]},
 			id:     tokens[5],

@@ -94,6 +94,7 @@ type ComputeCrossSiteNetworkStatus struct {
 // (https://compute.googleapis.com/compute/v1/{parent}/global/crossSiteNetworks/{id}),
 // from its Discovery document compute.v1 (hack/discokind). A Cross-Site
 // Interconnect network between on-premises sites.
+// +kubebuilder:deprecatedversion:warning="Deprecated: Config Connector 1.163.0 has ComputeCrossSiteNetwork (compute.cnrm.cloud.google.com/v1alpha1). Move to it with the same spec.resourceID, then delete this object with the deletion-policy annotation set to abandon."
 // +k8s:openapi-gen=true
 type ComputeCrossSiteNetwork struct {
 	metav1.TypeMeta   `json:",inline"`

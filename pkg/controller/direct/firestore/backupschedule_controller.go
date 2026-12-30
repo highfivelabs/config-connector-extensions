@@ -106,6 +106,7 @@ func (m *firestoreBackupScheduleModel) AdapterForObject(ctx context.Context, op 
 		id:                   id.(*krm.FirestoreBackupScheduleIdentity),
 		firestoreAdminClient: firestoreAdminClient,
 		desired:              desired,
+		acquireID:            direct.ValueOf(obj.Spec.ResourceID),
 	}, nil
 }
 
@@ -119,6 +120,8 @@ type firestoreBackupScheduleAdapter struct {
 	firestoreAdminClient *apiv1.FirestoreAdminClient
 	desired              *pb.BackupSchedule
 	actual               *pb.BackupSchedule
+	// acquireID is spec.resourceID: the schedule to acquire, never to make.
+	acquireID string
 }
 
 var _ directbase.Adapter = &firestoreBackupScheduleAdapter{}
@@ -150,6 +153,12 @@ func (a *firestoreBackupScheduleAdapter) Create(ctx context.Context, createOp *d
 	log := klog.FromContext(ctx)
 	parent := fmt.Sprintf("projects/%s/databases/%s", a.id.Project, a.id.Database)
 	log.V(2).Info("creating FirestoreBackupSchedule", "parent", parent)
+
+	// The API picks a new schedule's ID, so one made here could never match
+	// spec.resourceID, and every later reconcile would refuse the object.
+	if a.acquireID != "" {
+		return fmt.Errorf("FirestoreBackupSchedule %q not found: spec.resourceID only acquires an existing schedule; leave it unset to create one", a.id.String())
+	}
 
 	resource := proto.CloneOf(a.desired)
 

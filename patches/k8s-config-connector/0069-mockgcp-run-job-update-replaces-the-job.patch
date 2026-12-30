@@ -11,13 +11,19 @@ with the golden logs of Config Connector's RunJob fixtures updated for the
 generation and etag.
 
 diff --git a/mockgcp/mockrun/job.go b/mockgcp/mockrun/job.go
-index 5f6415b42..2836e2fc3 100644
+index 4a5fa3c05..d9c29f4c3 100644
 --- a/mockgcp/mockrun/job.go
 +++ b/mockgcp/mockrun/job.go
-@@ -156,6 +156,20 @@ func (s *RunV2) UpdateJob(ctx context.Context, req *pb.UpdateJobRequest) (*longr
+@@ -175,13 +175,23 @@ func (s *RunV2) UpdateJob(ctx context.Context, req *pb.UpdateJobRequest) (*longr
  	// Update logic from request
  	updatedJob := req.GetJob()
  	obj.Template = updatedJob.GetTemplate()
+-	if updatedJob.BinaryAuthorization != nil {
+-		if !updatedJob.BinaryAuthorization.GetUseDefault() && updatedJob.BinaryAuthorization.GetPolicy() == "" {
+-			obj.BinaryAuthorization = nil
+-		} else {
+-			obj.BinaryAuthorization = proto.CloneOf(updatedJob.BinaryAuthorization)
+-		}
 +	// config-connector-extensions patch 0069: UpdateJob takes no update
 +	// mask and replaces the job, so the job's other settable fields are
 +	// taken from the request too (only the template was), and the
@@ -30,14 +36,17 @@ index 5f6415b42..2836e2fc3 100644
 +	if obj.LaunchStage == 0 {
 +		obj.LaunchStage = api.LaunchStage_GA
 +	}
-+	obj.BinaryAuthorization = updatedJob.GetBinaryAuthorization()
++	obj.BinaryAuthorization = proto.CloneOf(updatedJob.BinaryAuthorization)
++	if obj.BinaryAuthorization != nil && !obj.BinaryAuthorization.GetUseDefault() && obj.BinaryAuthorization.GetPolicy() == "" {
++		obj.BinaryAuthorization = nil
+ 	}
 +	obj.Generation++
  
  	// Defaulting logic from CreateJob
  	if obj.Template == nil {
-@@ -202,6 +216,7 @@ func (s *RunV2) UpdateJob(ctx context.Context, req *pb.UpdateJobRequest) (*longr
- 	}
- 
+@@ -242,6 +252,7 @@ func (s *RunV2) UpdateJob(ctx context.Context, req *pb.UpdateJobRequest) (*longr
+ 	obj.Generation++
+ 	obj.ObservedGeneration = obj.Generation
  	obj.UpdateTime = timestamppb.Now()
 +	obj.Etag = fields.ComputeWeakEtag(obj) // patch 0069
  

@@ -1338,6 +1338,27 @@ group with acquisition by `resourceID`, then delete ours with
 `deletion-policy: abandon`); after a support window, remove the kind
 here.
 
+To mark a generated kind deprecated, set `deprecated:` to the warning in
+`hack/discokind/kinds.yaml`, run `go run ./hack/discokind` and then
+`task generate`. How long the support window lasts is not decided.
+
+The kinds both sides have were compared on 2026-12-30, ours against
+Config Connector v1.163.0, field by field. A kind retires only when
+upstream's release installs it, a controller serves it, every spec and
+status field ours serves is there, and its version is as stable as ours
+(decision 26). Of 106 shared kinds, one is deprecated,
+`ComputeCrossSiteNetwork`, and 105 are kept:
+
+- 14 that upstream's release bundle leaves out;
+- 1 more that has no controller upstream;
+- 82 where upstream lacks at least one field ours serves;
+- 6 that upstream has only as `v1alpha1` where ours is `v1beta1`:
+  `DataCatalogTag`, `IAMDenyPolicy`, `NetworkSecurityURLList`,
+  `SpannerInstanceConfig`, `SQLAdminBackup`, `VMwareEngineNetwork`;
+- `AssetFeed`, where upstream still has the bug ours fixes;
+- `SecretManagerSecretVersion`, where ours also serves regional secrets
+  and treats an unset `spec.enabled` as true.
+
 ## 4. Testing with a fake cloud
 
 - **Fake cloud: mockgcp, from the pinned checkout.** mockgcp is Config
@@ -1345,17 +1366,11 @@ here.
   grpc-gateway, in-memory storage, HTTP served through an
   `http.RoundTripper`). We import it as a module from the checkout, so it
   moves with the pin.
-- **It lacked database roles.** Its Cloud SQL `User` proto comes from
-  googleapis `731d7f2a` (mockgcp's pin), which predates `database_roles`.
-  Patch 0001 adds `User.database_roles` and the update request's
-  `database_roles` / `revoke_existing_roles` (googleapis `master` field
-  numbers), regenerated with mockgcp's own toolchain (protoc 3.12.4,
-  protoc-gen-go v1.28.1, protoc-gen-go-grpc v1.2.0, grpc-gateway v2.11.3)
-  by `hack/regen-mocksql-users.sh`; and makes `users.update` apply roles
-  as the API documents (body roles ignored; request roles added, or
-  replacing the existing ones with `revoke_existing_roles`). With
-  `ONLY_UPSTREAM=1` the script reproduces upstream's committed generated
-  files byte for byte, which is how we know the patch is only our fields.
+- **Cloud SQL database roles.** The pinned mockgcp proto now has the
+  `database_roles` and `revoke_existing_roles` fields. Patch 0001 retains
+  the update behavior: ignore body roles, add request roles, or replace
+  existing roles when `revoke_existing_roles` is set. The fake-cloud
+  SQLUser test exercises grants and revocations.
 - **Patch 0002**: mockgcp listens on `127.0.0.2`, which macOS does not
   have; `MOCKGCP_LISTEN_ADDRESS` overrides it, and the Taskfile sets it.
 - **The test** (`pkg/controller/direct/sql/sqluser_mockgcp_test.go`) runs
@@ -1857,8 +1872,8 @@ What was built is described in "What is copied" in `UPSTREAM.md`, and:
   application (it waits while there is none, `fieldkind.NotFoundError`);
   one object per application (`fieldkind.CheckSoleOwner`); order matters,
   since the first matching rule wins; delete sets no rules and leaves
-  the application, as Terraform does. Patch 0080 gives mockgcp App
-  Engine applications. Live: not run, and not runnable as the live tests
+  the application, as Terraform does. Upstream now supplies mockgcp App Engine applications; patch 0080
+  retains the dispatch-rule limit. Live: not run, and not runnable as the live tests
   stand: an App Engine application cannot be deleted once made, so a
   test may not make one, and the live-test project has none.
 
@@ -1913,8 +1928,8 @@ Notes on what was built from this table:
   fingerprint it read), `deleteRoutePolicy` deletes it; type, description
   and terms change in place. A route policy has no API resource name, so
   `status.externalRef` is the router's name plus `/routePolicies/{name}`,
-  ours. Patch 0012: mockgcp serves a router's route policies with a new
-  fingerprint on each write.
+  ours. Upstream serves the route-policy writes and reads; patch 0012
+  retains listing.
   `routerRef.name` finds this project's `ComputeRouter`
   (`compute.gcp.hfl.dev`, decision 14) as well as Config Connector's
   (section 7 item 28, 2026-11-10): the controller reads both kinds in the
@@ -2556,6 +2571,10 @@ Notes on what was built from this table:
   patch 0030 (IAM v3 principal access boundary policies, which mockgcp
   lacked; `docs/fake-cloud.md`). Live: pending, needs organization-level
   access (a policy lives under an organization; `docs/live-runs.md`).
+  Pin update 2026-12-30: upstream now serves this API in mockgcp. The
+  retained patch supplies the validation and update behavior our tests
+  exercise. The etag is observed status rather than desired spec, and
+  updates use the latest API etag. This moves the former spec field.
 - `SecurityCenterMuteConfig` (`securitycenter.gcp.hfl.dev/v1beta1` since
   decision 27, first `v1alpha1`;
   decision 16, foundation item 20, the first of its Security Command
@@ -2990,8 +3009,7 @@ two objects as read with its fields set, and Config Connector's change of
 either drops them until our next reconcile (the test shows both). Not
 built: a PromQL condition's `disableMetricValidation` (in a list Config
 Connector owns); `userLabels` is no gap (Config Connector writes
-`metadata.labels` there). mockgcp patch 0067 takes the `alertStrategy`
-mask path. Fake only; live pending.
+`metadata.labels` there). Upstream mockgcp now takes the `alertStrategy` mask path. Fake only; live pending.
 
 Row 4: our whole-object `ArtifactRegistryRepository` gained
 `vulnerabilityScanningConfig`, `disallowUnspecifiedMode` (immutable) and
@@ -3026,6 +3044,13 @@ API's names, and patches only the fields that differ
 label is removed). mockgcp patch 0073; live pending
 (`docs/kinds/BigQueryDataset.md`).
 
+The 2026-12-30 pin also carries upstream's BigQuery cross-region replica
+schema, status and reconciliation, including backfill, opt-in failover,
+reservation detachment and checks for dataset contents before deletion.
+The label-removal whole-dataset update reads again after detachment. Fake
+coverage passes; live replication and failover remain pending
+(`docs/kinds/BigQueryDataset.md`).
+
 Row 6 (Cloud Run jobs), measured by hand: the really missing fields are
 `labels` and `template.labels` (Config Connector's service mapping
 ignores both), GPUs (`nodeSelector.accelerator`,
@@ -3048,8 +3073,8 @@ no open pull request touches them. Built: `metadata.labels` and
 `gpuZonalRedundancyDisabled`, the gRPC probe (our `RunService`'s container
 type), and `binaryAuthorization.policy`. `baseImageUri`, on the measured list, is
 no gap for a job: the API takes it only for services, and a CEL rule
-refuses it with the service-only `cpuIdle` and `startupCPUBoost`. Not built: `volumeMounts[].subPath` (mockgcp's protos
-lack it, so the fake cannot show it; section 7 item 54). mockgcp patch
+refuses it with the service-only `cpuIdle` and `startupCPUBoost`. `volumeMounts[].subPath` was added in the 2026-12-30 pin (mockgcp patch
+0083); live verification is pending. mockgcp patch
 0069 makes `UpdateJob` replace the job's settable fields, not only its
 template. Fake only; live pending (`docs/kinds/RunJob.md`).
 
@@ -3063,9 +3088,9 @@ the kind is alpha only (decision 26 makes ours the stable equivalent).
 Upstream as for jobs: master's `RunWorkerPool` is the pin's, alpha, and
 no open pull request touches it. Built: the stable kind, the template's
 `labels` and `binaryAuthorization.policy` (shared with `RunService`, which
-gains it). Not built: `gpuZonalRedundancyDisabled` and `subPath` (mockgcp's
-protos lack them), `template.client` and `clientVersion` (newer than the
-pinned Go client). mockgcp needed no patch. Fake only; live pending
+gains it). The 2026-12-30 pin adds `subPath` (mockgcp patch 0083); live verification
+is pending. Not built: `gpuZonalRedundancyDisabled` (the fake proto lacks
+it), `template.client` and `clientVersion` (newer than the pinned Go client). Fake only; live pending
 (`docs/kinds/RunWorkerPool.md`).
 
 Rows 2 and 8, decided (2026-11-23), which ends the application queue for
@@ -3621,10 +3646,8 @@ To raise confidence in `ArtifactRegistryRepository`:
     the server defaults the API gives a job beyond mockgcp's (each must be
     taken from what was read, as `RunService`'s ports and startup probe
     were), whether the API takes probes on a job's container, and
-    `maxRetries` 0. Not built: `volumeMounts[].subPath`, which the pinned
-    Go client has but mockgcp's protos do not (the fake would drop it):
-    it needs mockgcp's Cloud Run protos regenerated, as a patch, or a
-    live-only case; and the preview fields. Promote to `v1beta1` after a
+    `maxRetries` 0. `volumeMounts[].subPath` is built with mockgcp patch 0083; live
+    verification is pending. The preview fields are not built. Promote to `v1beta1` after a
     live pass (decision 27).
 
 55. `RunWorkerPool` (ours, `run.gcp.hfl.dev/v1beta1`, decision 26,
@@ -3634,11 +3657,10 @@ To raise confidence in `ArtifactRegistryRepository`:
     server defaults the API gives a worker pool beyond mockgcp's, a
     `binary_authorization` update mask, and `RunService`'s new
     `binaryAuthorization.policy` with a real cloudRun platform policy.
-    Not built: the template's `gpuZonalRedundancyDisabled` and
-    `volumeMounts[].subPath` (the pinned Go client has them, mockgcp's
-    protos do not: they need the protos regenerated in a patch, or a
-    live-only case), and `template.client` and `clientVersion` (newer
-    than the pinned Go client).
+    `volumeMounts[].subPath` is built with mockgcp patch 0083; live
+    verification is pending. Not built: the template's
+    `gpuZonalRedundancyDisabled` (the fake proto lacks it), and
+    `template.client` and `clientVersion` (newer than the pinned Go client).
 
 43. A delete that still needs a reference (2026-11-16, `pkg/deleting`;
     updated 2026-11-17). Every kind now deletes by its recorded name and
@@ -3713,7 +3735,8 @@ To raise confidence in `ArtifactRegistryRepository`:
    request, owning the whole object, is now the accepted pattern when a
    foundation chart is blocked; a deprecation path for our kinds, for
    when upstream ships theirs, will be designed separately (decided
-   2026-11-09) and is not built.
+   2026-11-09). What is built is the first step of section 3.4, the
+   deprecation warning on a generated kind.
 6. **The fake-cloud switch exists only in test builds.**
    - `--fake-cloud-url` and `pkg/fakecloud` are compiled into the manager
      only with `-tags fakecloud` (`cmd/manager/fakecloud.go`).

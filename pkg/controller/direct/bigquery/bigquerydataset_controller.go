@@ -43,15 +43,19 @@ import (
 	"reflect"
 	"sort"
 	"strconv"
+	"strings"
 
 	bigqueryv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/bigquery/v1beta1"
+	k8sv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 	api "google.golang.org/api/bigquery/v2"
+	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/klog/v2"
@@ -61,6 +65,8 @@ import (
 
 // accessPolicyVersion 3 returns and takes an access entry's condition.
 const accessPolicyVersion = 3
+
+const deleteContentsOnDelete = "cnrm.cloud.google.com/delete-contents-on-destroy"
 
 // NewDatasetModel is the BigQueryDataset model.
 func NewDatasetModel(ctx context.Context, config *config.ControllerConfig) (directbase.Model, error) {
@@ -126,11 +132,31 @@ type DatasetAdapter struct {
 
 var _ directbase.Adapter = &DatasetAdapter{}
 
+// replicaMetadataNeeded keeps the ordinary read unchanged unless a replicated
+// dataset is desired or was previously observed.
+func (a *DatasetAdapter) replicaMetadataNeeded() bool {
+	if a.desired == nil {
+		return false
+	}
+	if len(a.desired.Spec.Replicas) > 0 || direct.ValueOf(a.desired.Status.PrimaryLocation) != "" {
+		return true
+	}
+	return a.desired.Status.ObservedState != nil && len(a.desired.Status.ObservedState.Replicas) > 0
+}
+
+func (a *DatasetAdapter) getDataset(ctx context.Context) (*api.Dataset, error) {
+	call := a.client.Datasets.Get(a.id.Project, a.id.Dataset).AccessPolicyVersion(accessPolicyVersion).Context(ctx)
+	if a.replicaMetadataNeeded() {
+		call.DatasetView("BASIC_REPLICA_METADATA_VIEW")
+	}
+	return call.Do()
+}
+
 func (a *DatasetAdapter) Find(ctx context.Context) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("getting BigQueryDataset", "name", a.id.String())
 
-	ds, err := a.client.Datasets.Get(a.id.Project, a.id.Dataset).AccessPolicyVersion(accessPolicyVersion).Context(ctx).Do()
+	ds, err := a.getDataset(ctx)
 	if err != nil {
 		if direct.IsNotFound(err) {
 			return false, nil
@@ -149,6 +175,16 @@ func (a *DatasetAdapter) Create(ctx context.Context, createOp *directbase.Create
 	if err != nil {
 		return err
 	}
+	if err := validateReplicasForCreate(desired.Location, desired.Replicas); err != nil {
+		return err
+	}
+	if len(desired.Replicas) > 0 {
+		location := desired.Location
+		if location == "" {
+			location = "US"
+		}
+		desired.Replicas = sortReplicasForRequest(desired.Replicas, location)
+	}
 	desired.Labels = a.labels
 	desired.DatasetReference = &api.DatasetReference{ProjectId: a.id.Project, DatasetId: a.id.Dataset}
 
@@ -157,6 +193,12 @@ func (a *DatasetAdapter) Create(ctx context.Context, createOp *directbase.Create
 		return fmt.Errorf("creating Dataset %s: %w", a.id.String(), err)
 	}
 	log.V(2).Info("successfully created Dataset", "name", a.id.String())
+	if len(desired.Replicas) > 0 {
+		created, err = a.getDataset(ctx)
+		if err != nil {
+			return fmt.Errorf("getting created Dataset %s: %w", a.id.String(), err)
+		}
+	}
 	a.actual = created
 	return a.updateStatus(ctx, createOp)
 }
@@ -183,8 +225,22 @@ func (a *DatasetAdapter) Update(ctx context.Context, updateOp *directbase.Update
 	if spec.LinkedDatasetSource != nil && actual.LinkedDatasetSource == nil {
 		return fmt.Errorf("BigQueryDataset %s/%s sets linkedDatasetSource, but dataset %s is not linked; it can only be made so", u.GetNamespace(), u.GetName(), actual.Id)
 	}
-	if spec.Location != nil && !sameLocation(desired.Location, actual.Location) {
-		return fmt.Errorf("BigQueryDataset %s/%s location cannot be changed, actual: %s, desired: %s", u.GetNamespace(), u.GetName(), actual.Location, desired.Location)
+	livePrimary := findPrimaryLocation(actual)
+	wantedLocation := desired.Location
+	if wantedLocation == "" {
+		wantedLocation = "US"
+	}
+	outOfBandFailover := false
+	if !strings.EqualFold(wantedLocation, livePrimary) {
+		outOfBandFailover = permitsOutOfBandFailover(u.GetAnnotations()["cnrm.cloud.google.com/bigquerydataset-advanced-dr"] == "enabled", wantedLocation, desired.Replicas, actual)
+		if !outOfBandFailover && spec.Location != nil {
+			return fmt.Errorf("BigQueryDataset %s/%s location cannot be changed, actual: %s, desired: %s", u.GetNamespace(), u.GetName(), livePrimary, desired.Location)
+		}
+	}
+	if len(desired.Replicas) > 0 {
+		if err := validateReplicasForUpdate(desired.Replicas, actual); err != nil {
+			return err
+		}
 	}
 
 	report := &structuredreporting.Diff{Object: u}
@@ -235,9 +291,17 @@ func (a *DatasetAdapter) Update(ctx context.Context, updateOp *directbase.Update
 	// An encryption configuration with no key owns nothing: clearing the
 	// dataset's key is not something the spec can ask for (review C2).
 	if spec.DefaultEncryptionConfiguration != nil && kmsKeyName(desired) != "" {
-		diff("defaultEncryptionConfiguration", kmsKeyName(desired), kmsKeyName(actual), func() {
-			patch.DefaultEncryptionConfiguration = desired.DefaultEncryptionConfiguration
-		})
+		wantedKey := kmsKeyName(desired)
+		applyKey := true
+		if outOfBandFailover {
+			wantedKey = findReplicaDefaultKMSKeyName(desired.Replicas, livePrimary)
+			applyKey = wantedKey != ""
+		}
+		if applyKey {
+			diff("defaultEncryptionConfiguration", wantedKey, kmsKeyName(actual), func() {
+				patch.DefaultEncryptionConfiguration = &api.EncryptionConfiguration{KmsKeyName: wantedKey}
+			})
+		}
 	}
 	if spec.IsCaseInsensitive != nil {
 		diff("isCaseInsensitive", desired.IsCaseInsensitive, actual.IsCaseInsensitive, func() {
@@ -288,6 +352,12 @@ func (a *DatasetAdapter) Update(ctx context.Context, updateOp *directbase.Update
 			patch.Access = desired.Access
 		})
 	}
+	replicasChanged := len(desired.Replicas) > 0 && !replicasEqual(desired.Replicas, actual.Replicas)
+	if replicasChanged {
+		report.AddField("replicas", actual.Replicas, desired.Replicas)
+		patch.Replicas = sortReplicasForRequest(desired.Replicas, livePrimary)
+		changed = true
+	}
 	labelRemoved := false
 	if (len(a.labels) != 0 || len(actual.Labels) != 0) && !maps.Equal(a.labels, actual.Labels) {
 		report.AddField("labels", actual.Labels, a.labels)
@@ -302,6 +372,24 @@ func (a *DatasetAdapter) Update(ctx context.Context, updateOp *directbase.Update
 
 	if changed {
 		structuredreporting.ReportDiff(ctx, report)
+		if replicasChanged && isDroppingReplica(desired.Replicas, actual.Replicas) &&
+			(actual.FailoverReservationId != "" || hasAnyFailoverReservationURI(actual.Replicas)) {
+			detach := &api.Dataset{FailoverReservationId: "", ForceSendFields: []string{"FailoverReservationId"}}
+			detached, err := a.client.Datasets.Patch(a.id.Project, a.id.Dataset, detach).AccessPolicyVersion(accessPolicyVersion).Context(ctx).Do()
+			if err != nil {
+				return fmt.Errorf("disassociating failover reservation on Dataset %s: %w", a.id.String(), err)
+			}
+			actual = detached
+			if labelRemoved {
+				actual, err = a.getDataset(ctx)
+				if err != nil {
+					return fmt.Errorf("reading Dataset %s after detaching reservation: %w", a.id.String(), err)
+				}
+				if actual.FailoverReservationId != "" || hasAnyFailoverReservationURI(actual.Replicas) {
+					return fmt.Errorf("waiting for failover reservation detachment on Dataset %s", a.id.String())
+				}
+			}
+		}
 		var updated *api.Dataset
 		if labelRemoved {
 			// datasets.patch merges labels, and removes one only when it is
@@ -312,6 +400,9 @@ func (a *DatasetAdapter) Update(ctx context.Context, updateOp *directbase.Update
 				return err
 			}
 			full.Labels = a.labels
+			if len(full.Replicas) > 0 {
+				full.Replicas = sortReplicasForRequest(full.Replicas, livePrimary)
+			}
 			updated, err = a.client.Datasets.Update(a.id.Project, a.id.Dataset, full).AccessPolicyVersion(accessPolicyVersion).Context(ctx).Do()
 			if err != nil {
 				return fmt.Errorf("updating Dataset %s: %w", a.id.String(), err)
@@ -320,6 +411,12 @@ func (a *DatasetAdapter) Update(ctx context.Context, updateOp *directbase.Update
 			updated, err = a.client.Datasets.Patch(a.id.Project, a.id.Dataset, patch).AccessPolicyVersion(accessPolicyVersion).Context(ctx).Do()
 			if err != nil {
 				return fmt.Errorf("updating Dataset %s: %w", a.id.String(), err)
+			}
+		}
+		if a.replicaMetadataNeeded() && len(updated.Replicas) == 0 {
+			updated, err = a.getDataset(ctx)
+			if err != nil {
+				return fmt.Errorf("getting Dataset %s after update: %w", a.id.String(), err)
 			}
 		}
 		log.V(2).Info("successfully updated Dataset", "name", a.id.String())
@@ -343,17 +440,135 @@ func (a *DatasetAdapter) updateStatus(ctx context.Context, op directbase.Operati
 			Type:     direct.LazyPtr(ds.Type),
 		},
 	}
-	return op.UpdateStatus(ctx, status, nil)
+	for _, replica := range ds.Replicas {
+		if replica == nil {
+			continue
+		}
+		status.ObservedState.Replicas = append(status.ObservedState.Replicas, bigqueryv1beta1.DatasetReplicaObservedState{
+			ID: direct.LazyPtr(replica.Id), Location: direct.LazyPtr(replica.Location),
+			ReplicaState: direct.LazyPtr(replica.ReplicaState), CreationTime: direct.LazyPtr(replica.CreationTime),
+			BackfillCompletionTime:          direct.LazyPtr(replica.BackfillCompletionTime),
+			PrimaryAssignmentTime:           direct.LazyPtr(replica.PrimaryAssignmentTime),
+			PrimaryAssignmentCompletionTime: direct.LazyPtr(replica.PrimaryAssignmentCompletionTime),
+			FailoverReservationURI:          direct.LazyPtr(replica.FailoverReservationUri),
+		})
+	}
+	if len(ds.Replicas) > 0 {
+		status.PrimaryLocation = direct.LazyPtr(findPrimaryLocation(ds))
+	}
+	var ready *k8sv1alpha1.Condition
+	if hasBackfillingReplica(ds.Replicas) {
+		ready = &k8sv1alpha1.Condition{Type: k8sv1alpha1.ReadyConditionType, Status: corev1.ConditionFalse, Reason: k8s.Updating, Message: "Waiting for dataset replica backfill to complete"}
+		op.RequestRequeue()
+	}
+	return op.UpdateStatus(ctx, status, ready)
 }
 
 func (a *DatasetAdapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {
 	return nil, nil
 }
 
+// checkDatasetEmptyBeforeCRRCleanup verifies that a replicated dataset contains no
+// tables, routines, or models before pre-delete CRR cleanup disassociates a failover
+// reservation or drops secondary replicas when delete-contents-on-destroy is false.
+// Returns (true, nil) if the dataset is already gone (404), (false, nil) if empty,
+// or (false, err) if contents exist or emptiness cannot be verified.
+func (a *DatasetAdapter) checkDatasetEmptyBeforeCRRCleanup(ctx context.Context) (bool, error) {
+	if a.actual == nil || !strings.EqualFold(a.actual.Type, "EXTERNAL") {
+		tables, err := a.client.Tables.List(a.id.Project, a.id.Dataset).MaxResults(1).Context(ctx).Do()
+		if err != nil {
+			if direct.IsNotFound(err) {
+				return true, nil
+			}
+			return false, fmt.Errorf("checking tables before deleting Dataset %s: %w", a.id.Dataset, err)
+		}
+		if len(tables.Tables) > 0 || tables.TotalItems > 0 {
+			return false, fmt.Errorf("dataset %s is still in use (contains tables) and annotation %s is not \"true\"; refusing to disassociate failoverReservationID or drop secondary replicas", a.id.String(), deleteContentsOnDelete)
+		}
+	}
+
+	routines, err := a.client.Routines.List(a.id.Project, a.id.Dataset).MaxResults(1).Context(ctx).Do()
+	if err != nil {
+		if direct.IsNotFound(err) {
+			return true, nil
+		}
+		return false, fmt.Errorf("checking routines before deleting Dataset %s: %w", a.id.Dataset, err)
+	}
+	if len(routines.Routines) > 0 {
+		return false, fmt.Errorf("dataset %s is still in use (contains routines) and annotation %s is not \"true\"; refusing to disassociate failoverReservationID or drop secondary replicas", a.id.String(), deleteContentsOnDelete)
+	}
+
+	models, err := a.client.Models.List(a.id.Project, a.id.Dataset).MaxResults(1).Context(ctx).Do()
+	if err != nil {
+		if direct.IsNotFound(err) {
+			return true, nil
+		}
+		return false, fmt.Errorf("checking models before deleting Dataset %s: %w", a.id.Dataset, err)
+	}
+	if len(models.Models) > 0 {
+		return false, fmt.Errorf("dataset %s is still in use (contains models) and annotation %s is not \"true\"; refusing to disassociate failoverReservationID or drop secondary replicas", a.id.String(), deleteContentsOnDelete)
+	}
+
+	return false, nil
+}
+
 // Delete implements the Adapter interface.
 func (a *DatasetAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("deleting Dataset", "name", a.id.String())
+
+	annotations := deleteOp.GetUnstructured().GetAnnotations()
+	deleteContents := annotations[deleteContentsOnDelete] == "true"
+
+	// BigQuery requires disassociating failoverReservationId and dropping secondary
+	// replicas before deleting a replicated dataset. When delete-contents-on-destroy
+	// is false, verify the dataset is empty first so failed deletes do not strip DR
+	// protection or destroy secondary replicas on non-empty datasets.
+	if a.actual != nil {
+		hasFailover := a.actual.FailoverReservationId != "" || hasAnyFailoverReservationURI(a.actual.Replicas)
+		hasSecondaryReplicas := len(a.actual.Replicas) > 1
+		if !deleteContents && (hasFailover || hasSecondaryReplicas) {
+			alreadyDeleted, err := a.checkDatasetEmptyBeforeCRRCleanup(ctx)
+			if err != nil {
+				return false, err
+			}
+			if alreadyDeleted {
+				return true, nil
+			}
+		}
+
+		if hasFailover {
+			detachPatch := &api.Dataset{
+				FailoverReservationId: "",
+				ForceSendFields:       []string{"FailoverReservationId"},
+			}
+			if _, err := a.client.Datasets.Patch(a.id.Project, a.id.Dataset, detachPatch).Context(ctx).Do(); err != nil {
+				if direct.IsNotFound(err) {
+					return true, nil
+				}
+				return false, fmt.Errorf("disassociating failoverReservationId before deleting Dataset %s: %w", a.id.Dataset, err)
+			}
+		}
+		if hasSecondaryReplicas {
+			livePrimary := findPrimaryReplica(a.actual)
+			if livePrimary != nil {
+				dropSecondariesPatch := &api.Dataset{
+					Replicas: []*api.Replica{
+						{
+							Id:       livePrimary.Id,
+							Location: livePrimary.Location,
+						},
+					},
+				}
+				if _, err := a.client.Datasets.Patch(a.id.Project, a.id.Dataset, dropSecondariesPatch).Context(ctx).Do(); err != nil {
+					if direct.IsNotFound(err) {
+						return true, nil
+					}
+					return false, fmt.Errorf("dropping secondary replicas before deleting Dataset %s: %w", a.id.Dataset, err)
+				}
+			}
+		}
+	}
 
 	call := a.client.Datasets.Delete(a.id.Project, a.id.Dataset).Context(ctx)
 	// Support the existing annotation on delete.
@@ -395,6 +610,14 @@ func specToDataset(spec *krm.BigQueryDatasetSpec) (*api.Dataset, error) {
 		DefaultPartitionExpirationMs: direct.ValueOf(spec.DefaultPartitionExpirationMs),
 		DefaultTableExpirationMs:     direct.ValueOf(spec.DefaultTableExpirationMs),
 	}
+	for _, replica := range spec.Replicas {
+		r := &api.Replica{Id: direct.ValueOf(replica.ID), Location: direct.ValueOf(replica.Location)}
+		if replica.ReplicaOptions != nil && replica.ReplicaOptions.DefaultKMSKeyRef != nil {
+			r.ReplicaOptions = &api.ReplicaOptions{DefaultKmsKeyName: replica.ReplicaOptions.DefaultKMSKeyRef.External}
+		}
+		out.Replicas = append(out.Replicas, r)
+	}
+	normalizeReplicaIDs(out.Replicas)
 	if spec.MaxTimeTravelHours != nil {
 		h, err := strconv.ParseInt(*spec.MaxTimeTravelHours, 10, 64)
 		if err != nil {

@@ -232,5 +232,46 @@ func TestFirestoreBackupSchedule(t *testing.T) {
 		if _, err := get(kept); err != nil {
 			t.Errorf("after abandon, reading the schedule: %v, want it kept", err)
 		}
+		before := len(writes())
+		acquired := newSchedule("acquired")
+		acquired.Spec.ResourceID = mockenv.Ptr(kept[strings.LastIndex(kept, "/")+1:])
+		acquired.Annotations = map[string]string{"cnrm.cloud.google.com/deletion-policy": "abandon"}
+		if err := env.Kube.Create(env.Ctx, acquired); err != nil {
+			t.Fatal(err)
+		}
+		if got := externalRef(t, env.WaitReady(gvk, namespace, acquired.Name)); got != kept {
+			t.Errorf("acquired schedule = %q, want %q", got, kept)
+		}
+		if w := writes()[before:]; len(w) != 0 {
+			t.Errorf("acquiring an unchanged schedule wrote %v", w)
+		}
+		if err := env.Kube.Delete(env.Ctx, getObj(t, acquired.Name)); err != nil {
+			t.Fatal(err)
+		}
+		env.WaitGone(acquired)
+	})
+
+	t.Run("a resourceID that does not exist creates nothing", func(t *testing.T) {
+		before := len(writes())
+		missing := newSchedule("missing")
+		missing.Spec.ResourceID = mockenv.Ptr("00000000-0000-0000-0000-000000000000")
+		if err := env.Kube.Create(env.Ctx, missing); err != nil {
+			t.Fatal(err)
+		}
+		waitFor(t, "the refusal", func() bool {
+			for _, c := range getObj(t, missing.Name).Status.Conditions {
+				if strings.Contains(c.Message, "only acquires an existing schedule") {
+					return true
+				}
+			}
+			return false
+		})
+		if w := writes()[before:]; len(w) != 0 {
+			t.Errorf("a missing resourceID wrote %v", w)
+		}
+		if err := env.Kube.Delete(env.Ctx, getObj(t, missing.Name)); err != nil {
+			t.Fatal(err)
+		}
+		env.WaitGone(missing)
 	})
 }

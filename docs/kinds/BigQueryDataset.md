@@ -58,6 +58,18 @@ dropped the encryption configuration, rounding mode, catalog options and
 resource tags), and both patch and update keep the two create-only
 fields.
 
+2026-12-30: carried upstream's cross-region replica fields and observed
+status, including replication backfill and the primary replica. The
+`cnrm.cloud.google.com/bigquerydataset-advanced-dr: enabled` annotation
+opts into adopting an out-of-band primary failover. Reconciliation detaches
+the failover reservation before removing replicas; deletion checks for
+tables, routines and models before detaching replicas from a nonempty
+dataset. Removing a label uses a fresh dataset read after detachment so the
+whole-dataset update does not restore the reservation. The mock tests cover
+label and replica removal, reservation detachment and deletion protection;
+real replication, failover, permissions and eventual consistency remain
+unverified. Replica creation and failover can incur charges.
+
 Not built: `access[]` entries the real API adds by itself are not
 merged in (as upstream: set `spec.access` to the whole list, owner
 included); `tags` (output only; `resourceTags` is the writable one);

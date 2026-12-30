@@ -15,6 +15,31 @@ has been released yet; each release moves its entries out of
 
 ### Changed
 
+- **Built from Config Connector `ff51f319`** (2026-12-30), v1.163.0 plus
+  `master`; versions are `1.163.1-hfl.N`.
+
+- **`IAMPrincipalAccessBoundaryPolicy`: `spec.etag` is gone** and the
+  etag is `status.observedState.etag`, as in Config Connector. The
+  controller sends the latest etag on every update. Remove `spec.etag`
+  from manifests: `kubectl`'s strict field validation now refuses it.
+
+- **Deleting a replicated `BigQueryDataset` removes its replicas first**,
+  as Config Connector does: the controller detaches the failover
+  reservation, drops the secondary replicas and deletes the dataset.
+  Without `cnrm.cloud.google.com/delete-contents-on-destroy: "true"` it
+  does so only for a dataset with no tables, routines or models. The
+  controller looks for replicas only when `spec.replicas` or the object's
+  status already lists them. If all of a dataset's replicas were made
+  outside the object, remove them yourself before deleting it.
+
+- **`AssetFeed` and `DataCatalogTag` follow the manager's quota project
+  setting**, as Config Connector does. Before, they billed requests to the
+  resource's project even without `--user-project-override`. Now a default
+  install bills them to the project of the manager's Google service
+  account, so enable the Cloud Asset or Data Catalog API there. In
+  namespaced mode, `requestProjectPolicy: RESOURCE_PROJECT` on the
+  `ConfigConnectorContext` bills the resource's project as before.
+
 - **`ComputeRegionInstanceTemplate` no longer takes customer-supplied
   encryption keys (CSEK)** (`docs/design.md` section 7, item 56;
   HFL-699). `rawKey` and `rsaEncryptedKey` are gone from
@@ -79,6 +104,17 @@ has been released yet; each release moves its entries out of
   rotated (`docs/design.md`, decision 33). Generated kinds can mark such
   fields with `secrets` and `inputOnly` in `hack/discokind/kinds.yaml`.
 
+### Deprecated
+
+- **`ComputeCrossSiteNetwork`** (`compute.gcp.hfl.dev/v1alpha1`): Config
+  Connector 1.163.0 has the kind with every field ours serves. Ours still
+  works; the API server now warns on every request, and a later release
+  removes it. To move, create the object in
+  `compute.cnrm.cloud.google.com/v1alpha1` with the same spec and
+  `spec.resourceID`, wait until it is ready, then annotate ours with
+  `cnrm.cloud.google.com/deletion-policy: abandon` and delete it
+  (`docs/kinds/ComputeCrossSiteNetwork.md`).
+
 ### Fixed
 
 - **A generated kind's location can no longer name the request's host**
@@ -140,6 +176,14 @@ has been released yet; each release moves its entries out of
   decision 32).
 
 ### Added
+
+- **Fields from Config Connector's `master`:** `spec.containerSpec` on
+  `AIPlatformReasoningEngine`; `spec.replicas`, `status.primaryLocation`
+  and `status.observedState.replicas` on `BigQueryDataset`; a volume
+  mount's `subPath` on `RunService`, `RunJob` and `RunWorkerPool`; and
+  `spec.resourceID` on `FirestoreBackupSchedule`, to acquire a schedule
+  that exists (one that does not is refused, not created). None has run
+  against a real project yet.
 
 - **`IAMMember` and `IAMBinding` reach Compute Engine resources**
   (HFL-1549): disks, images, instances, instance templates, snapshots,
