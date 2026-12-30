@@ -6,9 +6,10 @@
 // exist) and against UPSTREAM.md's tables, whose patch table it renders
 // from upstream.yaml.
 //
-// pins/ is shared with the upstream-watch tooling. Coordinate changes to
-// shared copies through maintainer review. This is its own Go module, so
-// it builds without the upstream checkout the repository's module needs.
+// pins/ is a copy of highfivelabs/factory's internal/pins (the factory's
+// daily watch reads upstream.yaml with the same code); change it there and
+// copy it here. This is its own Go module, so it builds without the
+// upstream checkout the repository's module needs.
 //
 //	go run . [REPO_ROOT]          check (default ../..)
 //	go run . render [REPO_ROOT]   rewrite UPSTREAM.md's patch table

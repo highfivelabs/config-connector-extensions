@@ -5,9 +5,11 @@
 // machine-readable form of its UPSTREAM.md (pins, pull requests, patches,
 // copied files), and checks that the two agree.
 //
-// This file is shared across extension repositories and upstream-watch
-// tooling. Coordinate changes to shared copies through maintainer review.
-// It depends only on the standard library and gopkg.in/yaml.v3.
+// This file is shared: each extension repository carries a verbatim copy
+// in hack/upstream-yaml/pins/ (task upstream:yaml-check), and
+// highfivelabs/factory reads upstream.yaml with it. Change it in factory
+// (internal/pins/pins.go) and copy it; it depends only on the standard
+// library and gopkg.in/yaml.v3.
 package pins
 
 import (
