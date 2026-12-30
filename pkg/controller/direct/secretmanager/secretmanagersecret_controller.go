@@ -303,7 +303,7 @@ func (a *Adapter) Update(ctx context.Context, op *directbase.UpdateOperation) er
 		}
 		updated, err = a.gcpClient.UpdateSecret(ctx, req)
 		if err != nil {
-			return fmt.Errorf("Secret %s waiting update: %w", a.id, err)
+			return fmt.Errorf("secret %s waiting update: %w", a.id, err)
 		}
 		log.V(2).Info("successfully updated Secret", "name", a.id)
 	}

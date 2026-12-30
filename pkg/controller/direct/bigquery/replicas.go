@@ -19,14 +19,11 @@
 package bigquery
 
 import (
-	"errors"
 	"fmt"
-	"net/http"
 	"sort"
 	"strings"
 
 	bigqueryv2 "google.golang.org/api/bigquery/v2"
-	"google.golang.org/api/googleapi"
 )
 
 func normalizeReplicaIDs(replicas []*bigqueryv2.Replica) {
@@ -114,18 +111,6 @@ func hasAnyFailoverReservationURI(replicas []*bigqueryv2.Replica) bool {
 		if r != nil && r.FailoverReservationUri != "" {
 			return true
 		}
-	}
-	return false
-}
-
-func isBackfillInProgressError(err error) bool {
-	if err == nil {
-		return false
-	}
-	var apiErr *googleapi.Error
-	if errors.As(err, &apiErr) {
-		return apiErr.Code == http.StatusBadRequest &&
-			strings.Contains(strings.ToLower(apiErr.Message), "has not finished backfill")
 	}
 	return false
 }

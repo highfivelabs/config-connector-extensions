@@ -483,7 +483,7 @@ func (a *DatasetAdapter) checkDatasetEmptyBeforeCRRCleanup(ctx context.Context) 
 			return false, fmt.Errorf("checking tables before deleting Dataset %s: %w", a.id.Dataset, err)
 		}
 		if len(tables.Tables) > 0 || tables.TotalItems > 0 {
-			return false, fmt.Errorf("Dataset %s is still in use (contains tables) and annotation %s is not \"true\"; refusing to disassociate failoverReservationID or drop secondary replicas", a.id.String(), deleteContentsOnDelete)
+			return false, fmt.Errorf("dataset %s is still in use (contains tables) and annotation %s is not \"true\"; refusing to disassociate failoverReservationID or drop secondary replicas", a.id.String(), deleteContentsOnDelete)
 		}
 	}
 
@@ -495,7 +495,7 @@ func (a *DatasetAdapter) checkDatasetEmptyBeforeCRRCleanup(ctx context.Context) 
 		return false, fmt.Errorf("checking routines before deleting Dataset %s: %w", a.id.Dataset, err)
 	}
 	if len(routines.Routines) > 0 {
-		return false, fmt.Errorf("Dataset %s is still in use (contains routines) and annotation %s is not \"true\"; refusing to disassociate failoverReservationID or drop secondary replicas", a.id.String(), deleteContentsOnDelete)
+		return false, fmt.Errorf("dataset %s is still in use (contains routines) and annotation %s is not \"true\"; refusing to disassociate failoverReservationID or drop secondary replicas", a.id.String(), deleteContentsOnDelete)
 	}
 
 	models, err := a.client.Models.List(a.id.Project, a.id.Dataset).MaxResults(1).Context(ctx).Do()
@@ -506,7 +506,7 @@ func (a *DatasetAdapter) checkDatasetEmptyBeforeCRRCleanup(ctx context.Context) 
 		return false, fmt.Errorf("checking models before deleting Dataset %s: %w", a.id.Dataset, err)
 	}
 	if len(models.Models) > 0 {
-		return false, fmt.Errorf("Dataset %s is still in use (contains models) and annotation %s is not \"true\"; refusing to disassociate failoverReservationID or drop secondary replicas", a.id.String(), deleteContentsOnDelete)
+		return false, fmt.Errorf("dataset %s is still in use (contains models) and annotation %s is not \"true\"; refusing to disassociate failoverReservationID or drop secondary replicas", a.id.String(), deleteContentsOnDelete)
 	}
 
 	return false, nil
