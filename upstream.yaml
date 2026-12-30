@@ -764,9 +764,6 @@ other_sources:
   - repo: googleapis/googleapis
     commit: 731d7f2ab6e4e2ea15030c95039e2cb66174d4fb
     used_for: the protos mockgcp is generated from (mockgcp's pin, mockgcp/git.versions)
-  - repo: googleapis/googleapis
-    commit: bf54c1031efddde9cdfee0f89254315d0116a5f9
-    used_for: field numbers of User.database_roles and SqlUsersUpdateRequest.database_roles / revoke_existing_roles
   - repo: hashicorp/terraform-provider-google-beta
     commit: 42eb358f50f54450f5433a359517c42edf10e63f
     used_for: the behaviour of database_roles (MPL-2.0; read, not copied)

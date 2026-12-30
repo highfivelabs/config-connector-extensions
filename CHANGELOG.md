@@ -26,8 +26,18 @@ has been released yet; each release moves its entries out of
   as Config Connector does: the controller detaches the failover
   reservation, drops the secondary replicas and deletes the dataset.
   Without `cnrm.cloud.google.com/delete-contents-on-destroy: "true"` it
-  does so only for a dataset with no tables, routines or models. This
-  applies to replicas made outside the object too.
+  does so only for a dataset with no tables, routines or models. The
+  controller looks for replicas only when `spec.replicas` or the object's
+  status already lists them. If all of a dataset's replicas were made
+  outside the object, remove them yourself before deleting it.
+
+- **`AssetFeed` and `DataCatalogTag` follow the manager's quota project
+  setting**, as Config Connector does. Before, they billed requests to the
+  resource's project even without `--user-project-override`. Now a default
+  install bills them to the project of the manager's Google service
+  account, so enable the Cloud Asset or Data Catalog API there. In
+  namespaced mode, `requestProjectPolicy: RESOURCE_PROJECT` on the
+  `ConfigConnectorContext` bills the resource's project as before.
 
 - **`ComputeRegionInstanceTemplate` no longer takes customer-supplied
   encryption keys (CSEK)** (`docs/design.md` section 7, item 56). `rawKey` and `rsaEncryptedKey` are gone from
