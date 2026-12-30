@@ -21,7 +21,8 @@ Start with [CONTRIBUTING.md](../CONTRIBUTING.md) for tools, sign-off and checks.
 
 ## Conventions
 
-- Patches are numbered in application order. Do not edit the pinned checkout
+- Patches are numbered in application order; a new patch takes the next
+  number from `main`. Do not edit the pinned checkout
   as a substitute for a patch. After a pin or patch change, fetch and apply
   the pin through `task upstream` before building.
 - Each worktree needs its own pinned checkout. Do not symlink `third_party`

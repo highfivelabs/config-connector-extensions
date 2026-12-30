@@ -210,7 +210,7 @@ has been released yet; each release moves its entries out of
   `serviceAccountEmail`), and **both Pub/Sub field kinds take the
   `aiInference` transform** (a Vertex AI endpoint, with its service
   account and unstructured inference parameters) beside `javascriptUdf`
-  (, the application queue's first row).
+  (the application queue's first row).
 
 - **`run.gcp.hfl.dev/v1alpha1` `RunDomainMapping`**, a Cloud Run (v1)
   domain mapping: a custom domain served by a Cloud Run service

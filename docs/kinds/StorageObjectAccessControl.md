@@ -12,7 +12,7 @@ apiVersion: storage.gcp.hfl.dev/v1alpha1
 
 ## Notes
 
-2026-11-29 (, from `docs/coverage/upjet-gaps.csv`): built and
+2026-11-29, from `docs/coverage/upjet-gaps.csv`: built and
 tested on the fake (`storageobjectaccesscontrol_mockgcp_test.go`, patch
 0081). The object is `object` or `objectRef` to a `StorageBucketObject`;
 `entity` is the entry's ID and cannot change, `role` (`OWNER` or

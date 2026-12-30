@@ -63,7 +63,7 @@ to it, and "ours beyond" in `services.csv` when only our kinds do.
 
 ## Distinct attributes
 
-Since 2026-11-29  the README tables, the bars and the rollup tables of
+Since 2026-11-29 the README tables, the bars and the rollup tables of
 the reports count each field **once**, not once per path (an item's "Measured" in `foundation.md` and `application.md` is still per path). `attributes.csv` still
 has one row per path; two columns say how the row is counted:
 

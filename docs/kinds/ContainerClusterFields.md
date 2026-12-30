@@ -44,7 +44,7 @@ resource in the namespace. Patch 0053 makes mockgcp's `clusters.update`
 take the five `desired*` fields and merge `desiredAddonsConfig` (it
 replaced the whole add-ons config).
 
-2026-11-28 : three more add-ons, each sent alone in
+2026-11-28: three more add-ons, each sent alone in
 `desiredAddonsConfig`; the default kubelet config of new node pools
 (`desiredNodeKubeletConfig`; the API takes only the read-only port
 there); and two fields the API takes only inside a message Config

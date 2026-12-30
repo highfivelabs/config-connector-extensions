@@ -81,8 +81,8 @@ func (m *domainMappingModel) client(ctx context.Context, location string) (*gcp.
 		return nil, err
 	}
 	// Domain mappings are served only at the region's own host, so the
-	// location becomes part of a host: only a region's name may (review; spec.location's CRD pattern, and status.externalRef's on
-	// delete).
+	// location becomes part of a host: only a region's name may (spec.location's CRD pattern, and
+	// status.externalRef's on delete).
 	if !regionRE.MatchString(location) {
 		return nil, fmt.Errorf("location %q is not a region's name (%s)", location, regionRE)
 	}

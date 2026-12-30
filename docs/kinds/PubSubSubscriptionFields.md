@@ -99,7 +99,7 @@ transform (as for `PubSubTopicFields`), `pushConfig.pubsubWrapper` and
 `cloudStorageConfig.textConfig` (empty messages that are the defaults),
 `tags` (taken only at create) and `detached` (set by the detach call).
 
-2026-11-29 : `bigqueryConfig.useTableSchema` and the
+2026-11-29: `bigqueryConfig.useTableSchema` and the
 `aiInference` transform added. Decision 39 replaced "wait for the
 release": pull request #13712 (head `93c7e2ed`, open) adds
 `useTableSchema` to Config Connector's `PubSubSubscription` and its

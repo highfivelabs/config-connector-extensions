@@ -29,7 +29,7 @@ dataset with both kinds.
 
 ## Notes
 
-2026-11-29: built (application item 5, `docs/design.md` section 6.7;). Upstream read first (read-only): master at the pin
+2026-11-29: built (application item 5, `docs/design.md` section 6.7). Upstream read first (read-only): master at the pin
 (`cfc94312`) has the opt-in direct controller on
 `cloud.google.com/go/bigquery`, whose `DatasetMetadata` has no field for
 `externalCatalogDatasetOptions`, `linkedDatasetSource`,

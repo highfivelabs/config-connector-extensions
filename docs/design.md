@@ -8,8 +8,8 @@ has fake-cloud tests; `docs/live-runs.md` and `docs/kinds/` record
 real-project passes, failures and skips. An operator runs the managers beside
 Config Connector's, each as its own Kubernetes service account carrying
 Config Connector's Google identity, and a kind test proves it in cluster and namespaced mode
-against an in-cluster fake cloud (section 9). Source images can be built locally
-with ko; `krm-registry.yaml` names the packaged chart. This document says how it is
+against an in-cluster fake cloud (section 9). No image or
+chart is published yet; images are built from source with ko. This document says how it is
 built, why, how it stays in step with Config Connector, how it is tested,
 how gaps are chosen, and what is left.
 
@@ -811,9 +811,9 @@ has run live.
 Checked the same day against Config Connector's 1.163.0 (2026-12-14) and its
 `master` (`8d2c507d`): the coverage still counts 1.162.0, so some of its open
 gaps are kinds upstream has now (`FTPUser`, `MigrationCenterImportDataFile`,
-the Design Center, Lustre and BigLake Hive kinds). Of the kinds added under, upstream's 1.163.0 serves three (`NetAppStoragePool`,
+the Design Center, Lustre and BigLake Hive kinds). Of the kinds added on 2026-12-23, upstream's 1.163.0 serves three (`NetAppStoragePool`,
 `NetAppVolume`, `DialogflowCXTool`), and its `master` eight more. They retire
-with the pin move (; section 3.4). It has the CRDs of others
+with the pin move (section 3.4). It has the CRDs of others
 with no controller (the resize request), which ours still serve.
 
 Then `IAMPolicyBinding` (`iam.gcp.hfl.dev/v1alpha1`, 2026-11-13),
@@ -3027,7 +3027,7 @@ change would clear a field kind's fields; two of them
 (`externalDatasetReference`, `linkedDatasetSource`) are taken only at
 create. Built when a workload needs them, as a whole-object
 `BigQueryDataset` of ours from master's opt-in direct controller.
-Decision 39 replaced "wait": built 2026-11-29  as
+Decision 39 replaced "wait": built 2026-11-29 as
 `BigQueryDataset` (`bigquery.gcp.hfl.dev/v1alpha1`, decision 27), with
 all five fields and an access entry's `condition`. Upstream read again
 first (read-only): master at the pin has the opt-in direct controller on
@@ -3118,7 +3118,7 @@ when it has none (Terraform's `encryption` is not computed, so it nulls an
 encryption object it did not write on every resync), so ours refuses
 encryption there. Delete turns turbo replication off and leaves the
 enforcement configs (lifting a restriction unasked is the worse failure).
-Decided with a review agent ('s rule for questions). Fake tested;
+Decided with a review agent. Fake tested;
 live pending (`docs/kinds/StorageBucketFields.md`). Still not built:
 `hierarchicalNamespace` and `objectRetention` (insert only),
 `sizeAboveBytes` and `sizeBelowBytes`, and `softDeletePolicy.hardDeletePause`
