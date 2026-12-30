@@ -125,6 +125,9 @@ func TestIAMPrincipalAccessBoundaryPolicy(t *testing.T) {
 		if uid, _, _ := unstructured.NestedString(u.Object, "status", "observedState", "uid"); uid == "" {
 			t.Error("status.observedState.uid is not set")
 		}
+		if etag, _, _ := unstructured.NestedString(u.Object, "status", "observedState", "etag"); etag == "" || etag != got.GetEtag() {
+			t.Errorf("status.observedState.etag = %q, want %q", etag, got.GetEtag())
+		}
 	})
 
 	t.Run("a resync writes nothing", func(t *testing.T) {
