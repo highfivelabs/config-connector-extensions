@@ -1,8 +1,9 @@
 # Upjet facts (generated)
 
 Facts read from Crossplane's Upjet providers, joined onto this
-repository's kinds. These are generated inputs: update them through a
-reviewed schema refresh when the pinned provider changes, not by hand.
+repository's kinds. Don't edit these files: the factory regenerates them
+when a provider releases (`factory upjet sync`), and a pull request
+brings each change here.
 
 Generators read them; nothing runs a Crossplane provider. For each of our
 kinds (or API resources) a file gives the provider's references
