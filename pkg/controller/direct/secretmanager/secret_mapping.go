@@ -25,9 +25,33 @@ import (
 
 	pb "cloud.google.com/go/secretmanager/apiv1/secretmanagerpb"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
+	pubsubv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/pubsub/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	krm "github.com/highfivelabs/config-connector-extensions/apis/secretmanager/v1beta1"
 )
+
+// secretSpecFromProto carries upstream's export mappings while preserving this
+// controller's regional encryption and legacy version-alias types.
+func secretSpecFromProto(mapCtx *direct.MapContext, in *pb.Secret) *krm.SecretManagerSecretSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.SecretManagerSecretSpec{
+		Replication:               Replication_FromProto(mapCtx, in.GetReplication()),
+		ExpireTime:                direct.StringTimestamp_FromProto(mapCtx, in.GetExpireTime()),
+		TTL:                       direct.Duration_FromProto(mapCtx, in.GetTtl()),
+		Rotation:                  Rotation_FromProto(mapCtx, in.GetRotation()),
+		VersionAliases:            MapStringInt64_ToMapStringString(mapCtx, in.GetVersionAliases()),
+		Annotations:               in.GetAnnotations(),
+		Labels:                    in.GetLabels(),
+		VersionDestroyTtl:         direct.Duration_FromProto(mapCtx, in.GetVersionDestroyTtl()),
+		CustomerManagedEncryption: CustomerManagedEncryption_FromProto(mapCtx, in.GetCustomerManagedEncryption()),
+	}
+	for _, topic := range in.GetTopics() {
+		out.TopicRefs = append(out.TopicRefs, &krm.TopicRef{PubSubTopicRef: &pubsubv1beta1.PubSubTopicRef{External: topic.GetName()}})
+	}
+	return out
+}
 
 func SecretManagerSecretStatusObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Secret) *krm.SecretManagerSecretObservedState {
 	if in == nil {
