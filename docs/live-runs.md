@@ -459,9 +459,11 @@ the project: `aiplatform.googleapis.com` is not on in `$GCP_PROJECT` and
 are (the API, and `roles/aiplatform.user`), a live `aiplatform` run skips
 the test and the sweeper leaves reasoning engines alone. With them:
 `E2E_VERTEX_AI=true task test-live PROJECT=$GCP_PROJECT KINDS=aiplatform`.
-The test makes an engine with no code (sessions and memory only), which
-costs nothing while idle; the sweeper deletes engines in `us-central1`
-whose display name carries a run ID.
+The test makes an engine with no code and a second engine from a container
+image. Export `E2E_REASONING_ENGINE_IMAGE` with a deployable Reasoning Engine
+image URI accessible to the live-test identity before running the command; the image-backed engine may
+incur charges. The sweeper deletes engines in `us-central1` whose display
+name carries a run ID.
 
 `ComputeSecurityPolicyFields` (package `compute`) skips live unless
 `E2E_CLOUD_ARMOR=true`: its test makes a global Cloud Armor policy,
@@ -529,18 +531,30 @@ project's default Binary Authorization policy. The account's
 default service account cover it. The sweeper deletes jobs whose name
 carries a run ID. It shows the server defaults the real API gives a job
 beyond mockgcp's, whether it takes a gRPC startup probe on a job's
-container, and whether it keeps `maxRetries` 0.
+container, and whether it keeps `maxRetries` 0, and whether an in-memory volume mount
+with `subPath` round-trips.
 
 `BigQueryDataset` (package `bigquery`, 2026-11-29, live pending): `task
 test-live PROJECT=$GCP_PROJECT KINDS=bigquery` with `E2E_BIGQUERY_ADMIN=true`
-makes two empty datasets (free without tables) and deletes them; it skips
-without that variable, as `IAMMember`'s BigQuery case does, and needs the
-same BigQuery role. The resource tags and the federated dataset run only in
+runs the base dataset case, which creates and deletes two empty datasets
+(free without tables). That case skips without the variable, as
+`IAMMember`'s BigQuery case does, and needs the same BigQuery role. The
+replication cases have additional requirements below and fail explicitly
+when their live opt-in is absent. The resource tags and the federated dataset run only in
 the fake cloud (a tag key in the organization, a connection to an external
 catalog). The sweeper deletes datasets whose ID carries the run ID with
 underscores. It shows the entries the API adds to `access`, whether it
 takes a conditional entry on a special group, and catalog options on an
 ordinary dataset.
+
+The BigQuery replication tests also require `E2E_BIGQUERY_REPLICATION=true`
+and, for the reservation test, `E2E_BIGQUERY_FAILOVER_RESERVATION` naming an
+existing reservation as `{project}.{reservation}`. Run them only on the
+specified live-test offload VM with suitable BigQuery permissions and an
+authorized budget: cross-region replication and reservations may incur
+charges. Live replication, failover and cleanup have not yet been verified.
+The fake makes replica readiness immediate and cannot establish real
+backfill timing, permissions or billing.
 
 `RunWorkerPool` (package `run`, 2026-11-23, live pending): `task
 test-live PROJECT=$GCP_PROJECT KINDS=run LIVE_RUN=TestRunWorkerPool` makes
