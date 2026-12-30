@@ -27,9 +27,11 @@ maintainer, in a project set aside for it (`docs/live-runs.md`).
 
 Install [Task](https://taskfile.dev) (`brew install go-task`, or
 `go install github.com/go-task/task/v3/cmd/task@latest`); `task` lists the
-tasks. The shared ones (`go:*`) are factory's `taskfiles/go.yml`, included
-remotely at a tag and checksum; Task 3.54 or later fetches it with your git
-credentials on the first run (factory `taskfiles/README.md`).
+tasks. The shared `go:*` tasks come from the public `highfivelabs/krm-ci` repository,
+pinned by tag and checksum in `Taskfile.yml`. Task 3.54 or later fetches
+them on the first run; no credentials are required. Install Go at the
+version in `go.mod`, Git, and the tools needed by the chosen task.
+`task tools` installs the pinned CI tools. The first run needs network access.
 
 ```sh
 task upstream      # once: Config Connector at the pin (~650 MB) plus patches/

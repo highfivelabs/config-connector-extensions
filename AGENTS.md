@@ -63,7 +63,7 @@ itself lives in its own repository and is never changed from here.
 - Sign off every commit (`git commit -s`, DCO).
 - Merge only when the `ci` check (`.github/workflows/hfl-ci.yml`, from
   highfivelabs/krm-ci) is green on the PR head. It runs on GitHub's free
-  runners (the repository is public; HFL-818). `task ci` runs the same jobs
+  runners. `task ci` runs the same jobs
   on an offload VM, by hand or, opted in, before a push (README.md, "The
   merge gate").
 - After `ci` is green, run `../factory/review/run.sh --post` and loop
@@ -100,8 +100,7 @@ itself lives in its own repository and is never changed from here.
 - Never open, comment on, review or react to upstream pull requests or
   issues. Reading them (`gh` read-only, `git fetch`) is fine.
 - Never force-push, rewrite pushed history, or change the repository's
-  visibility. The repository is private until the builder makes it
-  public, after a history clean-up.
+  visibility.
 - Never edit `third_party/`; never skip or weaken a check to get past it;
   never bypass hooks (`--no-verify`).
 - Never commit secrets, kubeconfigs or tokens.

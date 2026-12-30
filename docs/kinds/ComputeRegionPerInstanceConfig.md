@@ -27,7 +27,7 @@ Create and update both write the config with
 name with the spec's actions (defaults `NONE` and `REPLACE`), when the
 group has one. Create used, as upstream does, `createInstances` until 2026-11-14, which makes
 a new instance and raises the group's target size: the catalog's live run
-in hfl-dev-514205 found the group past its `targetSize`, and it stayed
+in my-project found the group past its `targetSize`, and it stayed
 there. The pinned Terraform provider also calls `createInstances` on
 create (and `updatePerInstanceConfigs` on update); using
 `updatePerInstanceConfigs` for both is the builder's choice, so a config
