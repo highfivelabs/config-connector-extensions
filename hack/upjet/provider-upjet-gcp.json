@@ -354,7 +354,10 @@
   {
    "ours": {
     "service": "aiplatform.googleapis.com",
-    "resource": "aiplatform.googleapis.com/FeatureGroupFeature"
+    "resource": "aiplatform.googleapis.com/FeatureGroupFeature",
+    "oursKinds": [
+     "AIPlatformFeatureGroupFeature"
+    ]
    },
    "facts": {
     "terraform": "google_vertex_ai_featurestore_entitytype_feature",
@@ -601,7 +604,10 @@
   {
    "ours": {
     "service": "aiplatform.googleapis.com",
-    "resource": "aiplatform.googleapis.com/LocationDataset"
+    "resource": "aiplatform.googleapis.com/LocationDataset",
+    "officialKinds": [
+     "VertexAIDataset"
+    ]
    },
    "facts": {
     "terraform": "google_vertex_ai_dataset",
@@ -2898,7 +2904,10 @@
   {
    "ours": {
     "service": "appengine.googleapis.com",
-    "resource": "appengine.googleapis.com/ApplicationDomainMapping"
+    "resource": "appengine.googleapis.com/ApplicationDomainMapping",
+    "officialKinds": [
+     "AppEngineDomainMapping"
+    ]
    },
    "facts": {
     "terraform": "google_app_engine_domain_mapping",
@@ -4652,6 +4661,7 @@
    },
    "targetsOurs": {
     "google_container_analysis_note": [
+     "ContainerAnalysisLocationNote",
      "ContainerAnalysisNote",
      "GrafeasNote"
     ]
@@ -6661,6 +6671,9 @@
     "service": "cloudtasks.googleapis.com",
     "resource": "cloudtasks.googleapis.com/Queue",
     "officialKinds": [
+     "TasksQueue"
+    ],
+    "oursKinds": [
      "TasksQueue"
     ]
    },
@@ -13936,7 +13949,10 @@
   {
    "ours": {
     "service": "containeranalysis.googleapis.com",
-    "resource": "containeranalysis.googleapis.com/LocationNote"
+    "resource": "containeranalysis.googleapis.com/LocationNote",
+    "oursKinds": [
+     "ContainerAnalysisLocationNote"
+    ]
    },
    "facts": {
     "terraform": "google_container_analysis_note",
@@ -14262,7 +14278,10 @@
   {
    "ours": {
     "service": "dataflow.googleapis.com",
-    "resource": "dataflow.googleapis.com/LocationJob"
+    "resource": "dataflow.googleapis.com/LocationJob",
+    "officialKinds": [
+     "DataflowJob"
+    ]
    },
    "facts": {
     "terraform": "google_dataflow_job",
@@ -18812,7 +18831,10 @@
   {
    "ours": {
     "service": "dlp.googleapis.com",
-    "resource": "dlp.googleapis.com/OrganizationLocationJobTrigger"
+    "resource": "dlp.googleapis.com/OrganizationLocationJobTrigger",
+    "oursKinds": [
+     "DLPOrganizationJobTrigger"
+    ]
    },
    "facts": {
     "terraform": "google_data_loss_prevention_job_trigger",
@@ -25757,6 +25779,9 @@
     "resource": "managedkafka.googleapis.com/ConnectCluster",
     "officialKinds": [
      "ManagedKafkaConnectCluster"
+    ],
+    "oursKinds": [
+     "ManagedKafkaConnectCluster"
     ]
    },
    "facts": {
@@ -25888,6 +25913,9 @@
     "service": "managedkafka.googleapis.com",
     "resource": "managedkafka.googleapis.com/ConnectClusterConnector",
     "officialKinds": [
+     "ManagedKafkaConnector"
+    ],
+    "oursKinds": [
      "ManagedKafkaConnector"
     ]
    },
@@ -33898,6 +33926,9 @@
     "resource": "vmwareengine.googleapis.com/NetworkPeering",
     "officialKinds": [
      "VMwareEngineNetworkPeering"
+    ],
+    "oursKinds": [
+     "VMwareEngineNetworkPeering"
     ]
    },
    "facts": {
@@ -34078,6 +34109,9 @@
     "service": "workflows.googleapis.com",
     "resource": "workflows.googleapis.com/Workflow",
     "officialKinds": [
+     "WorkflowsWorkflow"
+    ],
+    "oursKinds": [
      "WorkflowsWorkflow"
     ]
    },
