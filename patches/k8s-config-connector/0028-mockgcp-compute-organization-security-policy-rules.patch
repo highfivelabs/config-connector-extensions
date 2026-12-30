@@ -22,7 +22,7 @@ Upstream candidate: the rule methods yes; the beta fields only as a
 stopgap until the mock has the beta protos.
 
 diff --git a/mockgcp/mockcompute/organizationsecuritypoliciesv1.go b/mockgcp/mockcompute/organizationsecuritypoliciesv1.go
-index fdc81af9..9986c94d 100644
+index fdc81af9d..9986c94d5 100644
 --- a/mockgcp/mockcompute/organizationsecuritypoliciesv1.go
 +++ b/mockgcp/mockcompute/organizationsecuritypoliciesv1.go
 @@ -370,3 +370,128 @@ func (s *OrganizationSecurityPoliciesV1) ListAssociations(ctx context.Context, r
@@ -156,7 +156,7 @@ index fdc81af9..9986c94d 100644
 +}
 diff --git a/mockgcp/mockcompute/organizationsecuritypolicyrules.go b/mockgcp/mockcompute/organizationsecuritypolicyrules.go
 new file mode 100644
-index 00000000..23a787a6
+index 000000000..23a787a68
 --- /dev/null
 +++ b/mockgcp/mockcompute/organizationsecuritypolicyrules.go
 @@ -0,0 +1,182 @@
@@ -343,10 +343,10 @@ index 00000000..23a787a6
 +	}
 +}
 diff --git a/mockgcp/mockcompute/service.go b/mockgcp/mockcompute/service.go
-index ea3ab023..1ca8bd4f 100644
+index 84612d14d..ef0fda064 100644
 --- a/mockgcp/mockcompute/service.go
 +++ b/mockgcp/mockcompute/service.go
-@@ -44,6 +44,10 @@ type MockService struct {
+@@ -46,6 +46,10 @@ type MockService struct {
  	storage storage.Storage
  
  	*computeOperations
@@ -357,7 +357,7 @@ index ea3ab023..1ca8bd4f 100644
  }
  
  // New creates a MockService.
-@@ -52,6 +56,8 @@ func New(env *common.MockEnvironment, storage storage.Storage) mockgcpregistry.M
+@@ -54,6 +58,8 @@ func New(env *common.MockEnvironment, storage storage.Storage) mockgcpregistry.M
  		MockEnvironment:   env,
  		storage:           storage,
  		computeOperations: newComputeOperationsService(storage),
@@ -366,7 +366,7 @@ index ea3ab023..1ca8bd4f 100644
  	}
  	return s
  }
-@@ -541,13 +547,15 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
+@@ -643,6 +649,8 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
  			}
  		}
  
@@ -374,16 +374,17 @@ index ea3ab023..1ca8bd4f 100644
 +
  		isRouter := strings.Contains(r.URL.Path, "/routers")
  		isNetworkFirewallPolicy := strings.Contains(r.URL.Path, "/global/firewallPolicies") && !strings.Contains(r.URL.Path, "/locations/")
- 		isGET := r.Method == http.MethodGet
+ 		isSnapshotSettings := strings.Contains(r.URL.Path, "/global/snapshotSettings")
+@@ -651,7 +659,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
  
  		var captured *responseCapture
  		var originalWriter http.ResponseWriter = w
--		if isLegacyHealthCheck || isRouter || (isNetworkFirewallPolicy && isGET) {
-+		if isLegacyHealthCheck || isRouter || (isNetworkFirewallPolicy && isGET) || orgSecurityPolicy != nil {
+-		if isLegacyHealthCheck || isRouter || (isNetworkFirewallPolicy && isGET) || (isSnapshotSettings && isGET) || (isSubnetwork && isGET) {
++		if isLegacyHealthCheck || isRouter || (isNetworkFirewallPolicy && isGET) || (isSnapshotSettings && isGET) || (isSubnetwork && isGET) || orgSecurityPolicy != nil {
  			captured = &responseCapture{ResponseWriter: w}
  			w = captured
  		}
-@@ -588,6 +596,10 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
+@@ -724,6 +732,10 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
  				}
  			}
  

@@ -63,8 +63,8 @@ Not built: `conditions[].conditionPrometheusQueryLanguage.disableMetricValidatio
 (inside a list Config Connector owns). `userLabels` is not a gap: Config
 Connector writes the object's `metadata.labels` there.
 
-mockgcp patch 0067 lets `alertPolicies.patch` take the `alertStrategy`
-mask path (it refused it, though Terraform sends it). The test
+The pinned mockgcp lets `alertPolicies.patch` take the `alertStrategy`
+mask path that Terraform sends. The test
 (`TestMonitoringAlertPolicyFields`) makes a policy with a CPU threshold
 condition and no notification channel, names it through a Config
 Connector `MonitoringAlertPolicy` object, sets the fields, checks that a

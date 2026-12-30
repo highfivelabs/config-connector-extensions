@@ -51,10 +51,6 @@ type IAMPrincipalAccessBoundaryPolicySpec struct {
 	// The IAMPrincipalAccessBoundaryPolicy name. If not given, the metadata.name will be used. Immutable.
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="resourceID is immutable"
 	ResourceID *string `json:"resourceID,omitempty"`
-	// Optional. The etag for the principal access boundary.
-	//  If this is provided on update, it must match the server's etag.
-	// +kcc:proto:field=google.iam.v3.PrincipalAccessBoundaryPolicy.etag
-	Etag *string `json:"etag,omitempty"`
 
 	// Optional. The description of the principal access boundary policy. Must be
 	//  less than or equal to 63 characters.
@@ -91,6 +87,10 @@ type IAMPrincipalAccessBoundaryPolicyStatus struct {
 // IAMPrincipalAccessBoundaryPolicyObservedState is the state of the IAMPrincipalAccessBoundaryPolicy resource as most recently observed in GCP.
 // +kcc:observedstate:proto=google.iam.v3.PrincipalAccessBoundaryPolicy
 type IAMPrincipalAccessBoundaryPolicyObservedState struct {
+	// Output only. The policy's etag as last returned by the API.
+	// +kcc:proto:field=google.iam.v3.PrincipalAccessBoundaryPolicy.etag
+	Etag *string `json:"etag,omitempty"`
+
 	// Output only. The globally unique ID of the principal access boundary
 	//  policy.
 	// +kcc:proto:field=google.iam.v3.PrincipalAccessBoundaryPolicy.uid

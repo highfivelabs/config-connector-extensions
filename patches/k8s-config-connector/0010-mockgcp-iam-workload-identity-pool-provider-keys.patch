@@ -2241,25 +2241,25 @@ index 000000000..2472b4c99
 +	Metadata: "mockgcp/iam/v1/workload_identity_pool_provider_key.proto",
 +}
 diff --git a/mockgcp/mockiam/service.go b/mockgcp/mockiam/service.go
-index 92555b4e6..6dca47205 100644
+index 624bfcd1b..e5df5fb78 100644
 --- a/mockgcp/mockiam/service.go
 +++ b/mockgcp/mockiam/service.go
-@@ -71,6 +71,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
- 	pbv2.RegisterPoliciesServer(grpcServer, &IAMV2PoliciesServer{MockService: s})
+@@ -76,6 +76,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
+ 	iampb.RegisterAccessPoliciesServer(grpcServer, &IAMV3AccessPoliciesServer{MockService: s})
  	pbwip.RegisterWorkloadIdentityPoolNamespacesServer(grpcServer, &WorkloadIdentityPoolNamespacesServer{MockService: s})
  	pbwip.RegisterWorkloadIdentityPoolManagedIdentitiesServer(grpcServer, &WorkloadIdentityPoolManagedIdentitiesServer{MockService: s})
 +	pbwip.RegisterWorkloadIdentityPoolProviderKeysServer(grpcServer, &WorkloadIdentityPoolProviderKeysServer{MockService: s})
  }
  
  func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
-@@ -79,6 +80,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
- 		pbhttp_v2.RegisterPoliciesHandler,
+@@ -88,6 +89,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
+ 		s.operations.RegisterOperationsPath("/v3/{prefix=**}/operations/{name}"),
  		pbwip.RegisterWorkloadIdentityPoolNamespacesHandler,
  		pbwip.RegisterWorkloadIdentityPoolManagedIdentitiesHandler,
 +		pbwip.RegisterWorkloadIdentityPoolProviderKeysHandler,
- 		s.operations.RegisterOperationsPath("/v1/{prefix=**}/operations/{name}"))
+ 		s.operations.RegisterOperationsPath("/v1/{prefix=**}/operations/{name}"),
+ 	)
  	if err != nil {
- 		return nil, err
 diff --git a/mockgcp/mockiam/workloadidentitypoolproviderkeys.go b/mockgcp/mockiam/workloadidentitypoolproviderkeys.go
 new file mode 100644
 index 000000000..f64922dee

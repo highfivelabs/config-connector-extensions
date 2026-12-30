@@ -10,15 +10,15 @@ By category, counted in attributes of the create requests of the resources in it
 
 | Category | Resources | With an official kind | Attributes | Official | Ours beyond | Uncovered |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Platform foundation | 150 | 105 | 1750 | 50.6% | 17.3% | 32.2% |
-| Security-adjacent | 82 | 69 | 747 | 77.2% | 9.2% | 13.5% |
+| Platform foundation | 150 | 106 | 1750 | 51.0% | 16.8% | 32.2% |
+| Security-adjacent | 82 | 71 | 747 | 77.2% | 9.2% | 13.5% |
 
 By service:
 
 | Category | Service | Resources | Attributes | Official | Ours beyond | Uncovered |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| foundation | `compute.googleapis.com` | 26 | 484 | 57.6% | 27.5% | 14.9% |
-| foundation | `container.googleapis.com` | 2 | 440 | 53.9% | 9.5% | 36.6% |
+| foundation | `compute.googleapis.com` | 26 | 484 | 58.7% | 26.4% | 14.9% |
+| foundation | `container.googleapis.com` | 2 | 440 | 54.5% | 8.9% | 36.6% |
 | foundation | `gkehub.googleapis.com` | 9 | 170 | 17.1% | 4.7% | 78.2% |
 | foundation | `networkconnectivity.googleapis.com` | 14 | 153 | 60.1% | 15.0% | 24.8% |
 | foundation | `iam.googleapis.com` | 16 | 106 | 38.7% | 27.4% | 34.0% |
@@ -73,20 +73,20 @@ What these numbers miss, for the foundation:
 | 4 | [Workforce identity (SCIM tenants, provider keys) and OAuth clients](#4-workforce-identity-scim-tenants-provider-keys-and-oauth-clients) | A | whole | 1 | M | 0 / 20 (0.0%) | none |
 | 5 | [A fleet's RBAC role bindings and rollout sequences](#5-a-fleets-rbac-role-bindings-and-rollout-sequences) | A | whole | 0 | M | 117 / 131 (0.0%) | none found for either (searches for `RBACRoleBinding membership` and `RolloutSequence` return nothing) |
 | 6 | [Organization-level network security objects (address groups, security profiles)](#6-organization-level-network-security-objects-address-groups-security-profiles) | A | whole | 0 | M | 23 / 52 (0.0%) | none |
-| 7 | [BYOIP prefixes and cross-site interconnect groups](#7-byoip-prefixes-and-cross-site-interconnect-groups) | A | whole | 0 | M | 2 / 57 (19.3%) | none |
+| 7 | [BYOIP prefixes and cross-site interconnect groups](#7-byoip-prefixes-and-cross-site-interconnect-groups) | A | whole | 0 | M | 2 / 57 (28.1%) | none |
 | 8 | [Stable kinds for the alpha-only foundation kinds (deny policies, principal access boundary, hierarchical security policy, network firewall rules, response policies)](#8-stable-kinds-for-the-alpha-only-foundation-kinds-deny-policies-principal-access-boundary-hierarchical-security-policy-network-firewall-rules-response-policies) | A | stability | 6 | L | 153 / 218 (21.6%) | IAM deny policies: open PR #7303 "Add IAM deny policies support" (2026-07-08, review required) |
 | 9 | [Cloud Router fields (BGP peers, NAT, interfaces, MD5 keys)](#9-cloud-router-fields-bgp-peers-nat-interfaces-md5-keys) | A | field | 6 | S | 5 / 81 (70.4%) | no pull request for these fields |
 | 10 | [VPN tunnel and Interconnect attachment fields](#10-vpn-tunnel-and-interconnect-attachment-fields) | A | field | 5 | S | 14 / 85 (51.8%) | none for the fields |
 | 11 | [Service attachment fields (Private Service Connect producers)](#11-service-attachment-fields-private-service-connect-producers) | A | field | 5 | S | 1 / 17 (52.9%) | none found (master read 2026-11-23 at bc464f55, and releases v1.161.0 and v1.162.0: the kind is still DCL-based, with direct types and a map... |
 | 12 | [Logging fields (buckets, sinks) and saved queries](#12-logging-fields-buckets-sinks-and-saved-queries) | A | field | 4 | S | 2 / 98 (14.3%) | none for these fields |
 | 13 | [Organization policy fields (alternate policy)](#13-organization-policy-fields-alternate-policy) | A | field | 3 | S | 13 / 38 (65.8%) | none |
-| 14 | [GKE cluster and node pool fields](#14-gke-cluster-and-node-pool-fields) | A | field | 3 | M | 445 / 928 (47.3%) | active |
+| 14 | [GKE cluster and node pool fields](#14-gke-cluster-and-node-pool-fields) | A | field | 3 | M | 445 / 928 (47.6%) | active |
 | 15 | [Cloud DNS fields (routing policies, forwarding and peering zones)](#15-cloud-dns-fields-routing-policies-forwarding-and-peering-zones) | A | field | 2 | S | 16 / 87 (80.5%) | none found |
 | 16 | [Network and subnetwork fields (BGP best path, IP collection, subnet overlap)](#16-network-and-subnetwork-fields-bgp-best-path-ip-collection-subnet-overlap) | A | field | 1 | S | 3 / 44 (65.9%) | none for the fields |
 | 17 | [Billing account log sink](#17-billing-account-log-sink) | A | field | 1 | S | 3 / 13 (0.0%) | none found. |
 | 18 | [KMS fields (key access justifications, key backend)](#18-kms-fields-key-access-justifications-key-backend) | A | field | 1 | S | 6 / 15 (53.3%) | open PR #7377 "Migrate KMSCryptoKey from TF-based to Direct (Beta)" (2026-07-10), where new fields would land |
 | 19 | [Hierarchical firewall policy rule fields](#19-hierarchical-firewall-policy-rule-fields) | A | field | 1 | M | 53 / 114 (44.7%) | none found (`ComputeFirewall` has #12102 "validate direct promotion") |
-| 20 | [Security Command Center at folder and project level](#20-security-command-center-at-folder-and-project-level) | B | whole | 3 | M | 1 / 40 (0.0%) | in progress: open PR #7673 "direct SCC resources" (2026-05-05) and #14181 (direct controller for `SecuritycenterSecurityHealthAnalyticsCusto... |
+| 20 | [Security Command Center at folder and project level](#20-security-command-center-at-folder-and-project-level) | B | whole | 3 | M | 1 / 40 (22.5%) | in progress: open PR #7673 "direct SCC resources" (2026-05-05) and #14181 (direct controller for `SecuritycenterSecurityHealthAnalyticsCusto... |
 | 21 | [VPC Service Controls (authorized orgs descriptions, dry-run spec, user access bindings)](#21-vpc-service-controls-authorized-orgs-descriptions-dry-run-spec-user-access-bindings) | B | whole | 3 | M | 4 / 105 (43.8%) | partly in progress: open PR #14202 "Add support for AccessContextManagerAuthorizedOrgsDesc" (2026-11-08) |
 | 22 | [Privileged Access Manager grants](#22-privileged-access-manager-grants) | B | whole | 0 | S | 7 / 18 (61.1%) | none found. |
 | 23 | [Resource Manager capability configs, boundaries and tag holds](#23-resource-manager-capability-configs-boundaries-and-tag-holds) | B | whole | 0 | S | 0 / 12 (25.0%) | none. |
@@ -180,7 +180,7 @@ What these numbers miss, for the foundation:
 
 - **Importance** A, **gap** whole, **size** M, **modules** 0 (none).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `compute.googleapis.com/PublicAdvertisedPrefix`: 0 / 7 / 0 of 7; ComputePublicAdvertisedPrefix (ours)
+  - `compute.googleapis.com/PublicAdvertisedPrefix`: 5 / 2 / 0 of 7; ComputePublicAdvertisedPrefix (alpha), ComputePublicAdvertisedPrefix (ours)
   - `compute.googleapis.com/PublicDelegatedPrefix`: 0 / 15 / 0 of 15; ComputePublicDelegatedPrefix (ours)
   - `compute.googleapis.com/GlobalPublicDelegatedPrefix`: 0 / 15 / 0 of 15; ComputeGlobalPublicDelegatedPrefix (ours), ComputePublicDelegatedPrefix (ours)
   - `compute.googleapis.com/InterconnectGroup`: 4 / 0 / 0 of 4; ComputeInterconnectGroup (alpha), ComputeInterconnectGroup (ours)
@@ -278,7 +278,7 @@ What these numbers miss, for the foundation:
 
 - **Importance** A, **gap** field, **size** M, **modules** 3 (gke-cluster-standard, gke-cluster-autopilot, gke-nodepool).
 - **Measured** (resource: official / ours beyond / uncovered of attributes; official kinds):
-  - `container.googleapis.com/Cluster`: 325 / 16 / 374 of 715; ContainerCluster, ContainerNodePool, ContainerClusterFields (ours)
+  - `container.googleapis.com/Cluster`: 328 / 13 / 374 of 715; ContainerCluster, ContainerNodePool, ContainerClusterFields (ours)
   - `container.googleapis.com/ClusterNodePool`: 114 / 28 / 71 of 213; ContainerNodePool, ContainerNodePoolFields (ours)
 - **Missing, whole resources:** On `ContainerNodePool` (and a cluster's default node config): most of `kubeletConfig` (`containerLog*`, `evictionSoft*`, `evictionMinimumReclaim`, `maxParallelImagePulls`, `memoryManager`, `reservedResourcesConfig`, `allowedUnsafeSysctls`, `insecureKubeletReadonlyPort`), `bootDisk` (`diskType`, `sizeGb`, `provisionedIops`), `ephemeralStorageLocalSsdConfig`, `gpuDirectConfig`, `flexStart`, `bestEffortProvisioning`, `containerdConfig.registryHosts`, `advancedMachineFeatures.performanceMonitoringUnit`. On `ContainerCluster`: `controlPlaneDiskEncryptionKey`, the maintenance exclusion `endTimeBehavior`, the Managed Lustre CSI addon. Autopilot, Workload Identity (`workloadIdentityConfig`), private clusters, release channels, Binary Authorization, Dataplane V2 and Fleet registration are present.
 - **Missing, attributes that matter:** The measured lists. The generator maps Terraform's renames (`nodeConfig` for `config`, `clusterAutoscaling` for `autoscaling`, `enableShieldedNodes` for `shieldedNodes.enabled`, a node pool's fields counted against the cluster's `nodePools[]` too); what is left is real or in nested names it cannot match. Split 2026-11-28 (HFL-908): 37 of the 526 paths were Terraform's names, now aliases (the maintenance window, exclusions and recurring window; `componentConfig.enableComponents`; the authorized networks, global access and private endpoint subnet under `controlPlaneEndpointsConfig`; the deprecated `clusterIpv4Cidr` and `servicesIpv4Cidr`; a node config's boot disk key, logging variant, resource manager tags and registry host secrets; consumption metering). The 489 paths left are 313 distinct fields: a node config's fields count three times (the cluster's `nodeConfig`, its `nodePools[].config` and the node pool's `config`). Of those, `nodePoolAutoConfig.nodeKubeletConfig` and `nodePoolDefaults.nodeConfigDefaults.nodeKubeletConfig` (87) are the shared `NodeKubeletConfig` message, where the API takes only the read-only port; `conditions[]`, `maintenancePolicy.resourceVersion`, `parent`, `projectId` and `zone` are server-set or path fields; and `authenticatorGroupsConfig.enabled` and `masterAuthorizedNetworksConfig.enabled` are set by the presence of Config Connector's block. Our field kinds' fields are real but not counted (they sit outside the denominator; HFL-914 counts them): 73 more paths with them.
@@ -362,8 +362,8 @@ What these numbers miss, for the foundation:
   - `securitycenter.googleapis.com/projects.muteConfigs`: 0 / 5 / 1 of 6; SecurityCenterMuteConfig (ours)
   - `securitycenter.googleapis.com/projects.notificationConfigs`: 0 / 5 / 0 of 5; SecurityCenterNotificationConfig (ours)
   - `securitycenter.googleapis.com/projects.bigQueryExports`: 0 / 5 / 0 of 5; SecurityCenterBigQueryExport (ours)
-  - `securitycenter.googleapis.com/projects.eventThreatDetectionSettings.customModules`: 0 / 7 / 0 of 7; SecurityCenterEventThreatDetectionCustomModule (ours)
-  - `securitycenter.googleapis.com/projects.securityHealthAnalyticsSettings.customModules`: 0 / 17 / 0 of 17; SecurityCenterSecurityHealthAnalyticsCustomModule (ours)
+  - `securitycenter.googleapis.com/projects.eventThreatDetectionSettings.customModules`: 6 / 1 / 0 of 7; SecuritycenterEventThreatDetectionCustomModule (alpha), SecurityCenterEventThreatDetectionCustomModule (ours)
+  - `securitycenter.googleapis.com/projects.securityHealthAnalyticsSettings.customModules`: 3 / 14 / 0 of 17; SecuritycenterEventThreatDetectionCustomModule (alpha), SecurityCenterSecurityHealthAnalyticsCustomModule (ours)
 - **Missing, whole resources:** The folder and project parents of `SecurityCenterMuteConfig`, `...NotificationConfig`, `...BigQueryExport`, `SecuritycenterEventThreatDetectionCustomModule` and `SecuritycenterSecurityHealthAnalyticsCustomModule`: Config Connector's CRDs take `organizationRef` only. `SecurityCenterManagement*CustomModule` take any parent, but are alpha-only, and so is `SecurityCenterMuteConfig`.
 - **Missing, attributes that matter:** A `folderRef` and `projectRef` beside `organizationRef` on each; the fields are the organization kinds' (`filter`, `description`, `expiryTime`, `type`; `pubsubTopic`, `streamingConfig`; `dataset`).
   - uncovered in `securitycenter.googleapis.com/projects.muteConfigs` (measured): `displayName`
@@ -501,7 +501,7 @@ Our kinds in the two categories, from the coverage data (the gaps above are what
 | ComputePerInstanceConfig | (not a create) no API resource named like perinstanceconfig/computeperinstanceconfig in compute.googleapis.com | n/a | false |
 | ComputeProjectDefaultNetworkTier | (not a create) a project's default network tier, written with projects.setDefaultNetworkTier (it always exists) | n/a | false |
 | ComputeProjectMetadataItem | (not a create) one key of a project's common instance metadata, written with projects.setCommonInstanceMetadata (no create method) | n/a | false |
-| ComputePublicAdvertisedPrefix | compute.googleapis.com/PublicAdvertisedPrefix | 7 | false |
+| ComputePublicAdvertisedPrefix | compute.googleapis.com/PublicAdvertisedPrefix | 2 | false |
 | ComputePublicDelegatedPrefix | compute.googleapis.com/PublicDelegatedPrefix | 15 | false |
 | ComputeRegionDiskResourcePolicyAttachment | (not a create) no API resource named like regiondiskresourcepolicyattachment/computeregiondiskresourcepolicyattachment in compute.googleapis.com | n/a | false |
 | ComputeRegionNetworkEndpoint | (not a create) an endpoint of a regional network endpoint group, written with regionNetworkEndpointGroups.attachNetworkEndpoints | n/a | false |
@@ -515,7 +515,7 @@ Our kinds in the two categories, from the coverage data (the gaps above are what
 | ComputeSubnetworkFields, ComputeSubnetwork | compute.googleapis.com/Subnetwork | 9 | false |
 | ComputeVPNTunnel | compute.googleapis.com/VpnTunnel | 8 | false |
 | ComputeWireGroup | compute.googleapis.com/WireGroup | 7 | false |
-| ContainerClusterFields | container.googleapis.com/Cluster | 16 | false |
+| ContainerClusterFields | container.googleapis.com/Cluster | 13 | false |
 | ContainerNodePoolFields | container.googleapis.com/ClusterNodePool | 28 | false |
 | DNSOutboundEndpoint | dns.googleapis.com/OutboundEndpoint | 8 | false |
 | DNSPolicyFields | dns.googleapis.com/Policy | 1 | false |
@@ -593,14 +593,14 @@ Our kinds in the two categories, from the coverage data (the gaps above are what
 | SecurityCenterBigQueryExport | securitycenter.googleapis.com/projects.bigQueryExports | 5 | false |
 | SecurityCenterEventThreatDetectionCustomModule | securitycenter.googleapis.com/organizations.eventThreatDetectionSettings.customModules | 1 | false |
 | SecurityCenterEventThreatDetectionCustomModule | securitycenter.googleapis.com/EventThreatDetectionSettingCustomModule | 1 | false |
-| SecurityCenterEventThreatDetectionCustomModule | securitycenter.googleapis.com/projects.eventThreatDetectionSettings.customModules | 7 | false |
+| SecurityCenterEventThreatDetectionCustomModule | securitycenter.googleapis.com/projects.eventThreatDetectionSettings.customModules | 1 | false |
 | SecurityCenterMuteConfig | securitycenter.googleapis.com/organizations.muteConfigs | 0 | false |
 | SecurityCenterMuteConfig | securitycenter.googleapis.com/MuteConfig | 0 | false |
 | SecurityCenterMuteConfig | securitycenter.googleapis.com/projects.muteConfigs | 5 | false |
 | SecurityCenterNotificationConfig | securitycenter.googleapis.com/organizations.notificationConfigs | 1 | false |
 | SecurityCenterNotificationConfig | securitycenter.googleapis.com/NotificationConfig | 1 | false |
 | SecurityCenterNotificationConfig | securitycenter.googleapis.com/projects.notificationConfigs | 5 | false |
-| SecurityCenterSecurityHealthAnalyticsCustomModule | securitycenter.googleapis.com/projects.securityHealthAnalyticsSettings.customModules | 17 | false |
+| SecurityCenterSecurityHealthAnalyticsCustomModule | securitycenter.googleapis.com/projects.securityHealthAnalyticsSettings.customModules | 14 | false |
 | SecurityCenterSecurityHealthAnalyticsCustomModule | securitycenter.googleapis.com/organizations.securityHealthAnalyticsSettings.customModules | 1 | false |
 | SecurityCenterSecurityHealthAnalyticsCustomModule | securitycenter.googleapis.com/SecurityHealthAnalyticsSettingCustomModule | 1 | false |
 | ServiceIdentity | (not a create) a folder's or organization's service agent, made with services.generateServiceIdentity (nothing reads or deletes it) | n/a | false |
@@ -631,6 +631,7 @@ Kinds Config Connector has only as `v1alpha1`, in the two categories. The charts
 | ComputeOrganizationSecurityPolicy | compute.googleapis.com/OrganizationSecurityPolicy | 3 |
 | ComputeOrganizationSecurityPolicyAssociation | compute.googleapis.com/OrganizationSecurityPolicy | 1 |
 | ComputeOrganizationSecurityPolicyRule | compute.googleapis.com/OrganizationSecurityPolicy | 8 |
+| ComputePublicAdvertisedPrefix | compute.googleapis.com/PublicAdvertisedPrefix | 5 |
 | ComputeRegionSSLPolicy | compute.googleapis.com/RegionSslPolicy | 5 |
 | DNSResponsePolicy | dns.googleapis.com/ResponsePolicy | 3 |
 | DNSResponsePolicyRule | dns.googleapis.com/ResponsePolicyRule | 6 |
@@ -688,8 +689,11 @@ Kinds Config Connector has only as `v1alpha1`, in the two categories. The charts
 | SecurityCenterNotificationConfig | securitycenter.googleapis.com/organizations.notificationConfigs | 4 |
 | SecurityCenterSource | securitycenter.googleapis.com/Source | 3 |
 | SecuritycenterEventThreatDetectionCustomModule | securitycenter.googleapis.com/EventThreatDetectionSettingCustomModule | 6 |
+| SecuritycenterEventThreatDetectionCustomModule | securitycenter.googleapis.com/SecurityHealthAnalyticsSettingCustomModule | 3 |
 | SecuritycenterEventThreatDetectionCustomModule | securitycenter.googleapis.com/organizations.eventThreatDetectionSettings.customModules | 6 |
 | SecuritycenterEventThreatDetectionCustomModule | securitycenter.googleapis.com/organizations.securityHealthAnalyticsSettings.customModules | 3 |
+| SecuritycenterEventThreatDetectionCustomModule | securitycenter.googleapis.com/projects.eventThreatDetectionSettings.customModules | 6 |
+| SecuritycenterEventThreatDetectionCustomModule | securitycenter.googleapis.com/projects.securityHealthAnalyticsSettings.customModules | 3 |
 | SecuritycenterSecurityHealthAnalyticsCustomModule | securitycenter.googleapis.com/SecurityHealthAnalyticsSettingCustomModule | 16 |
 | SecuritycenterSecurityHealthAnalyticsCustomModule | securitycenter.googleapis.com/organizations.eventThreatDetectionSettings.customModules | 3 |
 | SecuritycenterSecurityHealthAnalyticsCustomModule | securitycenter.googleapis.com/organizations.securityHealthAnalyticsSettings.customModules | 16 |
@@ -770,7 +774,7 @@ Kinds Config Connector has only as `v1alpha1`, in the two categories. The charts
 | foundation | `compute.googleapis.com/NetworkFirewallPolicy` | ComputeNetworkFirewallPolicy, ComputeNetworkFirewallPolicyAssociation, ComputeNetworkFirewallPolicyRule (alpha) | ComputeNetworkFirewallPolicyPacketMirroringRule, ComputeNetworkFirewallPolicyRule | 73 | 26 | 15 | 32 | 2 |
 | foundation | `compute.googleapis.com/OrganizationSecurityPolicy` | ComputeOrganizationSecurityPolicy (alpha), ComputeOrganizationSecurityPolicyAssociation (alpha), ComputeOrganizationSecurityPolicyRule (alpha) | ComputeOrganizationSecurityPolicy, ComputeOrganizationSecurityPolicyAssociation, ComputeOrganizationSecurityPolicyRule | 86 | 12 | 2 | 72 | 8 |
 | security | `compute.googleapis.com/PacketMirroring` | ComputePacketMirroring | - | 12 | 12 | 0 | 0 | - |
-| foundation | `compute.googleapis.com/PublicAdvertisedPrefix` | - | ComputePublicAdvertisedPrefix | 7 | 0 | 7 | 0 | 7 |
+| foundation | `compute.googleapis.com/PublicAdvertisedPrefix` | ComputePublicAdvertisedPrefix (alpha) | ComputePublicAdvertisedPrefix | 7 | 5 | 2 | 0 | 7 |
 | foundation | `compute.googleapis.com/PublicDelegatedPrefix` | - | ComputePublicDelegatedPrefix | 15 | 0 | 15 | 0 | 7 |
 | foundation | `compute.googleapis.com/RegionNetworkFirewallPolicy` | - | ComputeRegionNetworkFirewallPolicy, ComputeRegionNetworkFirewallPolicyAssociation, ComputeRegionNetworkFirewallPolicyRule | 73 | 0 | 27 | 46 | 2 |
 | security | `compute.googleapis.com/RegionSecurityPolicy` | ComputeSecurityPolicy | ComputeRegionSecurityPolicy, ComputeRegionSecurityPolicyRule | 86 | 36 | 29 | 21 | - |
@@ -785,7 +789,7 @@ Kinds Config Connector has only as `v1alpha1`, in the two categories. The charts
 | foundation | `compute.googleapis.com/VpnGateway` | ComputeVPNGateway | - | 8 | 5 | 0 | 3 | - |
 | foundation | `compute.googleapis.com/VpnTunnel` | ComputeVPNTunnel | ComputeVPNTunnel | 24 | 15 | 8 | 1 | 10 |
 | foundation | `compute.googleapis.com/WireGroup` | - | ComputeWireGroup | 9 | 0 | 7 | 2 | 7 |
-| foundation | `container.googleapis.com/Cluster` | ContainerCluster, ContainerNodePool | ContainerClusterFields | 715 | 325 | 16 | 374 | 14 |
+| foundation | `container.googleapis.com/Cluster` | ContainerCluster, ContainerNodePool | ContainerClusterFields | 715 | 328 | 13 | 374 | 14 |
 | foundation | `container.googleapis.com/ClusterNodePool` | ContainerNodePool | ContainerNodePoolFields | 213 | 114 | 28 | 71 | 14 |
 | foundation | `dns.googleapis.com/Change` | - | - | 104 | 0 | 0 | 104 | - |
 | foundation | `dns.googleapis.com/ManagedZone` | DNSManagedZone | - | 26 | 17 | 0 | 9 | 15 |
@@ -916,7 +920,7 @@ Kinds Config Connector has only as `v1alpha1`, in the two categories. The charts
 | security | `securitycenter.googleapis.com/EventThreatDetectionSettingCustomModule` | SecuritycenterEventThreatDetectionCustomModule (alpha) | SecurityCenterEventThreatDetectionCustomModule | 7 | 6 | 1 | 0 | - |
 | security | `securitycenter.googleapis.com/MuteConfig` | SecurityCenterMuteConfig (alpha) | SecurityCenterMuteConfig | 6 | 5 | 0 | 1 | - |
 | security | `securitycenter.googleapis.com/NotificationConfig` | SecurityCenterNotificationConfig (alpha) | SecurityCenterNotificationConfig | 5 | 4 | 1 | 0 | - |
-| security | `securitycenter.googleapis.com/SecurityHealthAnalyticsSettingCustomModule` | SecuritycenterSecurityHealthAnalyticsCustomModule (alpha) | SecurityCenterSecurityHealthAnalyticsCustomModule | 17 | 16 | 1 | 0 | - |
+| security | `securitycenter.googleapis.com/SecurityHealthAnalyticsSettingCustomModule` | SecuritycenterEventThreatDetectionCustomModule (alpha), SecuritycenterSecurityHealthAnalyticsCustomModule (alpha) | SecurityCenterSecurityHealthAnalyticsCustomModule | 17 | 16 | 1 | 0 | - |
 | security | `securitycenter.googleapis.com/Source` | SecurityCenterSource (alpha) | - | 4 | 3 | 0 | 1 | - |
 | security | `securitycenter.googleapis.com/organizations.bigQueryExports` | SecurityCenterBigQueryExport (alpha) | SecurityCenterBigQueryExport | 5 | 4 | 1 | 0 | - |
 | security | `securitycenter.googleapis.com/organizations.eventThreatDetectionSettings.customModules` | SecuritycenterEventThreatDetectionCustomModule (alpha), SecuritycenterSecurityHealthAnalyticsCustomModule (alpha) | SecurityCenterEventThreatDetectionCustomModule | 7 | 6 | 1 | 0 | - |
@@ -924,10 +928,10 @@ Kinds Config Connector has only as `v1alpha1`, in the two categories. The charts
 | security | `securitycenter.googleapis.com/organizations.notificationConfigs` | SecurityCenterNotificationConfig (alpha) | SecurityCenterNotificationConfig | 5 | 4 | 1 | 0 | - |
 | security | `securitycenter.googleapis.com/organizations.securityHealthAnalyticsSettings.customModules` | SecuritycenterEventThreatDetectionCustomModule (alpha), SecuritycenterSecurityHealthAnalyticsCustomModule (alpha) | SecurityCenterSecurityHealthAnalyticsCustomModule | 17 | 16 | 1 | 0 | - |
 | security | `securitycenter.googleapis.com/projects.bigQueryExports` | - | SecurityCenterBigQueryExport | 5 | 0 | 5 | 0 | 20 |
-| security | `securitycenter.googleapis.com/projects.eventThreatDetectionSettings.customModules` | - | SecurityCenterEventThreatDetectionCustomModule | 7 | 0 | 7 | 0 | 20 |
+| security | `securitycenter.googleapis.com/projects.eventThreatDetectionSettings.customModules` | SecuritycenterEventThreatDetectionCustomModule (alpha) | SecurityCenterEventThreatDetectionCustomModule | 7 | 6 | 1 | 0 | 20 |
 | security | `securitycenter.googleapis.com/projects.muteConfigs` | - | SecurityCenterMuteConfig | 6 | 0 | 5 | 1 | 20 |
 | security | `securitycenter.googleapis.com/projects.notificationConfigs` | - | SecurityCenterNotificationConfig | 5 | 0 | 5 | 0 | 20 |
-| security | `securitycenter.googleapis.com/projects.securityHealthAnalyticsSettings.customModules` | - | SecurityCenterSecurityHealthAnalyticsCustomModule | 17 | 0 | 17 | 0 | 20 |
+| security | `securitycenter.googleapis.com/projects.securityHealthAnalyticsSettings.customModules` | SecuritycenterEventThreatDetectionCustomModule (alpha) | SecurityCenterSecurityHealthAnalyticsCustomModule | 17 | 3 | 14 | 0 | 20 |
 | security | `securitycentermanagement.googleapis.com/EventThreatDetectionCustomModule` | SecurityCenterManagementEventThreatDetectionCustomModule (alpha) | - | 6 | 6 | 0 | 0 | - |
 | security | `securitycentermanagement.googleapis.com/SecurityHealthAnalyticsCustomModule` | SecurityCenterManagementSecurityHealthAnalyticsCustomModule (alpha) | - | 16 | 16 | 0 | 0 | - |
 | security | `securityposture.googleapis.com/Posture` | SecurityposturePosture (alpha) | - | 57 | 52 | 0 | 5 | - |

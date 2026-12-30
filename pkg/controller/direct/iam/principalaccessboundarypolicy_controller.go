@@ -30,6 +30,7 @@ import (
 	"fmt"
 	"strings"
 
+	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
@@ -218,6 +219,7 @@ func (a *PrincipalAccessBoundaryPolicyAdapter) Update(ctx context.Context, updat
 		report.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, report)
 		resource.Name = a.id.String()
+		resource.Etag = a.actual.Etag
 		req := &iampb.UpdatePrincipalAccessBoundaryPolicyRequest{
 			UpdateMask:                    updateMask,
 			PrincipalAccessBoundaryPolicy: resource,
@@ -256,6 +258,8 @@ func (a *PrincipalAccessBoundaryPolicyAdapter) Export(ctx context.Context) (*uns
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
+	obj.Spec.OrganizationRef = &refsv1beta1.OrganizationRef{External: "organizations/" + a.id.Organization}
+	obj.Spec.Location = direct.LazyPtr(a.id.Location)
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
 	if err != nil {
 		return nil, err

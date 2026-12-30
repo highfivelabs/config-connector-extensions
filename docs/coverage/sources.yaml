@@ -22,12 +22,12 @@ googleapis:
   digest: 0113444e1cae9feeca52ddd2c137991f57381ba9251005e7f2c48615743b6c30
 config_connector:
   repo: https://github.com/GoogleCloudPlatform/k8s-config-connector
-  commit: 5d80f8e69f1ae84940c8257c1af5026fbad90517
-  commit_date: "2026-11-17T22:05:56Z"
-  nearest_release: v1.162.0
-  fetched: "2026-11-24"
+  commit: 691813d14b4616156ed3783358e4afba0cff27a7
+  commit_date: "2026-12-01T22:58:57Z"
+  nearest_release: v1.163.0
+  fetched: "2026-12-30"
   # sha256 over config/crds/resources/*, config/servicemappings/* and apis/*/*/*_types.go
-  digest: 0d435748004d724f867f5b6fc3711fc4c25a410c872ff8ab1273cca2478d0f88
+  digest: f5d9a008792ba79ed8c70811d2d83503ec1e4bc64e9d912055143bde12d51d12
 terraform:
   # The Terraform comparison (google, google-beta) of the krm-packages repository,
   # a private repository: the two files of path/ are vendored byte for byte

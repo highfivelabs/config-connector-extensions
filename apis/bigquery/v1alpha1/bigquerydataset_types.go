@@ -45,6 +45,11 @@ var BigQueryDatasetGVK = GroupVersion.WithKind("BigQueryDataset")
 // +kubebuilder:validation:XValidation:rule="has(self.externalDatasetReference) == has(oldSelf.externalDatasetReference)",message="externalDatasetReference cannot be added or removed after create"
 // +kubebuilder:validation:XValidation:rule="has(self.linkedDatasetSource) == has(oldSelf.linkedDatasetSource)",message="linkedDatasetSource cannot be added or removed after create"
 type BigQueryDatasetSpec struct {
+	// Optional. The replicas configured for cross-region replication. The list
+	// includes the primary replica matching the dataset's location.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Dataset.replicas
+	Replicas []bigqueryv1beta1.DatasetReplica `json:"replicas,omitempty"`
+
 	// Immutable. The BigQueryDataset name. If not given, the metadata.name
 	// will be used.
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="resourceID is immutable"
@@ -195,6 +200,9 @@ type Expr struct {
 
 // BigQueryDatasetStatus defines the config connector machine state of BigQueryDataset
 type BigQueryDatasetStatus struct {
+	// Output only. The location of the active primary replica.
+	PrimaryLocation *string `json:"primaryLocation,omitempty"`
+
 	/* Conditions represent the latest available observations of the
 	   object's current state. */
 	Conditions []k8sv1alpha1.Condition `json:"conditions,omitempty"`
@@ -226,6 +234,10 @@ type BigQueryDatasetStatus struct {
 
 // BigQueryDatasetObservedState is the dataset as most recently read.
 type BigQueryDatasetObservedState struct {
+	// Output only. The replication state of each configured replica.
+	// +kcc:proto:field=google.cloud.bigquery.v2.Dataset.replicas
+	Replicas []bigqueryv1beta1.DatasetReplicaObservedState `json:"replicas,omitempty"`
+
 	// The location, the API's default when the spec sets none.
 	Location *string `json:"location,omitempty"`
 

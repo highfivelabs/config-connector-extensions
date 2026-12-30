@@ -39,8 +39,10 @@ of a worker pool that was made resolves nothing (`status.externalRef`).
 Not built: the template's `gpuZonalRedundancyDisabled` (in the pinned Go
 client but not in mockgcp's worker pool protos, so the fake drops it;
 `nodeSelector` is built, as upstream has it), `template.client` and
-`clientVersion` (newer than the pinned Go client), `volumeMounts[].subPath`
-(not in mockgcp's protos), and the preview build and source fields.
+`clientVersion` (newer than the pinned Go client), and the preview build
+and source fields. The 2026-12-30 pin carries `volumeMounts[].subPath`
+from upstream; mockgcp patch 0083 retains it, and the test checks create
+and update. Live verification is pending.
 
 The test (`TestRunWorkerPool`) checks that `v1alpha1` is not served, refuses
 a default with a named policy, makes a worker pool with template labels

@@ -211,4 +211,11 @@ type VolumeMount struct {
 	//  volumes, visit https://cloud.google.com/sql/docs/mysql/connect-run
 	// +kcc:proto:field=google.cloud.run.v2.VolumeMount.mount_path
 	MountPath *string `json:"mountPath,omitempty"`
+
+	// Optional. Path within the volume from which the container's volume should
+	//  be mounted. Defaults to "" (volume's root).
+	//
+	//  This field is currently rejected in Secret volume mounts.
+	// +kcc:proto:field=google.cloud.run.v2.VolumeMount.sub_path
+	SubPath *string `json:"subPath,omitempty"`
 }

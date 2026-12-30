@@ -9,9 +9,11 @@ not create, update or delete a certificate template on mockgcp
 (PrivateCACertificateTemplateFields, ours; foundation item 25). It now
 answers with the operation as stored once done. Upstream candidate: yes.
 
+diff --git a/mockgcp/common/operations/operations.go b/mockgcp/common/operations/operations.go
+index 8a0b0aa9..96c7eacc 100644
 --- a/mockgcp/common/operations/operations.go
 +++ b/mockgcp/common/operations/operations.go
-@@ -185,7 +185,10 @@
+@@ -191,7 +191,10 @@ func (s *Operations) StartLROWithDone(ctx context.Context, prefix string, metada
  		klog.Warningf("error updating LRO: %v", err2)
  	}
  
@@ -22,4 +24,4 @@ answers with the operation as stored once done. Upstream candidate: yes.
 +	return finished, nil
  }
  
- func markDone(op *pb.Operation, result proto.Message, err error, keepMetadataOnDone bool) error {
+ func (s *Operations) DoneLROWithResult(ctx context.Context, prefix string, metadata proto.Message, callback func() (proto.Message, error)) (*pb.Operation, error) {

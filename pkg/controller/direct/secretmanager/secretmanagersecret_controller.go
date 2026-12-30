@@ -37,6 +37,7 @@ import (
 	"github.com/go-logr/logr"
 	krm "github.com/highfivelabs/config-connector-extensions/apis/secretmanager/v1beta1"
 	"github.com/highfivelabs/config-connector-extensions/pkg/discokind"
+	"github.com/highfivelabs/config-connector-extensions/pkg/reconcilepolicy"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
@@ -233,15 +234,7 @@ func (a *Adapter) Create(ctx context.Context, op *directbase.CreateOperation) er
 	}
 	log.V(2).Info("successfully created Secret", "name", a.id)
 
-	status := &krm.SecretManagerSecretStatus{}
-	status.ObservedState = SecretManagerSecretStatusObservedState_FromProto(mapCtx, created)
-	if mapCtx.Err() != nil {
-		return mapCtx.Err()
-	}
-	external := a.id.String()
-	status.ExternalRef = &external
-	status.Name = created.Name
-	if err = op.UpdateStatus(ctx, status, nil); err != nil {
+	if err = a.updateStatus(ctx, op, created); err != nil {
 		return err
 	}
 	// VersionAliases cannot be set in Creation, requeing the result to update the versionAlias without waiting for the reconciliation interval.
@@ -295,37 +288,42 @@ func (a *Adapter) Update(ctx context.Context, op *directbase.UpdateOperation) er
 		paths = paths.Delete("ttl")
 		resource.Expiration = a.actual.Expiration
 	}
+	updated := a.actual
 	if len(paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
+	} else {
+		report := &structuredreporting.Diff{Object: op.GetUnstructured()}
+		for path := range paths {
+			report.AddField(path, nil, nil)
+		}
+		structuredreporting.ReportDiff(ctx, report)
+		req := &secretmanagerpb.UpdateSecretRequest{
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: sets.List(paths)},
+			Secret:     resource,
+		}
+		updated, err = a.gcpClient.UpdateSecret(ctx, req)
+		if err != nil {
+			return fmt.Errorf("Secret %s waiting update: %w", a.id, err)
+		}
+		log.V(2).Info("successfully updated Secret", "name", a.id)
 	}
+	return a.updateStatus(ctx, op, updated)
+}
 
-	report := &structuredreporting.Diff{Object: op.GetUnstructured()}
-	for path := range paths {
-		report.AddField(path, nil, nil)
-	}
-	structuredreporting.ReportDiff(ctx, report)
-
-	req := &secretmanagerpb.UpdateSecretRequest{
-		UpdateMask: &fieldmaskpb.FieldMask{Paths: sets.List(paths)},
-		Secret:     resource,
-	}
-	updated, err := a.gcpClient.UpdateSecret(ctx, req)
-	if err != nil {
-		return fmt.Errorf("Secret %s waiting update: %w", a.id, err)
-	}
-	log.V(2).Info("successfully updated Secret", "name", a.id)
-
+func (a *Adapter) updateStatus(ctx context.Context, op directbase.Operation, secret *secretmanagerpb.Secret) error {
+	mapCtx := &direct.MapContext{}
 	status := &krm.SecretManagerSecretStatus{}
-	status.ObservedState = SecretManagerSecretStatusObservedState_FromProto(mapCtx, updated)
+	status.ObservedState = SecretManagerSecretStatusObservedState_FromProto(mapCtx, secret)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	// Set externalRef. This field is empty after migration from the TF-based controller to the direct.
-	external := a.id.String()
-	status.ExternalRef = &external
-
-	status.Name = updated.Name
+	// Observe leaves an unrecorded identity unrecorded; the cloud may return
+	// a project number while the spec uses its project ID. Preserve any
+	// existing external reference through directbase's status merge.
+	if a.desired.Annotations[reconcilepolicy.ReconcileAnnotation] != reconcilepolicy.Observe {
+		status.ExternalRef = direct.LazyPtr(a.id.String())
+	}
+	status.Name = secret.Name
 	return op.UpdateStatus(ctx, status, nil)
 }
 
@@ -337,7 +335,7 @@ func (a *Adapter) Export(ctx context.Context) (*unstructured.Unstructured, error
 
 	obj := &krm.SecretManagerSecret{}
 	mapCtx := &direct.MapContext{}
-	obj.Spec = direct.ValueOf(SecretManagerSecretSpec_FromProto(mapCtx, a.actual))
+	obj.Spec = direct.ValueOf(secretSpecFromProto(mapCtx, a.actual))
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}

@@ -97,6 +97,10 @@ type ReasoningEngineSpec struct {
 	// +kcc:proto:field=google.cloud.aiplatform.v1.ReasoningEngineSpec.package_spec
 	PackageSpec *ReasoningEngineSpec_PackageSpec `json:"packageSpec,omitempty"`
 
+	// Optional. Specification for deploying from a container image.
+	// +kcc:proto:field=google.cloud.aiplatform.v1.ReasoningEngineSpec.container_spec
+	ContainerSpec *upstream.ReasoningEngineSpec_ContainerSpec `json:"containerSpec,omitempty"`
+
 	// Optional. The specification of a Reasoning Engine deployment.
 	// +kcc:proto:field=google.cloud.aiplatform.v1.ReasoningEngineSpec.deployment_spec
 	DeploymentSpec *ReasoningEngineSpec_DeploymentSpec `json:"deploymentSpec,omitempty"`

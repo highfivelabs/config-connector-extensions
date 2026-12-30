@@ -216,6 +216,11 @@ func (in *ReasoningEngineSpec) DeepCopyInto(out *ReasoningEngineSpec) {
 		*out = new(ReasoningEngineSpec_PackageSpec)
 		(*in).DeepCopyInto(*out)
 	}
+	if in.ContainerSpec != nil {
+		in, out := &in.ContainerSpec, &out.ContainerSpec
+		*out = new(v1alpha1.ReasoningEngineSpec_ContainerSpec)
+		(*in).DeepCopyInto(*out)
+	}
 	if in.DeploymentSpec != nil {
 		in, out := &in.DeploymentSpec, &out.DeploymentSpec
 		*out = new(ReasoningEngineSpec_DeploymentSpec)

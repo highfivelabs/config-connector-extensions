@@ -88,9 +88,7 @@ func (m *modelSecretVersion) AdapterForObject(ctx context.Context, op *directbas
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
-	// config-connector-extensions: spec.enabled defaults to true, as the API does. Upstream
-	// dereferences it unchecked; there the direct controller is opt-in (the
-	// default is Terraform's, which defaults the field), here it is the only one.
+	// An unset spec.enabled means enabled, as the API defaults it.
 	if obj.Spec.Enabled == nil {
 		obj.Spec.Enabled = direct.PtrTo(true)
 	}
@@ -222,7 +220,7 @@ func (a *SecretVersionAdapter) Create(ctx context.Context, createOp *directbase.
 		return mapCtx.Err()
 	}
 	if err := updateLegacyFields(status); err != nil {
-		return nil
+		return fmt.Errorf("updating legacy fields: %w", err)
 	}
 	status.ExternalRef = direct.LazyPtr(a.id.Parent().String() + "/versions/" + *status.Version)
 	return createOp.UpdateStatus(ctx, status, nil)
@@ -253,7 +251,7 @@ func (a *SecretVersionAdapter) Update(ctx context.Context, updateOp *directbase.
 				return fmt.Errorf("disable SecretVersion %s: %w", a.id, err)
 			}
 		} else {
-			log.V(2).Info("already disabled", "name", a.id)
+			log.V(2).Info("already enabled", "name", a.id)
 		}
 	case pb.SecretVersion_DISABLED:
 		if *a.desired.Spec.Enabled {
@@ -270,7 +268,7 @@ func (a *SecretVersionAdapter) Update(ctx context.Context, updateOp *directbase.
 				return fmt.Errorf("enable SecretVersion %s: %w", a.id, err)
 			}
 		} else {
-			log.V(2).Info("already enabled", "name", a.id)
+			log.V(2).Info("already disabled", "name", a.id)
 		}
 
 	case pb.SecretVersion_DESTROYED:
@@ -353,6 +351,9 @@ func updateLegacyFields(status *krm.SecretManagerSecretVersionStatus) error {
 	status.DestroyTime = status.ObservedState.DestroyTime
 	status.Name = status.ObservedState.Name
 
+	if status.ObservedState.Name == nil {
+		return fmt.Errorf("observedState.name is nil")
+	}
 	id, err := krm.ParseSecretVersionExternal(*status.ObservedState.Name)
 	if err != nil {
 		return err

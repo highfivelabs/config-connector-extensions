@@ -15,6 +15,9 @@ cd "${REPO_ROOT}"
 
 KCC=github.com/GoogleCloudPlatform/k8s-config-connector
 
+# These copied Go types and functions follow the upstream pin.
+python3 hack/sync-run-volume-mount.py
+
 rm -rf config/crds
 go run sigs.k8s.io/controller-tools/cmd/controller-gen@v0.16.5 \
   object:headerFile=hack/boilerplate.go.txt \

@@ -15,6 +15,21 @@ has been released yet; each release moves its entries out of
 
 ### Changed
 
+- **Built from Config Connector `ff51f319`** (2026-12-30), v1.163.0 plus
+  `master`; versions are `1.163.1-hfl.N`.
+
+- **`IAMPrincipalAccessBoundaryPolicy`: `spec.etag` is gone** and the
+  etag is `status.observedState.etag`, as in Config Connector. The
+  controller sends the latest etag on every update. Remove `spec.etag`
+  from manifests: `kubectl`'s strict field validation now refuses it.
+
+- **Deleting a replicated `BigQueryDataset` removes its replicas first**,
+  as Config Connector does: the controller detaches the failover
+  reservation, drops the secondary replicas and deletes the dataset.
+  Without `cnrm.cloud.google.com/delete-contents-on-destroy: "true"` it
+  does so only for a dataset with no tables, routines or models. This
+  applies to replicas made outside the object too.
+
 - **`ComputeRegionInstanceTemplate` no longer takes customer-supplied
   encryption keys (CSEK)** (`docs/design.md` section 7, item 56;
   HFL-699). `rawKey` and `rsaEncryptedKey` are gone from
@@ -140,6 +155,14 @@ has been released yet; each release moves its entries out of
   decision 32).
 
 ### Added
+
+- **Fields from Config Connector's `master`:** `spec.containerSpec` on
+  `AIPlatformReasoningEngine`; `spec.replicas`, `status.primaryLocation`
+  and `status.observedState.replicas` on `BigQueryDataset`; a volume
+  mount's `subPath` on `RunService`, `RunJob` and `RunWorkerPool`; and
+  `spec.resourceID` on `FirestoreBackupSchedule`, to acquire a schedule
+  that exists (one that does not is refused, not created). None has run
+  against a real project yet.
 
 - **`IAMMember` and `IAMBinding` reach Compute Engine resources**
   (HFL-1549): disks, images, instances, instance templates, snapshots,

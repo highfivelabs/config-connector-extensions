@@ -24,6 +24,10 @@ new `RunWorkerPool` (whose test exercises it; `docs/kinds/RunWorkerPool.md`).
 An optional field added: no other schema change. Live: not yet run with a
 policy (it needs a cloudRun platform policy in the project).
 
+2026-12-30: the shared volume mount type and mapper carry upstream
+`subPath`. Mockgcp patch 0083 retains it; job and worker-pool tests cover
+the shared mapping. Live verification is pending.
+
 Notes from before 2026-11-11 are in `docs/design.md` (section 6 and
 section 7, under the kind's name); new ones go here.
 

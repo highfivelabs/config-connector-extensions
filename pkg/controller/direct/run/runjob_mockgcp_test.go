@@ -93,11 +93,13 @@ func newJob(name string) *runv1alpha1.RunJob {
 				Parallelism: mockenv.Ptr(int32(1)),
 				Template: &runv1alpha1.TaskTemplate{
 					Containers: []runv1beta1.Container{{
-						Image: mockenv.Ptr(image),
+						Image:        mockenv.Ptr(image),
+						VolumeMounts: []runv1beta1.VolumeMount{{Name: mockenv.Ptr("scratch"), MountPath: mockenv.Ptr("/scratch"), SubPath: mockenv.Ptr("batch")}},
 						Resources: &runv1beta1.ResourceRequirements{
 							Limits: map[string]string{"cpu": "4", "memory": "16Gi", "nvidia.com/gpu": "1"},
 						},
 					}},
+					Volumes:                    []runv1beta1.Volume{{Name: mockenv.Ptr("scratch"), EmptyDir: &runv1beta1.EmptyDirVolumeSource{Medium: mockenv.Ptr("MEMORY")}}},
 					MaxRetries:                 mockenv.Ptr(int32(0)),
 					Timeout:                    mockenv.Ptr("1800s"),
 					NodeSelector:               &runv1beta1.NodeSelector{Accelerator: mockenv.Ptr("nvidia-l4")},
@@ -234,6 +236,14 @@ func TestRunJob(t *testing.T) {
 		}
 		if c := tt.GetContainers(); len(c) != 1 || c[0].GetImage() != image1 || (gpu() && c[0].GetResources().GetLimits()["nvidia.com/gpu"] != "1") {
 			t.Errorf("cloud containers = %v", c)
+		}
+		containers := tt.GetContainers()
+		if len(containers) != 1 {
+			t.Fatalf("cloud containers = %v, want one", containers)
+		}
+		mounts := containers[0].GetVolumeMounts()
+		if len(mounts) != 1 || mounts[0].GetSubPath() != "batch" {
+			t.Fatalf("cloud volume mounts = %v, want subPath batch", mounts)
 		}
 		if p := binauthzPolicy(); p != "" && got.GetBinaryAuthorization().GetPolicy() != p {
 			t.Errorf("cloud Binary Authorization = %v, want policy %q", got.GetBinaryAuthorization(), p)

@@ -67,8 +67,10 @@ func newWorkerPool(name string) *runv1beta1.RunWorkerPool {
 			Template: &runv1beta1.WorkerPoolRevisionTemplate{
 				Labels: map[string]string{"tier": "consumer"},
 				Containers: []runv1beta1.Container{{
-					Image: mockenv.Ptr(image),
+					Image:        mockenv.Ptr(image),
+					VolumeMounts: []runv1beta1.VolumeMount{{Name: mockenv.Ptr("scratch"), MountPath: mockenv.Ptr("/scratch"), SubPath: mockenv.Ptr("first")}},
 				}},
+				Volumes: []runv1beta1.Volume{{Name: mockenv.Ptr("scratch"), EmptyDir: &runv1beta1.EmptyDirVolumeSource{Medium: mockenv.Ptr("MEMORY")}}},
 			},
 			Scaling: &runv1beta1.WorkerPoolScaling{ManualInstanceCount: mockenv.Ptr(int32(0))},
 		},
@@ -180,6 +182,14 @@ func TestRunWorkerPool(t *testing.T) {
 		if p := binauthzPolicy(); p != "" && got.GetBinaryAuthorization().GetPolicy() != p {
 			t.Errorf("cloud Binary Authorization = %v, want policy %q", got.GetBinaryAuthorization(), p)
 		}
+		containers := got.GetTemplate().GetContainers()
+		if len(containers) != 1 {
+			t.Fatalf("cloud containers = %v, want one", containers)
+		}
+		mounts := containers[0].GetVolumeMounts()
+		if len(mounts) != 1 || mounts[0].GetSubPath() != "first" {
+			t.Fatalf("cloud volume mounts = %v, want subPath first", mounts)
+		}
 		if got.GetScaling().GetManualInstanceCount() != 0 || got.GetDescription() != "queue consumers" {
 			t.Errorf("cloud scaling / description = %v / %q", got.GetScaling(), got.GetDescription())
 		}
@@ -221,6 +231,7 @@ func TestRunWorkerPool(t *testing.T) {
 		before := len(workerPoolMasks(t, env, name))
 		o := getObj(t, name)
 		o.Spec.Template.Labels = map[string]string{"tier": "consumer", "queue": "orders"}
+		o.Spec.Template.Containers[0].VolumeMounts[0].SubPath = mockenv.Ptr("second")
 		if err := env.Kube.Update(env.Ctx, o); err != nil {
 			t.Fatal(err)
 		}
@@ -228,6 +239,14 @@ func TestRunWorkerPool(t *testing.T) {
 		got := read(t, name)
 		if l := got.GetTemplate().GetLabels(); l["queue"] != "orders" || l["tier"] != "consumer" {
 			t.Errorf("cloud template labels = %v", l)
+		}
+		containers := got.GetTemplate().GetContainers()
+		if len(containers) != 1 {
+			t.Fatalf("cloud containers = %v, want one", containers)
+		}
+		mounts := containers[0].GetVolumeMounts()
+		if len(mounts) != 1 || mounts[0].GetSubPath() != "second" {
+			t.Fatalf("cloud volume mounts after update = %v, want subPath second", mounts)
 		}
 		if p := binauthzPolicy(); p != "" && got.GetBinaryAuthorization().GetPolicy() != p {
 			t.Errorf("a template update changed Binary Authorization: %v", got.GetBinaryAuthorization())
