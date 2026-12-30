@@ -35,6 +35,7 @@ import (
 	"testing"
 	"time"
 
+	upstream "github.com/GoogleCloudPlatform/k8s-config-connector/apis/aiplatform/v1alpha1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	"google.golang.org/api/googleapi"
@@ -243,6 +244,36 @@ func TestAIPlatformReasoningEngine(t *testing.T) {
 		if _, err := cloud.Get(env.Ctx, engine); !notFound(err) {
 			t.Errorf("after delete, reading the engine: %v, want not found", err)
 		}
+	})
+
+	t.Run("container image is sent and read back", func(t *testing.T) {
+		image := "us-central1-docker.pkg.dev/example/agents/reasoning:v1"
+		if mockenv.Live() {
+			image = os.Getenv("E2E_REASONING_ENGINE_IMAGE")
+			if image == "" {
+				t.Fatal("E2E_REASONING_ENGINE_IMAGE must name a deployable reasoning engine image for the live test")
+			}
+		}
+		o := newEngine("container-agent")
+		o.Spec.Spec = &aiplatformv1beta1.ReasoningEngineSpec{ContainerSpec: &upstream.ReasoningEngineSpec_ContainerSpec{ImageURI: &image}}
+		if err := env.Kube.Create(env.Ctx, o); err != nil {
+			t.Fatal(err)
+		}
+		u := env.WaitReady(gvk, namespace, o.Name)
+		ref := externalRef(t, u)
+		made = append(made, ref)
+		got, err := cloud.Get(env.Ctx, ref)
+		if err != nil {
+			t.Fatal(err)
+		}
+		gotImage, _, err := unstructured.NestedString(got, "spec", "containerSpec", "imageUri")
+		if err != nil || gotImage != image {
+			t.Errorf("container image = %q, error %v; want %q", gotImage, err, image)
+		}
+		if err := env.Kube.Delete(env.Ctx, getObj(t, o.Name)); err != nil {
+			t.Fatal(err)
+		}
+		env.WaitGone(o)
 	})
 }
 
