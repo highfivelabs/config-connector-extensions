@@ -24,6 +24,9 @@ export KO_DOCKER_REPO=us-central1-docker.pkg.dev/my-project/my-repo   # yours
 kubectl kustomize config/default | ko resolve -f - | kubectl apply --server-side -f -
 ```
 
+`ko` builds `linux/amd64` images by default. If the cluster's nodes are arm64,
+add `--platform=linux/arm64` to `ko resolve`.
+
 Complete the [identity binding](#installing-it) before creating cloud objects.
 The install adds CRDs, an operator Deployment and Kubernetes RBAC. The operator
 starts a manager in `cnrm-system` for cluster mode, or a manager per
