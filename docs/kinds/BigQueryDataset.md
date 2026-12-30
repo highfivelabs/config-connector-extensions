@@ -29,8 +29,16 @@ dataset with both kinds.
 
 ## Known limits
 
-Changing `replicaOptions.defaultKMSKeyRef` on a replica that already exists
-has no effect, and no condition or error reports it.
+Changing `replicaOptions.defaultKMSKeyRef` on a replica that already exists is
+not detected: on its own it sends nothing to BigQuery, and no condition or error
+reports it. The new key is still used in two cases:
+
+- A later change that adds or removes a replica sends the whole replica list,
+  keys included. What BigQuery then does with the key is not verified.
+- After a failover made outside Kubernetes, with the
+  `cnrm.cloud.google.com/bigquerydataset-advanced-dr: enabled` annotation and
+  `spec.defaultEncryptionConfiguration` set, the key listed for the new primary
+  replica becomes the dataset's default key.
 
 ## Notes
 

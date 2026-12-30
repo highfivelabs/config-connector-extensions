@@ -200,9 +200,10 @@ service accounts and role bindings. Managers can reconcile extension objects,
 read referenced Config Connector objects and Secrets, and create or update
 Secrets for kinds that return credentials. **In cluster mode a manager can read
 every Secret and ConfigMap in the cluster, and create or update every Secret.**
-Namespaced mode limits those rights to the manager's namespace; it still needs
-some cluster-scoped reads. Google Cloud permissions come from the configured
-Google service account.
+Namespaced mode limits those rights to the namespace of each
+`ConfigConnectorContext`, which is the one its manager watches; the manager itself
+usually runs in `cnrm-system`. The manager still needs some cluster-scoped reads.
+Google Cloud permissions come from the configured Google service account.
 
 Separate API groups prevent registration collisions. They do not prevent two
 objects from writing the same cloud resource: give each resource one owner.
