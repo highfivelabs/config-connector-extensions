@@ -31,6 +31,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1/secret"
@@ -279,6 +280,31 @@ func TestSQLUserDatabaseRoles(t *testing.T) {
 		h.env.WaitReady(gvk, namespace, name)
 		if got := h.cloudRoles(); !slices.Equal(got, []string{"cloudsqlsuperuser", "pg_read_all_data"}) {
 			t.Errorf("cloud roles = %v, want [cloudsqlsuperuser pg_read_all_data]", got)
+		}
+	})
+
+	t.Run("an additive API update preserves existing roles and ignores body roles", func(t *testing.T) {
+		op, err := h.sql.Users.Update(mockenv.Project, h.instance, &sqladmin.User{DatabaseRoles: []string{"ignored_body_role"}}).Name(h.userName).
+			DatabaseRoles("pg_monitor").RevokeExistingRoles(false).Context(h.env.Ctx).Do()
+		if err != nil {
+			t.Fatal(err)
+		}
+		deadline := time.Now().Add(mockenv.Timeout())
+		for op.Status != "DONE" {
+			if time.Now().After(deadline) {
+				t.Fatalf("timed out waiting for SQL operation %s", op.Name)
+			}
+			time.Sleep(time.Second)
+			op, err = h.sql.Operations.Get(mockenv.Project, op.Name).Context(h.env.Ctx).Do()
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		if op.Error != nil && len(op.Error.Errors) > 0 {
+			t.Fatalf("SQL operation failed: %v", op.Error.Errors)
+		}
+		if got := h.cloudRoles(); !slices.Equal(got, []string{"cloudsqlsuperuser", "pg_monitor", "pg_read_all_data"}) {
+			t.Errorf("cloud roles after additive update = %v, want existing roles plus pg_monitor", got)
 		}
 	})
 

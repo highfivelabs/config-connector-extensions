@@ -3328,25 +3328,25 @@ index 000000000..9a1676902
 +	Metadata: "mockgcp/iam/v1/workload_identity_pool_managed_identity.proto",
 +}
 diff --git a/mockgcp/mockiam/service.go b/mockgcp/mockiam/service.go
-index 3ac0bdb35..92555b4e6 100644
+index e18d5e267..624bfcd1b 100644
 --- a/mockgcp/mockiam/service.go
 +++ b/mockgcp/mockiam/service.go
-@@ -70,6 +70,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
- 	pb.RegisterIAMServer(grpcServer, &IAMServer{MockService: s})
- 	pbv2.RegisterPoliciesServer(grpcServer, &IAMV2PoliciesServer{MockService: s})
+@@ -75,6 +75,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
+ 	iampb.RegisterPrincipalAccessBoundaryPoliciesServer(grpcServer, &IAMV3PrincipalAccessBoundaryPoliciesServer{MockService: s})
+ 	iampb.RegisterAccessPoliciesServer(grpcServer, &IAMV3AccessPoliciesServer{MockService: s})
  	pbwip.RegisterWorkloadIdentityPoolNamespacesServer(grpcServer, &WorkloadIdentityPoolNamespacesServer{MockService: s})
 +	pbwip.RegisterWorkloadIdentityPoolManagedIdentitiesServer(grpcServer, &WorkloadIdentityPoolManagedIdentitiesServer{MockService: s})
  }
  
  func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
-@@ -77,6 +78,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
- 		pb.RegisterIAMHandler,
- 		pbhttp_v2.RegisterPoliciesHandler,
+@@ -86,6 +87,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
+ 		pbhttp_v3.RegisterAccessPoliciesHandler,
+ 		s.operations.RegisterOperationsPath("/v3/{prefix=**}/operations/{name}"),
  		pbwip.RegisterWorkloadIdentityPoolNamespacesHandler,
 +		pbwip.RegisterWorkloadIdentityPoolManagedIdentitiesHandler,
- 		s.operations.RegisterOperationsPath("/v1/{prefix=**}/operations/{name}"))
+ 		s.operations.RegisterOperationsPath("/v1/{prefix=**}/operations/{name}"),
+ 	)
  	if err != nil {
- 		return nil, err
 diff --git a/mockgcp/mockiam/workloadidentitypoolmanagedidentities.go b/mockgcp/mockiam/workloadidentitypoolmanagedidentities.go
 new file mode 100644
 index 000000000..e5d9eacc8

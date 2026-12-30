@@ -14,109 +14,143 @@ etag is computed; an update with a stale etag is refused. Not served:
 searchTargetPolicyBindings, and ACCESS policies. Upstream candidate: yes.
 Numbered: it edits mockiam/service.go after 0006, 0007, 0010 and 0030.
 
-diff --git a/mockgcp/mockiam/service.go b/mockgcp/mockiam/service.go
-index 2553938..dfa31d0 100644
---- a/mockgcp/mockiam/service.go
-+++ b/mockgcp/mockiam/service.go
-@@ -71,6 +71,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
- 	pb.RegisterIAMServer(grpcServer, &IAMServer{MockService: s})
- 	pbv2.RegisterPoliciesServer(grpcServer, &IAMV2PoliciesServer{MockService: s})
- 	pbv3.RegisterPrincipalAccessBoundaryPoliciesServer(grpcServer, &IAMV3PrincipalAccessBoundaryPoliciesServer{MockService: s})
-+	pbv3.RegisterPolicyBindingsServer(grpcServer, &IAMV3PolicyBindingsServer{MockService: s})
- 	pbwip.RegisterWorkloadIdentityPoolNamespacesServer(grpcServer, &WorkloadIdentityPoolNamespacesServer{MockService: s})
- 	pbwip.RegisterWorkloadIdentityPoolManagedIdentitiesServer(grpcServer, &WorkloadIdentityPoolManagedIdentitiesServer{MockService: s})
- 	pbwip.RegisterWorkloadIdentityPoolProviderKeysServer(grpcServer, &WorkloadIdentityPoolProviderKeysServer{MockService: s})
-@@ -84,6 +85,7 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
- 		pbwip.RegisterWorkloadIdentityPoolManagedIdentitiesHandler,
- 		pbwip.RegisterWorkloadIdentityPoolProviderKeysHandler,
- 		s.registerPrincipalAccessBoundaryPoliciesHTTP,
-+		s.registerPolicyBindingsHTTP,
- 		s.operations.RegisterOperationsPath("/v3/{prefix=**}/operations/{name}"),
- 		s.operations.RegisterOperationsPath("/v1/{prefix=**}/operations/{name}"))
- 	if err != nil {
 diff --git a/mockgcp/mockiam/policybindings.go b/mockgcp/mockiam/policybindings.go
-new file mode 100644
-index 0000000..d6fa0f8
---- /dev/null
+index 4442cad58..9575c4502 100644
+--- a/mockgcp/mockiam/policybindings.go
 +++ b/mockgcp/mockiam/policybindings.go
-@@ -0,0 +1,313 @@
+@@ -1,4 +1,5 @@
+-// Copyright 2026 Google LLC
 +// Copyright 2026 High Five Labs
 +// SPDX-License-Identifier: Apache-2.0
-+//
-+// Licensed under the Apache License, Version 2.0 (the "License");
-+// you may not use this file except in compliance with the License.
-+// You may obtain a copy of the License at
-+//
-+//      http://www.apache.org/licenses/LICENSE-2.0
-+//
-+// Unless required by applicable law or agreed to in writing, software
-+// distributed under the License is distributed on an "AS IS" BASIS,
-+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-+// See the License for the specific language governing permissions and
-+// limitations under the License.
-+
-+package mockiam
-+
-+// Written by High Five Labs (config-connector-extensions patch 0044): IAM v3
-+// policy bindings of an organization, folder or project, which mockgcp did
-+// not serve. As with the principal access boundary policies (patch 0030),
-+// the REST paths are added to the mux by hand
-+// (registerPolicyBindingsHTTP) and call the gRPC server's methods directly.
-+// Create, update and delete answer a finished operation. A binding's
-+// policy must exist here; its kind and uid are set from it.
-+
-+import (
-+	"context"
-+	"crypto/md5"
+ //
+ // Licensed under the Apache License, Version 2.0 (the "License");
+ // you may not use this file except in compliance with the License.
+@@ -12,232 +13,205 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
+-// +tool:mockgcp-support
+-// proto.service: google.iam.v3.PolicyBindings
+-// proto.message: google.iam.v3.PolicyBinding
+-
+ package mockiam
+ 
+ import (
+ 	"context"
+ 	"crypto/md5"
+-	"encoding/hex"
+-	"fmt"
 +	"encoding/base64"
-+	"fmt"
-+	"io"
-+	"net/http"
-+	"strings"
-+	"time"
-+
+ 	"strings"
+-	"sync"
+ 	"time"
+ 
 +	pb "cloud.google.com/go/iam/apiv3/iampb"
 +	"github.com/google/uuid"
-+	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 +	longrunningpb "google.golang.org/genproto/googleapis/longrunning"
-+	"google.golang.org/grpc"
-+	"google.golang.org/grpc/codes"
-+	"google.golang.org/grpc/status"
-+	"google.golang.org/protobuf/encoding/protojson"
-+	"google.golang.org/protobuf/proto"
-+	"google.golang.org/protobuf/types/known/emptypb"
-+	"google.golang.org/protobuf/types/known/timestamppb"
-+
-+	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/httpmux"
+ 	"google.golang.org/grpc/codes"
+ 	"google.golang.org/grpc/status"
+ 	"google.golang.org/protobuf/proto"
+ 	"google.golang.org/protobuf/types/known/emptypb"
+ 	"google.golang.org/protobuf/types/known/timestamppb"
+ 
+-	iampb "cloud.google.com/go/iam/apiv3/iampb"
+-	longrunningpb "google.golang.org/genproto/googleapis/longrunning"
 +	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/pkg/storage"
-+)
-+
-+type IAMV3PolicyBindingsServer struct {
-+	*MockService
+ )
+ 
+ type IAMV3PolicyBindingsServer struct {
+ 	*MockService
+-	iampb.UnimplementedPolicyBindingsServer
+-
+-	mu              sync.Mutex
+-	createdBindings map[string]bool
+-}
+-
+-func computePolicyBindingEtag(obj *iampb.PolicyBinding) string {
+-	clone := proto.Clone(obj).(*iampb.PolicyBinding)
+-	clone.Etag = ""
+-	data, _ := proto.Marshal(clone)
+-	h := md5.Sum(data)
+-	return hex.EncodeToString(h[:8]) + "A="
 +	pb.UnimplementedPolicyBindingsServer
-+}
-+
+ }
+ 
+-func (s *IAMV3PolicyBindingsServer) CreatePolicyBinding(ctx context.Context, req *iampb.CreatePolicyBindingRequest) (*longrunningpb.Operation, error) {
+-	if req.GetParent() == "" {
+-		return nil, status.Errorf(codes.InvalidArgument, "parent is required")
 +// parsePolicyBindingParent checks {organizations|folders|projects}/{id}/locations/{location}.
 +func parsePolicyBindingParent(parent string) (string, error) {
 +	t := strings.Split(parent, "/")
 +	if len(t) == 4 && (t[0] == "organizations" || t[0] == "folders" || t[0] == "projects") && t[1] != "" && t[2] == "locations" && t[3] != "" {
 +		return parent, nil
-+	}
+ 	}
+-	if req.GetPolicyBindingId() == "" {
+-		return nil, status.Errorf(codes.InvalidArgument, "policy_binding_id is required")
+-	}
+-	if req.GetPolicyBinding() == nil {
+-		return nil, status.Errorf(codes.InvalidArgument, "policy_binding is required")
+-	}
+-
+-	fqn := fmt.Sprintf("%s/policyBindings/%s", req.GetParent(), req.GetPolicyBindingId())
+-
+-	now := time.Now()
+-	obj := proto.Clone(req.GetPolicyBinding()).(*iampb.PolicyBinding)
+-	obj.Name = fqn
+-	obj.CreateTime = timestamppb.New(now)
+-	obj.UpdateTime = timestamppb.New(now)
+-	obj.Uid = UIDPlaceholder
 +	return "", status.Errorf(codes.InvalidArgument, "parent %q is not {organizations|folders|projects}/{id}/locations/{location}", parent)
 +}
-+
+ 
+-	if obj.GetPolicyKind() == iampb.PolicyBinding_POLICY_KIND_UNSPECIFIED {
+-		obj.PolicyKind = iampb.PolicyBinding_PRINCIPAL_ACCESS_BOUNDARY
 +func parsePolicyBindingName(name string) (string, string, error) {
 +	i := strings.Index(name, "/policyBindings/")
 +	if i < 0 || strings.Contains(name[i+len("/policyBindings/"):], "/") || name[i+len("/policyBindings/"):] == "" {
 +		return "", "", status.Errorf(codes.InvalidArgument, "name %q is not a policy binding name", name)
-+	}
+ 	}
+-
+-	// In real GCP, creating a PolicyBinding referencing a newly created PAB policy
+-	// initially fails with a NotFound LRO error due to IAM propagation delay.
+-	// Simulate this behavior on the first creation attempt.
+-	s.mu.Lock()
+-	if s.createdBindings == nil {
+-		s.createdBindings = make(map[string]bool)
+-	}
+-	if !s.createdBindings[fqn] {
+-		s.createdBindings[fqn] = true
+-		s.mu.Unlock()
+-
+-		lroMetadata := &iampb.OperationMetadata{
+-			ApiVersion: "v3",
+-			CreateTime: timestamppb.New(now),
+-			EndTime:    timestamppb.New(now),
+-			Target:     fqn,
+-			Verb:       "create",
+-		}
+-		return s.operations.StartLRO(ctx, req.GetParent(), lroMetadata, func() (proto.Message, error) {
+-			return nil, status.Errorf(codes.NotFound, "Policy %q referenced in binding does not exist, or was recently created and is not yet available.", obj.GetPolicy())
+-		})
+-	}
+-	s.mu.Unlock()
+-
+-	// Determine policyUid from bound policy if available, or fallback to placeholder
+-	if obj.GetPolicy() != "" {
+-		boundPolicy := &iampb.PrincipalAccessBoundaryPolicy{}
+-		if err := s.storage.Get(ctx, obj.GetPolicy(), boundPolicy); err == nil && boundPolicy.GetUid() != "" {
+-			obj.PolicyUid = boundPolicy.GetUid()
+-		} else {
+-			obj.PolicyUid = UIDPlaceholder
+-		}
 +	parent, err := parsePolicyBindingParent(name[:i])
 +	if err != nil {
 +		return "", "", err
-+	}
+ 	}
 +	return name, parent, nil
 +}
-+
+ 
+-	obj.Etag = computePolicyBindingEtag(obj)
 +func policyBindingEtag(obj *pb.PolicyBinding) string {
 +	c := proto.CloneOf(obj)
 +	c.Etag = ""
@@ -124,27 +158,51 @@ index 0000000..d6fa0f8
 +	sum := md5.Sum(b)
 +	return "W/\"" + base64.StdEncoding.EncodeToString(sum[:]) + "\""
 +}
-+
+ 
+-	if err := s.storage.Create(ctx, fqn, obj); err != nil {
 +func (s *IAMV3PolicyBindingsServer) GetPolicyBinding(ctx context.Context, req *pb.GetPolicyBindingRequest) (*pb.PolicyBinding, error) {
 +	fqn, _, err := parsePolicyBindingName(req.GetName())
 +	if err != nil {
-+		return nil, err
-+	}
+ 		return nil, err
+ 	}
+-
+-	lroMetadata := &iampb.OperationMetadata{
+-		ApiVersion: "v3",
+-		CreateTime: timestamppb.New(now),
+-		EndTime:    timestamppb.New(now),
+-		Target:     fqn,
+-		Verb:       "create",
+-	}
+-
+-	return s.operations.StartLRO(ctx, req.GetParent(), lroMetadata, func() (proto.Message, error) {
+-		return obj, nil
+-	})
+-}
+-
+-func (s *IAMV3PolicyBindingsServer) GetPolicyBinding(ctx context.Context, req *iampb.GetPolicyBindingRequest) (*iampb.PolicyBinding, error) {
+-	fqn := req.GetName()
+-
+-	obj := &iampb.PolicyBinding{}
 +	obj := &pb.PolicyBinding{}
-+	if err := s.storage.Get(ctx, fqn, obj); err != nil {
-+		if status.Code(err) == codes.NotFound {
+ 	if err := s.storage.Get(ctx, fqn, obj); err != nil {
+ 		if status.Code(err) == codes.NotFound {
+-			return nil, status.Errorf(codes.NotFound, "Resource %q was not found", fqn)
 +			return nil, status.Errorf(codes.NotFound, "Requested entity was not found.")
-+		}
-+		return nil, err
-+	}
-+	return obj, nil
-+}
-+
+ 		}
+ 		return nil, err
+ 	}
+-
+ 	return obj, nil
+ }
+ 
+-func (s *IAMV3PolicyBindingsServer) UpdatePolicyBinding(ctx context.Context, req *iampb.UpdatePolicyBindingRequest) (*longrunningpb.Operation, error) {
+-	if req.GetPolicyBinding() == nil {
+-		return nil, status.Errorf(codes.InvalidArgument, "policy_binding is required")
 +func (s *IAMV3PolicyBindingsServer) ListPolicyBindings(ctx context.Context, req *pb.ListPolicyBindingsRequest) (*pb.ListPolicyBindingsResponse, error) {
 +	parent, err := parsePolicyBindingParent(req.GetParent())
 +	if err != nil {
 +		return nil, err
-+	}
+ 	}
 +	response := &pb.ListPolicyBindingsResponse{}
 +	kind := (&pb.PolicyBinding{}).ProtoReflect().Descriptor()
 +	if err := s.storage.List(ctx, kind, storage.ListOptions{Prefix: parent + "/policyBindings/"}, func(obj proto.Message) error {
@@ -155,7 +213,11 @@ index 0000000..d6fa0f8
 +	}
 +	return response, nil
 +}
-+
+ 
+-	fqn := req.GetPolicyBinding().GetName()
+-
+-	existing := &iampb.PolicyBinding{}
+-	if err := s.storage.Get(ctx, fqn, existing); err != nil {
 +func (s *IAMV3PolicyBindingsServer) CreatePolicyBinding(ctx context.Context, req *pb.CreatePolicyBindingRequest) (*longrunningpb.Operation, error) {
 +	parent, err := parsePolicyBindingParent(req.GetParent())
 +	if err != nil {
@@ -182,11 +244,14 @@ index 0000000..d6fa0f8
 +	}
 +	pab := &pb.PrincipalAccessBoundaryPolicy{}
 +	if err := s.storage.Get(ctx, policy, pab); err != nil {
-+		if status.Code(err) == codes.NotFound {
+ 		if status.Code(err) == codes.NotFound {
+-			return nil, status.Errorf(codes.NotFound, "Resource %q was not found", fqn)
 +			return nil, status.Errorf(codes.NotFound, "Policy %q was not found.", policy)
-+		}
-+		return nil, err
-+	}
+ 		}
+ 		return nil, err
+ 	}
+-
+-	updated := proto.Clone(existing).(*iampb.PolicyBinding)
 +	switch obj.GetPolicyKind() {
 +	case pb.PolicyBinding_POLICY_KIND_UNSPECIFIED:
 +		obj.PolicyKind = pb.PolicyBinding_PRINCIPAL_ACCESS_BOUNDARY
@@ -194,7 +259,8 @@ index 0000000..d6fa0f8
 +	default:
 +		return nil, status.Errorf(codes.InvalidArgument, "policy_kind %v does not match the policy's kind PRINCIPAL_ACCESS_BOUNDARY", obj.GetPolicyKind())
 +	}
-+	now := time.Now()
+ 	now := time.Now()
+-	updated.UpdateTime = timestamppb.New(now)
 +	obj.Name = fqn
 +	obj.Uid = uuid.NewString()
 +	obj.PolicyUid = pab.GetUid()
@@ -210,7 +276,7 @@ index 0000000..d6fa0f8
 +	md := &pb.OperationMetadata{CreateTime: timestamppb.New(now), EndTime: timestamppb.New(now), Target: fqn, Verb: "create", ApiVersion: "v3"}
 +	return s.operations.DoneLRO(ctx, parent, md, obj)
 +}
-+
+ 
 +func (s *IAMV3PolicyBindingsServer) UpdatePolicyBinding(ctx context.Context, req *pb.UpdatePolicyBindingRequest) (*longrunningpb.Operation, error) {
 +	fqn, parent, err := parsePolicyBindingName(req.GetPolicyBinding().GetName())
 +	if err != nil {
@@ -224,132 +290,106 @@ index 0000000..d6fa0f8
 +	if in.GetEtag() != "" && in.GetEtag() != obj.GetEtag() {
 +		return nil, status.Errorf(codes.Aborted, "The etag does not match the policy binding's.")
 +	}
-+	paths := req.GetUpdateMask().GetPaths()
-+	if len(paths) == 0 {
-+		paths = []string{"display_name", "annotations", "condition"}
-+	}
+ 	paths := req.GetUpdateMask().GetPaths()
+ 	if len(paths) == 0 {
+ 		paths = []string{"display_name", "annotations", "condition"}
+ 	}
+-
+-	for _, path := range paths {
+-		switch path {
 +	for _, p := range paths {
 +		switch p {
-+		case "display_name", "displayName":
+ 		case "display_name", "displayName":
+-			updated.DisplayName = req.GetPolicyBinding().GetDisplayName()
 +			obj.DisplayName = in.GetDisplayName()
-+		case "annotations":
+ 		case "annotations":
+-			updated.Annotations = req.GetPolicyBinding().GetAnnotations()
 +			obj.Annotations = in.GetAnnotations()
-+		case "condition":
+ 		case "condition":
+-			updated.Condition = req.GetPolicyBinding().GetCondition()
 +			obj.Condition = in.GetCondition()
 +		default:
 +			return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q is not supported (immutable)", p)
-+		}
-+	}
+ 		}
+ 	}
+-
+-	updated.Etag = computePolicyBindingEtag(updated)
+-
+-	if err := s.storage.Update(ctx, fqn, updated); err != nil {
 +	now := time.Now()
 +	obj.UpdateTime = timestamppb.New(now)
 +	obj.Etag = policyBindingEtag(obj)
 +	if err := s.storage.Update(ctx, fqn, obj); err != nil {
-+		return nil, err
-+	}
+ 		return nil, err
+ 	}
+-
+-	parent := fqn[:strings.LastIndex(fqn, "/policyBindings/")]
+-	lroMetadata := &iampb.OperationMetadata{
+-		ApiVersion: "v3",
+-		CreateTime: timestamppb.New(now),
+-		EndTime:    timestamppb.New(now),
+-		Target:     fqn,
+-		Verb:       "update",
+-	}
+-
+-	return s.operations.StartLRO(ctx, parent, lroMetadata, func() (proto.Message, error) {
+-		return updated, nil
+-	})
 +	md := &pb.OperationMetadata{CreateTime: timestamppb.New(now), EndTime: timestamppb.New(now), Target: fqn, Verb: "update", ApiVersion: "v3"}
 +	return s.operations.DoneLRO(ctx, parent, md, obj)
-+}
-+
+ }
+ 
+-func (s *IAMV3PolicyBindingsServer) DeletePolicyBinding(ctx context.Context, req *iampb.DeletePolicyBindingRequest) (*longrunningpb.Operation, error) {
+-	fqn := req.GetName()
+-
+-	existing := &iampb.PolicyBinding{}
+-	if err := s.storage.Get(ctx, fqn, existing); err != nil {
+-		if status.Code(err) == codes.NotFound {
+-			return nil, status.Errorf(codes.NotFound, "Resource %q was not found", fqn)
+-		}
 +func (s *IAMV3PolicyBindingsServer) DeletePolicyBinding(ctx context.Context, req *pb.DeletePolicyBindingRequest) (*longrunningpb.Operation, error) {
 +	fqn, parent, err := parsePolicyBindingName(req.GetName())
 +	if err != nil {
-+		return nil, err
-+	}
+ 		return nil, err
+ 	}
+-
+-	deleted := &iampb.PolicyBinding{}
 +	deleted := &pb.PolicyBinding{}
-+	if err := s.storage.Delete(ctx, fqn, deleted); err != nil {
+ 	if err := s.storage.Delete(ctx, fqn, deleted); err != nil {
 +		if status.Code(err) == codes.NotFound {
 +			return nil, status.Errorf(codes.NotFound, "Requested entity was not found.")
 +		}
-+		return nil, err
-+	}
-+	now := time.Now()
+ 		return nil, err
+ 	}
+-
+-	s.mu.Lock()
+-	delete(s.createdBindings, fqn)
+-	s.mu.Unlock()
+-
+ 	now := time.Now()
+-	parent := fqn[:strings.LastIndex(fqn, "/policyBindings/")]
+-	lroMetadata := &iampb.OperationMetadata{
+-		ApiVersion: "v3",
+-		CreateTime: timestamppb.New(now),
+-		EndTime:    timestamppb.New(now),
+-		Target:     fqn,
+-		Verb:       "delete",
+-	}
+-
+-	return s.operations.StartLRO(ctx, parent, lroMetadata, func() (proto.Message, error) {
+-		return &emptypb.Empty{}, nil
+-	})
 +	md := &pb.OperationMetadata{CreateTime: timestamppb.New(now), EndTime: timestamppb.New(now), Target: fqn, Verb: "delete", ApiVersion: "v3"}
 +	return s.operations.DoneLRO(ctx, parent, md, &emptypb.Empty{})
-+}
-+
+ }
+ 
+-func (s *IAMV3PolicyBindingsServer) ListPolicyBindings(ctx context.Context, req *iampb.ListPolicyBindingsRequest) (*iampb.ListPolicyBindingsResponse, error) {
+-	return &iampb.ListPolicyBindingsResponse{}, nil
+-}
 +// registerPolicyBindingsHTTP adds the v3 REST paths, for each parent.
-+func (s *MockService) registerPolicyBindingsHTTP(ctx context.Context, mux *runtime.ServeMux, conn *grpc.ClientConn) error {
-+	srv := &IAMV3PolicyBindingsServer{MockService: s}
-+	write := func(w http.ResponseWriter, r *http.Request, msg proto.Message, err error) {
-+		if err != nil {
-+			runtime.HTTPError(r.Context(), mux, &runtime.JSONPb{}, w, r, err)
-+			return
-+		}
-+		b, err := httpmux.MarshalAsJSON(msg)
-+		if err != nil {
-+			runtime.HTTPError(r.Context(), mux, &runtime.JSONPb{}, w, r, err)
-+			return
-+		}
-+		w.Header().Set("Content-Type", "application/json")
-+		w.WriteHeader(http.StatusOK)
-+		w.Write(b)
-+	}
-+	body := func(r *http.Request) (*pb.PolicyBinding, error) {
-+		b, err := io.ReadAll(r.Body)
-+		if err != nil {
-+			return nil, status.Errorf(codes.InvalidArgument, "reading body: %v", err)
-+		}
-+		obj := &pb.PolicyBinding{}
-+		if len(b) > 0 {
-+			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(b, obj); err != nil {
-+				return nil, status.Errorf(codes.InvalidArgument, "parsing body: %v", err)
-+			}
-+		}
-+		return obj, nil
-+	}
-+	for _, kind := range []string{"organizations", "folders", "projects"} {
-+		kind := kind
-+		coll := "/v3/" + kind + "/{parent}/locations/{loc}/policyBindings"
-+		parentOf := func(p map[string]string) string {
-+			return fmt.Sprintf("%s/%s/locations/%s", kind, p["parent"], p["loc"])
-+		}
-+		nameOf := func(p map[string]string) string { return parentOf(p) + "/policyBindings/" + p["id"] }
-+		for _, h := range []struct {
-+			method, path string
-+			fn           func(w http.ResponseWriter, r *http.Request, p map[string]string)
-+		}{
-+			{"POST", coll, func(w http.ResponseWriter, r *http.Request, p map[string]string) {
-+				obj, err := body(r)
-+				if err != nil {
-+					write(w, r, nil, err)
-+					return
-+				}
-+				op, err := srv.CreatePolicyBinding(r.Context(), &pb.CreatePolicyBindingRequest{
-+					Parent: parentOf(p), PolicyBindingId: r.URL.Query().Get("policyBindingId"), PolicyBinding: obj,
-+				})
-+				write(w, r, op, err)
-+			}},
-+			{"GET", coll, func(w http.ResponseWriter, r *http.Request, p map[string]string) {
-+				resp, err := srv.ListPolicyBindings(r.Context(), &pb.ListPolicyBindingsRequest{Parent: parentOf(p)})
-+				write(w, r, resp, err)
-+			}},
-+			{"GET", coll + "/{id}", func(w http.ResponseWriter, r *http.Request, p map[string]string) {
-+				obj, err := srv.GetPolicyBinding(r.Context(), &pb.GetPolicyBindingRequest{Name: nameOf(p)})
-+				write(w, r, obj, err)
-+			}},
-+			{"PATCH", coll + "/{id}", func(w http.ResponseWriter, r *http.Request, p map[string]string) {
-+				obj, err := body(r)
-+				if err != nil {
-+					write(w, r, nil, err)
-+					return
-+				}
-+				obj.Name = nameOf(p)
-+				req := &pb.UpdatePolicyBindingRequest{PolicyBinding: obj}
-+				if m := r.URL.Query().Get("updateMask"); m != "" {
-+					req.UpdateMask = fieldMask(m)
-+				}
-+				op, err := srv.UpdatePolicyBinding(r.Context(), req)
-+				write(w, r, op, err)
-+			}},
-+			{"DELETE", coll + "/{id}", func(w http.ResponseWriter, r *http.Request, p map[string]string) {
-+				op, err := srv.DeletePolicyBinding(r.Context(), &pb.DeletePolicyBindingRequest{Name: nameOf(p)})
-+				write(w, r, op, err)
-+			}},
-+		} {
-+			if err := mux.HandlePath(h.method, h.path, h.fn); err != nil {
-+				return err
-+			}
-+		}
-+	}
-+	return nil
-+}
+ 
+-func (s *IAMV3PolicyBindingsServer) SearchTargetPolicyBindings(ctx context.Context, req *iampb.SearchTargetPolicyBindingsRequest) (*iampb.SearchTargetPolicyBindingsResponse, error) {
+-	return &iampb.SearchTargetPolicyBindingsResponse{}, nil
++func (s *IAMV3PolicyBindingsServer) SearchTargetPolicyBindings(ctx context.Context, req *pb.SearchTargetPolicyBindingsRequest) (*pb.SearchTargetPolicyBindingsResponse, error) {
++	return &pb.SearchTargetPolicyBindingsResponse{}, nil
+ }

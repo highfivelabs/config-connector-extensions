@@ -10,10 +10,10 @@ externalDatasetReference and linkedDatasetSource, which the API takes only
 at insert. Upstream candidate: yes.
 
 diff --git a/mockgcp/mockbigquery/datasets.go b/mockgcp/mockbigquery/datasets.go
-index d6ce970d..8f4905f5 100644
+index 83c089ec..f56717f7 100644
 --- a/mockgcp/mockbigquery/datasets.go
 +++ b/mockgcp/mockbigquery/datasets.go
-@@ -208,6 +208,9 @@ func (s *datasetsServer) UpdateDataset(ctx context.Context, req *pb.UpdateDatase
+@@ -228,6 +228,9 @@ func (s *datasetsServer) UpdateDataset(ctx context.Context, req *pb.UpdateDatase
  		updated.IsCaseInsensitive = existing.IsCaseInsensitive
  	}
  	updated.Type = existing.Type
@@ -22,8 +22,8 @@ index d6ce970d..8f4905f5 100644
 +	updated.LinkedDatasetSource = existing.LinkedDatasetSource
  	updated.SelfLink = PtrTo("https://bigquery.googleapis.com/bigquery/v2/" + name.String())
  
- 	sortAccess(updated)
-@@ -278,6 +281,22 @@ func (s *datasetsServer) PatchDataset(ctx context.Context, req *pb.PatchDatasetR
+ 	if updated.FailoverReservationId != nil && *updated.FailoverReservationId == "" {
+@@ -335,6 +338,22 @@ func (s *datasetsServer) PatchDataset(ctx context.Context, req *pb.PatchDatasetR
  	if updated.Type == nil {
  		updated.Type = existing.Type
  	}

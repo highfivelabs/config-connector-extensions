@@ -16,7 +16,7 @@
 package monitoring_test
 
 // MonitoringAlertPolicyFields end to end on the fake cloud
-// (pkg/test/mockenv, patch 0067) or a real project (docs/live-runs.md). The
+// (pkg/test/mockenv) or a real project (docs/live-runs.md). The
 // policy is the run's own (display name mockenv.Name), has no notification
 // channel, costs nothing, and is deleted at the end.
 

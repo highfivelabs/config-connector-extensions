@@ -2578,34 +2578,34 @@ index 000000000..784271b17
 +	Metadata: "mockgcp/iam/v1/workload_identity_pool_namespace.proto",
 +}
 diff --git a/mockgcp/mockiam/service.go b/mockgcp/mockiam/service.go
-index e3596198e..3ac0bdb35 100644
+index e2980eeb0..e18d5e267 100644
 --- a/mockgcp/mockiam/service.go
 +++ b/mockgcp/mockiam/service.go
-@@ -31,6 +31,7 @@ import (
- 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/operations"
+@@ -33,6 +33,7 @@ import (
  	pbhttp_v2 "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/google/iam/v2"
+ 	pbhttp_v3 "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/google/iam/v3"
  	pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/iam/admin/v1"
 +	pbwip "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/iam/v1"
  	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
  	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/pkg/storage"
  )
-@@ -68,12 +69,15 @@ func (s *MockService) ExpectedHosts() []string {
- func (s *MockService) Register(grpcServer *grpc.Server) {
- 	pb.RegisterIAMServer(grpcServer, &IAMServer{MockService: s})
- 	pbv2.RegisterPoliciesServer(grpcServer, &IAMV2PoliciesServer{MockService: s})
+@@ -73,6 +74,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
+ 	iampb.RegisterPolicyBindingsServer(grpcServer, &IAMV3PolicyBindingsServer{MockService: s})
+ 	iampb.RegisterPrincipalAccessBoundaryPoliciesServer(grpcServer, &IAMV3PrincipalAccessBoundaryPoliciesServer{MockService: s})
+ 	iampb.RegisterAccessPoliciesServer(grpcServer, &IAMV3AccessPoliciesServer{MockService: s})
 +	pbwip.RegisterWorkloadIdentityPoolNamespacesServer(grpcServer, &WorkloadIdentityPoolNamespacesServer{MockService: s})
  }
  
  func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
- 	mux, err := httpmux.NewServeMux(ctx, conn, httpmux.Options{},
- 		pb.RegisterIAMHandler,
--		pbhttp_v2.RegisterPoliciesHandler)
-+		pbhttp_v2.RegisterPoliciesHandler,
+@@ -83,6 +85,8 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
+ 		pbhttp_v3.RegisterPrincipalAccessBoundaryPoliciesHandler,
+ 		pbhttp_v3.RegisterAccessPoliciesHandler,
+ 		s.operations.RegisterOperationsPath("/v3/{prefix=**}/operations/{name}"),
 +		pbwip.RegisterWorkloadIdentityPoolNamespacesHandler,
-+		s.operations.RegisterOperationsPath("/v1/{prefix=**}/operations/{name}"))
++		s.operations.RegisterOperationsPath("/v1/{prefix=**}/operations/{name}"),
+ 	)
  	if err != nil {
  		return nil, err
- 	}
 diff --git a/mockgcp/mockiam/workloadidentitypoolnamespaces.go b/mockgcp/mockiam/workloadidentitypoolnamespaces.go
 new file mode 100644
 index 000000000..7b9487de2
@@ -2796,3 +2796,23 @@ index 000000000..7b9487de2
 +	}
 +	return resp, nil
 +}
+diff --git a/mockgcp/mockiam/workloadidentitypools.go b/mockgcp/mockiam/workloadidentitypools.go
+index 3c682fe..c4e8ff5 100644
+--- a/mockgcp/mockiam/workloadidentitypools.go
++++ b/mockgcp/mockiam/workloadidentitypools.go
+@@ -51,6 +51,15 @@ type errorDetailJSON struct {
+ 
+ func (s *MockService) wrapWorkloadIdentityPoolsHandler(next http.Handler) http.Handler {
+ 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		tokens := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
++		// The pool wrapper handles pools and providers, while the generated
++		// gateway handles namespace, managed-identity and provider-key paths.
++		if len(tokens) > 7 && tokens[5] == "workloadIdentityPools" &&
++			(tokens[7] == "namespaces" || tokens[7] == "managedIdentities" ||
++				(tokens[7] == "providers" && len(tokens) > 9 && tokens[9] == "keys")) {
++			next.ServeHTTP(w, r)
++			return
++		}
+ 		if strings.Contains(r.URL.Path, "/workloadIdentityPools") {
+ 			s.serveWorkloadIdentityPool(w, r)
+ 			return
