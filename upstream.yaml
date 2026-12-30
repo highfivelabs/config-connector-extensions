@@ -18,8 +18,8 @@ pins:
   - name: k8s-config-connector
     repo: GoogleCloudPlatform/k8s-config-connector
     branch: master
-    commit: ff51f3193480eb1d87bd94fed2e6758bc5537e50
-    commit_date: "2026-12-30T05:00:34Z"
+    commit: ad63da0977834c8cc8e269d1f837bdfd2c261994
+    commit_date: "2026-12-30T11:28:42Z"
     nearest_release: v1.163.0
     nearest_release_commit: 691813d14b4616156ed3783358e4afba0cff27a7
     pinned_on: "2026-12-30"
