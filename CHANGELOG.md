@@ -92,6 +92,17 @@ has been released yet; each release moves its entries out of
   rotated (`docs/design.md`, decision 33). Generated kinds can mark such
   fields with `secrets` and `inputOnly` in `hack/discokind/kinds.yaml`.
 
+### Deprecated
+
+- **`ComputeCrossSiteNetwork`** (`compute.gcp.hfl.dev/v1alpha1`): Config
+  Connector 1.163.0 has the kind with every field ours serves. Ours still
+  works; the API server now warns on every request, and a later release
+  removes it. To move, create the object in
+  `compute.cnrm.cloud.google.com/v1alpha1` with the same spec and
+  `spec.resourceID`, wait until it is ready, then annotate ours with
+  `cnrm.cloud.google.com/deletion-policy: abandon` and delete it
+  (`docs/kinds/ComputeCrossSiteNetwork.md`).
+
 ### Fixed
 
 - **A generated kind's location can no longer name the request's host**. `DiscoveryEngineCmekConfig` built its host from

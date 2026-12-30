@@ -1336,6 +1336,27 @@ group with acquisition by `resourceID`, then delete ours with
 `deletion-policy: abandon`); after a support window, remove the kind
 here.
 
+To mark a generated kind deprecated, set `deprecated:` to the warning in
+`hack/discokind/kinds.yaml`, run `go run ./hack/discokind` and then
+`task generate`. How long the support window lasts is not decided.
+
+The kinds both sides have were compared on 2026-12-30, ours against
+Config Connector v1.163.0, field by field. A kind retires only when
+upstream's release installs it, a controller serves it, every spec and
+status field ours serves is there, and its version is as stable as ours
+(decision 26). Of 106 shared kinds, one is deprecated,
+`ComputeCrossSiteNetwork`, and 105 are kept:
+
+- 14 that upstream's release bundle leaves out;
+- 1 more that has no controller upstream;
+- 82 where upstream lacks at least one field ours serves;
+- 6 that upstream has only as `v1alpha1` where ours is `v1beta1`:
+  `DataCatalogTag`, `IAMDenyPolicy`, `NetworkSecurityURLList`,
+  `SpannerInstanceConfig`, `SQLAdminBackup`, `VMwareEngineNetwork`;
+- `AssetFeed`, where upstream still has the bug ours fixes;
+- `SecretManagerSecretVersion`, where ours also serves regional secrets
+  and treats an unset `spec.enabled` as true.
+
 ## 4. Testing with a fake cloud
 
 - **Fake cloud: mockgcp, from the pinned checkout.** mockgcp is Config
@@ -3711,7 +3732,8 @@ To raise confidence in `ArtifactRegistryRepository`:
    request, owning the whole object, is now the accepted pattern when a
    foundation chart is blocked; a deprecation path for our kinds, for
    when upstream ships theirs, will be designed separately (decided
-   2026-11-09) and is not built.
+   2026-11-09). What is built is the first step of section 3.4, the
+   deprecation warning on a generated kind.
 6. **The fake-cloud switch exists only in test builds.**
    - `--fake-cloud-url` and `pkg/fakecloud` are compiled into the manager
      only with `-tags fakecloud` (`cmd/manager/fakecloud.go`).
