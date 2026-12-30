@@ -393,7 +393,6 @@ When one merges and the pin passes it, drop the patch.
 | Source | Commit | Used for |
 | --- | --- | --- |
 | `github.com/googleapis/googleapis` | `731d7f2ab6e4e2ea15030c95039e2cb66174d4fb` (mockgcp's pin, `mockgcp/git.versions`) | the protos mockgcp is generated from |
-| `github.com/googleapis/googleapis` | `bf54c1031efddde9cdfee0f89254315d0116a5f9` (`master`, 2026-11-07) | field numbers of `User.database_roles` (15) and `SqlUsersUpdateRequest.database_roles` / `revoke_existing_roles` (5, 6) |
 | `github.com/googleapis/googleapis` | `1765b559c42386788ff0c6412491277b4791107a` (Config Connector's `apis/git.versions` at the pin) | the protos `hack/scaffold-kind.sh` generates from (`controllerbuilder`'s `generate-proto.sh`) |
 | `github.com/hashicorp/terraform-provider-google-beta` | `42eb358f50f54450f5433a359517c42edf10e63f` (`main`, 2026-11-07), `google-beta/services/sql/resource_sql_user.go` | the behaviour of `database_roles` (MPL-2.0; read, not copied) |
 | `github.com/hashicorp/terraform-provider-google-beta` | `24c6f5fd13ec6b5809877eb7804089dd0d1fe7a4` (`main`, 2026-11-09), `google-beta/services/resourcemanager/resource_folder_service_identity.go`, `resource_organization_service_identity.go` | the request path of a folder's and organization's service identity (MPL-2.0; read, not copied) |
