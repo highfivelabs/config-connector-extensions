@@ -27,6 +27,11 @@ acquired, then patched to the spec), then delete Config Connector's object
 with `cnrm.cloud.google.com/deletion-policy: abandon`. Never manage one
 dataset with both kinds.
 
+## Known limits
+
+Changing `replicaOptions.defaultKMSKeyRef` on a replica that already exists
+has no effect, and no condition or error reports it.
+
 ## Notes
 
 2026-11-29: built (application item 5, `docs/design.md` section 6.7). Upstream read first (read-only): master at the pin
