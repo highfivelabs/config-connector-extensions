@@ -18,8 +18,7 @@ import (
 // TestLocationCannotNameAHost: a locationHost kind builds its request's
 // host from spec.location, so a crafted location ("attacker.example?")
 // would send the manager's credentials to another host. The object is
-// refused before any request, and no request leaves for that host
-// (HFL-909).
+// refused before any request, and no request leaves for that host.
 func TestLocationCannotNameAHost(t *testing.T) {
 	if mockenv.Live() {
 		t.Skip("fake only")

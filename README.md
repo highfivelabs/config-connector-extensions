@@ -1,14 +1,325 @@
 # config-connector-extensions
 
-Kubernetes kinds for Google Cloud that
-[Config Connector](https://github.com/GoogleCloudPlatform/k8s-config-connector)
-(KCC) does not have yet, or has without a field a workload needs. Install
-it beside Config Connector; it runs Config Connector's own reconciler for
-a few extra kinds, in its own API groups, and retires each kind when
-Config Connector ships it.
+Kubernetes controllers for platform engineers who run Config Connector and need
+Google Cloud kinds or fields it does not yet support. This operator runs beside
+Config Connector, in separate `<service>.gcp.hfl.dev` API groups, using its pinned
+reconciler framework.
 
-config-connector-extensions is not affiliated with or endorsed by Google.
-"Config Connector" names the project it extends.
+**Pre-1.0:** expect API changes and migrations as upstream fills these gaps.
+[UPSTREAM.md](UPSTREAM.md) records the exact Config Connector commit and nearest
+release. [Live results](docs/live-runs.md) and [per-kind notes](docs/kinds/)
+distinguish passes, failures and skips; many kinds have only fake-cloud evidence.
+The default tests use an in-process fake, not replayed recordings.
+
+With Config Connector already configured, install the chart named in
+[krm-registry.yaml](krm-registry.yaml). Set `CCE_VERSION` to a published chart
+version compatible with your Config Connector installation:
+
+```sh
+helm install config-connector-extensions oci://cr.highfivelabs.dev/charts/config-connector-extensions \
+  --version "${CCE_VERSION:?Set CCE_VERSION to a published chart version}" \
+  --namespace config-connector-extensions-system --create-namespace
+```
+
+Complete the [identity binding](#installing-it) before creating cloud objects.
+The install adds CRDs, an operator Deployment and Kubernetes RBAC. The operator
+starts a manager in `cnrm-system` for cluster mode, or a manager per
+`ConfigConnectorContext` for namespaced mode. Each manager has its own Kubernetes
+service account by default, using Config Connector's configured Google identity.
+See [permissions and removal](#permissions-and-removal) before trying it.
+
+This project is not affiliated with or endorsed by Google.
+
+## Example: Cloud SQL database roles
+
+For an existing Config Connector `SQLInstance` named `example` in the same
+namespace, this creates an IAM database user with `databaseRoles`. The instance
+must support IAM database authentication, and the Google service account
+`app-runtime@my-project.iam.gserviceaccount.com` must exist. Replace `my-project`
+and the instance name for your environment, then apply this manifest:
+
+```yaml
+apiVersion: sql.gcp.hfl.dev/v1beta1
+kind: SQLUser
+metadata:
+  name: app-runtime
+  annotations:
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: app-runtime@my-project.iam
+  type: CLOUD_IAM_SERVICE_ACCOUNT
+  instanceRef:
+    name: example
+  databaseRoles:
+  - cloudsqlsuperuser
+```
+
+Choose database roles appropriate for your application; `cloudsqlsuperuser` is
+privileged. The controller sends roles on create and when the list changes.
+It does not detect role changes made outside Kubernetes while that list stays
+unchanged. [SQLUser notes](docs/kinds/SQLUser.md) link to the live evidence.
+
+The kinds:
+
+One file per kind in [`docs/kinds/`](docs/kinds): the gap it fills, where its
+code comes from, its notes and its live runs. `task kinds` prints them as a
+table (kind, API version, the last live result).
+
+## Where it sits
+
+| | Config Connector | config-connector-extensions |
+| --- | --- | --- |
+| API groups | `<service>.cnrm.cloud.google.com` | `<service>.gcp.hfl.dev` |
+| Example | `sql.cnrm.cloud.google.com/v1beta1` `SQLUser` | `sql.gcp.hfl.dev/v1beta1` `SQLUser` |
+| Process | KCC's controller manager | our own manager (`cmd/manager`), beside KCC |
+| Reconciler | Terraform, DCL or direct, per kind | KCC's direct reconciler (`directbase`), imported unchanged |
+
+The groups never clash with Config Connector's, so both can be installed
+on one cluster, and a kind can move from our group to theirs when upstream
+fills the gap. Config Connector will not reconcile a kind in its own group
+that it does not know (its registration controller skips CRDs missing from
+its static table), which is why a gap kind lives in our group, in our
+process.
+
+A gap kind references Config Connector kinds the same way KCC kinds
+reference each other: `SQLUser.spec.instanceRef.name` names a
+`sql.cnrm.cloud.google.com` `SQLInstance` in the same namespace, or
+`instanceRef.external` gives `projects/<p>/instances/<i>`.
+
+Some kinds keep Config Connector's name in our group because Config
+Connector's kind lacks a field or misbehaves, and ours owns the whole
+resource instead (`docs/design.md` decision 19); a workload moves by
+acquiring the same resource. `asset.gcp.hfl.dev/v1beta1` `AssetFeed` is
+one: Config Connector's compares the project number in a feed's name with
+the project ID in its `projectRef` and refuses every reconcile after the
+create, so its feed cannot be updated or deleted; ours treats the number
+and the ID as one project (`docs/kinds/AssetFeed.md`).
+
+Annotations mean what they mean in Config Connector, because the reconciler
+is Config Connector's: `cnrm.cloud.google.com/deletion-policy: abandon`,
+`cnrm.cloud.google.com/project-id`, `.../reconcile-interval-in-seconds`,
+`.../state-into-spec` and the actuation mode from `ConfigConnector` /
+`ConfigConnectorContext`. For removal, explicitly choose which resources to delete or abandon before
+stopping the managers; see [removal](#permissions-and-removal).
+
+Two policies on every kind control moving a resource between
+clusters (`docs/design.md` 2.5): `krm.hfl.dev/reconcile-policy: observe`
+reads the resource, sends no write, and reports drift in `Ready` (False,
+reason `Drifted`, naming the fields; True at zero diff); `pause` sends
+nothing at all, not even a read. `krm.hfl.dev/deletion-policy: abandon`
+releases the object with no call, as Config Connector's does. An unknown
+value sends nothing and names itself in `Ready`.
+
+After releasing the source, copy its spec to the destination. For a kind
+with a server-assigned ID, set `krm.hfl.dev/adopt-id` to the source's
+`status.externalRef`. SQLUser, EndpointsService and
+ProjectDefaultServiceAccounts also need status from the source for a
+write-free move. The supported kinds and the
+`krm.hfl.dev/adopt-state` fields are in [the relocation procedure](docs/design.md#relocation-with-adopt-id-and-adopt-state).
+
+## The copy-upstream rule
+
+> Where the official one already has a resource on master, copy their code
+> as the implementation, changing as little as possible.
+
+So:
+
+- Config Connector is pinned to one commit of `master` (`UPSTREAM.md`) and
+  used as a Go module from a local checkout. Its framework (the direct
+  reconciler, references, identity, config, mockgcp) is imported, never
+  edited in this tree.
+- Per-kind code is copied from the nearest upstream source with its licence
+  header kept and a "Modified by High Five Labs" note saying what changed.
+  For `SQLUser`, upstream master reconciles it with Terraform, so there is
+  no direct controller to copy: the Go types come from KCC's generated
+  `SQLUser` types (same schema), and the controller is KCC's direct
+  `SQLSSLCert` controller (the sibling Cloud SQL sub-resource that already
+  moved from Terraform to direct) changed for users. See `docs/design.md`.
+- Any change to upstream code we need (so far only the mockgcp fake) is a
+  numbered patch in `patches/k8s-config-connector/`, applied to the
+  checkout by `hack/upstream.sh`, and is meant to go upstream.
+
+## Versions and retiring kinds
+
+A config-connector-extensions release names the Config Connector release it is installed
+beside: the two must agree on the API surface (references, annotations,
+`ConfigConnector` and `ConfigConnectorContext`). When a Config Connector
+release ships a kind or field that config-connector-extensions fills, our
+kind is deprecated for a support window, with a documented move to Config
+Connector's group (`docs/design.md` section 3.4).
+
+The first case: an application's Google service account signs in to
+Cloud SQL as an IAM database user, which starts with no privileges.
+Without `databaseRoles`, someone runs a `GRANT` once by hand.
+
+## Installing it
+
+The Helm command above is the packaged install. For a source build, install
+Go, ko and kubectl, set `KO_DOCKER_REPO` to a registry you can push to, and run:
+
+```sh
+ko apply -k config/default    # CRDs, the operator (config-connector-extensions-system)
+```
+
+The operator (`cmd/operator`, `pkg/operator`) starts the managers where
+Config Connector runs its own, so a gap kind acts as the same Google
+identity Config Connector would for the same namespace: in cluster mode
+one manager in `cnrm-system`; in namespaced mode one per
+`ConfigConnectorContext`, watching only that namespace. It holds no
+Google credential.
+
+Each manager runs as **its own Kubernetes service account**, next to
+Config Connector's, carrying the same Workload Identity annotation and
+only this project's rights. With Workload Identity that needs one more
+binding per Google service account, the same command you ran for Config
+Connector with our service account's name:
+
+```sh
+gcloud iam service-accounts add-iam-policy-binding <gsa> \
+  --role=roles/iam.workloadIdentityUser \
+  --member="serviceAccount:<cluster-project>.svc.id.goog[cnrm-system/config-connector-extensions-manager]"
+# namespaced mode: ...[cnrm-system/config-connector-extensions-manager-<namespace>]
+```
+
+Without it, gap objects stay not Ready with a 403 from the metadata server
+while Config Connector's own objects work. With a key Secret instead of
+Workload Identity, the same Secret is mounted the same way and nothing
+more is needed.
+
+For a quick trial where you cannot change IAM, the managers can share
+Config Connector's own service account instead: `--identity=config-connector`
+on the operator, or the annotation `gcp.hfl.dev/identity: config-connector`
+on the `ConfigConnector` object or one `ConfigConnectorContext`. The
+manager then holds all of Config Connector's Kubernetes rights, including
+writing every Secret in cluster mode. `docs/design.md` sections 9.2 and
+9.4.
+
+## Permissions and removal
+
+The [RBAC manifests](config/operator/rbac.yaml) are the permission reference.
+The operator reads Config Connector configuration and manages Deployments,
+service accounts and role bindings. Managers can reconcile extension objects,
+read referenced Config Connector objects and Secrets, and create or update
+Secrets for kinds that return credentials. Namespaced mode limits the manager's
+object permissions to its namespace; it still needs cluster-scoped reads.
+Google Cloud permissions come from the configured Google service account.
+
+Separate API groups prevent registration collisions. They do not prevent two
+objects from writing the same cloud resource: give each resource one owner.
+Use the [relocation procedure](docs/design.md#relocation-with-adopt-id-and-adopt-state)
+when moving ownership.
+
+Before uninstalling, delete the extension objects whose cloud resources you want
+deleted and wait for their finalizers to finish. To retain a cloud resource,
+set `cnrm.cloud.google.com/deletion-policy: abandon` on its object before deleting
+that object. Keep the managers running until these deletions finish. Then remove
+the Helm release:
+
+```sh
+helm uninstall config-connector-extensions --namespace config-connector-extensions-system
+```
+
+Check for remaining manager Deployments, service accounts and role bindings in
+`cnrm-system`. Helm may retain CRDs; remove extension CRDs only after confirming
+that no extension objects remain. Remove the extra Workload Identity bindings
+when no manager uses them. Keep Config Connector's own installation and bindings.
+
+Fake tests do not prove real IAM permissions, quotas, defaults or eventual
+consistency. A passing live row proves that recorded case, not every field or
+region. See [testing](docs/testing.md) and [fake limitations](docs/fake-cloud.md).
+
+## Developing it
+
+```sh
+task upstream   # fetch Config Connector at the pin (~650 MB) and apply patches/
+task check      # pin check, generated files current, gofmt, vet, build, tests
+task build      # bin/manager, bin/operator, bin/fakegcp, bin/fakecloud
+task operator-e2e  # the operator on kind with the fake cloud (tests/operator/run.sh)
+task test-live PROJECT=<project>  # the same tests against a real project (docs/live-runs.md)
+task test:slot-move  # two managers as two version slots move resources, with the slot guard (docs/design.md 2.5)
+task coverage   # regenerate the Coverage section and docs/coverage/ (task coverage:check to verify)
+```
+
+`task test` (also `task test-mock`) runs each kind end to end: a real
+kube-apiserver (envtest), Config Connector's direct reconciler, our
+adapters, and Config Connector's mockgcp as a fake Google Cloud
+(`pkg/test/mockenv`); and the operator against envtest. No real Google
+Cloud and no recordings. With `E2E_GCP_TARGET=real`, which only
+`task test-live` sets, the same tests run against a real project; live results, including failures and skips, are recorded in
+[the ledger](docs/live-runs.md) and [per-kind notes](docs/kinds/).
+
+### Run CI locally
+
+Every workflow job's work is a `task` target or a `hack/ci/` script, so
+CI runs the same way on a laptop, an offload VM or GitHub's runner:
+
+| Workflow job | Locally |
+| --- | --- |
+| tools (every job) | `task tools` (its `ci:tools`: task, kind, ko, crane, kubectl, helm and kustomize at `hack/ci/tools.sh`'s pins into `bin/ci`, first on every task's `PATH`) |
+| hfl-ci.yml plan (inside `hack/ci/pr.sh`) | `hack/ci/select.sh plan origin/main HEAD` |
+| hfl-ci.yml check | `hack/ci/pr.sh check`: `task ci:check MODE=full` (or `MODE=groups GROUPS="..."`); CI splits it over 3 jobs by test package (`hack/ci/select.sh`; one of them by hand: `KRM_SHARD=1 KRM_SHARDS=3 KRM_CI_DIR=<krm-ci checkout>` before the command) |
+| hfl-ci.yml e2e | `hack/ci/pr.sh e2e`: `task operator-e2e`; `task operator-e2e:debug` after a failure |
+| nightly.yml full | `task tools`, `task check`, `task operator-e2e` |
+| release.yml images | `task upstream`, then `task release TAG=v0.1.0` (needs registry write access) |
+| hfl-ci.yml's check and e2e, as one | `task ci` (below) |
+
+Go is go.mod's version, as `setup-go` picks it; `task ci` sets
+`GOTOOLCHAIN` to it. The GitHub-only step (the nightly issue,
+`hack/ci/nightly-report.sh`) has no local counterpart: `task ci`'s exit
+status is the result.
+
+Task fetches the krm-ci include (`Taskfile.yml`) into each checkout's
+`.task/remote` the first time it reads the Taskfile there, through one
+clone directory per user, so two `task` runs started at once in checkouts
+with no cache can fail. In a new worktree, run `task ci:remote` once before
+starting several tasks at once; `task ci` does it for its own worktree.
+`task ci:remote-test` checks it.
+
+### The merge gate
+
+The required `ci` status must pass on the pull request's head. Public GitHub
+runners execute `.github/workflows/hfl-ci.yml`, using the public
+`highfivelabs/krm-ci` tasks. The optional `task ci` VM wrapper requires maintainer
+infrastructure; outside contributors can run the individual local targets above.
+
+## Layout
+
+| Path | What |
+| --- | --- |
+| `apis/<service>/<version>/` | each kind's types and identity (copied, see headers) |
+| `config/crds/` | generated CRDs (`hack/generate.sh`) |
+| `config/operator/`, `config/default/` | the operator, its RBAC and the managers' roles; the install |
+| `config/fake-cloud/` | tests only: the install with the in-cluster fake cloud |
+| `pkg/controller/direct/<service>/` | each kind's adapter and its mockgcp test |
+| `pkg/controller/` | registers our kinds on KCC's direct reconciler and deletion defender |
+| `pkg/operator/`, `cmd/operator/` | runs the managers beside Config Connector's, as their own service accounts with its identity |
+| `pkg/test/mockenv/` | the envtest + mockgcp harness the kinds' tests share |
+| `pkg/fakecloud/`, `cmd/fakegcp/` | tests only: mockgcp as a network service, and the manager's `--fake-cloud-url` (compiled in only with `-tags fakecloud`) |
+| `cmd/manager/` | the controller manager |
+| `cmd/fakecloud/` | Config Connector's manager and ours against mockgcp, on the host (`docs/fake-cloud.md`) |
+| `tests/operator/` | the operator on kind |
+| `patches/k8s-config-connector/` | our changes to the upstream checkout, in order |
+| `hack/` | fetch and check upstream, generate, regenerate mock protos |
+| `hack/live/` | live runs against a real project and the sweeper (`docs/live-runs.md`) |
+| `UPSTREAM.md` | the pinned commits |
+| `docs/design.md` | architecture, sync, testing, choosing gaps, what is left |
+| `docs/fake-cloud.md` | Config Connector's manager and ours against mockgcp on kind |
+| `docs/live-runs.md` | the mock/live switch, the live-test service account, the ledger of live runs |
+
+## Contributing
+
+See `CONTRIBUTING.md`. Commits are signed off under the Developer
+Certificate of Origin.
+
+## Licence
+
+Apache-2.0 (`LICENSE`). Code copied from Config Connector stays under its
+Apache-2.0 licence with Google's copyright: each copied file keeps its
+header and says how it was changed, and `NOTICE` names the sources. Binaries
+also link code that Config Connector depends on, including MPL-2.0
+packages from HashiCorp's Terraform plugin SDK (`NOTICE`). Nothing is
+copied from the Terraform Google provider; its behaviour is followed, not
+its code.
 
 <!-- coverage:start -->
 ## Coverage
@@ -235,279 +546,3 @@ Tier 1, 16 services, most covered attributes first:
 
 Against Crossplane's Upjet provider (v3.2.0): 76 of our kinds have an Upjet resource; of the 136 references Upjet resolves on them, 65 are references here and 20 are plain strings to a kind served here; 2 secret fields are secrets here and 0 are open ([`upjet.md`](docs/coverage/upjet.md)).
 <!-- coverage:end -->
-
-The kinds:
-
-One file per kind in [`docs/kinds/`](docs/kinds): the gap it fills, where its
-code comes from, its notes and its live runs. `task kinds` prints them as a
-table (kind, API version, the last live result).
-
-## Where it sits
-
-| | Config Connector | config-connector-extensions |
-| --- | --- | --- |
-| API groups | `<service>.cnrm.cloud.google.com` | `<service>.gcp.hfl.dev` |
-| Example | `sql.cnrm.cloud.google.com/v1beta1` `SQLUser` | `sql.gcp.hfl.dev/v1beta1` `SQLUser` |
-| Process | KCC's controller manager | our own manager (`cmd/manager`), beside KCC |
-| Reconciler | Terraform, DCL or direct, per kind | KCC's direct reconciler (`directbase`), imported unchanged |
-
-The groups never clash with Config Connector's, so both can be installed
-on one cluster, and a kind can move from our group to theirs when upstream
-fills the gap. Config Connector will not reconcile a kind in its own group
-that it does not know (its registration controller skips CRDs missing from
-its static table), which is why a gap kind lives in our group, in our
-process.
-
-A gap kind references Config Connector kinds the same way KCC kinds
-reference each other: `SQLUser.spec.instanceRef.name` names a
-`sql.cnrm.cloud.google.com` `SQLInstance` in the same namespace, or
-`instanceRef.external` gives `projects/<p>/instances/<i>`.
-
-Some kinds keep Config Connector's name in our group because Config
-Connector's kind lacks a field or misbehaves, and ours owns the whole
-resource instead (`docs/design.md` decision 19); a workload moves by
-acquiring the same resource. `asset.gcp.hfl.dev/v1beta1` `AssetFeed` is
-one: Config Connector's compares the project number in a feed's name with
-the project ID in its `projectRef` and refuses every reconcile after the
-create, so its feed cannot be updated or deleted; ours treats the number
-and the ID as one project (`docs/kinds/AssetFeed.md`).
-
-Annotations mean what they mean in Config Connector, because the reconciler
-is Config Connector's: `cnrm.cloud.google.com/deletion-policy: abandon`,
-`cnrm.cloud.google.com/project-id`, `.../reconcile-interval-in-seconds`,
-`.../state-into-spec` and the actuation mode from `ConfigConnector` /
-`ConfigConnectorContext`. An uninstall abandons cloud resources rather
-than deleting them (KCC's deletion defender, also imported unchanged).
-
-Two policies on every kind control moving a resource between
-clusters (`docs/design.md` 2.5): `krm.hfl.dev/reconcile-policy: observe`
-reads the resource, sends no write, and reports drift in `Ready` (False,
-reason `Drifted`, naming the fields; True at zero diff); `pause` sends
-nothing at all, not even a read. `krm.hfl.dev/deletion-policy: abandon`
-releases the object with no call, as Config Connector's does. An unknown
-value sends nothing and names itself in `Ready`.
-
-After releasing the source, copy its spec to the destination. For a kind
-with a server-assigned ID, set `krm.hfl.dev/adopt-id` to the source's
-`status.externalRef`. SQLUser, EndpointsService and
-ProjectDefaultServiceAccounts also need status from the source for a
-write-free move. The supported kinds and the
-`krm.hfl.dev/adopt-state` fields are in [the relocation procedure](docs/design.md#relocation-with-adopt-id-and-adopt-state).
-
-## The copy-upstream rule
-
-> Where the official one already has a resource on master, copy their code
-> as the implementation, changing as little as possible.
-
-So:
-
-- Config Connector is pinned to one commit of `master` (`UPSTREAM.md`) and
-  used as a Go module from a local checkout. Its framework (the direct
-  reconciler, references, identity, config, mockgcp) is imported, never
-  edited in this tree.
-- Per-kind code is copied from the nearest upstream source with its licence
-  header kept and a "Modified by High Five Labs" note saying what changed.
-  For `SQLUser`, upstream master reconciles it with Terraform, so there is
-  no direct controller to copy: the Go types come from KCC's generated
-  `SQLUser` types (same schema), and the controller is KCC's direct
-  `SQLSSLCert` controller (the sibling Cloud SQL sub-resource that already
-  moved from Terraform to direct) changed for users. See `docs/design.md`.
-- Any change to upstream code we need (so far only the mockgcp fake) is a
-  numbered patch in `patches/k8s-config-connector/`, applied to the
-  checkout by `hack/upstream.sh`, and is meant to go upstream.
-
-## Versions and retiring kinds
-
-A config-connector-extensions release names the Config Connector release it is installed
-beside: the two must agree on the API surface (references, annotations,
-`ConfigConnector` and `ConfigConnectorContext`). When a Config Connector
-release ships a kind or field that config-connector-extensions fills, our
-kind is deprecated for a support window, with a documented move to Config
-Connector's group (`docs/design.md` section 3.4).
-
-The first case: an application's Google service account signs in to
-Cloud SQL as an IAM database user, which starts with no privileges.
-Without `databaseRoles`, someone runs a `GRANT` once by hand.
-
-## Installing it
-
-Beside Config Connector, with its operator or its install bundle:
-
-```sh
-ko apply -k config/default    # CRDs, the operator (config-connector-extensions-system)
-```
-
-The operator (`cmd/operator`, `pkg/operator`) starts the managers where
-Config Connector runs its own, so a gap kind acts as the same Google
-identity Config Connector would for the same namespace: in cluster mode
-one manager in `cnrm-system`; in namespaced mode one per
-`ConfigConnectorContext`, watching only that namespace. It holds no
-Google credential.
-
-Each manager runs as **its own Kubernetes service account**, next to
-Config Connector's, carrying the same Workload Identity annotation and
-only this project's rights. With Workload Identity that needs one more
-binding per Google service account, the same command you ran for Config
-Connector with our service account's name:
-
-```sh
-gcloud iam service-accounts add-iam-policy-binding <gsa> \
-  --role=roles/iam.workloadIdentityUser \
-  --member="serviceAccount:<cluster-project>.svc.id.goog[cnrm-system/config-connector-extensions-manager]"
-# namespaced mode: ...[cnrm-system/config-connector-extensions-manager-<namespace>]
-```
-
-Without it, gap objects stay not Ready with a 403 from the metadata server
-while Config Connector's own objects work. With a key Secret instead of
-Workload Identity, the same Secret is mounted the same way and nothing
-more is needed.
-
-For a quick trial where you cannot change IAM, the managers can share
-Config Connector's own service account instead: `--identity=config-connector`
-on the operator, or the annotation `gcp.hfl.dev/identity: config-connector`
-on the `ConfigConnector` object or one `ConfigConnectorContext`. The
-manager then holds all of Config Connector's Kubernetes rights, including
-writing every Secret in cluster mode. `docs/design.md` sections 9.2 and
-9.4.
-
-## Developing it
-
-```sh
-task upstream   # fetch Config Connector at the pin (~650 MB) and apply patches/
-task check      # pin check, generated files current, gofmt, vet, build, tests
-task build      # bin/manager, bin/operator, bin/fakegcp, bin/fakecloud
-task operator-e2e  # the operator on kind with the fake cloud (tests/operator/run.sh)
-task test-live PROJECT=<project>  # the same tests against a real project (docs/live-runs.md)
-task test:slot-move  # two managers as two version slots move resources, with the slot guard (docs/design.md 2.5)
-task coverage   # regenerate the Coverage section and docs/coverage/ (task coverage:check to verify)
-```
-
-`task test` (also `task test-mock`) runs each kind end to end: a real
-kube-apiserver (envtest), Config Connector's direct reconciler, our
-adapters, and Config Connector's mockgcp as a fake Google Cloud
-(`pkg/test/mockenv`); and the operator against envtest. No real Google
-Cloud and no recordings. With `E2E_GCP_TARGET=real`, which only
-`task test-live` sets, the same tests run against a real project; every
-kind has been run that way at least once (the ledger in
-`docs/live-runs.md`).
-
-```yaml
-apiVersion: sql.gcp.hfl.dev/v1beta1
-kind: SQLUser
-metadata:
-  name: app-runtime
-  annotations:
-    cnrm.cloud.google.com/deletion-policy: abandon
-spec:
-  resourceID: app-runtime@my-project.iam
-  type: CLOUD_IAM_SERVICE_ACCOUNT
-  instanceRef:
-    name: example          # a sql.cnrm.cloud.google.com SQLInstance
-  databaseRoles:
-  - cloudsqlsuperuser
-```
-
-`databaseRoles` behaves as Terraform's `database_roles`: the roles are sent
-when the user is created, and whenever the list changes the controller
-calls `users.update` with `revokeExistingRoles`, so the user ends with
-exactly the listed roles, whoever granted the others. Roles granted out of
-band while the list is unchanged are not detected (the controller compares
-against what it last applied, `status.appliedDatabaseRoles`).
-
-### Run CI locally
-
-Every workflow job's work is a `task` target or a `hack/ci/` script, so
-CI runs the same way on a laptop, an offload VM or GitHub's runner:
-
-| Workflow job | Locally |
-| --- | --- |
-| tools (every job) | `task tools` (its `ci:tools`: task, kind, ko, crane, kubectl, helm and kustomize at `hack/ci/tools.sh`'s pins into `bin/ci`, first on every task's `PATH`) |
-| hfl-ci.yml plan (inside `hack/ci/pr.sh`) | `hack/ci/select.sh plan origin/main HEAD` |
-| hfl-ci.yml check | `hack/ci/pr.sh check`: `task ci:check MODE=full` (or `MODE=groups GROUPS="..."`); CI splits it over 3 jobs by test package (`hack/ci/select.sh`; one of them by hand: `KRM_SHARD=1 KRM_SHARDS=3 KRM_CI_DIR=<krm-ci checkout>` before the command) |
-| hfl-ci.yml e2e | `hack/ci/pr.sh e2e`: `task operator-e2e`; `task operator-e2e:debug` after a failure |
-| nightly.yml full | `task tools`, `task check`, `task operator-e2e` |
-| release.yml images | `task upstream`, then `task release TAG=v0.1.0` (needs registry write access) |
-| hfl-ci.yml's check and e2e, as one | `task ci` (below) |
-
-Go is go.mod's version, as `setup-go` picks it; `task ci` sets
-`GOTOOLCHAIN` to it. The GitHub-only step (the nightly issue,
-`hack/ci/nightly-report.sh`) has no local counterpart: `task ci`'s exit
-status is the result.
-
-Task fetches the krm-ci include (`Taskfile.yml`) into each checkout's
-`.task/remote` the first time it reads the Taskfile there, through one
-clone directory per user, so two `task` runs started at once in checkouts
-with no cache can fail. In a new worktree, run `task ci:remote` once before
-starting several tasks at once; `task ci` does it for its own worktree.
-`task ci:remote-test` checks it.
-
-### The merge gate
-
-CI runs on GitHub for every pull request (`.github/workflows/hfl-ci.yml`,
-from highfivelabs/krm-ci) on GitHub's free runners, since the repository
-is public (HFL-818). **Its `ci` status is the merge gate: merge only when
-`ci` is green on the pull request's head.** The same jobs can also run
-before the push, on an offload Spot VM, which is optional:
-
-```sh
-task ci                                # by hand: HEAD (or SHA=..., CI_BASE=<base branch>)
-task hooks; export HFL_PREPUSH_GATE=1  # opt in to running it on every push
-```
-
-`task ci` (`hack/ci/gate.sh`) checks the commit out into a temporary
-worktree, makes `hfl-ci.yml`'s plan (`hack/ci/select.sh plan`, against the
-merge base with `origin/main`), and runs on one VM what the plan
-selects: `task tools`, then `task check` (mode full) or
-`hack/ci/select.sh run GROUPS` (mode groups), then `task operator-e2e`
-when the plan says `e2e=true`. A docs-only change runs nothing. The VM is
-16 vCPUs and 64 GB (8 and 32 GB on a quota error, never smaller: `go vet`
-needs the memory). Only mockgcp, the fake Google Cloud: no credentials reach a test.
-
-It then posts the commit status `offload/ci` (success or failure, the
-machine type and the minutes; no link and no environment identifiers,
-since the repository's statuses are public: the gate prints the run's
-log location in the private offload bucket locally)
-on the commit. The pre-push hook (`hack/hooks/pre-push`) does nothing
-unless `HFL_PREPUSH_GATE=1`; with it, it runs the gate for every branch
-commit pushed and refuses the push on a failure, and a commit that already
-has `offload/ci` success is not run again. GitHub's `ci` runs `test` and
-`e2e` whatever `offload/ci` says.
-
-## Layout
-
-| Path | What |
-| --- | --- |
-| `apis/<service>/<version>/` | each kind's types and identity (copied, see headers) |
-| `config/crds/` | generated CRDs (`hack/generate.sh`) |
-| `config/operator/`, `config/default/` | the operator, its RBAC and the managers' roles; the install |
-| `config/fake-cloud/` | tests only: the install with the in-cluster fake cloud |
-| `pkg/controller/direct/<service>/` | each kind's adapter and its mockgcp test |
-| `pkg/controller/` | registers our kinds on KCC's direct reconciler and deletion defender |
-| `pkg/operator/`, `cmd/operator/` | runs the managers beside Config Connector's, as their own service accounts with its identity |
-| `pkg/test/mockenv/` | the envtest + mockgcp harness the kinds' tests share |
-| `pkg/fakecloud/`, `cmd/fakegcp/` | tests only: mockgcp as a network service, and the manager's `--fake-cloud-url` (compiled in only with `-tags fakecloud`) |
-| `cmd/manager/` | the controller manager |
-| `cmd/fakecloud/` | Config Connector's manager and ours against mockgcp, on the host (`docs/fake-cloud.md`) |
-| `tests/operator/` | the operator on kind |
-| `patches/k8s-config-connector/` | our changes to the upstream checkout, in order |
-| `hack/` | fetch and check upstream, generate, regenerate mock protos |
-| `hack/live/` | live runs against a real project and the sweeper (`docs/live-runs.md`) |
-| `UPSTREAM.md` | the pinned commits |
-| `docs/design.md` | architecture, sync, testing, choosing gaps, what is left |
-| `docs/fake-cloud.md` | Config Connector's manager and ours against mockgcp on kind |
-| `docs/live-runs.md` | the mock/live switch, the live-test service account, the ledger of live runs |
-
-## Contributing
-
-See `CONTRIBUTING.md`. Commits are signed off under the Developer
-Certificate of Origin.
-
-## Licence
-
-Apache-2.0 (`LICENSE`). Code copied from Config Connector stays under its
-Apache-2.0 licence with Google's copyright: each copied file keeps its
-header and says how it was changed, and `NOTICE` names the sources. Binaries
-also link code that Config Connector depends on, including MPL-2.0
-packages from HashiCorp's Terraform plugin SDK (`NOTICE`). Nothing is
-copied from the Terraform Google provider; its behaviour is followed, not
-its code.

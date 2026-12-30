@@ -591,7 +591,7 @@ func undeclaredInputOnly(c *Config, d *Discovery, s *Schema) []string {
 var inputOnlyText = regexp.MustCompile(`(^|\. )Input only\.`)
 
 // knownInputOnly are the kinds that had such a field before this check, and
-// the fields: an object that sets one never settles (HFL-1737). Nothing is
+// the fields: an object that sets one never settles. Nothing is
 // added here; a kind leaves when its fields are declared.
 var knownInputOnly = map[string][]string{
 	"APIGatewayAPIConfig":                         {"grpcServices[].fileDescriptorSet"},

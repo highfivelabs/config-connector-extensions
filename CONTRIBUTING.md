@@ -50,7 +50,7 @@ should go upstream. Patches apply in file-name order. Every patch is
 numbered: it takes the next number from `main` (`task upstream:yaml-check`
 reads only numbered names and refuses an unnumbered patch; design.md
 decision 29). If a sibling merges first, renumber yours. Write the test so it also runs live (names
-from `mockenv.Name`, labels from `mockenv.Labels()`, everything it makes
+from `mockenv.Name`, labels from `mockenv.Labels`, everything it makes
 deleted): a kind is done after one live run is recorded in its own file
 in `docs/kinds/` (`docs/kinds/README.md`). A kind's pull request adds or
 edits that file, not a shared list; `task check:static` checks every CRD

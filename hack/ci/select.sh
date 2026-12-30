@@ -11,7 +11,7 @@
 #   hack/ci/select.sh full             task check
 #
 # run and full do one shard's part when krm-ci splits the test job (its
-# test_shards; KRM_SHARD of KRM_SHARDS, HFL-1800): every shard tests its
+# test_shards; KRM_SHARD of KRM_SHARDS): every shard tests its
 # share of the packages (krm-ci's ci/krm/shard.sh: each package in exactly
 # one shard), and shard 1 also does everything that is not a package's tests.
 #
@@ -54,7 +54,7 @@ classify() {
     # a kind's pull request updates; only a changed pin row is full.
     UPSTREAM.md) if [[ "${PIN_CHANGED:-1}" == 1 ]]; then echo full; else echo docs; fi ;;
     # docs/coverage/ is hack/coverage's output and hand-kept inputs
-    # (priority.csv, sources.yaml): coverage:check holds them (HFL-909).
+    # (priority.csv, sources.yaml): coverage:check holds them.
     docs/coverage/*) echo "group coverage" ;;
     *.md|docs/*|LICENSE|NOTICE) echo docs ;;
     apis/*/*)

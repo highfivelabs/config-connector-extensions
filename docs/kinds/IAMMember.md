@@ -53,7 +53,7 @@ the delete succeeds without a call when the parent is gone or being
 deleted with its resource.
 
 Resource types by family are rows in `pkg/iampolicy` (`registry*.go`); a
-family added since HFL-1549 has its own file, which says what it was
+family added since has its own file, which says what it was
 written from. `IAMBinding` takes the same kinds.
 
 ## Live runs

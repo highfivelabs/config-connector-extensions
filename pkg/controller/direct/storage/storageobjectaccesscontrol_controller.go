@@ -4,7 +4,7 @@
 package storage
 
 // StorageObjectAccessControl: one entity's entry in a Cloud Storage
-// object's ACL (google_storage_object_access_control; HFL-909). Written
+// object's ACL (google_storage_object_access_control). Written
 // here: Config Connector has StorageBucketAccessControl and
 // StorageDefaultObjectAccessControl (Terraform-based) and nothing per
 // object, on master or in an open pull request (read 2026-11-29). It uses
@@ -110,7 +110,7 @@ func (a *objectACLAdapter) Find(ctx context.Context) (bool, error) {
 		if a.deleting && uniformRefusal(err) {
 			// Uniform bucket-level access was turned on after the entry was
 			// written: the API no longer reads or applies object ACLs, so
-			// there is nothing to take back (HFL-909 review).
+			// there is nothing to take back.
 			klog.FromContext(ctx).Info("deleting StorageObjectAccessControl without a call: the bucket has uniform bucket-level access", "name", a.id)
 			return false, nil
 		}

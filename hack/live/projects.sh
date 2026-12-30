@@ -9,7 +9,7 @@
 #   GCP_PROJECT                 the live-test project (required)
 #   GCP_LIVE_PROJECT_PATTERN    optional: a bash regexp for the test
 #                               estate's generation projects and their
-#                               scratch projects (factory/estate/gcp), in
+#                               scratch projects, in
 #                               the live-tests folder; the live-test
 #                               account of a generation has roles only there
 #   GCP_LIVE_FALLBACK_PROJECT   optional: the previous dev project, allowed

@@ -6,13 +6,13 @@ apiVersion: container.gcp.hfl.dev/v1beta1
 
 `container.gcp.hfl.dev/v1beta1` (since 2026-11-16, decision 27; first `v1alpha1`)
 
-**Gap it fills.** GKE cluster and node pool fields Config Connector's `ContainerCluster` and `ContainerNodePool` lack, set beside them as field kinds (`docs/design.md` section 6.6, pattern 2, and decision 37): on a cluster, `secretManagerConfig`, `rbacBindingConfig`, `anonymousAuthenticationConfig`, `addonsConfig.statefulHaConfig` and `nodePoolAutoConfig.nodeKubeletConfig.insecureKubeletReadonlyPortEnabled`, and (2026-11-28, HFL-908) `addonsConfig`'s `rayOperatorConfig`, `highScaleCheckpointingConfig` and `lustreCsiDriverConfig`, `nodePoolDefaults.nodeConfigDefaults.nodeKubeletConfig.insecureKubeletReadonlyPortEnabled`, `masterAuthorizedNetworksConfig.privateEndpointEnforcementEnabled` and `networkConfig.dnsConfig.additiveVpcScopeDnsDomain`; on a node pool, `config.kubeletConfig`'s `insecureKubeletReadonlyPortEnabled`, `containerLogMaxSize`, `containerLogMaxFiles`, `allowedUnsafeSysctls` and `maxParallelImagePulls`, and (2026-11-23) `evictionSoft`, `evictionSoftGracePeriod`, `evictionMinimumReclaim`, `evictionMaxPodGracePeriodSeconds`, `memoryManager`, `topologyManager` and `singleProcessOomKill`
+**Gap it fills.** GKE cluster and node pool fields Config Connector's `ContainerCluster` and `ContainerNodePool` lack, set beside them as field kinds (`docs/design.md` section 6.6, pattern 2, and decision 37): on a cluster, `secretManagerConfig`, `rbacBindingConfig`, `anonymousAuthenticationConfig`, `addonsConfig.statefulHaConfig` and `nodePoolAutoConfig.nodeKubeletConfig.insecureKubeletReadonlyPortEnabled`, and (2026-11-28) `addonsConfig`'s `rayOperatorConfig`, `highScaleCheckpointingConfig` and `lustreCsiDriverConfig`, `nodePoolDefaults.nodeConfigDefaults.nodeKubeletConfig.insecureKubeletReadonlyPortEnabled`, `masterAuthorizedNetworksConfig.privateEndpointEnforcementEnabled` and `networkConfig.dnsConfig.additiveVpcScopeDnsDomain`; on a node pool, `config.kubeletConfig`'s `insecureKubeletReadonlyPortEnabled`, `containerLogMaxSize`, `containerLogMaxFiles`, `allowedUnsafeSysctls` and `maxParallelImagePulls`, and (2026-11-23) `evictionSoft`, `evictionSoftGracePeriod`, `evictionMinimumReclaim`, `evictionMaxPodGracePeriodSeconds`, `memoryManager`, `topologyManager` and `singleProcessOomKill`
 
 **Source.** written here from the GKE API; the references are Config Connector's `ContainerClusterRef` and `ContainerNodePoolRef`, and the operation wait is copied from Config Connector's direct `ContainerNodePool`
 
 ## Notes
 
-2026-11-16: built after the builder named the pattern (section 10
+2026-11-16: built after the maintainer named the pattern (section 10
 question 5, decision 37). These are the fields the catalog's
 `gke-cluster-standard` and `gke-nodepool` charts refuse today for want of
 a field.
@@ -44,7 +44,7 @@ resource in the namespace. Patch 0053 makes mockgcp's `clusters.update`
 take the five `desired*` fields and merge `desiredAddonsConfig` (it
 replaced the whole add-ons config).
 
-2026-11-28 (HFL-908): three more add-ons, each sent alone in
+2026-11-28 : three more add-ons, each sent alone in
 `desiredAddonsConfig`; the default kubelet config of new node pools
 (`desiredNodeKubeletConfig`; the API takes only the read-only port
 there); and two fields the API takes only inside a message Config

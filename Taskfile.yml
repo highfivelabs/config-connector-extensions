@@ -41,7 +41,7 @@ env:
 
 vars:
   # The live tests' project: HFL_GCP_TEST_PROJECT from the test estate's env
-  # file (factory/estate/gcp/<gen>.env) when it is loaded, else
+  # file when it is loaded, else
   # GCP_PROJECT (.env); PROJECT=... on the command line overrides both. It
   # must still pass hack/live/projects.sh.
   PROJECT: '{{.HFL_GCP_TEST_PROJECT | default .GCP_PROJECT}}'
@@ -56,7 +56,7 @@ vars:
   # test-mock's and test:pkgs' go test flags. The timeout is per package
   # binary: Go's default of 10m is too short for
   # pkg/controller/direct/compute, which runs its envtests one after another
-  # (525-587 s on GitHub's runner in November 2026); 30m is factory's
+  # (525-587 s on GitHub's runner in November 2026); 30m is the shared
   # go:test-envtest default. GO_TEST_P (environment or command line) caps
   # how many packages, each with its own etcd and kube-apiserver, run at
   # once; unset, Go runs one per CPU. hack/ci/gate.sh sets it on the

@@ -12,7 +12,7 @@ apiVersion: kms.gcp.hfl.dev/v1alpha1
 
 ## Notes
 
-2026-11-16: built after the builder named the pattern (section 10
+2026-11-16: built after the maintainer named the pattern (section 10
 question 5, decision 37). `spec.resourceRef` names Config Connector's
 `KMSCryptoKey` by `name` (resolved from its `status.externalRef` or
 `status.selfLink`) or any key by `external`; `spec.keyAccessJustificationsPolicy.allowedAccessReasons`
@@ -42,7 +42,7 @@ project is not in. The controller reports the API's message (not Ready,
 `UpdateFailed`) and tries again; nothing else of the key was written (the
 test's key kept its labels and has no policy). The live test now skips
 unless `E2E_KMS_KAJ=true`, for a run against an enrolled project; whether
-to enroll one is a question for the builder (CCEQ8). The mask behaviour
+to enroll one is a question for the maintainer (CCEQ8). The mask behaviour
 (only the policy is written; Config Connector's label update leaves it)
 is proven on the fake only.
 

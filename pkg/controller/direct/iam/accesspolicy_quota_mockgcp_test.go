@@ -17,7 +17,7 @@ package iam_test
 
 // IAMAccessPolicy when IAM refuses GetAccessPolicy for quota (429
 // RESOURCE_EXHAUSTED, 5 requests a minute per project). The catalog's live
-// runs in hfl-dev-514205 found the policy marked failed (UpdateFailed) on
+// runs in the test project found the policy marked failed (UpdateFailed) on
 // such a refusal and read again within a second, which the quota refused
 // again. Now a refusal requeues with a growing wait, and the object is
 // never marked failed (patch 0047, pkg/controller QuotaWait).

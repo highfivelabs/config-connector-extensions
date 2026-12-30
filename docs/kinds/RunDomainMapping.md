@@ -6,7 +6,7 @@ apiVersion: run.gcp.hfl.dev/v1alpha1
 
 `run.gcp.hfl.dev/v1alpha1`
 
-**Gap it fills.** a Cloud Run domain mapping: a custom domain (or subdomain) served by a Cloud Run service, with Google-managed HTTPS. Config Connector has no kind for it (its Cloud Run kinds are on the v2 API, which has no domain mappings). Terraform's `google_cloud_run_domain_mapping`, a row of `docs/coverage/upjet-gaps.csv` (HFL-909). Named in Config Connector's `Run*` family on Terraform's name (decision 18), at `v1alpha1` (decision 26's last sentence).
+**Gap it fills.** a Cloud Run domain mapping: a custom domain (or subdomain) served by a Cloud Run service, with Google-managed HTTPS. Config Connector has no kind for it (its Cloud Run kinds are on the v2 API, which has no domain mappings). Terraform's `google_cloud_run_domain_mapping`, a row of `docs/coverage/upjet-gaps.csv` . Named in Config Connector's `Run*` family on Terraform's name (decision 18), at `v1alpha1` (decision 26's last sentence).
 
 **Source.** hand-written, not generated: the API is Cloud Run Admin v1's Knative-shaped `domains.cloudrun.com/v1` `DomainMapping` (metadata, spec and status in one object), served per region at `https://<region>-run.googleapis.com/`, which `hack/discokind` cannot express. Written on Config Connector's direct reconciler after `EndpointsService`'s controller, with the API's Go client (`google.golang.org/api/run/v1`).
 

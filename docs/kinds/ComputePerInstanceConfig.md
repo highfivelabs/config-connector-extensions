@@ -31,7 +31,7 @@ a new instance and raises the group's target size: the catalog's live run
 in my-project found the group past its `targetSize`, and it stayed
 there. The pinned Terraform provider also calls `createInstances` on
 create (and `updatePerInstanceConfigs` on update); using
-`updatePerInstanceConfigs` for both is the builder's choice, so a config
+`updatePerInstanceConfigs` for both is the maintainer's choice, so a config
 never changes the group's size and names an instance the group already
 has. Patch 0048 makes mockgcp's `createInstances` raise the target size,
 as the API does, and the test checks it stays put.

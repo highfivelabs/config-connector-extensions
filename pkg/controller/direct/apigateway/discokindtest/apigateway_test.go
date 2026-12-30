@@ -153,7 +153,7 @@ func pollEvery() time.Duration {
 
 // TestAPIGatewayDeleteGatewayAndConfigTogether deletes a gateway and the
 // API config it serves at once, as deleting a whole release does. The
-// catalog's live run in hfl-dev-514205 found both deletes returning before
+// catalog's live run in the test project found both deletes returning before
 // their operations ended: the finalizers went at once, the config's delete
 // failed in the cloud ("in use") while the gateway was still going, the
 // config stayed there, FAILED, and its API could not go ("has nested

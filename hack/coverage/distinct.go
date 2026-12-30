@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// Distinct counting (HFL-918). attributes.csv has one row per path, so a
+// Distinct counting. attributes.csv has one row per path, so a
 // message type used in several places (GKE's NodeConfig is
 // Cluster.nodeConfig, Cluster.nodePools[].config and NodePool.config) is in
 // it once per place. The headline figures count each field once per
