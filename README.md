@@ -11,14 +11,17 @@ release. [Live results](docs/live-runs.md) and [per-kind notes](docs/kinds/)
 distinguish passes, failures and skips; many kinds have only fake-cloud evidence.
 The default tests use an in-process fake, not replayed recordings.
 
-With Config Connector already configured, install the chart named in
-[krm-registry.yaml](krm-registry.yaml). Set `CCE_VERSION` to a published chart
-version compatible with your Config Connector installation:
+**No chart or release is published yet,** so install from source, into a cluster
+where Config Connector is already configured. You need git, Go,
+[ko](https://ko.build), kubectl, and a container registry that you can push to
+and the cluster can pull from:
 
 ```sh
-helm install config-connector-extensions oci://cr.highfivelabs.dev/charts/config-connector-extensions \
-  --version "${CCE_VERSION:?Set CCE_VERSION to a published chart version}" \
-  --namespace config-connector-extensions-system --create-namespace
+git clone https://github.com/highfivelabs/config-connector-extensions
+cd config-connector-extensions
+hack/upstream.sh   # fetch the pinned Config Connector source (about 650 MB)
+export KO_DOCKER_REPO=us-central1-docker.pkg.dev/my-project/my-repo   # yours
+kubectl kustomize config/default | ko resolve -f - | kubectl apply --server-side -f -
 ```
 
 Complete the [identity binding](#installing-it) before creating cloud objects.
@@ -32,9 +35,9 @@ This project is not affiliated with or endorsed by Google.
 
 ## Example: Cloud SQL database roles
 
-For an existing Config Connector `SQLInstance` named `example` in the same
-namespace, this creates an IAM database user with `databaseRoles`. The instance
-must support IAM database authentication, and the Google service account
+For an existing Config Connector PostgreSQL `SQLInstance` named `example` in the
+same namespace, this creates an IAM database user with `databaseRoles`. The
+instance must support IAM database authentication, and the Google service account
 `app-runtime@my-project.iam.gserviceaccount.com` must exist. Replace `my-project`
 and the instance name for your environment, then apply this manifest:
 
@@ -55,14 +58,14 @@ spec:
 ```
 
 Choose database roles appropriate for your application; `cloudsqlsuperuser` is
-privileged. The controller sends roles on create and when the list changes.
-It does not detect role changes made outside Kubernetes while that list stays
-unchanged. [SQLUser notes](docs/kinds/SQLUser.md) link to the live evidence.
+privileged. The list replaces the user's database roles: the controller sends it
+on create and when it changes, and roles that are not in it are revoked, also on
+a user that already existed. It does not detect role changes made outside
+Kubernetes while the list stays unchanged. SQLUser's passing live runs are in
+[the ledger](docs/live-runs.md).
 
-The kinds:
-
-One file per kind in [`docs/kinds/`](docs/kinds): the gap it fills, where its
-code comes from, its notes and its live runs. `task kinds` prints them as a
+Every kind has one file in [`docs/kinds/`](docs/kinds): the gap it fills, where
+its code comes from, its notes and its live runs. `task kinds` prints them as a
 table (kind, API version, the last live result).
 
 ## Where it sits
@@ -148,18 +151,10 @@ release ships a kind or field that config-connector-extensions fills, our
 kind is deprecated for a support window, with a documented move to Config
 Connector's group (`docs/design.md` section 3.4).
 
-The first case: an application's Google service account signs in to
-Cloud SQL as an IAM database user, which starts with no privileges.
-Without `databaseRoles`, someone runs a `GRANT` once by hand.
-
 ## Installing it
 
-The Helm command above is the packaged install. For a source build, install
-Go, ko and kubectl, set `KO_DOCKER_REPO` to a registry you can push to, and run:
-
-```sh
-ko apply -k config/default    # CRDs, the operator (config-connector-extensions-system)
-```
+The [commands above](#config-connector-extensions) apply `config/default`: the
+CRDs, and the operator in `config-connector-extensions-system`.
 
 The operator (`cmd/operator`, `pkg/operator`) starts the managers where
 Config Connector runs its own, so a gap kind acts as the same Google
@@ -200,9 +195,11 @@ The [RBAC manifests](config/operator/rbac.yaml) are the permission reference.
 The operator reads Config Connector configuration and manages Deployments,
 service accounts and role bindings. Managers can reconcile extension objects,
 read referenced Config Connector objects and Secrets, and create or update
-Secrets for kinds that return credentials. Namespaced mode limits the manager's
-object permissions to its namespace; it still needs cluster-scoped reads.
-Google Cloud permissions come from the configured Google service account.
+Secrets for kinds that return credentials. **In cluster mode a manager can read
+every Secret and ConfigMap in the cluster, and create or update every Secret.**
+Namespaced mode limits those rights to the manager's namespace; it still needs
+some cluster-scoped reads. Google Cloud permissions come from the configured
+Google service account.
 
 Separate API groups prevent registration collisions. They do not prevent two
 objects from writing the same cloud resource: give each resource one owner.
@@ -213,16 +210,20 @@ Before uninstalling, delete the extension objects whose cloud resources you want
 deleted and wait for their finalizers to finish. To retain a cloud resource,
 set `cnrm.cloud.google.com/deletion-policy: abandon` on its object before deleting
 that object. Keep the managers running until these deletions finish. Then remove
-the Helm release:
+the operator, and after it the managers it started:
 
 ```sh
-helm uninstall config-connector-extensions --namespace config-connector-extensions-system
+kubectl delete -k config/operator
+kubectl delete deployments,serviceaccounts,rolebindings --all-namespaces \
+  -l app.kubernetes.io/managed-by=config-connector-extensions-operator
+kubectl delete clusterrolebindings \
+  -l app.kubernetes.io/managed-by=config-connector-extensions-operator
 ```
 
-Check for remaining manager Deployments, service accounts and role bindings in
-`cnrm-system`. Helm may retain CRDs; remove extension CRDs only after confirming
-that no extension objects remain. Remove the extra Workload Identity bindings
-when no manager uses them. Keep Config Connector's own installation and bindings.
+This leaves the CRDs. Delete them (`config/crds`) only after confirming that no
+extension objects remain, because deleting a CRD deletes all of its objects.
+Remove the extra Workload Identity bindings when no manager uses them. Keep
+Config Connector's own installation and bindings.
 
 Fake tests do not prove real IAM permissions, quotas, defaults or eventual
 consistency. A passing live row proves that recorded case, not every field or
