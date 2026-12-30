@@ -22,7 +22,7 @@ package compute_test
 // network, a subnet, an e2-micro instance template and a zonal group of
 // picGroupSize); a config then names one of the group's instances
 // (updatePerInstanceConfigs), and the group keeps its size: the catalog's
-// live run in hfl-dev-514205 found a config made with createInstances
+// live run in the test project found a config made with createInstances
 // growing the group past its targetSize. Deleting the group at the end
 // deletes the instances.
 

@@ -63,7 +63,7 @@ to it, and "ours beyond" in `services.csv` when only our kinds do.
 
 ## Distinct attributes
 
-Since 2026-11-29 (HFL-918) the README tables, the bars and the rollup tables of
+Since 2026-11-29 the README tables, the bars and the rollup tables of
 the reports count each field **once**, not once per path (an item's "Measured" in `foundation.md` and `application.md` is still per path). `attributes.csv` still
 has one row per path; two columns say how the row is counted:
 
@@ -546,7 +546,7 @@ without changing the shared CSV schemas").
 
 [`upjet.md`](upjet.md) folds the facts in
 [`hack/upjet/provider-upjet-gcp.json`](../../hack/upjet/provider-upjet-gcp.json)
-onto our kinds. The factory reads those facts from Crossplane's Upjet
+onto our kinds. The schema inventory reads those facts from Crossplane's Upjet
 provider for Google Cloud and the repository takes them in a pull request
 (`hack/upjet/README.md`). Each of our kinds is paired with each Terraform
 resource Upjet serves for the same API resource. Pairs joined only by the

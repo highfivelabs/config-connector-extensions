@@ -16,7 +16,7 @@
 // Package reconcilepolicy is what the controller may do while an object
 // exists (krm.hfl.dev/reconcile-policy) and what deleting it does
 // (krm.hfl.dev/deletion-policy), for moving a resource between clusters
-// with proof that nothing changed (HFL-1034).
+// with proof that nothing changed.
 //
 // krm.hfl.dev/reconcile-policy:
 //

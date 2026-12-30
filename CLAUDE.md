@@ -3,8 +3,8 @@
 This repository is **config-connector-extensions**: Kubernetes kinds and controllers for Google Cloud
 that Config Connector (`github.com/GoogleCloudPlatform/k8s-config-connector`) does not have yet, built from upstream's own code and run
 as an operator beside it. API groups are `<service>.gcp.hfl.dev`. Licence Apache-2.0.
-It is maintained by High Five Labs for Bundt, which deploys with it; Bundt
-itself lives in its own repository and is never changed from here.
+It is maintained by High Five Labs. Work in this repository changes only
+the extensions, not applications that deploy with them.
 
 ## Read first, in order
 
@@ -63,18 +63,17 @@ itself lives in its own repository and is never changed from here.
 - Sign off every commit (`git commit -s`, DCO).
 - Merge only when the `ci` check (`.github/workflows/hfl-ci.yml`, from
   highfivelabs/krm-ci) is green on the PR head. It runs on GitHub's free
-  runners (the repository is public; HFL-818). `task ci` runs the same jobs
+  runners. `task ci` runs the same jobs
   on an offload VM, by hand or, opted in, before a push (README.md, "The
   merge gate").
-- After `ci` is green, run `../factory/review/run.sh --post` and loop
-  as factory's `review/README.md` says. In this repository that is every
-  pull request that touches hand-written code, plus a weekly sweep;
-  `.review-generated` lists the generated paths the review skips.
+- After `ci` is green, complete maintainer review for every pull request
+  that touches hand-written code. `.review-generated` lists the generated
+  paths excluded from that review.
 - Commit as this repository's configured author (a GitHub no-reply
   address). Never change `user.email`.
 - Keep one change per commit, described plainly.
-- Put a question that needs the builder in `docs/design.md` §10 "Open questions", with
-  a recommendation, and stop. Direction calls are the builder's: licence,
+- Put a question that needs the maintainer in `docs/design.md` §10 "Open questions", with
+  a recommendation, and stop. Direction calls are the maintainer's: licence,
   names, API groups, identity defaults, a new upstream dependency,
   anything that makes the repository public.
 - Test against real Google Cloud (a live run, under the rule in "Never") in
@@ -100,8 +99,7 @@ itself lives in its own repository and is never changed from here.
 - Never open, comment on, review or react to upstream pull requests or
   issues. Reading them (`gh` read-only, `git fetch`) is fine.
 - Never force-push, rewrite pushed history, or change the repository's
-  visibility. The repository is private until the builder makes it
-  public, after a history clean-up.
+  visibility.
 - Never edit `third_party/`; never skip or weaken a check to get past it;
   never bypass hooks (`--no-verify`).
 - Never commit secrets, kubeconfigs or tokens.

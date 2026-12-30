@@ -56,14 +56,14 @@ and the run ends with the sweeper and an empty `task live-list`.
 - **Organization and folder kinds** wait for the test folder
   (`live-skip` in a generated kind's fixtures says why), and kinds that
   need a role the account lacks wait for the role: the live-test account
-  is never granted anything by an agent. Pending today:
+  is never granted anything by an agent. Examples of prerequisites recorded in historical runs:
   `LoggingSavedQuery` needs `logging.savedQueries.*`
   (`roles/logging.admin` or a custom role), `IAMOauthClient` needs
   `iam.oauthClients.*` (`roles/iam.oauthClientAdmin`).
 
 ## 3. Rechecking the fake against Google Cloud, on a schedule
 
-The fake drifts as the APIs change. A periodic job keeps it honest:
+The fake drifts as the APIs change. The following periodic job is a proposed policy, not a claim that it is running:
 
 - **Nightly (free kinds) and weekly (the rest)**, a workflow starts an
   offload VM as the live-test account and runs `task test-live` for a
@@ -79,7 +79,6 @@ The fake drifts as the APIs change. A periodic job keeps it honest:
 - **The pin's Discovery documents.** When `docs/coverage/sources.yaml`
   moves, `go run ./hack/discokind -check` shows which generated kinds'
   types changed; those kinds go into the next live sample.
-- **What it needs** (the builder's): the workflow's identity allowed to
-  start an offload VM as the live-test account (the Spot runners already
-  start VMs through workload identity), and the roles above. Until then
-  the same runs go by hand from a laptop through `offload`.
+- **Prerequisites:** a workflow identity permitted to start the test VM and
+  use its service account, plus the selected tests' roles. Until configured,
+  maintainers run samples through the same VM-based procedure manually.

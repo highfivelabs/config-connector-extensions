@@ -86,7 +86,7 @@ One row per run.
 | Date | Commit | Mock | Live | Differences seen | Cost-relevant resources made and deleted |
 | --- | --- | --- | --- | --- | --- |
 
-2026-11-29 (HFL-910): a transform's `aiInference` added (a Vertex AI
+2026-11-29: a transform's `aiInference` added (a Vertex AI
 endpoint, its service account and unstructured inference parameters,
 from the API; no Config Connector type has it). Each entry takes one of
 `javascriptUdf` and `aiInference` (CRD rule), and the list takes at

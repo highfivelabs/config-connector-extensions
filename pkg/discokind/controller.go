@@ -459,9 +459,8 @@ func (a *adapter) Create(ctx context.Context, op *directbase.CreateOperation) er
 		if a.pending == "" {
 			// The resource this object names is gone. One it acquired is
 			// not made again; one it made is made again, once, in its
-			// place: the new name replaces status.externalRef (HFL-909
-			// review: never a create to the collection with no ID that
-			// records nothing).
+			// place: the new name replaces status.externalRef (never a create to the collection with no ID
+			// that records nothing).
 			if a.acquired {
 				return fmt.Errorf("%s %s does not exist: spec.resourceID acquires an existing resource; unset it to have the API make one", a.kind.GVK.Kind, a.name)
 			}
@@ -566,7 +565,7 @@ func (a *adapter) Update(ctx context.Context, op *directbase.UpdateOperation) er
 			body, query = runtime.DeepCopyJSON(a.desired), nil
 			if a.kind.IDInBody || a.kind.IDParam == "name" {
 				// Apigee's replace takes the whole resource, its required
-				// name the ID, as its create did (HFL-909 review).
+				// name the ID, as its create did.
 				body[a.kind.BodyIDField()] = a.name[len(CollectionOf(a.name))+1:]
 			}
 		}

@@ -15,7 +15,7 @@
 
 package run
 
-// RunDomainMapping's direct controller (HFL-909): a Cloud Run domain
+// RunDomainMapping's direct controller: a Cloud Run domain
 // mapping on the Cloud Run Admin API v1, a Knative-shaped object
 // (domains.cloudrun.com/v1 DomainMapping) served per region at
 // https://<region>-run.googleapis.com/. Config Connector has no code for
@@ -81,9 +81,8 @@ func (m *domainMappingModel) client(ctx context.Context, location string) (*gcp.
 		return nil, err
 	}
 	// Domain mappings are served only at the region's own host, so the
-	// location becomes part of a host: only a region's name may (HFL-909
-	// review; spec.location's CRD pattern, and status.externalRef's on
-	// delete).
+	// location becomes part of a host: only a region's name may (spec.location's CRD pattern, and
+	// status.externalRef's on delete).
 	if !regionRE.MatchString(location) {
 		return nil, fmt.Errorf("location %q is not a region's name (%s)", location, regionRE)
 	}

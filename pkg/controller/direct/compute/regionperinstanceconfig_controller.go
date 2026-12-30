@@ -215,7 +215,7 @@ func (a *ComputeRegionPerInstanceConfigAdapter) Update(ctx context.Context, upda
 // applyUpdatesToInstances when the group has one by that name, for create
 // and update alike. Create never uses createInstances: that makes a new
 // instance and raises the group's targetSize (the catalog's live run in
-// hfl-dev-514205: the group grew past its targetSize and stayed there).
+// the test project: the group grew past its targetSize and stayed there).
 // The pinned Terraform provider's google_compute_region_per_instance_config
 // calls createInstances on create and updatePerInstanceConfigs on update;
 // using the latter for both is the builder's choice (2026-11-14), so a

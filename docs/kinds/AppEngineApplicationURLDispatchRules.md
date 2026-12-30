@@ -12,7 +12,7 @@ apiVersion: appengine.gcp.hfl.dev/v1alpha1
 
 ## Notes
 
-Built 2026-11-29 (HFL-909, from `docs/coverage/upjet-gaps.csv`). The
+Built 2026-11-29 from `docs/coverage/upjet-gaps.csv`. The
 kind owns the application's dispatch rules and nothing else: it never
 makes the application, and waits (not Ready, "does not exist yet")
 while the project has none. One object per application; a second is

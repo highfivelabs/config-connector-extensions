@@ -1,4 +1,4 @@
-# Generated paths for factory/review (review/README.md): a pull request that
+# Generated paths for maintainer review: a pull request that
 # changes only docs and these paths gets no model review. One glob a line
 # (Python fnmatch: * also matches /), beside synthesize.py's defaults.
 # Listed: data written by this repository's generators, and every committed

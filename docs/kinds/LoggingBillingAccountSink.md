@@ -38,4 +38,4 @@ go here, one per run.
 
 | Date | Commit | Mock | Live | Differences seen | Cost-relevant resources made and deleted |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-18 | `23e425b`+ | LoggingBillingAccountSink | PASS | PASS | none: create, resync with no write, pausing and a second exclusion as one update, the CRD refusing a billing account change and a missing one, delete and abandon. Run `cce-11181701-a6f8` (`E2E_BILLING_ACCOUNT` the spectacle account, as `live-tests@hfl-testing-8347a2` by impersonation, `LIVE_FOLDER_ONLY=true`); decision 27: promoted to v1beta1, CRD unchanged | 1 to 3 billing account sinks (deleted); `task live-list` empty |
+| 2026-11-18 | `23e425b`+ | LoggingBillingAccountSink | PASS | PASS | none: create, resync with no write, pausing and a second exclusion as one update, the CRD refusing a billing account change and a missing one, delete and abandon. Run `cce-11181701-a6f8` (`E2E_BILLING_ACCOUNT` the spectacle account, as `live-tests@my-test-project` by impersonation, `LIVE_FOLDER_ONLY=true`); decision 27: promoted to v1beta1, CRD unchanged | 1 to 3 billing account sinks (deleted); `task live-list` empty |

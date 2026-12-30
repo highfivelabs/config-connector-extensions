@@ -27,10 +27,22 @@ acquired, then patched to the spec), then delete Config Connector's object
 with `cnrm.cloud.google.com/deletion-policy: abandon`. Never manage one
 dataset with both kinds.
 
+## Known limits
+
+Changing `replicaOptions.defaultKMSKeyRef` on a replica that already exists is
+not detected: on its own it sends nothing to BigQuery, and no condition or error
+reports it. The new key is still used in two cases:
+
+- A later change that adds or removes a replica sends the whole replica list,
+  keys included. What BigQuery then does with the key is not verified.
+- After a failover made outside Kubernetes, with the
+  `cnrm.cloud.google.com/bigquerydataset-advanced-dr: enabled` annotation and
+  `spec.defaultEncryptionConfiguration` set, the key listed for the new primary
+  replica becomes the dataset's default key.
+
 ## Notes
 
-2026-11-29: built (application item 5, `docs/design.md` section 6.7;
-HFL-910). Upstream read first (read-only): master at the pin
+2026-11-29: built (application item 5, `docs/design.md` section 6.7). Upstream read first (read-only): master at the pin
 (`cfc94312`) has the opt-in direct controller on
 `cloud.google.com/go/bigquery`, whose `DatasetMetadata` has no field for
 `externalCatalogDatasetOptions`, `linkedDatasetSource`,

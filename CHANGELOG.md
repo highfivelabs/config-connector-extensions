@@ -8,8 +8,7 @@ has been released yet; each release moves its entries out of
 
 ### Security
 
-- **A location is checked before it becomes part of an API host**
-  (HFL-1575), for `SecretManagerSecret` and its versions, IAM grants on
+- **A location is checked before it becomes part of an API host**, for `SecretManagerSecret` and its versions, IAM grants on
   regional secrets, `AIPlatformReasoningEngine` and the Chronicle kinds. A
   value that is not a location's name is refused. Upgrade.
 
@@ -41,8 +40,7 @@ has been released yet; each release moves its entries out of
   `ConfigConnectorContext` bills the resource's project as before.
 
 - **`ComputeRegionInstanceTemplate` no longer takes customer-supplied
-  encryption keys (CSEK)** (`docs/design.md` section 7, item 56;
-  HFL-699). `rawKey` and `rsaEncryptedKey` are gone from
+  encryption keys (CSEK)** (`docs/design.md` section 7, item 56). `rawKey` and `rsaEncryptedKey` are gone from
   `spec.properties.disks[].diskEncryptionKey`,
   `.initializeParams.sourceImageEncryptionKey` and
   `.initializeParams.sourceSnapshotEncryptionKey`: they were plain
@@ -117,8 +115,7 @@ has been released yet; each release moves its entries out of
 
 ### Fixed
 
-- **A generated kind's location can no longer name the request's host**
-  (HFL-909). `DiscoveryEngineCmekConfig` built its host from
+- **A generated kind's location can no longer name the request's host**. `DiscoveryEngineCmekConfig` built its host from
   `spec.location`, so a value such as `attacker.example?` would have sent
   the manager's Google credentials to another host. A location that is not
   a location's name is now refused before any request, as is a name part,
@@ -185,8 +182,7 @@ has been released yet; each release moves its entries out of
   that exists (one that does not is refused, not created). None has run
   against a real project yet.
 
-- **`IAMMember` and `IAMBinding` reach Compute Engine resources**
-  (HFL-1549): disks, images, instances, instance templates, snapshots,
+- **`IAMMember` and `IAMBinding` reach Compute Engine resources**: disks, images, instances, instance templates, snapshots,
   instant snapshots, subnetworks, backend buckets, network attachments,
   firewall policies (hierarchical, global and regional), service
   attachments, SSL and resource policies, node groups and templates,
@@ -194,8 +190,7 @@ has been released yet; each release moves its entries out of
   name reads the object's `spec.location`, `spec.region` or `spec.zone`.
   Not yet run against the real API.
 
-- **`StorageObjectAccessControl`** (`storage.gcp.hfl.dev/v1alpha1`;
-  HFL-909): one entity's entry in a Cloud Storage object's ACL
+- **`StorageObjectAccessControl`** (`storage.gcp.hfl.dev/v1alpha1`): one entity's entry in a Cloud Storage object's ACL
   (`google_storage_object_access_control`), on an object named by
   `object` or by `objectRef` to a `StorageBucketObject`. The role changes
   in place; the entity cannot. Refused on a bucket with uniform
@@ -203,7 +198,7 @@ has been released yet; each release moves its entries out of
 
 - **`appengine.gcp.hfl.dev/v1alpha1` `AppEngineApplicationURLDispatchRules`**:
   the URL dispatch rules of a project's App Engine application
-  (`google_app_engine_application_url_dispatch_rules`; HFL-909). It
+  (`google_app_engine_application_url_dispatch_rules`). It
   owns the rules only, on an application that exists, and its delete
   removes the rules, not the application. One object per application.
 
@@ -214,8 +209,7 @@ has been released yet; each release moves its entries out of
   `resourceTags` and an access entry's `condition`
   (`docs/kinds/BigQueryDataset.md`). The application queue's row 5.
 
-- **`IAMMember` and `IAMBinding` reach data service resources**
-  (HFL-1549): BigQuery tables, routines, data policies and reservations,
+- **`IAMMember` and `IAMBinding` reach data service resources**: BigQuery tables, routines, data policies and reservations,
   Bigtable, Spanner, Dataproc, Dataplex, Data Catalog taxonomies and policy
   tags, Data Fusion, Dataproc Metastore, Cloud Healthcare and BigLake.
   Not yet run against the real API.
@@ -226,11 +220,11 @@ has been released yet; each release moves its entries out of
   `serviceAccountEmail`), and **both Pub/Sub field kinds take the
   `aiInference` transform** (a Vertex AI endpoint, with its service
   account and unstructured inference parameters) beside `javascriptUdf`
-  (HFL-910, the application queue's first row).
+  (the application queue's first row).
 
 - **`run.gcp.hfl.dev/v1alpha1` `RunDomainMapping`**, a Cloud Run (v1)
   domain mapping: a custom domain served by a Cloud Run service
-  (`google_cloud_run_domain_mapping`; HFL-909). Config Connector has no
+  (`google_cloud_run_domain_mapping`). Config Connector has no
   kind for it. Every field is immutable (the API has no update);
   `routeRef` names a Config Connector `RunService`; the DNS records to add
   are in `status.observedState.resourceRecords`. Live pending a verified
@@ -243,8 +237,7 @@ has been released yet; each release moves its entries out of
   `RunService` takes `binaryAuthorization.policy` too. Application queue
   row 6.
 
-- **`IAMMember` and `IAMBinding` reach platform service resources**
-  (HFL-1549): Pub/Sub schemas and snapshots, Cloud Tasks queues, Eventarc,
+- **`IAMMember` and `IAMBinding` reach platform service resources**: Pub/Sub schemas and snapshots, Cloud Tasks queues, Eventarc,
   Fleet (GKE Hub), Backup for GKE, Network Connectivity and Network
   Security, KMS EKM connections and import jobs, certificate templates,
   Cloud Deploy, Container Analysis notes, Security Command Center sources,
@@ -274,7 +267,7 @@ has been released yet; each release moves its entries out of
   policy half.
 
 - **`IAMMember` and `IAMBinding` reach AI and application service
-  resources** (HFL-1549): Vertex AI datasets, models, reasoning engines,
+  resources**: Vertex AI datasets, models, reasoning engines,
   feature stores and groups and notebook runtime templates, Vertex AI Search
   data stores and engines, notebook runtimes, VMware Engine, BeyondCorp,
   Backup and DR, Managed Microsoft AD, App Hub, Infrastructure Manager,
@@ -309,7 +302,7 @@ has been released yet; each release moves its entries out of
   second half.
 
 - **Cloud Storage batch jobs, disk and image migration and other kinds**
-  (`v1alpha1`; HFL-1710), generated from Discovery. Config Connector has none
+  (`v1alpha1`), generated from Discovery. Config Connector has none
   of them: `StorageBatchOperationsJob`, which cannot delete objects;
   `VMMigrationImageImport` and `VMMigrationDiskMigrationJob`;
   `MigrationCenterAssetsExportJob`; `BackupDRAutoProtectionPolicyBinding`;
@@ -321,7 +314,7 @@ has been released yet; each release moves its entries out of
   yet run against the real API.
 
 - **Security Command Center modules, resize requests, agent skills and other
-  kinds** (HFL-1710), generated from Discovery.
+  kinds**, generated from Discovery.
   `SecurityCenterSecurityHealthAnalyticsCustomModule` and
   `SecurityCenterEventThreatDetectionCustomModule` (`v1beta1`) take a
   project, a folder or an organization; Config Connector's take an
@@ -336,7 +329,7 @@ has been released yet; each release moves its entries out of
   API.
 
 - **Firebase app, GoldenGate connection, test and credential kinds**
-  (`v1alpha1`; HFL-1710), generated from Discovery. Config Connector has none
+  (`v1alpha1`), generated from Discovery. Config Connector has none
   of them: `FirebaseAppleApp` and `FirebaseAndroidAppSHACertificate`;
   `OracleDatabaseGoldengateConnection` and `IntegrationsAuthConfig`, whose
   passwords and keys can come from Secrets; `DialogflowCXTestCase`,
@@ -349,8 +342,7 @@ has been released yet; each release moves its entries out of
   ClusterRoles gain the `firebase`, `datafusion` and `baremetalsolution` API
   groups. Not yet run against the real API.
 
-- **Backup, evaluation, address registry and other kinds** (`v1alpha1`;
-  HFL-1710), generated from Discovery. Config Connector has none of them:
+- **Backup, evaluation, address registry and other kinds** (`v1alpha1`), generated from Discovery. Config Connector has none of them:
   `BackupDRRestoreVerificationPlanAssociation`, `LookerInstanceBackup` and
   `SpannerBackup`; `AIPlatformSandboxEnvironmentTemplate`,
   `AIPlatformServingProfile`, `AIPlatformEvaluationMetric` and
@@ -368,7 +360,7 @@ has been released yet; each release moves its entries out of
   Not yet run against the real API.
 
 - **Organization data protection, Cloud Run instance, Document AI schema and
-  other kinds** (`v1alpha1`; HFL-1710), generated from Discovery. Config
+  other kinds** (`v1alpha1`), generated from Discovery. Config
   Connector has none of them: `DLPOrganizationDiscoveryConfig`,
   `DLPOrganizationJobTrigger` and `DLPOrganizationConnection` (its own are a
   project's); `RunInstance`; `ConnectorsCustomConnector` and
@@ -381,7 +373,7 @@ has been released yet; each release moves its entries out of
   `firebaseappdistribution` API groups. Not yet run against the real API.
 
 - **Apigee, on-premises GKE, Data Pipelines and Workload Manager kinds**
-  (`v1alpha1`; HFL-1710), generated from Discovery. Config Connector has none
+  (`v1alpha1`), generated from Discovery. Config Connector has none
   of them: `ApigeeDeveloper`, `ApigeeAppGroup`, `ApigeeRatePlan` and
   `ApigeeSecurityFeedback`; `ApigeeKeyValueMap`, `ApigeeEnvKeyValueMap` and
   `ApigeeAPIKeyValueMap`, with `ApigeeKeyValueMapEntry`,
@@ -396,7 +388,7 @@ has been released yet; each release moves its entries out of
   and `workloadmanager` API groups. Not yet run against the real API.
 
 - **Contact Center, Dialogflow, Oracle GoldenGate and other kinds**
-  (`v1alpha1`; HFL-1710), generated from Discovery. Config Connector has none
+  (`v1alpha1`), generated from Discovery. Config Connector has none
   of them: `CCInsightsQAQuestionTag`, `CCInsightsAuthorizedViewSet`,
   `CCInsightsAuthorizedView`, `CCInsightsAutoLabelingRule`,
   `CCInsightsAssessmentRule`, `CCInsightsDashboard` and `CCInsightsDataset`;
@@ -413,7 +405,7 @@ has been released yet; each release moves its entries out of
   API.
 
 - **Firebase, Cloud Build, OS Config, Vertex AI and other kinds**
-  (`v1alpha1`; HFL-1710), generated from Discovery. Config Connector has none
+  (`v1alpha1`), generated from Discovery. Config Connector has none
   of them: `FirebaseAppHostingBackend`, `FirebaseAppHostingBuild` and
   `FirebaseAppHostingDomain`; `FirebaseDataConnectService`,
   `FirebaseDataConnectSchema` and `FirebaseDataConnectConnector`;
@@ -428,7 +420,7 @@ has been released yet; each release moves its entries out of
   `osconfig` API groups. Not yet run against the real API.
 
 - **BeyondCorp, Integration Connectors, Oracle Database, Apigee and other
-  kinds** (`v1alpha1`; HFL-1710), generated from Discovery. Config Connector
+  kinds** (`v1alpha1`), generated from Discovery. Config Connector
   has none of them: `BeyondCorpSecurityGateway` and
   `BeyondCorpSecurityGatewayApplication`; `ConnectorsEndpointAttachment` and
   `ConnectorsManagedZone`; `OracleDatabaseODBNetwork`,
@@ -446,7 +438,7 @@ has been released yet; each release moves its entries out of
   `connectors`, `oracledatabase` and `parametermanager` API groups. Not yet
   run against the real API.
 
-- **NetApp Volumes and networking kinds** (`v1alpha1`; HFL-1710),
+- **NetApp Volumes and networking kinds** (`v1alpha1`),
   generated from Discovery. Config Connector has none of them:
   `NetAppStoragePool`, `NetAppVolume`, `NetAppVolumeSnapshot` and
   `NetAppBackup` (`netapp.gcp.hfl.dev`); `NetworkSecuritySACAttachment`;
@@ -464,12 +456,11 @@ has been released yet; each release moves its entries out of
   run against the real API.
 
 - **`TasksQueue`, `ManagedKafkaConnectCluster` and `ManagedKafkaConnector`**
-  (`cloudtasks.gcp.hfl.dev`, `managedkafka.gcp.hfl.dev`, `v1beta1`;
-  HFL-1557), generated from Discovery. Config Connector has them only as
+  (`cloudtasks.gcp.hfl.dev`, `managedkafka.gcp.hfl.dev`, `v1beta1`), generated from Discovery. Config Connector has them only as
   `v1alpha1`. The operator's ClusterRoles gain the two API groups. Not yet
   run against the real API.
 
-- **VMware Engine kinds** (`vmwareengine.gcp.hfl.dev/v1beta1`; HFL-1557),
+- **VMware Engine kinds** (`vmwareengine.gcp.hfl.dev/v1beta1`),
   generated from Discovery: `VMwareEngineNetwork`, `VMwareEngineNetworkPolicy`,
   `VMwareEngineNetworkPeering`, `VMwareEnginePrivateCloud` and
   `VMwareEngineCluster`. Config Connector has them only as `v1alpha1`. The
@@ -477,8 +468,7 @@ has been released yet; each release moves its entries out of
   API.
 
 - **`WorkflowsWorkflow` and `SecureSourceManagerBranchRule`**
-  (`workflows.gcp.hfl.dev/v1beta1`, `securesourcemanager.gcp.hfl.dev/v1beta1`;
-  HFL-1557), generated from Discovery. Config Connector has both only as
+  (`workflows.gcp.hfl.dev/v1beta1`, `securesourcemanager.gcp.hfl.dev/v1beta1`), generated from Discovery. Config Connector has both only as
   `v1alpha1`. The operator's ClusterRoles gain the two API groups. Not yet
   run against the real API.
 
@@ -886,7 +876,7 @@ has been released yet; each release moves its entries out of
   `FirebaseRulesRelease`, and `dialogflowcx.gcp.hfl.dev/v1alpha1`
   `DialogflowCXVersion`**, generated from Discovery
   (`google_firebaserules_ruleset`, `google_firebaserules_release`,
-  `google_dialogflow_cx_version`; HFL-909). The API makes a ruleset's and
+  `google_dialogflow_cx_version`). The API makes a ruleset's and
   a version's ID: `status.externalRef` records it, and `spec.resourceID`
   acquires an existing one. A ruleset cannot be changed; a release's
   `rulesetNameRef` names a ruleset. A release ID with a slash (Cloud
@@ -894,14 +884,14 @@ has been released yet; each release moves its entries out of
 
 - **`managedidentities.gcp.hfl.dev/v1alpha1` `ActiveDirectoryDomain`**,
   generated from Discovery: a Managed Microsoft AD domain
-  (`google_active_directory_domain`; HFL-909). Its ID is the domain's
+  (`google_active_directory_domain`). Its ID is the domain's
   fully qualified name; `admin` and `reservedIpRange` cannot change.
   Live pending a run that budgets for a domain (about an hour, billed).
 - **`apigee.gcp.hfl.dev/v1alpha1` `ApigeeEnvKeystore`,
   `ApigeeEnvReference` and `ApigeeTargetServer`**, generated from
   Discovery: an Apigee environment's keystores, references and target
   servers (`google_apigee_env_keystore`, `google_apigee_env_references`,
-  `google_apigee_target_server`; HFL-909). Config Connector has no kind
+  `google_apigee_target_server`). Config Connector has no kind
   for them, so they start at `v1alpha1`. `environmentRef` names an
   `ApigeeEnvironment`. A keystore cannot be changed. Live pending an
   Apigee organization.

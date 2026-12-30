@@ -17,7 +17,7 @@ package dataplex_test
 
 // A DataplexLake whose every step the API first refuses for quota (429
 // RESOURCE_EXHAUSTED), as Dataplex does past 10 requests a minute per user
-// and region. The catalog's live runs in hfl-dev-514205 found the lakes,
+// and region. The catalog's live runs in the test project found the lakes,
 // zones and assets marked failed (UpdateFailed) on such a refusal and
 // tried again within a second, which the quota refused again: an asset
 // never became Ready, and deletes stalled for more than 25 minutes. Now a

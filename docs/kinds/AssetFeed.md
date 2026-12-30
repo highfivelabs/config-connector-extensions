@@ -6,7 +6,7 @@ apiVersion: asset.gcp.hfl.dev/v1beta1
 
 `asset.gcp.hfl.dev/v1beta1`
 
-**Gap it fills.** a Cloud Asset Inventory feed of an organization, folder or project (Terraform's `google_cloud_asset_organization_feed`, `_folder_feed`, `_project_feed`) that can be reconciled and deleted after it is made; Config Connector's `AssetFeed` (`v1beta1`) refuses every reconcile of a project's feed after the create, so the feed can never be updated or deleted (`docs/design.md` decision 19; the builder, 2026-11-15, RECPF)
+**Gap it fills.** a Cloud Asset Inventory feed of an organization, folder or project (Terraform's `google_cloud_asset_organization_feed`, `_folder_feed`, `_project_feed`) that can be reconciled and deleted after it is made; Config Connector's `AssetFeed` (`v1beta1`) refuses every reconcile of a project's feed after the create, so the feed can never be updated or deleted (`docs/design.md` decision 19; the maintainer, 2026-11-15, RECPF)
 
 **Source.** Config Connector's direct `AssetFeed`, with its parent comparison fixed
 
@@ -63,4 +63,4 @@ only.
 | Date | Commit | Mock | Live | Differences seen | Cost-relevant resources made and deleted |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-15 | `c419344` | PASS | pending, needs `roles/cloudasset.owner` for `cce-live-tests`; then `E2E_CLOUD_ASSET=true` (run `cce-11152322-2857` skipped live) | not run | none |
-| 2026-11-18 | `23e425b`+ | AssetFeed | PASS | FAIL | `TestAssetFeed` live: 403 `Cloud Resource Manager API has not been used in project 50660598795` (`hfl-testing-8347a2`, the impersonated account's home project, where tf-infra lists `cloudresourcemanager.googleapis.com` but it is not enabled). Whether `live-tests@` holds `pubsub.admin` in `hfl-dev-514205` for the test's topic is not yet seen. Run `cce-11181655-f14f` and `cce-11181701-a6f8` | none made |
+| 2026-11-18 | `23e425b`+ | AssetFeed | PASS | FAIL | `TestAssetFeed` live: 403 `Cloud Resource Manager API has not been used in project PROJECT_NUMBER` (`my-test-project`, the impersonated account's home project, where `cloudresourcemanager.googleapis.com` was configured but not enabled). Whether `live-tests@` holds `pubsub.admin` in `my-project` for the test's topic is not yet seen. Run `cce-11181655-f14f` and `cce-11181701-a6f8` | none made |

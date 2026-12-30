@@ -557,7 +557,7 @@ Google requires a service account ID of 6 to 30 characters, and mockgcp
 refuses a shorter one as real Google Cloud would; the sample uses
 `app-runtime`.
 
-`StorageObjectAccessControl` (2026-11-29, HFL-909, patch 0081): mockgcp
+`StorageObjectAccessControl` (2026-11-29, patch 0081): mockgcp
 serves an object's ACL entries (insert, get, patch, update, delete; not
 list) for objects patch 0013 stores, fills in the entity's email, domain
 or project team, takes only `OWNER` and `READER`, and refuses an entry on
@@ -673,7 +673,7 @@ the region, the records the API really asks for (it always answers a
 mapped elsewhere, and the certificate: its `Ready` condition stays
 `Unknown`, where the real one turns `True` once DNS is in place.
 
-Server-assigned IDs (2026-11-29, HFL-909): for a `serverAssignedID` kind
+Server-assigned IDs (2026-11-29): for a `serverAssignedID` kind
 the fake makes a UUID, where Firebase Rules makes its own and Dialogflow
 CX numbers versions 1, 2, ... in a flow. It checks no ruleset's source
 (the API compiles it and refuses one that does not), no release's
@@ -723,7 +723,7 @@ Manager requests go on to mockgcp. It does not show: organizations, Google
 Groups and access levels (any is taken), the API's checks of a duration, a
 session reauth method or an application, and permissions. A new fake was
 chosen over a mockgcp patch because the fields are in no proto mockgcp has
-(a newer Go client would be a dependency change, the builder's call).
+(a newer Go client would be a dependency change, the maintainer's call).
 
 ## The Chronicle fake (`pkg/controller/direct/chronicle/fake`)
 

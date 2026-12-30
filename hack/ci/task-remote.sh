@@ -2,7 +2,7 @@
 # Copyright 2026 High Five Labs
 # SPDX-License-Identifier: Apache-2.0
 #
-# Fill this checkout's cache of remote Taskfiles (.task/remote; the factory
+# Fill this checkout's cache of remote Taskfiles (.task/remote; the krm-ci
 # include in Taskfile.yml) one process at a time:
 #
 #   hack/ci/task-remote.sh [--dir DIR] [--from DIR2]
