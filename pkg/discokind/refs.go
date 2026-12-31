@@ -172,6 +172,7 @@ var refTargets = map[string]refTarget{
 	"IAMServiceAccount":               {upstream: upstreamRef[iamrefs.IAMServiceAccountRef]()},
 	"DiscoveryEngineDataStore":        {upstream: upstreamRef[discoveryenginev1alpha1.DiscoveryEngineDataStoreRef]()},
 	"KMSCryptoKey":                    {upstream: upstreamRef[kmsv1beta1.KMSCryptoKeyRef]()},
+	"ManagedKafkaCluster":             {upstream: upstreamRef[managedKafkaClusterRef]()},
 	"NetworkSecurityAddressGroup":     {upstream: upstreamRef[networksecurityv1alpha1.NetworkSecurityAddressGroupRef]()},
 	"NetworkSecurityGatewaySecurityPolicy": {
 		upstream: upstreamRef[networksecurityv1alpha1.NetworkSecurityGatewaySecurityPolicyRef](),

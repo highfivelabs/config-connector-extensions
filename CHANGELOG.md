@@ -180,8 +180,11 @@ has been released yet; each release moves its entries out of
   `connectClusterRef` on a `ManagedKafkaConnector`; and `datasetIdRef` and
   `tableIdRef` beside the BigQuery table fields of a
   `DLPOrganizationJobTrigger`, which give only the ID: set `projectId` and
-  `datasetId` to the referenced object's own. The plain values still work. A
-  `ManagedKafkaConnectCluster`'s `kafkaCluster` takes only a value.
+  `datasetId` to the referenced object's own. The plain values still work.
+  A `ManagedKafkaConnectCluster`'s `kafkaCluster` has `kafkaClusterRef` too,
+  which names Config Connector's `ManagedKafkaCluster`. For it the manager
+  gains `get`, `list` and `watch` on `managedkafkaclusters`
+  (`managedkafka.cnrm.cloud.google.com`), and nothing else in that group.
 - **Fields from Config Connector's `master`:** `spec.containerSpec` on
   `AIPlatformReasoningEngine`; `spec.replicas`, `status.primaryLocation`
   and `status.observedState.replicas` on `BigQueryDataset`; a volume

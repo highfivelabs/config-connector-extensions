@@ -26,6 +26,7 @@ import (
 
 var ManagedKafkaConnectClusterGVK = GroupVersion.WithKind("ManagedKafkaConnectCluster")
 
+// +kubebuilder:validation:XValidation:rule="has(self.kafkaCluster) != has(self.kafkaClusterRef)",message="exactly one of kafkaCluster and kafkaClusterRef is required"
 type ManagedKafkaConnectClusterSpec struct {
 	// Immutable. The project the resource belongs to.
 	// +kubebuilder:validation:Required
@@ -60,9 +61,17 @@ type ManagedKafkaConnectClusterSpec struct {
 	// Required. Immutable. The name of the Kafka cluster this Kafka Connect
 	// cluster is attached to. Structured like:
 	// projects/{project}/locations/{location}/clusters/{cluster}
-	// +kubebuilder:validation:Required
+	// +optional
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="kafkaCluster is immutable"
 	KafkaCluster *string `json:"kafkaCluster,omitempty"`
+
+	// A reference to the ManagedKafkaCluster that fills kafkaCluster, in its
+	// place: external (the value kafkaCluster takes), or the name (and namespace)
+	// of a ManagedKafkaCluster object, this repository's kind of that name first,
+	// then Config Connector's. Set kafkaCluster or this, not both.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="kafkaClusterRef is immutable"
+	KafkaClusterRef *commonv1alpha1.ResourceRef `json:"kafkaClusterRef,omitempty"`
 
 	// Optional. Labels as key value pairs.
 	// +optional

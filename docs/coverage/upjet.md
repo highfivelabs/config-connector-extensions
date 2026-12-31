@@ -22,9 +22,9 @@ Each of our kinds is set against each Terraform resource Upjet serves for the sa
 | Pairs counted (kind × Terraform resource) / related, not counted | 97 / 11 |
 | `hack/discokind` kinds joined by their `terraform:` / with a `terraform:` | 33 / 139 |
 | Upjet references on counted pairs | 148 |
-| … a reference here too (`*Ref`) | 75 |
-| … a plain string here | 21 |
-| … a plain string here, to a kind served here (a gap) | 21 |
+| … a reference here too (`*Ref`) | 76 |
+| … a plain string here | 20 |
+| … a plain string here, to a kind served here (a gap) | 20 |
 | … a field our spec does not have | 52 |
 | Secret fields (by name, or Upjet Sensitive or write-only) | 2 |
 | … a secret here (value/valueFrom, or `<field>From.secretKeyRef`) | 2 |
@@ -84,7 +84,6 @@ Upjet resolves these fields from another managed resource; our spec takes a stri
 | `ComputeRegionAutoscaler` | `google_compute_region_autoscaler` | `target → google_compute_region_instance_group_manager (ComputeInstanceGroupManager)` |
 | `IAMOauthClientCredential` | `google_iam_oauth_client_credential` | `location → google_iam_oauth_client (IAMOauthClient)` |
 | `LoggingLogBucketFields` | `google_logging_project_bucket_config` | `cmek_settings.kms_key_name → google_kms_crypto_key (KMSCryptoKey, KMSCryptoKeyFields)` |
-| `ManagedKafkaConnectCluster` | `google_managed_kafka_connect_cluster` | `kafka_cluster → google_managed_kafka_cluster (ManagedKafkaCluster)` |
 | `PubSubSubscriptionFields` | `google_pubsub_subscription` | `bigquery_config.service_account_email → google_service_account (IAMServiceAccount)` |
 | `PubSubSubscriptionFields` | `google_pubsub_subscription` | `cloud_storage_config.service_account_email → google_service_account (IAMServiceAccount)` |
 | `PubSubSubscriptionFields` | `google_pubsub_subscription` | `message_transforms.ai_inference.service_account_email → google_service_account (IAMServiceAccount)` |
@@ -225,7 +224,7 @@ Fields Upjet's hand-written examples set (for the kind's own resource) that no f
 | `LoggingLogSink` | `google_logging_folder_sink` | resource | true | PASS | 1 (1 / 0 / 0) | none | 1 |
 | `LoggingLogSink` | `google_logging_organization_sink` | resource | false | PASS | 0 (0 / 0 / 0) | none | 0 |
 | `LoggingLogSink` | `google_logging_project_sink` | resource | true | PASS | 1 (0 / 0 / 1) | none | 1 |
-| `ManagedKafkaConnectCluster` | `google_managed_kafka_connect_cluster` | terraform | true | no row | 3 (2 / 1 / 0) | none | 1 |
+| `ManagedKafkaConnectCluster` | `google_managed_kafka_connect_cluster` | terraform | true | no row | 3 (3 / 0 / 0) | none | 1 |
 | `ManagedKafkaConnector` | `google_managed_kafka_connector` | terraform | true | no row | 1 (1 / 0 / 0) | none | 1 |
 | `MonitoringAlertPolicyFields` | `google_monitoring_alert_policy` | resource | true | no row | 0 (0 / 0 / 0) | none | 1 |
 | `MonitoringUptimeCheckConfigFields` | `google_monitoring_uptime_check_config` | resource | true | no row | 2 (0 / 0 / 2) | none | 1 |

@@ -273,6 +273,11 @@ func (in *ManagedKafkaConnectClusterSpec) DeepCopyInto(out *ManagedKafkaConnectC
 		*out = new(string)
 		**out = **in
 	}
+	if in.KafkaClusterRef != nil {
+		in, out := &in.KafkaClusterRef, &out.KafkaClusterRef
+		*out = new(v1alpha1.ResourceRef)
+		**out = **in
+	}
 	if in.Labels != nil {
 		in, out := &in.Labels, &out.Labels
 		*out = make(map[string]string, len(*in))
