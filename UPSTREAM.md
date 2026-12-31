@@ -14,11 +14,11 @@ factory's daily watch. Change both together; `task upstream:yaml-check`
 | | |
 | --- | --- |
 | Repository | `github.com/GoogleCloudPlatform/k8s-config-connector` |
-| Commit | `ad63da0977834c8cc8e269d1f837bdfd2c261994` |
-| Commit date | 2026-12-30T11:28:42Z ("hack/manual-validate: add NotebooksExecution validation (#20154)") |
+| Commit | `358d2040e28db7d29d131f5e40ee5579b8faab4d` |
+| Commit date | 2026-12-31T10:58:30Z ("hack/manual-validate: add NetworkSecurityFirewallEndpointAssociation validation (#20235)") |
 | Branch | `master` |
-| Nearest release | `v1.163.0` = `691813d14b4616156ed3783358e4afba0cff27a7` (2026-12-01); the pin is 2818 commits ahead of it, so our builds are `1.163.1-hfl.N` |
-| Pinned on | 2026-12-30 |
+| Nearest release | `v1.163.0` = `691813d14b4616156ed3783358e4afba0cff27a7` (2026-12-01); the pin is 2886 commits ahead of it, so our builds are `1.163.1-hfl.N` |
+| Pinned on | 2026-12-31 |
 | How | `git fetch --depth 1 origin <commit>`; used through `replace` in `go.mod`, never vendored or committed |
 
 ## What is copied, from where
