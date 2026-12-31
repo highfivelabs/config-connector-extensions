@@ -18,21 +18,21 @@ Each of our kinds is set against each Terraform resource Upjet serves for the sa
 
 | After: folded onto our kinds | |
 | --- | ---: |
-| Our kinds with an Upjet resource | 76 |
-| Pairs counted (kind × Terraform resource) / related, not counted | 89 / 11 |
-| `hack/discokind` kinds joined by their `terraform:` / with a `terraform:` | 28 / 139 |
-| Upjet references on counted pairs | 136 |
-| … a reference here too (`*Ref`) | 65 |
-| … a plain string here | 20 |
-| … a plain string here, to a kind served here (a gap) | 20 |
-| … a field our spec does not have | 51 |
+| Our kinds with an Upjet resource | 84 |
+| Pairs counted (kind × Terraform resource) / related, not counted | 97 / 11 |
+| `hack/discokind` kinds joined by their `terraform:` / with a `terraform:` | 33 / 139 |
+| Upjet references on counted pairs | 148 |
+| … a reference here too (`*Ref`) | 75 |
+| … a plain string here | 21 |
+| … a plain string here, to a kind served here (a gap) | 21 |
+| … a field our spec does not have | 52 |
 | Secret fields (by name, or Upjet Sensitive or write-only) | 2 |
 | … a secret here (value/valueFrom, or `<field>From.secretKeyRef`) | 2 |
 | … plain, waived in `kinds.yaml` (open) | 0 |
 | … plain, not waived | 0 |
-| Pairs Upjet's maintainers did not test / … and no live PASS here | 12 / 8 |
+| Pairs Upjet's maintainers did not test / … and no live PASS here | 13 / 9 |
 | Fields Upjet keeps out of late initialization | 24 |
-| Hand-written Upjet examples / their fields no field of ours matches by name / fields our fixtures never set | 80 / 11 / 2 |
+| Hand-written Upjet examples / their fields no field of ours matches by name / fields our fixtures never set | 87 / 13 / 3 |
 
 ## Gaps, ranked
 
@@ -84,6 +84,7 @@ Upjet resolves these fields from another managed resource; our spec takes a stri
 | `ComputeRegionAutoscaler` | `google_compute_region_autoscaler` | `target → google_compute_region_instance_group_manager (ComputeInstanceGroupManager)` |
 | `IAMOauthClientCredential` | `google_iam_oauth_client_credential` | `location → google_iam_oauth_client (IAMOauthClient)` |
 | `LoggingLogBucketFields` | `google_logging_project_bucket_config` | `cmek_settings.kms_key_name → google_kms_crypto_key (KMSCryptoKey, KMSCryptoKeyFields)` |
+| `ManagedKafkaConnectCluster` | `google_managed_kafka_connect_cluster` | `kafka_cluster → google_managed_kafka_cluster (ManagedKafkaCluster)` |
 | `PubSubSubscriptionFields` | `google_pubsub_subscription` | `bigquery_config.service_account_email → google_service_account (IAMServiceAccount)` |
 | `PubSubSubscriptionFields` | `google_pubsub_subscription` | `cloud_storage_config.service_account_email → google_service_account (IAMServiceAccount)` |
 | `PubSubSubscriptionFields` | `google_pubsub_subscription` | `message_transforms.ai_inference.service_account_email → google_service_account (IAMServiceAccount)` |
@@ -95,6 +96,7 @@ Live here is the kind's best result in `docs/live-runs.md`'s ledger, whichever o
 
 | Kind | Terraform | Join | Live here |
 | --- | --- | --- | --- |
+| `AIPlatformFeatureGroupFeature` | `google_vertex_ai_featurestore_entitytype_feature` | resource | no row |
 | `AccessContextManagerGCPUserAccessBinding` | `google_access_context_manager_gcp_user_access_binding` | name | no row |
 | `AssetFeed` | `google_cloud_asset_folder_feed` | resource | no row |
 | `AssetFeed` | `google_cloud_asset_organization_feed` | resource | no row |
@@ -130,17 +132,21 @@ Fields Upjet's hand-written examples set (for the kind's own resource) that no f
 | `ApigeeEnvReference` | `google_apigee_env_references` | `env_id` |  |
 | `ApigeeTargetServer` | `google_apigee_target_server` | `env_id` |  |
 | `BigQueryDataset` | `google_bigquery_dataset` | `labels` |  |
+| `DLPOrganizationJobTrigger` | `google_data_loss_prevention_job_trigger` | `parent` |  |
 | `FirebaseRulesRuleset` | `google_firebaserules_ruleset` | `source.language` |  |
 | `IAMOauthClientCredential` | `google_iam_oauth_client_credential` |  | `disabled` |
+| `ManagedKafkaConnector` | `google_managed_kafka_connector` |  | `task_restart_policy` |
 | `NetworkSecurityAddressGroup` | `google_network_security_address_group` | `parent` |  |
 | `NetworkSecurityDNSThreatDetector` | `google_network_security_dns_threat_detector` | `threat_detector_provider` |  |
 | `NetworkServicesGateway` | `google_network_services_gateway` | `delete_swg_autogen_router_on_destroy` | `addresses` |
 | `PrivateCACertificateAuthority` | `google_privateca_certificate_authority` | `deletion_protection` |  |
+| `WorkflowsWorkflow` | `google_workflows_workflow` | `region` |  |
 
 ## Every pair
 
 | Kind | Terraform | Join | Upjet tested | Live | References (ref / plain / absent) | Secrets | Hand examples |
 | --- | --- | --- | --- | --- | --- | --- | ---: |
+| `AIPlatformFeatureGroupFeature` | `google_vertex_ai_featurestore_entitytype_feature` | resource | false | no row | 0 (0 / 0 / 0) | none | 0 |
 | `AIPlatformReasoningEngine` | `google_vertex_ai_reasoning_engine` | resource | true | no row | 4 (3 / 0 / 1) | none | 1 |
 | `AccessContextManagerGCPUserAccessBinding` | `google_access_context_manager_gcp_user_access_binding` | name | false | no row | 0 (0 / 0 / 0) | none | 0 |
 | `AccessContextManagerServicePerimeter` | `google_access_context_manager_service_perimeter` | terraform | true | no row | 3 (3 / 0 / 0) | none | 1 |
@@ -189,8 +195,10 @@ Fields Upjet's hand-written examples set (for the kind's own resource) that no f
 | `ComputeSubnetwork` | `google_compute_subnetwork` | terraform | true | no row | 1 (1 / 0 / 0) | none | 1 |
 | `ComputeSubnetworkFields` | `google_compute_subnetwork` | resource | true | no row | 1 (0 / 0 / 1) | none | 1 |
 | `ComputeVPNTunnel` | `google_compute_vpn_tunnel` | name | true | PASS | 4 (4 / 0 / 0) | secret | 1 |
+| `ContainerAnalysisLocationNote` | `google_container_analysis_note` | resource | true | no row | 0 (0 / 0 / 0) | none | 1 |
 | `ContainerClusterFields` | `google_container_cluster` | resource | true | no row | 4 (0 / 0 / 4) | none | 1 |
 | `ContainerNodePoolFields` | `google_container_node_pool` | resource | true | no row | 2 (0 / 0 / 2) | none | 2 |
+| `DLPOrganizationJobTrigger` | `google_data_loss_prevention_job_trigger` | terraform | true | no row | 2 (2 / 0 / 0) | none | 1 |
 | `DNSPolicyFields` | `google_dns_policy` | resource | true | no row | 1 (0 / 0 / 1) | none | 1 |
 | `DNSResponsePolicy` | `google_dns_response_policy` | name | true | pending | 2 (2 / 0 / 0) | none | 1 |
 | `DNSResponsePolicyRule` | `google_dns_response_policy_rule` | name | true | no row | 1 (1 / 0 / 0) | none | 1 |
@@ -217,6 +225,8 @@ Fields Upjet's hand-written examples set (for the kind's own resource) that no f
 | `LoggingLogSink` | `google_logging_folder_sink` | resource | true | PASS | 1 (1 / 0 / 0) | none | 1 |
 | `LoggingLogSink` | `google_logging_organization_sink` | resource | false | PASS | 0 (0 / 0 / 0) | none | 0 |
 | `LoggingLogSink` | `google_logging_project_sink` | resource | true | PASS | 1 (0 / 0 / 1) | none | 1 |
+| `ManagedKafkaConnectCluster` | `google_managed_kafka_connect_cluster` | terraform | true | no row | 3 (2 / 1 / 0) | none | 1 |
+| `ManagedKafkaConnector` | `google_managed_kafka_connector` | terraform | true | no row | 1 (1 / 0 / 0) | none | 1 |
 | `MonitoringAlertPolicyFields` | `google_monitoring_alert_policy` | resource | true | no row | 0 (0 / 0 / 0) | none | 1 |
 | `MonitoringUptimeCheckConfigFields` | `google_monitoring_uptime_check_config` | resource | true | no row | 2 (0 / 0 / 2) | none | 1 |
 | `NetworkSecurityAddressGroup` | `google_network_security_address_group` | name | true | PASS | 0 (0 / 0 / 0) | none | 1 |
@@ -241,6 +251,9 @@ Fields Upjet's hand-written examples set (for the kind's own resource) that no f
 | `StorageBucketObject` | `google_storage_bucket_object` | name | true | PASS | 1 (1 / 0 / 0) | none | 1 |
 | `StorageObjectAccessControl` | `google_storage_default_object_access_control` (related) | resource | true | no row | 1 (1 / 0 / 0) | none | 1 |
 | `StorageObjectAccessControl` | `google_storage_object_access_control` | name | true | no row | 2 (2 / 0 / 0) | none | 1 |
+| `TasksQueue` | `google_cloud_tasks_queue` | terraform | true | no row | 3 (3 / 0 / 0) | none | 1 |
+| `VMwareEngineNetworkPeering` | `google_compute_network_peering` | resource | true | no row | 2 (1 / 0 / 1) | none | 1 |
+| `WorkflowsWorkflow` | `google_workflows_workflow` | terraform | true | no row | 1 (1 / 0 / 0) | none | 1 |
 
 ## Gaps Upjet has a resource for (ranked)
 

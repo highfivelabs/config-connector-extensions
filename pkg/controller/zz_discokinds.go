@@ -1169,7 +1169,7 @@ var discoKinds = []*discokind.Kind{
 		CreateOnly: []string{"tags"},
 		Refs: []discokind.Ref{
 			{Path: "cryptoKeyName", Target: "KMSCryptoKey"},
-			{Path: "serviceAccount", Target: "IAMServiceAccount", Format: "serviceAccountName"},
+			{Path: "serviceAccount", Target: "IAMServiceAccount", Format: "serviceAccountName", Upjet: "google_service_account"},
 		},
 	},
 	{
@@ -1262,6 +1262,10 @@ var discoKinds = []*discokind.Kind{
 		CreateLRO:  false, UpdateLRO: false, DeleteLRO: false,
 		Updatable: true,
 		Output:    []string{"purgeTime", "state"},
+		Refs: []discokind.Ref{
+			{Path: "httpTarget.oauthToken.serviceAccountEmail", Target: "IAMServiceAccount", Upjet: "google_service_account"},
+			{Path: "httpTarget.oidcToken.serviceAccountEmail", Target: "IAMServiceAccount", Upjet: "google_service_account"},
+		},
 	},
 	{
 		GVK:       managedkafkav1beta1.ManagedKafkaConnectClusterGVK,
@@ -1273,6 +1277,10 @@ var discoKinds = []*discokind.Kind{
 		CreateLRO: true, UpdateLRO: true, DeleteLRO: true,
 		Updatable: true,
 		Output:    []string{"createTime", "satisfiesPzi", "satisfiesPzs", "state", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "gcpConfig.accessConfig.networkConfigs[].additionalSubnets", List: true, Target: "ComputeSubnetwork", Upjet: "google_compute_subnetwork"},
+			{Path: "gcpConfig.accessConfig.networkConfigs[].primarySubnet", Target: "ComputeSubnetwork", Upjet: "google_compute_subnetwork"},
+		},
 	},
 	{
 		GVK:       managedkafkav1beta1.ManagedKafkaConnectorGVK,
@@ -1284,6 +1292,9 @@ var discoKinds = []*discokind.Kind{
 		CreateLRO: false, UpdateLRO: false, DeleteLRO: false,
 		Updatable: true,
 		Output:    []string{"state"},
+		Refs: []discokind.Ref{
+			{Path: "connectCluster", NamePart: true, Target: "ManagedKafkaConnectCluster", Upjet: "google_managed_kafka_connect_cluster"},
+		},
 	},
 	{
 		GVK:       netappv1alpha1.NetAppStoragePoolGVK,
@@ -2230,6 +2241,14 @@ var discoKinds = []*discokind.Kind{
 		CreateLRO:       false, UpdateLRO: false, DeleteLRO: false,
 		Updatable: true,
 		Output:    []string{"createTime", "errors", "lastRunTime", "name", "updateTime"},
+		Refs: []discokind.Ref{
+			{Path: "inspectJob.actions[].deidentify.transformationDetailsStorageConfig.table.datasetId", Target: "BigQueryDataset", Format: "id", Upjet: "google_bigquery_dataset"},
+			{Path: "inspectJob.actions[].deidentify.transformationDetailsStorageConfig.table.tableId", Target: "BigQueryTable", Format: "id", Upjet: "google_bigquery_table"},
+			{Path: "inspectJob.actions[].saveFindings.outputConfig.table.datasetId", Target: "BigQueryDataset", Format: "id"},
+			{Path: "inspectJob.actions[].saveFindings.outputConfig.table.tableId", Target: "BigQueryTable", Format: "id"},
+			{Path: "inspectJob.storageConfig.bigQueryOptions.tableReference.datasetId", Target: "BigQueryDataset", Format: "id"},
+			{Path: "inspectJob.storageConfig.bigQueryOptions.tableReference.tableId", Target: "BigQueryTable", Format: "id"},
+		},
 	},
 	{
 		GVK:              dlpv1alpha1.DLPOrganizationConnectionGVK,

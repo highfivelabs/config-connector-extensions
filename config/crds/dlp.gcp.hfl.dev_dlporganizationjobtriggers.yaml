@@ -45,7 +45,9 @@ spec:
           from its Discovery document dlp.v2 (hack/discokind). Terraform's google_data_loss_prevention_job_trigger.
           Runs an inspection job on a schedule, for an organization. Config Connector's
           DLPJobTrigger is a project's. A job is billed by the data it reads; status
-          PAUSED stops new ones.
+          PAUSED stops new ones. A datasetIdRef or tableIdRef gives only the ID, so
+          projectId and datasetId must name the referenced object's own project and
+          dataset.
         properties:
           apiVersion:
             description: 'APIVersion defines the versioned schema of this representation
@@ -194,6 +196,47 @@ spec:
                                     datasetId:
                                       description: Dataset ID of the table.
                                       type: string
+                                    datasetIdRef:
+                                      description: 'A reference to the BigQueryDataset
+                                        that fills datasetId, in its place: external
+                                        (the ID datasetId takes, or the resource''s
+                                        full name), or the name (and namespace) of
+                                        a BigQueryDataset object, this repository''s
+                                        kind of that name first, then Config Connector''s.
+                                        Set datasetId or this, not both.'
+                                      oneOf:
+                                      - not:
+                                          required:
+                                          - external
+                                        required:
+                                        - name
+                                      - not:
+                                          anyOf:
+                                          - required:
+                                            - name
+                                          - required:
+                                            - namespace
+                                        required:
+                                        - external
+                                      properties:
+                                        external:
+                                          description: 'The value itself, as the string
+                                            field beside the reference takes it: the
+                                            resource''s name, or for a service account
+                                            its email.'
+                                          type: string
+                                        name:
+                                          description: 'The name of an object of the
+                                            referenced kind: this repository''s kind
+                                            of that name first, then Config Connector''s.
+                                            The controller takes the value from the
+                                            object''s status.'
+                                          type: string
+                                        namespace:
+                                          description: The object's namespace; the
+                                            referencing object's when unset.
+                                          type: string
+                                      type: object
                                     projectId:
                                       description: The Google Cloud project ID of
                                         the project containing the table. If omitted,
@@ -202,7 +245,53 @@ spec:
                                     tableId:
                                       description: Name of the table.
                                       type: string
+                                    tableIdRef:
+                                      description: 'A reference to the BigQueryTable
+                                        that fills tableId, in its place: external
+                                        (the ID tableId takes, or the resource''s
+                                        full name), or the name (and namespace) of
+                                        a BigQueryTable object, this repository''s
+                                        kind of that name first, then Config Connector''s.
+                                        Set tableId or this, not both.'
+                                      oneOf:
+                                      - not:
+                                          required:
+                                          - external
+                                        required:
+                                        - name
+                                      - not:
+                                          anyOf:
+                                          - required:
+                                            - name
+                                          - required:
+                                            - namespace
+                                        required:
+                                        - external
+                                      properties:
+                                        external:
+                                          description: 'The value itself, as the string
+                                            field beside the reference takes it: the
+                                            resource''s name, or for a service account
+                                            its email.'
+                                          type: string
+                                        name:
+                                          description: 'The name of an object of the
+                                            referenced kind: this repository''s kind
+                                            of that name first, then Config Connector''s.
+                                            The controller takes the value from the
+                                            object''s status.'
+                                          type: string
+                                        namespace:
+                                          description: The object's namespace; the
+                                            referencing object's when unset.
+                                          type: string
+                                      type: object
                                   type: object
+                                  x-kubernetes-validations:
+                                  - message: set datasetId or datasetIdRef, not both
+                                    rule: '!(has(self.datasetId) && has(self.datasetIdRef))'
+                                  - message: set tableId or tableIdRef, not both
+                                    rule: '!(has(self.tableId) && has(self.tableIdRef))'
                               type: object
                           required:
                           - cloudStorageOutput
@@ -301,6 +390,47 @@ spec:
                                     datasetId:
                                       description: Dataset ID of the table.
                                       type: string
+                                    datasetIdRef:
+                                      description: 'A reference to the BigQueryDataset
+                                        that fills datasetId, in its place: external
+                                        (the ID datasetId takes, or the resource''s
+                                        full name), or the name (and namespace) of
+                                        a BigQueryDataset object, this repository''s
+                                        kind of that name first, then Config Connector''s.
+                                        Set datasetId or this, not both.'
+                                      oneOf:
+                                      - not:
+                                          required:
+                                          - external
+                                        required:
+                                        - name
+                                      - not:
+                                          anyOf:
+                                          - required:
+                                            - name
+                                          - required:
+                                            - namespace
+                                        required:
+                                        - external
+                                      properties:
+                                        external:
+                                          description: 'The value itself, as the string
+                                            field beside the reference takes it: the
+                                            resource''s name, or for a service account
+                                            its email.'
+                                          type: string
+                                        name:
+                                          description: 'The name of an object of the
+                                            referenced kind: this repository''s kind
+                                            of that name first, then Config Connector''s.
+                                            The controller takes the value from the
+                                            object''s status.'
+                                          type: string
+                                        namespace:
+                                          description: The object's namespace; the
+                                            referencing object's when unset.
+                                          type: string
+                                      type: object
                                     projectId:
                                       description: The Google Cloud project ID of
                                         the project containing the table. If omitted,
@@ -309,7 +439,53 @@ spec:
                                     tableId:
                                       description: Name of the table.
                                       type: string
+                                    tableIdRef:
+                                      description: 'A reference to the BigQueryTable
+                                        that fills tableId, in its place: external
+                                        (the ID tableId takes, or the resource''s
+                                        full name), or the name (and namespace) of
+                                        a BigQueryTable object, this repository''s
+                                        kind of that name first, then Config Connector''s.
+                                        Set tableId or this, not both.'
+                                      oneOf:
+                                      - not:
+                                          required:
+                                          - external
+                                        required:
+                                        - name
+                                      - not:
+                                          anyOf:
+                                          - required:
+                                            - name
+                                          - required:
+                                            - namespace
+                                        required:
+                                        - external
+                                      properties:
+                                        external:
+                                          description: 'The value itself, as the string
+                                            field beside the reference takes it: the
+                                            resource''s name, or for a service account
+                                            its email.'
+                                          type: string
+                                        name:
+                                          description: 'The name of an object of the
+                                            referenced kind: this repository''s kind
+                                            of that name first, then Config Connector''s.
+                                            The controller takes the value from the
+                                            object''s status.'
+                                          type: string
+                                        namespace:
+                                          description: The object's namespace; the
+                                            referencing object's when unset.
+                                          type: string
+                                      type: object
                                   type: object
+                                  x-kubernetes-validations:
+                                  - message: set datasetId or datasetIdRef, not both
+                                    rule: '!(has(self.datasetId) && has(self.datasetIdRef))'
+                                  - message: set tableId or tableIdRef, not both
+                                    rule: '!(has(self.tableId) && has(self.tableIdRef))'
                               type: object
                           type: object
                       type: object
@@ -1440,6 +1616,45 @@ spec:
                               datasetId:
                                 description: Dataset ID of the table.
                                 type: string
+                              datasetIdRef:
+                                description: 'A reference to the BigQueryDataset that
+                                  fills datasetId, in its place: external (the ID
+                                  datasetId takes, or the resource''s full name),
+                                  or the name (and namespace) of a BigQueryDataset
+                                  object, this repository''s kind of that name first,
+                                  then Config Connector''s. Set datasetId or this,
+                                  not both.'
+                                oneOf:
+                                - not:
+                                    required:
+                                    - external
+                                  required:
+                                  - name
+                                - not:
+                                    anyOf:
+                                    - required:
+                                      - name
+                                    - required:
+                                      - namespace
+                                  required:
+                                  - external
+                                properties:
+                                  external:
+                                    description: 'The value itself, as the string
+                                      field beside the reference takes it: the resource''s
+                                      name, or for a service account its email.'
+                                    type: string
+                                  name:
+                                    description: 'The name of an object of the referenced
+                                      kind: this repository''s kind of that name first,
+                                      then Config Connector''s. The controller takes
+                                      the value from the object''s status.'
+                                    type: string
+                                  namespace:
+                                    description: The object's namespace; the referencing
+                                      object's when unset.
+                                    type: string
+                                type: object
                               projectId:
                                 description: The Google Cloud project ID of the project
                                   containing the table. If omitted, project ID is
@@ -1448,7 +1663,50 @@ spec:
                               tableId:
                                 description: Name of the table.
                                 type: string
+                              tableIdRef:
+                                description: 'A reference to the BigQueryTable that
+                                  fills tableId, in its place: external (the ID tableId
+                                  takes, or the resource''s full name), or the name
+                                  (and namespace) of a BigQueryTable object, this
+                                  repository''s kind of that name first, then Config
+                                  Connector''s. Set tableId or this, not both.'
+                                oneOf:
+                                - not:
+                                    required:
+                                    - external
+                                  required:
+                                  - name
+                                - not:
+                                    anyOf:
+                                    - required:
+                                      - name
+                                    - required:
+                                      - namespace
+                                  required:
+                                  - external
+                                properties:
+                                  external:
+                                    description: 'The value itself, as the string
+                                      field beside the reference takes it: the resource''s
+                                      name, or for a service account its email.'
+                                    type: string
+                                  name:
+                                    description: 'The name of an object of the referenced
+                                      kind: this repository''s kind of that name first,
+                                      then Config Connector''s. The controller takes
+                                      the value from the object''s status.'
+                                    type: string
+                                  namespace:
+                                    description: The object's namespace; the referencing
+                                      object's when unset.
+                                    type: string
+                                type: object
                             type: object
+                            x-kubernetes-validations:
+                            - message: set datasetId or datasetIdRef, not both
+                              rule: '!(has(self.datasetId) && has(self.datasetIdRef))'
+                            - message: set tableId or tableIdRef, not both
+                              rule: '!(has(self.tableId) && has(self.tableIdRef))'
                         type: object
                       cloudStorageOptions:
                         description: Cloud Storage options.

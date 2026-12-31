@@ -23,6 +23,7 @@ package v1alpha1
 import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	k8sv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	commonv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 )
@@ -2815,6 +2816,11 @@ func (in *DLPOrganizationJobTriggerGooglePrivacyDlpV2BigQueryTable) DeepCopyInto
 		*out = new(string)
 		**out = **in
 	}
+	if in.DatasetIDRef != nil {
+		in, out := &in.DatasetIDRef, &out.DatasetIDRef
+		*out = new(commonv1alpha1.ResourceRef)
+		**out = **in
+	}
 	if in.ProjectID != nil {
 		in, out := &in.ProjectID, &out.ProjectID
 		*out = new(string)
@@ -2823,6 +2829,11 @@ func (in *DLPOrganizationJobTriggerGooglePrivacyDlpV2BigQueryTable) DeepCopyInto
 	if in.TableID != nil {
 		in, out := &in.TableID, &out.TableID
 		*out = new(string)
+		**out = **in
+	}
+	if in.TableIDRef != nil {
+		in, out := &in.TableIDRef, &out.TableIDRef
+		*out = new(commonv1alpha1.ResourceRef)
 		**out = **in
 	}
 }

@@ -174,6 +174,14 @@ has been released yet; each release moves its entries out of
 
 ### Added
 
+- **References to other objects by name:** `serviceAccountEmailRef` on
+  both tokens of a `TasksQueue`'s HTTP target; `primarySubnetRef` and
+  `additionalSubnetRefs` on a `ManagedKafkaConnectCluster`'s networks;
+  `connectClusterRef` on a `ManagedKafkaConnector`; and `datasetIdRef` and
+  `tableIdRef` beside the BigQuery table fields of a
+  `DLPOrganizationJobTrigger`, which give only the ID: set `projectId` and
+  `datasetId` to the referenced object's own. The plain values still work. A
+  `ManagedKafkaConnectCluster`'s `kafkaCluster` takes only a value.
 - **Fields from Config Connector's `master`:** `spec.containerSpec` on
   `AIPlatformReasoningEngine`; `spec.replicas`, `status.primaryLocation`
   and `status.observedState.replicas` on `BigQueryDataset`; a volume

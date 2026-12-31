@@ -1187,6 +1187,9 @@
   sweepLocation: us-central1
   note: "A Cloud Tasks queue. A deleted queue name cannot be used again for some days. Config Connector's kind is alpha only (decision 26)."
   nameInBody: true
+  refs:
+    httpTarget.oauthToken.serviceAccountEmail: {target: IAMServiceAccount}
+    httpTarget.oidcToken.serviceAccountEmail: {target: IAMServiceAccount}
 
 - kind: ManagedKafkaConnectCluster
   group: managedkafka.gcp.hfl.dev
@@ -1197,6 +1200,11 @@
   terraform: google_managed_kafka_connect_cluster
   sweepLocation: us-central1
   note: "A Kafka Connect cluster attached to a Managed Service for Apache Kafka cluster. Config Connector's kind is alpha only (decision 26)."
+  refs:
+    gcpConfig.accessConfig.networkConfigs[].additionalSubnets: {target: ComputeSubnetwork}
+    gcpConfig.accessConfig.networkConfigs[].primarySubnet: {target: ComputeSubnetwork}
+  refWaivers:
+    kafkaCluster: "it names Config Connector's ManagedKafkaCluster, which the manager has no right to read; giving it that right is a person's decision"
 
 - kind: ManagedKafkaConnector
   group: managedkafka.gcp.hfl.dev
@@ -1207,6 +1215,8 @@
   terraform: google_managed_kafka_connector
   sweepLocation: us-central1
   note: "A connector on a Connect cluster; connectCluster is its ID. Config Connector's kind is alpha only (decision 26)."
+  refs:
+    connectCluster: {target: ManagedKafkaConnectCluster}
 
 # NetApp Volumes (HFL-1710): Config Connector has the vaults, policies,
 # directories, host groups and KMS configs around these, but not the storage.
@@ -2108,7 +2118,14 @@
   createWrapperID: triggerId
   patchWrapper: jobTrigger
   presence: ["*"]
-  note: "Runs an inspection job on a schedule, for an organization. Config Connector's DLPJobTrigger is a project's. A job is billed by the data it reads; status PAUSED stops new ones."
+  note: "Runs an inspection job on a schedule, for an organization. Config Connector's DLPJobTrigger is a project's. A job is billed by the data it reads; status PAUSED stops new ones. A datasetIdRef or tableIdRef gives only the ID, so projectId and datasetId must name the referenced object's own project and dataset."
+  refs:
+    inspectJob.actions[].deidentify.transformationDetailsStorageConfig.table.datasetId: {target: BigQueryDataset, format: id}
+    inspectJob.actions[].deidentify.transformationDetailsStorageConfig.table.tableId: {target: BigQueryTable, format: id}
+    inspectJob.actions[].saveFindings.outputConfig.table.datasetId: {target: BigQueryDataset, format: id}
+    inspectJob.actions[].saveFindings.outputConfig.table.tableId: {target: BigQueryTable, format: id}
+    inspectJob.storageConfig.bigQueryOptions.tableReference.datasetId: {target: BigQueryDataset, format: id}
+    inspectJob.storageConfig.bigQueryOptions.tableReference.tableId: {target: BigQueryTable, format: id}
 
 - kind: DLPOrganizationConnection
   group: dlp.gcp.hfl.dev
