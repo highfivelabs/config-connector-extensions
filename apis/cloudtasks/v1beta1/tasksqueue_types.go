@@ -20,6 +20,7 @@ package v1beta1
 import (
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	commonv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
@@ -139,6 +140,7 @@ type TasksQueueHeaderOverride struct {
 	Header *TasksQueueHeader `json:"header,omitempty"`
 }
 
+// +kubebuilder:validation:XValidation:rule="!(has(self.serviceAccountEmail) && has(self.serviceAccountEmailRef))",message="set serviceAccountEmail or serviceAccountEmailRef, not both"
 type TasksQueueOAuthToken struct {
 	// OAuth scope to be used for generating OAuth access token. If not specified,
 	// "https://www.googleapis.com/auth/cloud-platform" will be used.
@@ -151,8 +153,16 @@ type TasksQueueOAuthToken struct {
 	// iam.serviceAccounts.actAs permission for the service account.
 	// +optional
 	ServiceAccountEmail *string `json:"serviceAccountEmail,omitempty"`
+
+	// A reference to the IAMServiceAccount that fills serviceAccountEmail, in its
+	// place: external (the service account's email), or the name (and namespace)
+	// of an IAMServiceAccount object, this repository's kind of that name first,
+	// then Config Connector's. Set serviceAccountEmail or this, not both.
+	// +optional
+	ServiceAccountEmailRef *commonv1alpha1.ResourceRef `json:"serviceAccountEmailRef,omitempty"`
 }
 
+// +kubebuilder:validation:XValidation:rule="!(has(self.serviceAccountEmail) && has(self.serviceAccountEmailRef))",message="set serviceAccountEmail or serviceAccountEmailRef, not both"
 type TasksQueueOidcToken struct {
 	// Audience to be used when generating OIDC token. If not specified, the URI
 	// specified in target will be used.
@@ -165,6 +175,13 @@ type TasksQueueOidcToken struct {
 	// iam.serviceAccounts.actAs permission for the service account.
 	// +optional
 	ServiceAccountEmail *string `json:"serviceAccountEmail,omitempty"`
+
+	// A reference to the IAMServiceAccount that fills serviceAccountEmail, in its
+	// place: external (the service account's email), or the name (and namespace)
+	// of an IAMServiceAccount object, this repository's kind of that name first,
+	// then Config Connector's. Set serviceAccountEmail or this, not both.
+	// +optional
+	ServiceAccountEmailRef *commonv1alpha1.ResourceRef `json:"serviceAccountEmailRef,omitempty"`
 }
 
 type TasksQueuePathOverride struct {

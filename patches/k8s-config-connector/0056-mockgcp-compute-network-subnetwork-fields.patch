@@ -13,21 +13,23 @@ the last two are refused unless the mode is STANDARD, and dropped when
 it is not, as the API documents. Upstream candidate: yes.
 
 diff --git a/mockgcp/mockcompute/networksv1.go b/mockgcp/mockcompute/networksv1.go
-index 880abc4..c824c27 100644
+index 3943b4a1c..c824c27b8 100644
 --- a/mockgcp/mockcompute/networksv1.go
 +++ b/mockgcp/mockcompute/networksv1.go
-@@ -147,6 +147,33 @@ func (s *NetworksV1) Patch(ctx context.Context, req *pb.PatchNetworkRequest) (*p
+@@ -147,11 +147,32 @@ func (s *NetworksV1) Patch(ctx context.Context, req *pb.PatchNetworkRequest) (*p
  			}
  			obj.RoutingConfig.RoutingMode = req.GetNetworkResource().GetRoutingConfig().RoutingMode
  		}
+-		if req.GetNetworkResource().GetRoutingConfig().BgpBestPathSelectionMode != nil {
 +		// BGP best path selection (config-connector-extensions'
 +		// ComputeNetworkFields): merged as the rest of a JSON merge patch;
 +		// the MED comparison and inter-region cost only with STANDARD.
 +		patch := req.GetNetworkResource().GetRoutingConfig()
 +		if patch.BgpBestPathSelectionMode != nil || patch.BgpAlwaysCompareMed != nil || patch.BgpInterRegionCost != nil {
-+			if obj.RoutingConfig == nil {
-+				obj.RoutingConfig = &pb.NetworkRoutingConfig{}
-+			}
+ 			if obj.RoutingConfig == nil {
+ 				obj.RoutingConfig = &pb.NetworkRoutingConfig{}
+ 			}
+-			obj.RoutingConfig.BgpBestPathSelectionMode = req.GetNetworkResource().GetRoutingConfig().BgpBestPathSelectionMode
 +			rc := proto.CloneOf(obj.RoutingConfig)
 +			if patch.BgpBestPathSelectionMode != nil {
 +				rc.BgpBestPathSelectionMode = patch.BgpBestPathSelectionMode
@@ -46,15 +48,14 @@ index 880abc4..c824c27 100644
 +				rc.BgpInterRegionCost = nil
 +			}
 +			obj.RoutingConfig = rc
-+		}
+ 		}
  	}
  
- 	operationType := "compute.networks.patch"
 diff --git a/mockgcp/mockcompute/subnetsv1.go b/mockgcp/mockcompute/subnetsv1.go
-index a4654f4..8bc1b52 100644
+index 6a127ee96..3e2af276f 100644
 --- a/mockgcp/mockcompute/subnetsv1.go
 +++ b/mockgcp/mockcompute/subnetsv1.go
-@@ -368,6 +368,10 @@ func (s *SubnetsV1) Patch(ctx context.Context, req *pb.PatchSubnetworkRequest) (
+@@ -388,6 +388,10 @@ func (s *SubnetsV1) Patch(ctx context.Context, req *pb.PatchSubnetworkRequest) (
  		if patch.Role != nil {
  			obj.Role = patch.Role
  		}

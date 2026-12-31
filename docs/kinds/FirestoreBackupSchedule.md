@@ -15,17 +15,20 @@ apiVersion: firestore.gcp.hfl.dev/v1beta1
 The spec keeps upstream's fields, so an object moves to upstream's kind
 unchanged when Config Connector promotes it: `databaseRef` (Config
 Connector's `FirestoreDatabase`, or `external: projects/P/databases/D`),
-`retention`, and one of `dailyRecurrence` and `weeklyRecurrence`.
-`databaseRef` is immutable and at most one recurrence is allowed (CEL).
+`retention`, acquisition-only `resourceID`, and one of `dailyRecurrence`
+and `weeklyRecurrence`. `databaseRef` and `resourceID` are immutable and
+at most one recurrence is allowed (CEL).
 The schedule's ID is the API's: the controller reads it from the create
 answer and keeps it in `status.externalRef`, where the next reconcile
-finds it. Upstream's kind has no `resourceID`, so an existing schedule
-cannot be acquired by ID; neither can ours.
+finds it. Set `resourceID` to acquire an existing schedule by its
+service-generated ID.
 
 The test (`TestFirestoreBackupSchedule`): the CRD refusing two
 recurrences, create, a resync that finds the schedule by its ID and writes
 nothing, one `PATCH` with `updateMask=retention`, the CRD refusing a change
-of database, delete, abandon.
+of database, delete, abandon, and acquisition of the abandoned schedule
+by `resourceID` without another write. The acquisition case has passed on
+the fake and still needs a live run.
 
 Live is pending: it needs a Firestore database (a database's ID cannot be
 reused for a while after deletion, so no test makes one) and

@@ -24,10 +24,10 @@ The test code is the same for both. What differs is data, all in
 - `mockenv.Project`: `mock-project`, or the real project.
 - `mockenv.Name(base)`: `base`, or `<run ID>-base`, so runs never collide
   and every resource a run makes can be found by its name.
-- `mockenv.Labels()`: none, or `cce-e2e=true` and `cce-run=<run ID>` on every
+- `mockenv.Labels`: none, or `cce-e2e=true` and `cce-run=<run ID>` on every
   object (Config Connector copies `metadata.labels` to the resource).
-- `mockenv.Timeout()`: 60 s, or 15 min (a real Cloud SQL backup takes minutes).
-- `env.SQLInstance()`: an instance made in mockgcp, or the run's shared one.
+- `mockenv.Timeout`: 60 s, or 15 min (a real Cloud SQL backup takes minutes).
+- `env.SQLInstance`: an instance made in mockgcp, or the run's shared one.
 - `mockenv.ServiceAccount(t)`: a made-up email, or the run's own service
   account (a Cloud SQL IAM user must be a real principal).
 
@@ -50,51 +50,17 @@ live-test project; neither has a default in the tree. Set them in the
 environment or in a git-ignored `.env` (`.env.example` names every
 variable; `task` loads `.env`). On an offload VM they reach the run only
 through `env NAME=...` on the command line, as below.
-`GCP_LIVE_FALLBACK_PROJECT` (optional, never the default) allows the previous dev project as a fallback until the live-test project's quota matches it.
-On 2026-11-11 the first sampled run after the grants (GC1) ran there
-(run `cce-11112128-d3db`, rows in the kinds' files): an offload VM cannot
-yet run as `$GCP_LIVE_SA`, because the person who starts offload lacks
-`iam.serviceAccounts.actAs` on it ("The user does not have access to
-service account"). The builder's fix:
-`gcloud iam service-accounts add-iam-policy-binding "$GCP_LIVE_SA" --project "$GCP_PROJECT" --member "user:<the offload user>" --role roles/iam.serviceAccountUser`
-(and, while the VMs live in `$OFFLOAD_PROJECT`, cross-project service
-account use allowed for `$GCP_PROJECT`).
-The persistent test estate (`factory/estate/gcp/README.md`) writes that
-variable, with the folder, the scratch project and the Log Router key
-(`E2E_TEST_FOLDER`, `E2E_LOGGING_FOLDER`, `E2E_LOGGING_KMS_KEY`,
-`E2E_TEST_FOLDER_PROJECT`), to one env file per generation;
-`hack/live/projects.sh` allows its projects when
-`GCP_LIVE_PROJECT_PATTERN` matches them (each generation's project and
-its scratch project). Until the run scripts impersonate the
-generation's own live-test account, runs stay in
-`$GCP_PROJECT`: load the env file only after that lands.
+Live runs require maintainer-provisioned infrastructure: a short-lived Spot VM
+running as the dedicated live-test service account, or using approved service
+account impersonation, in a project allowed by `hack/live/projects.sh`. Never
+run them on a laptop or with a downloaded service account key. The commands
+above run on that VM after the checkout and pinned tools are installed.
 
-Live runs happen on a short-lived Spot VM that runs as a dedicated
-service account, never on a laptop and never with a downloaded key:
-
-```sh
-../offload/offload run --sa "$GCP_LIVE_SA" --hours 3 -- \
-  env GCP_PROJECT="$GCP_PROJECT" bash -c 'task upstream && task test-live'
-```
-
-Runs in the organization's `live-tests` folder (the folder kinds below:
-`E2E_TEST_FOLDER`, `E2E_TEST_FOLDER_PROJECT`) act as `$GCP_LIVE_IMPERSONATE`
-instead, `live-tests@` in the organization's own testing project, which
-tf-infra makes and grants (`dev/gcp/projects/hfl-testing`; its README,
-"Live tests"): the folder's roles, `billing.user`, quota, asset and log
-read in `$GCP_PROJECT`, read on the offload bucket. The VM stays the
-offload runner, which may impersonate it; no key, and no VM attached to an
-account of another project:
-
-```sh
-../offload/offload run --impersonate "$GCP_LIVE_IMPERSONATE" --hours 2 -- \
-  env GCP_PROJECT="$GCP_PROJECT" E2E_TEST_FOLDER=folders/<live-tests folder> \
-  bash -c 'task upstream && task test-live KINDS=serviceusage'
-```
-
-It does not hold `$GCP_PROJECT`'s admin roles, so the project kinds stay on
-`$GCP_LIVE_SA`. The folder's `logging.configWriter` (`E2E_LOGGING_FOLDER`)
-is not granted to it yet.
+`GCP_LIVE_FALLBACK_PROJECT` optionally permits a fallback test project.
+`GCP_LIVE_PROJECT_PATTERN` permits matching test-project generations. Folder
+cases also need `E2E_TEST_FOLDER` and, where relevant,
+`E2E_TEST_FOLDER_PROJECT`, `E2E_LOGGING_FOLDER` and `E2E_LOGGING_KMS_KEY`.
+A project-only account cannot prove folder or organization permissions.
 
 `hack/live/run.sh` (what `task test-live` runs):
 
@@ -120,9 +86,9 @@ refuses any project but the ones listed.
 
 ### The service account
 
-`$GCP_LIVE_SA`, recreated 2026-11-10
-with the roles the live-test account in the previous dev project was given on 2026-11-09
-(factory `docs/gcp-org-migration.md`):
+The following table records permissions used or missing in historical runs.
+It is evidence for those cases, not a blanket grant recommendation. Provision
+only the permissions required by the selected tests.
 
 | Role | On | For |
 | --- | --- | --- |
@@ -178,8 +144,7 @@ moves one regional secret from one to the other; it makes one secret and
 deletes it. Run only it:
 
 ```sh
-../offload/offload run --sa "$GCP_LIVE_SA" --hours 1 -- \
-  env GCP_PROJECT="$GCP_PROJECT" LIVE_RUN=TestSlotMove bash -c 'task upstream && task test-live KINDS=secretmanager'
+LIVE_RUN=TestSlotMove task test-live PROJECT="$GCP_PROJECT" KINDS=secretmanager
 ```
 
 ## Adding a kind
@@ -190,7 +155,7 @@ runs"), so pull requests do not conflict here; the ledger below keeps the
 runs before then.
 
 1. Its end-to-end test uses `pkg/test/mockenv` and takes every name from
-   `mockenv.Name`, labels from `mockenv.Labels()`, the project from
+   `mockenv.Name`, labels from `mockenv.Labels`, the project from
    `mockenv.Project`, and deletes everything it makes, abandoned
    resources included.
 2. The sweeper knows its resource type (`hack/live/sweep.sh`), and the
@@ -290,11 +255,11 @@ on the same VM, minutes apart.
 | 2026-11-10 | `23fa22b` | ComputeVPNTunnel | PASS | FAIL | "a resync writes nothing" saw one write: `vpnTunnels.insert` leaves the labels out, so the first reconcile set them (fixed: Create sets them after insert, as Terraform's tunnel does; patch 0033's insert leaves them out too). The other five subtests passed. Run `cce-11101009-a46a` | 2 tunnels, an address, the gateways, router and network (deleted); `task live-list` empty |
 | 2026-11-10 | `edf63e7` | ComputeVPNTunnel | PASS | PASS | none: an HA VPN tunnel to an external peer on the test's own address, with a phase 1 and 2 cipher suite the API returned as sent, labels set after insert, a resync with no write, a label change by `setLabels`, the CRD refusing a cipher suite change, delete and abandon. Run `cce-11101104-1658` (the package's `TestComputeNetworkFirewallPolicyRule` failed as in #51, which fixes it) | 2 tunnels, an address, 2 VPN gateways, a router, a network (deleted); `task live-list` empty |
 | 2026-11-15 | pending | LookerInstance | PASS | pending, a decision to pay for one | not run: an instance is billed by the year and takes about an hour, and the Looker API is not on in the live-test project (`live-skip`). Includes the OAuth client secret from a Secret (`docs/design.md` decision 33), tested on the fake only (`TestLookerInstanceOAuthClientSecret`) | none |
-| 2026-11-16 | `31e1899`+ | LoggingLogSink (folder parent) | PASS | PASS | none: create (`interceptChildren: true`, `includeChildren: true`), resync with no write, CRD immutability checks, and delete all match patch 0049 and the fake. Run `cce-11162206-3e12` (`folders/38687240510`, impersonating `live-tests@hfl-testing-8347a2.iam.gserviceaccount.com` with `LIVE_FOLDER_ONLY=true`) | 1 folder log sink in `folders/38687240510` (deleted); `task live-list` empty |
-| 2026-11-16 | `31e1899`+ | LoggingSettings | PASS | FAIL | `E2E_LOGGING_KMS_KEY` (`projects/hfl-test-g2/locations/europe-west1/keyRings/estate/cryptoKeys/log-router`) failed with 404 `projects/hfl-test-g2 does not exist` (`hfl-test-g2` deleted/unavailable). Run `cce-11162206-3e12` | none made |
-| 2026-11-16 | `31e1899`+ | ServiceIdentity | PASS | FAIL | `generateServiceIdentity` on `folders/38687240510` failed with 403 `Service Usage API has not been used in project 50660598795 before or it is disabled` (the impersonated `live-tests@` account's home project `hfl-testing-8347a2`). Run `cce-11162231-5518` | none made |
-| 2026-11-16 | `31e1899`+ | ProjectDefaultServiceAccounts | PASS | FAIL | `E2E_TEST_FOLDER_PROJECT=hfl-test-g2-scratch` failed with 404 `Requested entity was not found` (`hfl-test-g2-scratch` deleted/unavailable). Run `cce-11162231-5518` | none made |
-| 2026-11-16 | `31e1899`+ | ComputeProjectDefaultNetworkTier | PASS | FAIL | `E2E_TEST_FOLDER_PROJECT=hfl-test-g2-scratch` failed with 404 `The resource 'projects/hfl-test-g2-scratch' was not found` (`hfl-test-g2-scratch` deleted/unavailable). Run `cce-11162249-eb49` | none made |
+| 2026-11-16 | `31e1899`+ | LoggingLogSink (folder parent) | PASS | PASS | none: create (`interceptChildren: true`, `includeChildren: true`), resync with no write, CRD immutability checks, and delete all match patch 0049 and the fake. Run `cce-11162206-3e12` (`folders/FOLDER_NUMBER`, impersonating `live-tests@my-testing-project.iam.gserviceaccount.com` with `LIVE_FOLDER_ONLY=true`) | 1 folder log sink in `folders/FOLDER_NUMBER` (deleted); `task live-list` empty |
+| 2026-11-16 | `31e1899`+ | LoggingSettings | PASS | FAIL | `E2E_LOGGING_KMS_KEY` (`projects/my-test-project/locations/europe-west1/keyRings/estate/cryptoKeys/log-router`) failed with 404 `projects/my-test-project does not exist` (`my-test-project` deleted/unavailable). Run `cce-11162206-3e12` | none made |
+| 2026-11-16 | `31e1899`+ | ServiceIdentity | PASS | FAIL | `generateServiceIdentity` on `folders/FOLDER_NUMBER` failed with 403 `Service Usage API has not been used in project PROJECT_NUMBER before or it is disabled` (the impersonated `live-tests@` account's home project `my-testing-project`). Run `cce-11162231-5518` | none made |
+| 2026-11-16 | `31e1899`+ | ProjectDefaultServiceAccounts | PASS | FAIL | `E2E_TEST_FOLDER_PROJECT=my-scratch-project` failed with 404 `Requested entity was not found` (`my-scratch-project` deleted/unavailable). Run `cce-11162231-5518` | none made |
+| 2026-11-16 | `31e1899`+ | ComputeProjectDefaultNetworkTier | PASS | FAIL | `E2E_TEST_FOLDER_PROJECT=my-scratch-project` failed with 404 `The resource 'projects/my-scratch-project' was not found` (`my-scratch-project` deleted/unavailable). Run `cce-11162249-eb49` | none made |
 
 `+` means the commit plus the uncommitted changes that became the next
 commit. Runs `cce-11090718-8cc1` (gcloud's GA track has no `--labels` for
@@ -315,7 +280,7 @@ live `RunService` runs without a GPU and skips the GPU checks
 (`E2E_RUN_GPU=true` where there is quota); the fake cloud keeps the GPU.
 
 `LoggingSettings` (package `logging`) is ready to run live but waits on
-the builder for a test folder and a key; it never changes an
+the maintainer for a test folder and a key; it never changes an
 organization's settings live (that case runs in the fake cloud only). It
 needs: a test folder, passed as `E2E_LOGGING_FOLDER=folders/<id>`, with
 `roles/logging.admin` on it for the live-test service account; and a
@@ -368,7 +333,7 @@ whose ID carries a run ID.
 
 `LoggingBillingAccountSink` (package `logging`) waits on billing account
 access: the live-test service account needs `roles/logging.configWriter`
-(or `logging.sinks.*`) on a billing account, which only the builder can
+(or `logging.sinks.*`) on a billing account, which only the maintainer can
 grant; until then a live `logging` run skips the test and the sweeper
 leaves billing account sinks alone. With it:
 `E2E_BILLING_ACCOUNT=billingAccounts/<id> task test-live
@@ -459,9 +424,11 @@ the project: `aiplatform.googleapis.com` is not on in `$GCP_PROJECT` and
 are (the API, and `roles/aiplatform.user`), a live `aiplatform` run skips
 the test and the sweeper leaves reasoning engines alone. With them:
 `E2E_VERTEX_AI=true task test-live PROJECT=$GCP_PROJECT KINDS=aiplatform`.
-The test makes an engine with no code (sessions and memory only), which
-costs nothing while idle; the sweeper deletes engines in `us-central1`
-whose display name carries a run ID.
+The test makes an engine with no code and a second engine from a container
+image. Export `E2E_REASONING_ENGINE_IMAGE` with a deployable Reasoning Engine
+image URI accessible to the live-test identity before running the command; the image-backed engine may
+incur charges. The sweeper deletes engines in `us-central1` whose display
+name carries a run ID.
 
 `ComputeSecurityPolicyFields` (package `compute`) skips live unless
 `E2E_CLOUD_ARMOR=true`: its test makes a global Cloud Armor policy,
@@ -529,18 +496,30 @@ project's default Binary Authorization policy. The account's
 default service account cover it. The sweeper deletes jobs whose name
 carries a run ID. It shows the server defaults the real API gives a job
 beyond mockgcp's, whether it takes a gRPC startup probe on a job's
-container, and whether it keeps `maxRetries` 0.
+container, and whether it keeps `maxRetries` 0, and whether an in-memory volume mount
+with `subPath` round-trips.
 
 `BigQueryDataset` (package `bigquery`, 2026-11-29, live pending): `task
 test-live PROJECT=$GCP_PROJECT KINDS=bigquery` with `E2E_BIGQUERY_ADMIN=true`
-makes two empty datasets (free without tables) and deletes them; it skips
-without that variable, as `IAMMember`'s BigQuery case does, and needs the
-same BigQuery role. The resource tags and the federated dataset run only in
+runs the base dataset case, which creates and deletes two empty datasets
+(free without tables). That case skips without the variable, as
+`IAMMember`'s BigQuery case does, and needs the same BigQuery role. The
+replication cases have additional requirements below and fail explicitly
+when their live opt-in is absent. The resource tags and the federated dataset run only in
 the fake cloud (a tag key in the organization, a connection to an external
 catalog). The sweeper deletes datasets whose ID carries the run ID with
 underscores. It shows the entries the API adds to `access`, whether it
 takes a conditional entry on a special group, and catalog options on an
 ordinary dataset.
+
+The BigQuery replication tests also require `E2E_BIGQUERY_REPLICATION=true`
+and, for the reservation test, `E2E_BIGQUERY_FAILOVER_RESERVATION` naming an
+existing reservation as `{project}.{reservation}`. Run them only on the
+specified live-test offload VM with suitable BigQuery permissions and an
+authorized budget: cross-region replication and reservations may incur
+charges. Live replication, failover and cleanup have not yet been verified.
+The fake makes replica readiness immediate and cannot establish real
+backfill timing, permissions or billing.
 
 `RunWorkerPool` (package `run`, 2026-11-23, live pending): `task
 test-live PROJECT=$GCP_PROJECT KINDS=run LIVE_RUN=TestRunWorkerPool` makes

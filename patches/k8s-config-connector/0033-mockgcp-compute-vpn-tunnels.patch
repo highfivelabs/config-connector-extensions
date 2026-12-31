@@ -9,9 +9,11 @@ gateways answer with a regional operation, as the real API does (the
 gateways answered with a global one, which a regional client's Wait
 cannot find).
 
+diff --git a/mockgcp/mockcompute/service.go b/mockgcp/mockcompute/service.go
+index ef0fda064..abbea4892 100644
 --- a/mockgcp/mockcompute/service.go
 +++ b/mockgcp/mockcompute/service.go
-@@ -85,6 +85,7 @@
+@@ -89,6 +89,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
  	pb.RegisterSubnetworksServer(grpcServer, &SubnetsV1{MockService: s})
  	pb.RegisterVpnGatewaysServer(grpcServer, &VPNGatewaysV1{MockService: s})
  	pb.RegisterTargetVpnGatewaysServer(grpcServer, &TargetVpnGatewaysV1{MockService: s})
@@ -19,45 +21,19 @@ cannot find).
  	pb.RegisterTargetGrpcProxiesServer(grpcServer, &TargetGrpcProxyV1{MockService: s})
  
  	pb.RegisterTargetHttpProxiesServer(grpcServer, &GlobalTargetHTTPProxiesV1{MockService: s})
-@@ -231,6 +232,9 @@
- 	}
- 
+@@ -263,6 +264,9 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
  	if err := pb.RegisterTargetVpnGatewaysHandler(ctx, mux.ServeMux, conn); err != nil {
+ 		return nil, err
+ 	}
++	if err := pb.RegisterVpnTunnelsHandler(ctx, mux.ServeMux, conn); err != nil {
 +		return nil, err
 +	}
-+	if err := pb.RegisterVpnTunnelsHandler(ctx, mux.ServeMux, conn); err != nil {
+ 
+ 	if err := pb.RegisterTargetGrpcProxiesHandler(ctx, mux.ServeMux, conn); err != nil {
  		return nil, err
- 	}
- 
---- a/mockgcp/mockcompute/vpngatewayv1.go
-+++ b/mockgcp/mockcompute/vpngatewayv1.go
-@@ -68,7 +68,7 @@
- 		return nil, err
- 	}
- 
--	return s.newLRO(ctx, name.Project.ID)
-+	return s.regionalOperation(ctx, name.Project.ID, name.Region, "insert", obj)
- }
- 
- func (s *VPNGatewaysV1) Delete(ctx context.Context, req *pb.DeleteVpnGatewayRequest) (*pb.Operation, error) {
-@@ -85,7 +85,7 @@
- 		return nil, err
- 	}
- 
--	return s.newLRO(ctx, name.Project.ID)
-+	return s.regionalOperation(ctx, name.Project.ID, name.Region, "delete", deleted)
- }
- 
- func (s *VPNGatewaysV1) SetLabels(ctx context.Context, req *pb.SetLabelsVpnGatewayRequest) (*pb.Operation, error) {
-@@ -107,7 +107,7 @@
- 		return nil, err
- 	}
- 
--	return s.newLRO(ctx, name.Project.ID)
-+	return s.regionalOperation(ctx, name.Project.ID, name.Region, "setLabels", obj)
- }
- 
- type regionalVpnGatewayName struct {
+diff --git a/mockgcp/mockcompute/vpntunnelv1.go b/mockgcp/mockcompute/vpntunnelv1.go
+new file mode 100644
+index 000000000..91d7b6fe6
 --- /dev/null
 +++ b/mockgcp/mockcompute/vpntunnelv1.go
 @@ -0,0 +1,170 @@

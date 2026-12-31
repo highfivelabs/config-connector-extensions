@@ -174,8 +174,8 @@ holds only CRDs: by default the `sql`, `iam`, `resourcemanager` and
 - **IAM principal access boundary policies in mockgcp** (patch 0030,
   ours, for `IAMPrincipalAccessBoundaryPolicy`). Create, get, list,
   update with a mask and delete under any organization and location;
-  the REST paths are added by hand (mockgcp has no IAM v3 gateway), and
-  every write answers a finished operation. It sets
+  the REST paths use upstream's IAM v3 gateway, and every write answers a
+  finished operation. It sets
   `enforcementVersion` to `1` when unset (the real API's latest version
   is assumed), checks no permissions, and stores any rule: no check of
   the resource names, the 500-resource limit or the effect.
@@ -183,24 +183,26 @@ holds only CRDs: by default the `sql`, `iam`, `resourcemanager` and
   `IAMPolicyBinding`). Create, get, list, update with a mask (display
   name, annotations, condition; any other path is refused as immutable)
   and delete under any organization, folder or project and location, on
-  REST paths added by hand as patch 0030's; every write answers a
+  upstream's IAM v3 REST gateway; every write answers a
   finished operation. The bound policy must be a principal access
   boundary policy the fake holds; the binding's policy kind defaults to
   it and its `policyUid` is the policy's. It checks no permissions, does
   not check the principal set against the parent or the condition's
-  attributes, and does not serve `searchTargetPolicyBindings`. Patch 0046
+  attributes. The upstream `searchTargetPolicyBindings` stub always returns
+  an empty result. Patch 0046
   adds access policies (patch 0045) bound to `target.resource`, the
   binding's kind defaulting to `ACCESS`; a principal access boundary
   policy still needs a principal set.
 - **IAM access policies in mockgcp** (patch 0045, ours, for
   `IAMAccessPolicy`). Create, get, list, update of the whole policy (the
   API's update has no mask; a stale etag is refused) and delete under any
-  organization, folder or project and location, on REST paths added by
-  hand as patches 0030 and 0044 do; every write answers a finished
+  organization, folder or project and location, using upstream's IAM v3
+  REST gateway; every write answers a finished
   operation. A rule needs an effect, principals and permissions. A policy
   a binding names is refused deletion unless `force` is set. It checks no
   permissions, nor whether principals, permissions and conditions are
-  valid, and serves neither `searchPolicyBindings` nor `validateOnly`.
+  valid. The upstream `searchPolicyBindings` stub always returns an empty
+  result, and `validateOnly` is not modelled.
 - **IAM deny policies in mockgcp** (upstream's, unpatched, for
   `IAMDenyPolicy`). It serves create, get, list, a whole-policy update
   that must carry the current etag, and delete, under a project's number
@@ -342,7 +344,7 @@ holds only CRDs: by default the `sql`, `iam`, `resourcemanager` and
 - **Cloud Storage objects in mockgcp** (patch 0013, ours). Before it,
   objects were stubs. Uploads are media or multipart, not resumable; an
   object's ACLs, holds, retention and storage class are not modelled.
-- **Router route policies in mockgcp** (patch 0012, ours). The CEL in
+- **Router route policies in mockgcp** (upstream, with list in patch 0012). The CEL in
   terms is stored, not parsed, and the fingerprint is not checked on write.
   A missing policy is answered with the real API's 400 ("The policy does
   not exist"), not a 404, as a live run showed.
@@ -353,8 +355,8 @@ holds only CRDs: by default the `sql`, `iam`, `resourcemanager` and
   in an existing repository; the fake holds no packages, so a tag on a
   version that was never pushed is accepted.
 - **Workload identity pool namespaces in mockgcp** (patch 0006, ours). It
-  has no workload identity pools, so a namespace is created whether or not
-  its pool exists; the real API refuses one in a missing pool. Delete is a
+  does not check its parent pool, so a namespace is created whether or not
+  the pool exists; the real API refuses one in a missing pool. Delete is a
   soft delete, as documented, and the ID cannot be reused; the fake never
   purges it. It never sets `ownerService`.
 - **Workload identity pool provider keys in mockgcp** (patch 0010, ours).
@@ -365,16 +367,16 @@ holds only CRDs: by default the `sql`, `iam`, `resourcemanager` and
   is only checked to be non-empty; the real API checks its form and
   refuses one naming a project outside the pool's organization (a live
   run), so against a real project the test names the test project.
-- **Cloud Run services in mockgcp.** Patch 0008 makes `services.patch`
-  honour an update mask and give a container the API's default port and
-  startup probe, as a live run showed. The fake still fills in fewer
+- **Cloud Run services in mockgcp.** Upstream now honours an update mask
+  and applies container port and startup-probe defaults. Patch 0008 retains
+  `invokerIamDisabled` on an unmasked update. The fake still fills in fewer
   server defaults than the real API (no traffic), does not schedule
   anything, so a GPU `nodeSelector` is stored but never checked against
   the region's GPUs or quota, and `invokerIamDisabled` changes nothing it
   serves.
 - **App Engine applications in mockgcp** (`AppEngineApplicationURLDispatchRules`,
-  ours). Patch 0080: `apps.get`, `apps.create` and `apps.patch`, which
-  mockgcp did not serve. An application exists only once a test makes
+  ours). Upstream serves `apps.get`, `apps.create` and `apps.patch`;
+  patch 0080 retains the dispatch-rule limit. An application exists only once a test makes
   it; a patch changes the fields its mask names and refuses more than
   20 dispatch rules. What it cannot show: that a rule's service exists
   (the API refuses a rule to a missing service), the API's checks of a
@@ -390,12 +392,12 @@ holds only CRDs: by default the `sql`, `iam`, `resourcemanager` and
   second generation environment and 1 CPU / 512Mi), whether the API takes
   probes on a job's container, a Binary Authorization policy that must
   exist (any name is kept), a GPU's quota, or an execution (it runs
-  none). Its protos lack `volumeMounts[].subPath`, which `RunJob` does not
-  build for that reason.
-- **Cloud Run worker pools in mockgcp** (`RunWorkerPool`, ours, unpatched).
+  none). Patch 0083 adds `volumeMounts[].subPath` to the fake proto; the
+  job test checks it on create.
+- **Cloud Run worker pools in mockgcp** (`RunWorkerPool`, ours).
   `workerPools.patch` honours an update mask. Its worker pool template
-  protos lack `gpuZonalRedundancyDisabled` and `volumeMounts[].subPath`
-  (which `RunWorkerPool` does not build for that reason). It does not
+  protos lack `gpuZonalRedundancyDisabled`. Patch 0083 adds volume-mount
+  `subPath`; the test checks create and update. It does not
   show: the real API's server defaults, a Binary Authorization policy that
   must exist (any name is kept), or an instance (it runs none).
 - **Compute Engine service attachments** (`ComputeServiceAttachmentFields`,
@@ -440,7 +442,7 @@ holds only CRDs: by default the `sql`, `iam`, `resourcemanager` and
   public upstream's path exists (no upstream is checked).
 - **Alert policies' documentation and strategy fields**
   (`MonitoringAlertPolicyFields`). mockgcp's `alertPolicies.patch` takes
-  the `alertStrategy` mask path (patch 0067; it refused it). It does not
+  the `alertStrategy` mask path (now provided by upstream). It does not
   show: what the API reads back for cleared notification prompts (perhaps
   `[OPENED]`; the test takes either), the subject's and links' variable
   expansion, and notifications (no channel is called).
@@ -537,8 +539,8 @@ holds only CRDs: by default the `sql`, `iam`, `resourcemanager` and
   real API were seen to differ, the fake was patched to match: a deleted
   Cloud SQL backup run is kept with status `DELETED` (patch 0015), and
   the Artifact Registry error above (patch 0016), a missing route
-  policy's 400 (patch 0012), and a Cloud Run container's default port and
-  startup probe (patch 0008). The same tests run
+  policy's 400, and a Cloud Run container's default port and startup
+  probe (the last two now provided by upstream). The same tests run
   against a real project with `task test-live`.
 - **Not in the cluster.** The manager runs on the host, not as a pod; a
   Target's agent in the cluster cannot reach it. An in-cluster image is
@@ -555,7 +557,7 @@ Google requires a service account ID of 6 to 30 characters, and mockgcp
 refuses a shorter one as real Google Cloud would; the sample uses
 `app-runtime`.
 
-`StorageObjectAccessControl` (2026-11-29, HFL-909, patch 0081): mockgcp
+`StorageObjectAccessControl` (2026-11-29, patch 0081): mockgcp
 serves an object's ACL entries (insert, get, patch, update, delete; not
 list) for objects patch 0013 stores, fills in the entity's email, domain
 or project team, takes only `OWNER` and `READER`, and refuses an entry on
@@ -671,7 +673,7 @@ the region, the records the API really asks for (it always answers a
 mapped elsewhere, and the certificate: its `Ready` condition stays
 `Unknown`, where the real one turns `True` once DNS is in place.
 
-Server-assigned IDs (2026-11-29, HFL-909): for a `serverAssignedID` kind
+Server-assigned IDs (2026-11-29): for a `serverAssignedID` kind
 the fake makes a UUID, where Firebase Rules makes its own and Dialogflow
 CX numbers versions 1, 2, ... in a flow. It checks no ruleset's source
 (the API compiles it and refuses one that does not), no release's
@@ -721,7 +723,7 @@ Manager requests go on to mockgcp. It does not show: organizations, Google
 Groups and access levels (any is taken), the API's checks of a duration, a
 session reauth method or an application, and permissions. A new fake was
 chosen over a mockgcp patch because the fields are in no proto mockgcp has
-(a newer Go client would be a dependency change, the builder's call).
+(a newer Go client would be a dependency change, the maintainer's call).
 
 ## The Chronicle fake (`pkg/controller/direct/chronicle/fake`)
 
@@ -760,3 +762,8 @@ reads only and that restoring a transferred default service account list
 targets the recorded IDs. Mockgcp does not prove that a transferred SQL
 password matches the live password, which the Cloud SQL API does not return.
 The destination relies on the source's applied state and the copied spec.
+
+BigQuery replica tests exercise reservation detachment, replica and label
+removal, and deletion protection in mockgcp. The fake makes secondary
+replicas ready immediately; it does not establish real backfill timing,
+out-of-band failover, permissions or billing. Those need a live run.

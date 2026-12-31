@@ -27,10 +27,22 @@ acquired, then patched to the spec), then delete Config Connector's object
 with `cnrm.cloud.google.com/deletion-policy: abandon`. Never manage one
 dataset with both kinds.
 
+## Known limits
+
+Changing `replicaOptions.defaultKMSKeyRef` on a replica that already exists is
+not detected: on its own it sends nothing to BigQuery, and no condition or error
+reports it. The new key is still used in two cases:
+
+- A later change that adds or removes a replica sends the whole replica list,
+  keys included. What BigQuery then does with the key is not verified.
+- After a failover made outside Kubernetes, with the
+  `cnrm.cloud.google.com/bigquerydataset-advanced-dr: enabled` annotation and
+  `spec.defaultEncryptionConfiguration` set, the key listed for the new primary
+  replica becomes the dataset's default key.
+
 ## Notes
 
-2026-11-29: built (application item 5, `docs/design.md` section 6.7;
-HFL-910). Upstream read first (read-only): master at the pin
+2026-11-29: built (application item 5, `docs/design.md` section 6.7). Upstream read first (read-only): master at the pin
 (`cfc94312`) has the opt-in direct controller on
 `cloud.google.com/go/bigquery`, whose `DatasetMetadata` has no field for
 `externalCatalogDatasetOptions`, `linkedDatasetSource`,
@@ -57,6 +69,18 @@ makes mockgcp's `datasets.patch` keep the fields it is not sent (it
 dropped the encryption configuration, rounding mode, catalog options and
 resource tags), and both patch and update keep the two create-only
 fields.
+
+2026-12-30: carried upstream's cross-region replica fields and observed
+status, including replication backfill and the primary replica. The
+`cnrm.cloud.google.com/bigquerydataset-advanced-dr: enabled` annotation
+opts into adopting an out-of-band primary failover. Reconciliation detaches
+the failover reservation before removing replicas; deletion checks for
+tables, routines and models before detaching replicas from a nonempty
+dataset. Removing a label uses a fresh dataset read after detachment so the
+whole-dataset update does not restore the reservation. The mock tests cover
+label and replica removal, reservation detachment and deletion protection;
+real replication, failover, permissions and eventual consistency remain
+unverified. Replica creation and failover can incur charges.
 
 Not built: `access[]` entries the real API adds by itself are not
 merged in (as upstream: set `spec.access` to the whole list, owner

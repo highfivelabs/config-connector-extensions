@@ -94,7 +94,7 @@ func TestLocationBaseURL(t *testing.T) {
 		"projects/p/locations/eu/cmekConfigs/c":     "https://eu-discoveryengine.googleapis.com/v1/",
 		"projects/p/locations/global/cmekConfigs/c": base,
 		"operations/x": base,
-		// Not a location's name: never part of a host (HFL-909 review).
+		// Not a location's name: never part of a host.
 		"projects/p/locations/attacker.example?/cmekConfigs/c": base,
 	} {
 		if got := LocationBaseURL(base, name); got != want {
@@ -108,7 +108,7 @@ func TestLocationBaseURL(t *testing.T) {
 }
 
 // TestRenderRefusesURLParts: a part of the name or the ID cannot end the
-// request's path or move it to another host (HFL-909 review).
+// request's path or move it to another host.
 func TestRenderRefusesURLParts(t *testing.T) {
 	k := &Kind{Name: "{parent}/locations/{location}/agents/{agent}/versions/{id}", Parents: []string{"project"}}
 	for _, c := range []struct {

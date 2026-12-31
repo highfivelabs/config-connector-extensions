@@ -20,6 +20,7 @@ package v1alpha1
 import (
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	commonv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -94,10 +95,19 @@ type DLPOrganizationJobTriggerGooglePrivacyDlpV2TransformationConfig struct {
 	StructuredDeidentifyTemplate *string `json:"structuredDeidentifyTemplate,omitempty"`
 }
 
+// +kubebuilder:validation:XValidation:rule="!(has(self.datasetId) && has(self.datasetIdRef))",message="set datasetId or datasetIdRef, not both"
+// +kubebuilder:validation:XValidation:rule="!(has(self.tableId) && has(self.tableIdRef))",message="set tableId or tableIdRef, not both"
 type DLPOrganizationJobTriggerGooglePrivacyDlpV2BigQueryTable struct {
 	// Dataset ID of the table.
 	// +optional
 	DatasetID *string `json:"datasetId,omitempty"`
+
+	// A reference to the BigQueryDataset that fills datasetId, in its place:
+	// external (the ID datasetId takes, or the resource's full name), or the name
+	// (and namespace) of a BigQueryDataset object, this repository's kind of that
+	// name first, then Config Connector's. Set datasetId or this, not both.
+	// +optional
+	DatasetIDRef *commonv1alpha1.ResourceRef `json:"datasetIdRef,omitempty"`
 
 	// The Google Cloud project ID of the project containing the table. If
 	// omitted, project ID is inferred from the API call.
@@ -107,6 +117,13 @@ type DLPOrganizationJobTriggerGooglePrivacyDlpV2BigQueryTable struct {
 	// Name of the table.
 	// +optional
 	TableID *string `json:"tableId,omitempty"`
+
+	// A reference to the BigQueryTable that fills tableId, in its place: external
+	// (the ID tableId takes, or the resource's full name), or the name (and
+	// namespace) of a BigQueryTable object, this repository's kind of that name
+	// first, then Config Connector's. Set tableId or this, not both.
+	// +optional
+	TableIDRef *commonv1alpha1.ResourceRef `json:"tableIdRef,omitempty"`
 }
 
 type DLPOrganizationJobTriggerGooglePrivacyDlpV2TransformationDetailsStorageConfig struct {
@@ -1280,7 +1297,8 @@ type DLPOrganizationJobTriggerStatus struct {
 // google_data_loss_prevention_job_trigger. Runs an inspection job on a
 // schedule, for an organization. Config Connector's DLPJobTrigger is a
 // project's. A job is billed by the data it reads; status PAUSED stops new
-// ones.
+// ones. A datasetIdRef or tableIdRef gives only the ID, so projectId and
+// datasetId must name the referenced object's own project and dataset.
 // +k8s:openapi-gen=true
 type DLPOrganizationJobTrigger struct {
 	metav1.TypeMeta   `json:",inline"`

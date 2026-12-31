@@ -383,6 +383,9 @@ spec:
                     description: Output only. The time when the access policy was
                       created.
                     type: string
+                  etag:
+                    description: Optional. The etag for the access policy.
+                    type: string
                   uid:
                     description: Output only. The globally unique ID of the access
                       policy.

@@ -3,14 +3,14 @@
 
 package main
 
-// upjetgaps.go writes docs/coverage/upjet-gaps.csv (HFL-909): the API
+// upjetgaps.go writes docs/coverage/upjet-gaps.csv: the API
 // resources Upjet has a resource for and nothing here serves, neither a
 // Config Connector kind nor ours, ranked. The columns are ack-extensions'
 // and aso-extensions' list's, less the Cloud Control ones only AWS has.
 // A resource is a gap when the slice gives it no kind (its `ours` has no
 // officialKinds and no oursKinds) and this repository's model maps no
 // kind to it either, so a kind built here drops off the list on the next
-// regeneration, before the factory refreshes the slice.
+// regeneration, before the next provider schema refresh.
 
 import (
 	"fmt"
@@ -74,7 +74,7 @@ func upjetGaps(s *upjetSlice, m *model, prio *Priority) []upjetGap {
 		es := byRes[k]
 		// A Terraform resource a kind here serves is not part of the gap
 		// when another of the row's is not: leave it out of the row, so it
-		// neither names nor scores it (HFL-909 review). A row whose every
+		// neither names nor scores it. A row whose every
 		// Terraform resource is served keeps them all, under
 		// terraform_served_by.
 		var open []*upjetEntry

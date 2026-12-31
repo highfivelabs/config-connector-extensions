@@ -42,6 +42,10 @@ type FirestoreBackupScheduleSpec struct {
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="databaseRef is immutable"
 	DatabaseRef v1beta1.FirestoreDatabaseRef `json:"databaseRef"`
 
+	// Immutable. Optional. The service-generated ID, used only for acquisition.
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="resourceID is immutable"
+	ResourceID *string `json:"resourceID,omitempty"`
+
 	// At what relative time in the future, compared to its creation time,
 	//  the backup should be deleted, e.g. keep backups for 7 days.
 	//

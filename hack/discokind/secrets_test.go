@@ -356,7 +356,7 @@ func TestSecretGuard(t *testing.T) {
 }
 
 // TestSecretGuardNamedKinds pins what the guard finds for the kinds whose
-// Terraform resources hold secrets (HFL-699): the secret fields, and
+// Terraform resources hold secrets: the secret fields, and
 // whether each is a secret, so a schema change that turns one into a
 // plain string, or a guard that stops finding it, fails here by name.
 func TestSecretGuardNamedKinds(t *testing.T) {
@@ -372,7 +372,7 @@ func TestSecretGuardNamedKinds(t *testing.T) {
 		// customer_encryption as not Sensitive. No customerEncryption field.
 		"StorageBucketObject": {},
 		// No secret field: the six customer-supplied keys (CSEK) under
-		// properties.disks[] are skipped (kinds.yaml, HFL-699), and the
+		// properties.disks[] are skipped (kinds.yaml), and the
 		// guard finds any that comes back.
 		"ComputeRegionInstanceTemplate": {},
 		// Config Connector's CloudFunctionsFunction is ours as

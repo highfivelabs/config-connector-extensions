@@ -19,7 +19,7 @@ section 2.4); its test is `pkg/discokind/kindtest` with the fixtures under
 The API refuses a create without the function's full name in the body
 ("Error 400: Invalid resource name '' for pattern
 projects/*/locations/*/functions/*", the catalog's live run in
-hfl-dev-514205, 2026-11-13), though the ID is also the `functionId`
+my-project, 2026-11-13), though the ID is also the `functionId`
 parameter; Terraform sends both. The kind is `nameInBody` in
 `hack/discokind/kinds.yaml`, so create sends both, and the fake refuses a
 `nameInBody` kind's create without the name.

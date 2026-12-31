@@ -22,7 +22,8 @@ package v1beta1
 
 import (
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	k8sv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	"github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 )
 
@@ -133,6 +134,11 @@ func (in *ManagedKafkaConnectClusterConnectNetworkConfig) DeepCopyInto(out *Mana
 		*out = make([]string, len(*in))
 		copy(*out, *in)
 	}
+	if in.AdditionalSubnetRefs != nil {
+		in, out := &in.AdditionalSubnetRefs, &out.AdditionalSubnetRefs
+		*out = make([]v1alpha1.ResourceRef, len(*in))
+		copy(*out, *in)
+	}
 	if in.DnsDomainNames != nil {
 		in, out := &in.DnsDomainNames, &out.DnsDomainNames
 		*out = make([]string, len(*in))
@@ -141,6 +147,11 @@ func (in *ManagedKafkaConnectClusterConnectNetworkConfig) DeepCopyInto(out *Mana
 	if in.PrimarySubnet != nil {
 		in, out := &in.PrimarySubnet, &out.PrimarySubnet
 		*out = new(string)
+		**out = **in
+	}
+	if in.PrimarySubnetRef != nil {
+		in, out := &in.PrimarySubnetRef, &out.PrimarySubnetRef
+		*out = new(v1alpha1.ResourceRef)
 		**out = **in
 	}
 }
@@ -286,7 +297,7 @@ func (in *ManagedKafkaConnectClusterStatus) DeepCopyInto(out *ManagedKafkaConnec
 	*out = *in
 	if in.Conditions != nil {
 		in, out := &in.Conditions, &out.Conditions
-		*out = make([]v1alpha1.Condition, len(*in))
+		*out = make([]k8sv1alpha1.Condition, len(*in))
 		copy(*out, *in)
 	}
 	if in.ObservedGeneration != nil {
@@ -403,6 +414,11 @@ func (in *ManagedKafkaConnectorSpec) DeepCopyInto(out *ManagedKafkaConnectorSpec
 		*out = new(refsv1beta1.ProjectRef)
 		**out = **in
 	}
+	if in.ConnectClusterRef != nil {
+		in, out := &in.ConnectClusterRef, &out.ConnectClusterRef
+		*out = new(v1alpha1.ResourceRef)
+		**out = **in
+	}
 	if in.ResourceID != nil {
 		in, out := &in.ResourceID, &out.ResourceID
 		*out = new(string)
@@ -437,7 +453,7 @@ func (in *ManagedKafkaConnectorStatus) DeepCopyInto(out *ManagedKafkaConnectorSt
 	*out = *in
 	if in.Conditions != nil {
 		in, out := &in.Conditions, &out.Conditions
-		*out = make([]v1alpha1.Condition, len(*in))
+		*out = make([]k8sv1alpha1.Condition, len(*in))
 		copy(*out, *in)
 	}
 	if in.ObservedGeneration != nil {

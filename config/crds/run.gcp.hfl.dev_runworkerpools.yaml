@@ -582,6 +582,13 @@ spec:
                                 description: Required. This must match the Name of
                                   a Volume.
                                 type: string
+                              subPath:
+                                description: |-
+                                  Optional. Path within the volume from which the container's volume should
+                                   be mounted. Defaults to "" (volume's root).
+
+                                   This field is currently rejected in Secret volume mounts.
+                                type: string
                             type: object
                           type: array
                         workingDir:

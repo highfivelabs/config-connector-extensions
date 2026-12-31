@@ -20,7 +20,7 @@ import (
 // TestServerAssignedGoneIsMadeOnce: a ruleset whose resource is deleted
 // behind the object's back is made again once, and the new name replaces
 // status.externalRef; the controller never posts to the collection
-// without recording what it made (HFL-909 review).
+// without recording what it made.
 func TestServerAssignedGoneIsMadeOnce(t *testing.T) {
 	if mockenv.Live() {
 		t.Skip("fake only")

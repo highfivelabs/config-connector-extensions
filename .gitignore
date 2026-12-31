@@ -5,7 +5,7 @@ offload-artifacts/
 /.task/
 .env
 
-# Local git worktrees: highfivelabs/workspace rule (HFL-862).
+# Local git worktrees: kept outside tracked source.
 /.worktrees/
 
 # Shared duplication guard adapter outputs

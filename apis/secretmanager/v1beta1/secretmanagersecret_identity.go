@@ -27,10 +27,15 @@ import (
 	"fmt"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
+
+var _ identity.IdentityV2 = &SecretIdentity{}
+
+func (i *SecretIdentity) Host() string { return "secretmanager.googleapis.com" }
 
 type SecretIdentity struct {
 	id     string

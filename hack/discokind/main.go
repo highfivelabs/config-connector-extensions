@@ -110,6 +110,9 @@ type Config struct {
 	Presence []string `json:"presence,omitempty"`
 	// Note is a sentence for the kind's doc comment.
 	Note string `json:"note,omitempty"`
+	// Deprecated is the API server's warning on the kind's version: set when
+	// a Config Connector release has the kind (docs/design.md section 3.4).
+	Deprecated string `json:"deprecated,omitempty"`
 	// SweepLocation is the location the live sweeper lists the kind's
 	// collection in, for a collection that has no global location
 	// (default global); the kind's live fixtures use it.
@@ -591,7 +594,7 @@ func undeclaredInputOnly(c *Config, d *Discovery, s *Schema) []string {
 var inputOnlyText = regexp.MustCompile(`(^|\. )Input only\.`)
 
 // knownInputOnly are the kinds that had such a field before this check, and
-// the fields: an object that sets one never settles (HFL-1737). Nothing is
+// the fields: an object that sets one never settles. Nothing is
 // added here; a kind leaves when its fields are declared.
 var knownInputOnly = map[string][]string{
 	"APIGatewayAPIConfig":                         {"grpcServices[].fileDescriptorSet"},

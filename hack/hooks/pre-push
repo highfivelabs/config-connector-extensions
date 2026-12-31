@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # The pre-push hook (task hooks installs it: core.hooksPath=hack/hooks).
-# Opt-in (HFL-818): it does nothing unless HFL_PREPUSH_GATE=1. The merge
+# Opt-in: it does nothing unless HFL_PREPUSH_GATE=1. The merge
 # gate is hfl-ci.yml's `ci` on GitHub's free runners, since the repository
 # is public. With HFL_PREPUSH_GATE=1, for every branch commit pushed, hack/ci/gate.sh runs what hfl-ci.yml's
 # pull-request jobs run and posts the commit status offload/ci; a failure

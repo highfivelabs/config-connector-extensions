@@ -12,9 +12,11 @@ delete; the error text is assumed, to be seen live). For
 PrivateCACertificateAuthority (ours; foundation item 25). Upstream
 candidate: yes, once Config Connector's own fixtures disable first.
 
+diff --git a/mockgcp/mockprivateca/certificateauthority.go b/mockgcp/mockprivateca/certificateauthority.go
+index 08fb19f3f..c2a117ccd 100644
 --- a/mockgcp/mockprivateca/certificateauthority.go
 +++ b/mockgcp/mockprivateca/certificateauthority.go
-@@ -176,6 +176,16 @@
+@@ -176,6 +176,16 @@ func (s *PrivateCAV1) DeleteCertificateAuthority(ctx context.Context, req *pb.De
  
  	now := time.Now()
  
@@ -31,29 +33,32 @@ candidate: yes, once Config Connector's own fixtures disable first.
  	oldObj := &pb.CertificateAuthority{}
  	if err := s.storage.Delete(ctx, fqn, oldObj); err != nil {
  		return nil, err
-@@ -285,8 +295,23 @@
+@@ -285,20 +295,20 @@ func (s *PrivateCAV1) UpdateCertificateAuthority(ctx context.Context, req *pb.Up
  		return nil, err
  	}
  
--	// TODO: FieldMask
--	proto.Merge(obj, req.GetCertificateAuthority())
+-	// Respect updateMask
+-	if mask := req.GetUpdateMask(); mask != nil && len(mask.GetPaths()) > 0 {
+-		needsMerge := false
+-		for _, path := range mask.GetPaths() {
 +	// The mask's fields are replaced (labels and user_defined_access_urls,
 +	// the ones the API changes); without a mask the request is merged, as
 +	// before.
 +	if paths := req.GetUpdateMask().GetPaths(); len(paths) > 0 {
 +		for _, path := range paths {
-+			switch path {
-+			case "labels":
-+				obj.Labels = req.GetCertificateAuthority().GetLabels()
+ 			switch path {
+ 			case "labels":
+ 				obj.Labels = req.GetCertificateAuthority().GetLabels()
 +			case "user_defined_access_urls", "userDefinedAccessUrls":
 +				obj.UserDefinedAccessUrls = req.GetCertificateAuthority().GetUserDefinedAccessUrls()
-+			default:
+ 			default:
+-				needsMerge = true
 +				return nil, status.Errorf(codes.InvalidArgument, "field %q cannot be updated", path)
-+			}
-+		}
-+	} else {
-+		proto.Merge(obj, req.GetCertificateAuthority())
-+	}
- 
- 	// service seems to remove "zero" values
- 	pruneKU := func(ku *pb.KeyUsage) {
+ 			}
+ 		}
+-		if needsMerge {
+-			proto.Merge(obj, req.GetCertificateAuthority())
+-		}
+ 	} else {
+ 		proto.Merge(obj, req.GetCertificateAuthority())
+ 	}

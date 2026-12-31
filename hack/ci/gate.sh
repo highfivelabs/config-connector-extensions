@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # The optional offload gate: the jobs of CI (hfl-ci.yml, which runs on
-# GitHub for every pull request and is the merge gate, HFL-818) on an
+# GitHub for every pull request and is the merge gate) on an
 # offload VM before a push.
 #
 #   hack/ci/gate.sh [SHA]      task ci [SHA=...]; the pre-push hook runs it with HFL_PREPUSH_GATE=1

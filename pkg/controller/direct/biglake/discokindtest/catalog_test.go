@@ -22,7 +22,7 @@ import (
 )
 
 // TestBigLakeCatalogMissingIs403: a catalog (the catalog's live run in
-// hfl-dev-514205 took the 403 before its create for a denial and never
+// the test project took the 403 before its create for a denial and never
 // made the catalog).
 func TestBigLakeCatalogMissingIs403(t *testing.T) {
 	testMissingIs403(t, "BigLakeCatalog", "biglakecatalog-403", func(env *mockenv.Env) map[string]any {

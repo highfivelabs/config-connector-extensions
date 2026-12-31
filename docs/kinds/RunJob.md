@@ -44,9 +44,7 @@ a container may not have `baseImageURI`, `resources.cpuIdle` or
 Patch 0069 makes mockgcp's `UpdateJob` replace the job's other settable
 fields, not only its template.
 
-Not built: `volumeMounts[].subPath` (in the pinned Go client but not in
-mockgcp's protos, so the fake drops it: it needs mockgcp's generated
-protos regenerated, or a live-only test), and the preview fields
+Not built: the preview fields
 (`template.template.containers[].buildConfig`, `sourceCode`, Filestore
 volumes). `startExecutionToken` and `runExecutionToken` start executions,
 which this kind does not do.
@@ -70,7 +68,12 @@ mockgcp's (each must be taken from what was read, or the resync test
 shows an update), whether the API takes probes on a job's container, and
 whether it takes `maxRetries` 0.
 
+2026-12-30: the shared volume mount type and mapper carry upstream
+`subPath`; mockgcp patch 0083 retains it. The job test checks it on
+create; live verification is pending.
+
 ## Live runs
 
 | Date | Commit | Mock | Live | Differences seen | Cost-relevant resources made and deleted |
 | --- | --- | --- | --- | --- | --- |
+

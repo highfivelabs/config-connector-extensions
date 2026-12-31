@@ -12,7 +12,7 @@ apiVersion: compute.gcp.hfl.dev/v1beta1
 
 ## Notes
 
-2026-11-15, the builder's RECPF answer ("a stable Cloud Armor
+2026-11-15, the maintainer's RECPF answer ("a stable Cloud Armor
 association"). Fabric's `cloud_armor_policy` (the `project` and `folder`
 modules, v60.0.0) is Terraform's
 `google_compute_organization_security_policy_association`: name (default

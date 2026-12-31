@@ -385,7 +385,7 @@ func queueReport(m *model, prio *Priority, catSums [4]counts, svcCat map[string]
 		}
 	}
 	// A kind with two resources ties on its name; the resource breaks the
-	// tie, so the order does not follow the map's (HFL-909 review).
+	// tie, so the order does not follow the map's.
 	sort.Slice(alpha, func(i, j int) bool {
 		if alpha[i][0] != alpha[j][0] {
 			return alpha[i][0] < alpha[j][0]

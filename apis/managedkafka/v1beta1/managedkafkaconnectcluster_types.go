@@ -20,6 +20,7 @@ package v1beta1
 import (
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
+	commonv1alpha1 "github.com/highfivelabs/config-connector-extensions/apis/common/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
@@ -79,6 +80,8 @@ type ManagedKafkaConnectClusterCapacityConfig struct {
 	VcpuCount *int64 `json:"vcpuCount,omitempty"`
 }
 
+// +kubebuilder:validation:XValidation:rule="!(has(self.additionalSubnets) && has(self.additionalSubnetRefs))",message="set additionalSubnets or additionalSubnetRefs, not both"
+// +kubebuilder:validation:XValidation:rule="has(self.primarySubnet) != has(self.primarySubnetRef)",message="exactly one of primarySubnet and primarySubnetRef is required"
 type ManagedKafkaConnectClusterConnectNetworkConfig struct {
 	// Optional. Deprecated: Managed Kafka Connect clusters can now reach any
 	// endpoint accessible from the primary subnet without the need to define
@@ -87,6 +90,14 @@ type ManagedKafkaConnectClusterConnectNetworkConfig struct {
 	// for more information.
 	// +optional
 	AdditionalSubnets []string `json:"additionalSubnets,omitempty"`
+
+	// References to the ComputeSubnetworks that fill additionalSubnets, in its
+	// place: external (the value additionalSubnets takes), or the name (and
+	// namespace) of a ComputeSubnetwork object, this repository's kind of that
+	// name first, then Config Connector's. Set additionalSubnets or this, not
+	// both.
+	// +optional
+	AdditionalSubnetRefs []commonv1alpha1.ResourceRef `json:"additionalSubnetRefs,omitempty"`
 
 	// Optional. Additional DNS domain names from the subnet's network to be made
 	// visible to the Connect Cluster. When using MirrorMaker2, it's necessary to
@@ -104,8 +115,15 @@ type ManagedKafkaConnectClusterConnectNetworkConfig struct {
 	// cluster. The CIDR range of the subnet must be within the IPv4 address
 	// ranges for private networks, as specified in RFC 1918. The primary subnet
 	// CIDR range must have a minimum size of /22 (1024 addresses).
-	// +kubebuilder:validation:Required
+	// +optional
 	PrimarySubnet *string `json:"primarySubnet,omitempty"`
+
+	// A reference to the ComputeSubnetwork that fills primarySubnet, in its
+	// place: external (the value primarySubnet takes), or the name (and
+	// namespace) of a ComputeSubnetwork object, this repository's kind of that
+	// name first, then Config Connector's. Set primarySubnet or this, not both.
+	// +optional
+	PrimarySubnetRef *commonv1alpha1.ResourceRef `json:"primarySubnetRef,omitempty"`
 }
 
 type ManagedKafkaConnectClusterConnectAccessConfig struct {

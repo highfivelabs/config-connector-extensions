@@ -13,10 +13,10 @@ Upstream candidate: yes.
 
 diff --git a/mockgcp/mockcompute/routeroutepolicies.go b/mockgcp/mockcompute/routeroutepolicies.go
 new file mode 100644
-index 000000000..9f838a628
+index 0000000..724dc88
 --- /dev/null
 +++ b/mockgcp/mockcompute/routeroutepolicies.go
-@@ -0,0 +1,154 @@
+@@ -0,0 +1,63 @@
 +// Copyright 2026 High Five Labs
 +// SPDX-License-Identifier: Apache-2.0
 +//
@@ -41,8 +41,6 @@ index 000000000..9f838a628
 +
 +import (
 +	"context"
-+	"fmt"
-+	"time"
 +
 +	"google.golang.org/grpc/codes"
 +	"google.golang.org/grpc/status"
@@ -65,95 +63,6 @@ index 000000000..9f838a628
 +		return nil, nil, err
 +	}
 +	return name, obj, nil
-+}
-+
-+func routePolicyKey(router *routerName, policy string) string {
-+	return router.String() + "/routePolicies/" + policy
-+}
-+
-+func (s *RoutersV1) GetRoutePolicy(ctx context.Context, req *pb.GetRoutePolicyRouterRequest) (*pb.RoutersGetRoutePolicyResponse, error) {
-+	name, _, err := s.routerForPolicy(ctx, req.GetProject(), req.GetRegion(), req.GetRouter())
-+	if err != nil {
-+		return nil, err
-+	}
-+	obj := &pb.RoutePolicy{}
-+	if err := s.storage.Get(ctx, routePolicyKey(name, req.GetPolicy()), obj); err != nil {
-+		if status.Code(err) == codes.NotFound {
-+			// The real API answers a missing policy with 400, not 404.
-+			return nil, status.Errorf(codes.InvalidArgument, "Invalid value for field 'policy': '%s'. The policy does not exist", req.GetPolicy())
-+		}
-+		return nil, err
-+	}
-+	return &pb.RoutersGetRoutePolicyResponse{Resource: obj}, nil
-+}
-+
-+func (s *RoutersV1) writeRoutePolicy(ctx context.Context, project, region, router string, in *pb.RoutePolicy, merge bool) (*pb.Operation, error) {
-+	name, r, err := s.routerForPolicy(ctx, project, region, router)
-+	if err != nil {
-+		return nil, err
-+	}
-+	if in.GetName() == "" {
-+		return nil, status.Errorf(codes.InvalidArgument, "route policy name is required")
-+	}
-+	key := routePolicyKey(name, in.GetName())
-+	obj := proto.Clone(in).(*pb.RoutePolicy)
-+	existing := &pb.RoutePolicy{}
-+	err = s.storage.Get(ctx, key, existing)
-+	switch {
-+	case err == nil && merge:
-+		proto.Merge(existing, in)
-+		obj = existing
-+	case err != nil && status.Code(err) != codes.NotFound:
-+		return nil, err
-+	}
-+	obj.Fingerprint = PtrTo(fmt.Sprintf("%x", time.Now().UnixNano()))
-+	if err := s.storage.Update(ctx, key, obj); err != nil {
-+		if status.Code(err) != codes.NotFound {
-+			return nil, err
-+		}
-+		if err := s.storage.Create(ctx, key, obj); err != nil {
-+			return nil, err
-+		}
-+	}
-+	op := &pb.Operation{
-+		TargetId:      r.Id,
-+		TargetLink:    r.SelfLink,
-+		OperationType: PtrTo("compute.routers.updateRoutePolicy"),
-+		User:          PtrTo("user@example.com"),
-+	}
-+	return s.startRegionalLRO(ctx, name.Project.ID, name.Region, op, func() (proto.Message, error) {
-+		return r, nil
-+	})
-+}
-+
-+func (s *RoutersV1) UpdateRoutePolicy(ctx context.Context, req *pb.UpdateRoutePolicyRouterRequest) (*pb.Operation, error) {
-+	return s.writeRoutePolicy(ctx, req.GetProject(), req.GetRegion(), req.GetRouter(), req.GetRoutePolicyResource(), false)
-+}
-+
-+func (s *RoutersV1) PatchRoutePolicy(ctx context.Context, req *pb.PatchRoutePolicyRouterRequest) (*pb.Operation, error) {
-+	return s.writeRoutePolicy(ctx, req.GetProject(), req.GetRegion(), req.GetRouter(), req.GetRoutePolicyResource(), true)
-+}
-+
-+func (s *RoutersV1) DeleteRoutePolicy(ctx context.Context, req *pb.DeleteRoutePolicyRouterRequest) (*pb.Operation, error) {
-+	name, r, err := s.routerForPolicy(ctx, req.GetProject(), req.GetRegion(), req.GetRouter())
-+	if err != nil {
-+		return nil, err
-+	}
-+	if err := s.storage.Delete(ctx, routePolicyKey(name, req.GetPolicy()), &pb.RoutePolicy{}); err != nil {
-+		if status.Code(err) == codes.NotFound {
-+			return nil, status.Errorf(codes.NotFound, "The route policy '%s' was not found", req.GetPolicy())
-+		}
-+		return nil, err
-+	}
-+	op := &pb.Operation{
-+		TargetId:      r.Id,
-+		TargetLink:    r.SelfLink,
-+		OperationType: PtrTo("compute.routers.deleteRoutePolicy"),
-+		User:          PtrTo("user@example.com"),
-+	}
-+	return s.startRegionalLRO(ctx, name.Project.ID, name.Region, op, func() (proto.Message, error) {
-+		return r, nil
-+	})
 +}
 +
 +func (s *RoutersV1) ListRoutePolicies(ctx context.Context, req *pb.ListRoutePoliciesRoutersRequest) (*pb.RoutersListRoutePolicies, error) {

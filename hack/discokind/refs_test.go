@@ -15,7 +15,7 @@
 
 package main
 
-// The reference guard, the stricter rule of factory docs/design.md 5.4: a
+// The reference guard, the stricter reference rule: a
 // field that either source calls a reference is one. Every reference
 // Crossplane's Upjet provider resolves on a generated kind's own
 // Terraform resource, to a kind served here, is in kinds.yaml refs or

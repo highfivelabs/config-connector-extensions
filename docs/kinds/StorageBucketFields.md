@@ -39,7 +39,7 @@ bucket. The bucket's default KMS key stays Config Connector's
 
 ## Notes
 
-2026-11-29: built (HFL-910). Upstream read first (read-only, master at the
+2026-11-29: built. Upstream read first (read-only, master at the
 pin `cfc94312` and open pull requests): #13713 (`rpo`, head `de307ee2`)
 and #15145 (encryption enforcement, head `0db38f4d`) add the fields to
 Config Connector's Terraform-based `StorageBucket`; #11533 (a direct

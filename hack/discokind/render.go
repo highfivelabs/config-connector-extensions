@@ -609,6 +609,9 @@ ObservedGeneration *int64 ` + "`json:\"observedGeneration,omitempty\"`" + `
 		desc += " " + c.Note
 	}
 	b.WriteString(comment(desc))
+	if c.Deprecated != "" {
+		fmt.Fprintf(&b, "// +kubebuilder:deprecatedversion:warning=%q\n", c.Deprecated)
+	}
 	fmt.Fprintf(&b, `// +k8s:openapi-gen=true
 type %[1]s struct {
 	metav1.TypeMeta   `+"`json:\",inline\"`"+`

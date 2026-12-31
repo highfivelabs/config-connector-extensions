@@ -4,12 +4,12 @@ config-connector-extensions has the kinds in `docs/kinds/`, one file
 each (`task kinds` lists them): gap kinds copied from Config Connector's
 nearest code (section 2.3) and kinds generated from the APIs' Discovery
 documents (section 2.4). Each
-passes its end-to-end test against mockgcp; those in `docs/live-runs.md`
-also pass it against a real project. An operator runs the managers beside
+has fake-cloud tests; `docs/live-runs.md` and `docs/kinds/` record
+real-project passes, failures and skips. An operator runs the managers beside
 Config Connector's, each as its own Kubernetes service account carrying
 Config Connector's Google identity, and a kind test proves it in cluster and namespaced mode
-against an in-cluster fake cloud (section 9). Images are built locally
-with ko; there is no registry or release yet. This document says how it is
+against an in-cluster fake cloud (section 9). No image or
+chart is published yet; images are built from source with ko. This document says how it is
 built, why, how it stays in step with Config Connector, how it is tested,
 how gaps are chosen, and what is left.
 
@@ -32,8 +32,7 @@ how gaps are chosen, and what is left.
   `terraform-provider-google-beta`, MPL-2.0), DCL, and "direct"
   (`directbase`: a `Model → Adapter{Find, Create, Update, Delete, Export}`
   interface over the Google Cloud Go clients). Upstream says everything is
-  migrating to direct; at our pin the static table has 449 direct, 225
-  Terraform, 65 DCL and 4 IAM kinds of 743. A direct kind is types, mapper,
+  migrating to direct; the mix depends on the pin recorded in `UPSTREAM.md`. A direct kind is types, mapper,
   identity and reference (from `dev/tools/controllerbuilder` where the
   upstream siblings are generated), a hand-written controller (a few
   hundred lines) on `directbase`, and a mockgcp fixture.
@@ -421,7 +420,7 @@ inspection policy skips live (it needs a CA pool). And `ApigeeDnsZone`
 the catalog's `apigee` module: the API cannot patch a zone, so every field
 is immutable; its `organization` is the Apigee organization (a project's
 ID), and it skips live until the live-test project has an Apigee
-organization. Then (2026-11-29, HFL-909, from
+organization. Then (2026-11-29, from
 `docs/coverage/upjet-gaps.csv`) an Apigee environment's
 `ApigeeEnvKeystore`, `ApigeeEnvReference` and `ApigeeTargetServer`
 (`v1alpha1`; Terraform's names, decision 18, but for the singular
@@ -437,7 +436,7 @@ keystore cannot change, and its aliases (the keys and certificates in
 it) are left to the API. `environment` takes a reference to Config
 Connector's `ApigeeEnvironment` (`environmentRef`, Upjet's `env_id`).
 All three skip live until the live-test project has an Apigee
-organization. Then (2026-11-29, HFL-909, the same list) two collections
+organization. Then (2026-11-29, the same list) two collections
 whose API makes the ID: Firebase Security Rules' `FirebaseRulesRuleset`
 and `FirebaseRulesRelease`, and a Dialogflow CX flow's
 `DialogflowCXVersion` (`v1alpha1`; Terraform's names in Config
@@ -470,7 +469,7 @@ prefix nor labels, and the sweeper (`docs/live-runs.md`) could not find
 one a failed run left; they run live once the sweeper can take rulesets
 by `createTime`.
 
-And (2026-11-29, HFL-909, the same list)
+And (2026-11-29, the same list)
 `ActiveDirectoryDomain` (`v1alpha1`, `managedidentities.gcp.hfl.dev`;
 Terraform's name, decision 18, in the API's group; Config Connector has
 nothing for Managed Microsoft AD on `master` or in an open pull request):
@@ -489,7 +488,7 @@ mask when the method takes none). Three `kinds.yaml` fields came with it:
 `locationHost` (Discovery Engine serves `us` and `eu` only at
 `https://<location>-discoveryengine.googleapis.com/`, which the Discovery
 document does not say; the fake refuses a location at another host, as the
-API does; since 2026-11-29, HFL-909, a location that is not a
+API does; since 2026-11-29, a location that is not a
 location's name, `^[a-z][a-z0-9-]*$`, is refused before any request and
 never becomes part of a host, so a crafted `spec.location` such as
 `attacker.example?` cannot send the manager's credentials elsewhere, and
@@ -577,7 +576,7 @@ another configuration was rolled out by hand. mockgcp has no Service
 Management, so a fake in front of it serves the calls
 (`docs/fake-cloud.md`). `docs/kinds/EndpointsService.md` has the rest.
 
-Then `RunDomainMapping` (`run.gcp.hfl.dev/v1alpha1`, 2026-11-29, HFL-909,
+Then `RunDomainMapping` (`run.gcp.hfl.dev/v1alpha1`, 2026-11-29,
 from `docs/coverage/upjet-gaps.csv`: its rows `Domainmapping` and
 `NamespaceDomainmapping`, both `google_cloud_run_domain_mapping`),
 hand-written for the same reasons: a Cloud Run v1 domain mapping is a
@@ -597,14 +596,14 @@ live-test service account has none (`E2E_RUN_DOMAIN`).
 
 Then `WorkflowsWorkflow` (`workflows.gcp.hfl.dev/v1beta1`) and
 `SecureSourceManagerBranchRule` (`securesourcemanager.gcp.hfl.dev/v1beta1`,
-2026-12-22, HFL-1557), generated by `hack/discokind`: kinds the catalog's
+2026-12-22), generated by `hack/discokind`: kinds the catalog's
 `workflows` and `secure-source-manager-instance` modules need that Config
 Connector has only as `v1alpha1`, on `master` too (read 2026-12-22,
 `78d95ccc4938`), so they are `v1beta1` under decision 26. Proven on the
 fake; neither has run live (each fixture's `live-skip` says why).
 
 Then five VMware Engine kinds (`vmwareengine.gcp.hfl.dev/v1beta1`,
-2026-12-22, HFL-1557), generated by `hack/discokind` for the catalog's
+2026-12-22), generated by `hack/discokind` for the catalog's
 `gcve-private-cloud` module and alpha only in Config Connector
 (decision 26): the network, network policy, network peering, private cloud
 and cluster. A deleted private cloud is kept for some hours
@@ -613,14 +612,14 @@ cloud and cluster will not: they are dedicated hardware.
 
 Then `TasksQueue` (`cloudtasks.gcp.hfl.dev/v1beta1`) and
 `ManagedKafkaConnectCluster` and `ManagedKafkaConnector`
-(`managedkafka.gcp.hfl.dev/v1beta1`, 2026-12-22, HFL-1557), generated by
+(`managedkafka.gcp.hfl.dev/v1beta1`, 2026-12-22), generated by
 `hack/discokind` for the catalog's `workflows` and `managed-kafka` modules
 and alpha only in Config Connector (decision 26). A Connect cluster names
 its Kafka cluster by full name: Config Connector's reference type does not
 fit the generator's resolver. Proven on the fake; none has run live.
 
 Then twelve kinds for resources that neither Config Connector nor this
-repository served (`v1alpha1`, 2026-12-23, HFL-1710), generated by
+repository served (`v1alpha1`, 2026-12-23), generated by
 `hack/discokind`: the NetApp storage pool, volume, volume snapshot and
 backup; the Secure Access Connect attachment; the multicast consumer
 association and group consumer activation; the Wasm plugin version, producer
@@ -638,7 +637,7 @@ create answers an operation that stays pending and that the API has no
 method to read, so the generic controller would create the profile again on
 every retry.
 
-Then fifteen more of the same (`v1alpha1`, 2026-12-23, HFL-1710), each with
+Then fifteen more of the same (`v1alpha1`, 2026-12-23), each with
 a Terraform resource but `ParameterManagerTemplateVersion`: the BeyondCorp
 security gateway and its application; the Integration Connectors endpoint
 attachment and managed zone; the Oracle database network, subnet, Exascale
@@ -667,7 +666,7 @@ credentials (the API shows the password once), Redis's ACL policies (a rule
 can hold a password in plain text), and Apigee's security actions (a
 condition can hold API keys and access tokens).
 
-Then fifteen more of the same (`v1alpha1`, 2026-12-23, HFL-1710): the
+Then fifteen more of the same (`v1alpha1`, 2026-12-23): the
 Firebase App Hosting backend, build and domain; the Firebase SQL Connect
 service, schema and connector; the Cloud Build configurations for Bitbucket
 Server and GitHub Enterprise; an organization's VPC Flow Logs; the Customer
@@ -686,7 +685,7 @@ read Config Connector's `CESApp`, and nothing resolves
 Connector's `ObservabilityLink`, `FTPUser` and the other kinds its `master`
 has and no release does are not built here: question 13 decides how.
 
-Then fifteen more of the same (`v1alpha1`, 2026-12-23, HFL-1710): the
+Then fifteen more of the same (`v1alpha1`, 2026-12-23): the
 Contact Center AI Insights question tag, authorized view and its set,
 labelling and assessment rules, dashboard and dataset; the Dialogflow CX tool
 and playbook example; the Dialogflow knowledge base document; the consent
@@ -701,7 +700,7 @@ knowledge base document changes only its display name. The Dialogflow agent,
 playbook and knowledge base and the consent store are plain IDs, as for
 `DialogflowCXVersion`. Proven on the fake; none has run live.
 
-Then sixteen more of the same (`v1alpha1`, 2026-12-23, HFL-1710): the Apigee
+Then sixteen more of the same (`v1alpha1`, 2026-12-23): the Apigee
 developer, app group, rate plan and security feedback; the key value map and
 its entry, each for an organization, an environment and an API proxy; the GKE
 on-premises user cluster and node pool, on VMware and on bare metal; the Data
@@ -719,7 +718,7 @@ answers wrap the resource in another object; its keystore aliases, API
 proxies, shared flows and resource files, which are uploads; and the
 on-premises admin clusters, which the API cannot delete.
 
-Then thirteen more of the same (`v1alpha1`, 2026-12-23, HFL-1710):
+Then thirteen more of the same (`v1alpha1`, 2026-12-23):
 Sensitive Data Protection's discovery configuration, job trigger and Cloud SQL
 connection for an organization, where Config Connector's are a project's; the
 Cloud Run instance; the Integration Connectors custom connector and event
@@ -742,7 +741,7 @@ built: the Agent Registry's skill, whose delete must force away the revision
 it was made with; the custom connector's version, which the API cannot
 delete; and the collections under Application Integration's `products/`.
 
-Then seventeen more of the same (`v1alpha1`, 2026-12-23, HFL-1710): the
+Then seventeen more of the same (`v1alpha1`, 2026-12-23): the
 Backup and DR restore verification plan's association; the Dataflow setting of
 a project, folder or organization; the Contact Center AI Platform instance;
 the Container Analysis note of a region; the Oracle database connection and
@@ -752,7 +751,7 @@ sandbox template, serving profile, evaluation metric and evaluation set; an
 Apigee proxy's tracing override; and Cloud Number Registry's realm, range and
 organization registry. Proven on the fake; none has run live. Not built: the
 Vertex AI sandbox environment, which expires.
-Then fifteen more (`v1alpha1`, 2026-12-23, HFL-1710): the Firebase Apple app
+Then fifteen more (`v1alpha1`, 2026-12-23): the Firebase Apple app
 and the SHA certificate of a Firebase Android app; the GoldenGate connection
 and the Application Integration credential; the Dialogflow CX test case, the
 Customer Engagement Suite example and the Customer Experience Insights topic;
@@ -771,7 +770,7 @@ hold API keys. Three parents stay plain IDs although Config Connector has
 their kind (the Firebase Android app, the issue model, the Customer Engagement
 Suite app): a reference would let the manager read another API group. Proven
 on the fake; none has run live.
-Then sixteen more (2026-12-23, HFL-1710). The two Security Command Center
+Then sixteen more (2026-12-23). The two Security Command Center
 custom modules are `v1beta1` with all three parents, by decisions 16 and 26:
 Config Connector's are `v1alpha1` and take an organization only. The others
 are `v1alpha1`: the resize requests of zonal and regional instance groups; the
@@ -784,7 +783,7 @@ resize request adds machines once: while it still waits, deleting the object
 cancels it first (`cancelBeforeDelete`), and one that is gone is not made
 again (`madeOnce`). The generator refuses a kind that does not say how it
 treats a field the API calls "Input only."; six kinds from before the check
-are listed there (`knownInputOnly`, HFL-1737). A
+are listed there (`knownInputOnly`). A
 managed agent leaves out its tools' request headers, which hold credentials in
 a list that no Secret can fill, and its base environment, which the API does
 not describe. Held back: the Bare Metal Solution NFS share, a billed order
@@ -792,7 +791,7 @@ whose ID the API makes, until a create that is cut off can be resumed. The
 CRD check (`hack/crdcheck`) now also runs each kind's test objects through the
 API server's validation, the update as a change to the create. Proven on the
 fake; none has run live.
-Then eight more (2026-12-23, HFL-1710), all `v1alpha1`: a Cloud Storage batch
+Then eight more (2026-12-23), all `v1alpha1`: a Cloud Storage batch
 job, a VM migration image import and disk migration job, a Migration Center
 export, the binding of a Backup and DR auto protection policy, Apigee's load
 balancer extension, a connection's end user sign-in, and a channel partner's
@@ -812,10 +811,9 @@ has run live.
 Checked the same day against Config Connector's 1.163.0 (2026-12-14) and its
 `master` (`8d2c507d`): the coverage still counts 1.162.0, so some of its open
 gaps are kinds upstream has now (`FTPUser`, `MigrationCenterImportDataFile`,
-the Design Center, Lustre and BigLake Hive kinds). Of the kinds added under
-HFL-1710, upstream's 1.163.0 serves three (`NetAppStoragePool`,
+the Design Center, Lustre and BigLake Hive kinds). Of the kinds added on 2026-12-23, upstream's 1.163.0 serves three (`NetAppStoragePool`,
 `NetAppVolume`, `DialogflowCXTool`), and its `master` eight more. They retire
-with the pin move (HFL-1563; section 3.4). It has the CRDs of others
+with the pin move (section 3.4). It has the CRDs of others
 with no controller (the resize request), which ours still serve.
 
 Then `IAMPolicyBinding` (`iam.gcp.hfl.dev/v1alpha1`, 2026-11-13),
@@ -986,7 +984,7 @@ Compute Engine's `update` keeps its own path). Its update fixture changes
 only the description, so a replace that sent only the changed field would
 lose the policy's checks and fail the test (checked by breaking it once).
 
-**References (2026-11-28, HFL-699).** Crossplane's Upjet provider
+**References (2026-11-28).** Crossplane's Upjet provider
 resolves 88 fields of our kinds from another managed resource
 (`docs/coverage/upjet.md`); 40 of them were plain strings here to a kind
 this repository or Config Connector serves, 30 of those on generated
@@ -1027,7 +1025,7 @@ refs:
   missing or unready object is Config Connector's dependency error, and
   the object retries. The manager's ClusterRole reads every group a
   reference can name (`TestManagerRoleReadsEveryReferencedKind`).
-- **Provenance and the stricter rule** (factory `docs/design.md` 5.4).
+- **Provenance and the stricter rule**.
   The generator reads the Upjet slice: a reference Upjet also resolves
   records Upjet's Terraform target (`Kind.Refs[].Upjet`) and must name a
   kind that serves that target here, or the generator fails (the two
@@ -1097,7 +1095,7 @@ merges, retire the kind instead ("Retiring a gap kind").
 
 ### 2.5 Version slots: release, adopt, pause and the slot guard
 
-A hosted Bundt runs its infrastructure clusters as version slots (for
+A hosted deployment platform runs its infrastructure clusters as version slots (for
 example `current` and `previous`), each running one version of every
 provider, and moves an organization between slots with one sequence:
 pause or abandon on the old slot, adopt on the new, check there is no
@@ -1163,18 +1161,18 @@ kind not in `slotLabelled` (`pkg/controller/slotlabels_test.go`), that is
 all but `SecretManagerSecret`, `ArtifactRegistryRepository`,
 `DNSResponsePolicy`, `RunService`, `RunJob`, `RunWorkerPool`, `ComputeVPNTunnel`, the three
 `NetworkSecurity*` kinds, the two `GKEHub*` kinds, the two `NetworkServicesAgent*` kinds and three `NetworkConnectivity*` kinds (the PSC authorization policy, the automated DNS record and the spoke gateway route), the four `GKEBackup*` kinds, `CertificateManagerCertificateIssuanceConfig`, `BackupDRManagementServer`, `NetworkSecurityDNSThreatDetector`, `NetworkSecurityAuthzPolicy`, the two `APIGateway*` kinds, the three `CloudDeploy*` kinds, `CloudFunctions2Function`, the five `Dataplex*` kinds, `AIPlatformReasoningEngine`, `SpannerInstanceConfig`, `DNSOutboundEndpoint`, `WorkflowsWorkflow`, `ManagedKafkaConnectCluster`, the four `NetApp*` kinds, `NetworkSecuritySACAttachment`, the two `NetworkServicesMulticast*` kinds, `NetworkServicesWasmPluginVersion`, `NetworkServicesProducerExtension`, `NetworkServicesExtensionBinding`, the `Connectors*` kinds but `ConnectorsEventSubscription` and `ConnectorsEndUserAuthentication` (its labels are a list, not a map), `MigrationCenterAssetsExportJob`, the `OracleDatabase*` kinds, `ActiveDirectoryPeering`, `ActiveDirectoryDomainBackup`, `RunInstance`, the two `DocumentAI*` kinds, the six `Firebase{AppHosting,DataConnect}*` kinds, `NetworkManagementOrganizationVPCFlowLogsConfig`, `OSConfigPolicyOrchestrator`, `AIPlatformFeatureGroupFeature`, `DataplexDataDomain`, `BackupDRRestoreTemplate`, `BackupDRRestoreVerificationPlanAssociation`, `ContactCenterAIPlatformContactCenter`, `MigrationCenterDiscoveryClient`, `AIPlatformEvaluationMetric` and the three `CloudNumberRegistry*` kinds. These move the same
-way, but nothing in the cloud stops a resumed old slot, so Bundt must
+way, but nothing in the cloud stops a resumed old slot, so the deploying platform must
 keep the old slot's object paused (or abandoned) for the whole move, as
 the `LoggingSavedQuery` move does. `StorageBucketObject` could carry the
 mark in its custom metadata and the compute kinds that have
 `labelFingerprint` in theirs; neither is built.
 
 **Observe, pause and release: `krm.hfl.dev/` policies** (`pkg/reconcilepolicy`,
-added 2026-12-06, HFL-1034). Config Connector's `actuation-mode: Paused`
+added 2026-12-06). Config Connector's `actuation-mode: Paused`
 skips reads too, so it cannot prove that the destination's spec matches
 the live resource before cutover, and a `Paused` object is never
 finalized. Two annotations, every kind, built as recommended for the
-cloud gap fillers and awaiting the builder's confirmation of the shared
+cloud gap fillers and awaiting the maintainer's confirmation of the shared
 `krm.hfl.dev/` names:
 
 - `krm.hfl.dev/reconcile-policy`: `manage` (default) | `observe` | `pause`.
@@ -1338,6 +1336,27 @@ group with acquisition by `resourceID`, then delete ours with
 `deletion-policy: abandon`); after a support window, remove the kind
 here.
 
+To mark a generated kind deprecated, set `deprecated:` to the warning in
+`hack/discokind/kinds.yaml`, run `go run ./hack/discokind` and then
+`task generate`. How long the support window lasts is not decided.
+
+The kinds both sides have were compared on 2026-12-30, ours against
+Config Connector v1.163.0, field by field. A kind retires only when
+upstream's release installs it, a controller serves it, every spec and
+status field ours serves is there, and its version is as stable as ours
+(decision 26). Of 106 shared kinds, one is deprecated,
+`ComputeCrossSiteNetwork`, and 105 are kept:
+
+- 14 that upstream's release bundle leaves out;
+- 1 more that has no controller upstream;
+- 82 where upstream lacks at least one field ours serves;
+- 6 that upstream has only as `v1alpha1` where ours is `v1beta1`:
+  `DataCatalogTag`, `IAMDenyPolicy`, `NetworkSecurityURLList`,
+  `SpannerInstanceConfig`, `SQLAdminBackup`, `VMwareEngineNetwork`;
+- `AssetFeed`, where upstream still has the bug ours fixes;
+- `SecretManagerSecretVersion`, where ours also serves regional secrets
+  and treats an unset `spec.enabled` as true.
+
 ## 4. Testing with a fake cloud
 
 - **Fake cloud: mockgcp, from the pinned checkout.** mockgcp is Config
@@ -1345,17 +1364,11 @@ here.
   grpc-gateway, in-memory storage, HTTP served through an
   `http.RoundTripper`). We import it as a module from the checkout, so it
   moves with the pin.
-- **It lacked database roles.** Its Cloud SQL `User` proto comes from
-  googleapis `731d7f2a` (mockgcp's pin), which predates `database_roles`.
-  Patch 0001 adds `User.database_roles` and the update request's
-  `database_roles` / `revoke_existing_roles` (googleapis `master` field
-  numbers), regenerated with mockgcp's own toolchain (protoc 3.12.4,
-  protoc-gen-go v1.28.1, protoc-gen-go-grpc v1.2.0, grpc-gateway v2.11.3)
-  by `hack/regen-mocksql-users.sh`; and makes `users.update` apply roles
-  as the API documents (body roles ignored; request roles added, or
-  replacing the existing ones with `revoke_existing_roles`). With
-  `ONLY_UPSTREAM=1` the script reproduces upstream's committed generated
-  files byte for byte, which is how we know the patch is only our fields.
+- **Cloud SQL database roles.** The pinned mockgcp proto now has the
+  `database_roles` and `revoke_existing_roles` fields. Patch 0001 retains
+  the update behavior: ignore body roles, add request roles, or replace
+  existing roles when `revoke_existing_roles` is set. The fake-cloud
+  SQLUser test exercises grants and revocations.
 - **Patch 0002**: mockgcp listens on `127.0.0.2`, which macOS does not
   have; `MOCKGCP_LISTEN_ADDRESS` overrides it, and the Taskfile sets it.
 - **The test** (`pkg/controller/direct/sql/sqluser_mockgcp_test.go`) runs
@@ -1756,7 +1769,7 @@ What was built is described in "What is copied" in `UPSTREAM.md`, and:
     certificate.
   - With this, every ranked and unranked candidate in section 6.3 is built,
     watched, waiting for a release, or skipped with its reason.
-- `AssetFeed` (`asset.gcp.hfl.dev/v1beta1`, 2026-11-15, the builder's
+- `AssetFeed` (`asset.gcp.hfl.dev/v1beta1`, 2026-11-15, the maintainer's
   RECPF answer, under decision 19): a Cloud Asset feed of an organization,
   folder or project whose parent comparison treats a project's number and
   its ID as one project. Config Connector's direct `AssetFeed` (`v1beta1`)
@@ -1782,7 +1795,7 @@ What was built is described in "What is copied" in `UPSTREAM.md`, and:
   `cce-live-tests` (`E2E_CLOUD_ASSET=true`). `docs/kinds/AssetFeed.md` has
   the rest.
 - `LoggingLogSink` (`logging.gcp.hfl.dev/v1beta1`; built 2026-11-15 on the
-  builder's answer to section 10 question 7, CCEQ: "our own
+  maintainer's answer to section 10 question 7, CCEQ: "our own
   LoggingLogSink (v1beta1)"; decisions 19 and 26). Our own kind for the
   whole sink of a project, folder or organization, so that the catalog's
   folder and organization charts can render an intercepting sink
@@ -1843,7 +1856,7 @@ What was built is described in "What is copied" in `UPSTREAM.md`, and:
   `project`), granting with `IAMMember`; the kind retires when
   upstream ships `interceptChildren` and a project destination (section
   3.4).
-- **`AppEngineApplicationURLDispatchRules`** (2026-11-29, HFL-909, from
+- **`AppEngineApplicationURLDispatchRules`** (2026-11-29, from
   `docs/coverage/upjet-gaps.csv`; `appengine.gcp.hfl.dev/v1alpha1`,
   Terraform's `google_app_engine_application_url_dispatch_rules`,
   decision 18). The URL dispatch rules of a project's App Engine
@@ -1857,8 +1870,8 @@ What was built is described in "What is copied" in `UPSTREAM.md`, and:
   application (it waits while there is none, `fieldkind.NotFoundError`);
   one object per application (`fieldkind.CheckSoleOwner`); order matters,
   since the first matching rule wins; delete sets no rules and leaves
-  the application, as Terraform does. Patch 0080 gives mockgcp App
-  Engine applications. Live: not run, and not runnable as the live tests
+  the application, as Terraform does. Upstream now supplies mockgcp App Engine applications; patch 0080
+  retains the dispatch-rule limit. Live: not run, and not runnable as the live tests
   stand: an App Engine application cannot be deleted once made, so a
   test may not make one, and the live-test project has none.
 
@@ -1913,8 +1926,8 @@ Notes on what was built from this table:
   fingerprint it read), `deleteRoutePolicy` deletes it; type, description
   and terms change in place. A route policy has no API resource name, so
   `status.externalRef` is the router's name plus `/routePolicies/{name}`,
-  ours. Patch 0012: mockgcp serves a router's route policies with a new
-  fingerprint on each write.
+  ours. Upstream serves the route-policy writes and reads; patch 0012
+  retains listing.
   `routerRef.name` finds this project's `ComputeRouter`
   (`compute.gcp.hfl.dev`, decision 14) as well as Config Connector's
   (section 7 item 28, 2026-11-10): the controller reads both kinds in the
@@ -1940,8 +1953,7 @@ Notes on what was built from this table:
   changes. Patch 0013: mockgcp's objects were stubs; it now serves media
   and multipart uploads, content reads, get and delete. The managers' role
   now reads ConfigMaps.
-- `StorageObjectAccessControl` (`storage.gcp.hfl.dev/v1alpha1`, 2026-11-29,
-  HFL-909, from `docs/coverage/upjet-gaps.csv`:
+- `StorageObjectAccessControl` (`storage.gcp.hfl.dev/v1alpha1`, 2026-11-29, from `docs/coverage/upjet-gaps.csv`:
   `google_storage_object_access_control`). **Written here**: Config
   Connector has `StorageBucketAccessControl` and
   `StorageDefaultObjectAccessControl` (Terraform-based) and nothing per
@@ -2376,7 +2388,7 @@ Notes on what was built from this table:
   serves both unpatched (`docs/fake-cloud.md`). Hand-written here: the
   end-to-end test only. Live: pending, needs the test folder (both act
   on an organization or folder; `docs/live-runs.md`). 2026-11-15 (the
-  builder's RECPF answer, "a stable Cloud Armor association"): this kind is
+  maintainer's RECPF answer, "a stable Cloud Armor association"): this kind is
   that association (fabric's `cloud_armor_policy` is Terraform's
   `google_compute_organization_security_policy_association`, attached to
   `projects/<number>` or `folders/<id>`); added `excludedFolders` and
@@ -2556,6 +2568,10 @@ Notes on what was built from this table:
   patch 0030 (IAM v3 principal access boundary policies, which mockgcp
   lacked; `docs/fake-cloud.md`). Live: pending, needs organization-level
   access (a policy lives under an organization; `docs/live-runs.md`).
+  Pin update 2026-12-30: upstream now serves this API in mockgcp. The
+  retained patch supplies the validation and update behavior our tests
+  exercise. The etag is observed status rather than desired spec, and
+  updates use the latest API etag. This moves the former spec field.
 - `SecurityCenterMuteConfig` (`securitycenter.gcp.hfl.dev/v1beta1` since
   decision 27, first `v1alpha1`;
   decision 16, foundation item 20, the first of its Security Command
@@ -2719,7 +2735,7 @@ Notes on what was built from this table:
   are not offered; `members` takes the address.
   `CloudFunctionsFunction` (Config Connector's 1st gen function,
   `cloudfunctions.cnrm.cloud.google.com/v1beta1`) was added 2026-11-15
-  (the builder's RECPF answer, decision 35): by `name` its project,
+  (the maintainer's RECPF answer, decision 35): by `name` its project,
   `spec.region` (the resolver reads `spec.region` when a kind has no
   `spec.location`) and `resourceID`, or by `external`; the Cloud Functions
   v1 API's `:getIamPolicy` (GET) and `:setIamPolicy`, read from the v1 REST
@@ -2790,7 +2806,7 @@ Notes on what was built from this table:
   `SecureSourceManagerRepository`, `DataCatalogTagTemplate`,
   `CloudBuildConnection`, `WorkbenchInstance`, `EndpointsService`,
   `IAPTunnelInstance`, `IAPWebCloudRunService`, the rest of IAP's
-  resources (2026-11-26, for the tf-infra offramp: `IAPWeb`,
+  resources (2026-11-26, for infrastructure migration: `IAPWeb`,
   `IAPWebTypeCompute`, `IAPWebBackendService`, `IAPWebRegionBackendService`,
   `IAPWebTypeAppEngine`, `IAPAppEngineService`, `IAPAppEngineVersion`,
   `IAPTunnel`, `IAPTunnelDestGroup`; upstream's k8s-config-connector#7692
@@ -2822,7 +2838,7 @@ others in the inventory): not ranked here yet. Container Registry is
 deprecated upstream and is not built; the catalog maps it to an Artifact
 Registry `gcr.io` repository (decision 30).
 
-Later IAM rows (HFL-1549, 2026-12-22) live in per-family files
+Later IAM rows (2026-12-22) live in per-family files
 (`registry_compute.go`, `registry_data.go`, `registry_platform.go`,
 `registry_ai.go`) that add themselves with `register`. `pathType` builds
 a row from a path template, where `{}` is a parent's ID and leaves the
@@ -2990,8 +3006,7 @@ two objects as read with its fields set, and Config Connector's change of
 either drops them until our next reconcile (the test shows both). Not
 built: a PromQL condition's `disableMetricValidation` (in a list Config
 Connector owns); `userLabels` is no gap (Config Connector writes
-`metadata.labels` there). mockgcp patch 0067 takes the `alertStrategy`
-mask path. Fake only; live pending.
+`metadata.labels` there). Upstream mockgcp now takes the `alertStrategy` mask path. Fake only; live pending.
 
 Row 4: our whole-object `ArtifactRegistryRepository` gained
 `vulnerabilityScanningConfig`, `disallowUnspecifiedMode` (immutable) and
@@ -3012,7 +3027,7 @@ change would clear a field kind's fields; two of them
 (`externalDatasetReference`, `linkedDatasetSource`) are taken only at
 create. Built when a workload needs them, as a whole-object
 `BigQueryDataset` of ours from master's opt-in direct controller.
-Decision 39 replaced "wait": built 2026-11-29 (HFL-910) as
+Decision 39 replaced "wait": built 2026-11-29 as
 `BigQueryDataset` (`bigquery.gcp.hfl.dev/v1alpha1`, decision 27), with
 all five fields and an access entry's `condition`. Upstream read again
 first (read-only): master at the pin has the opt-in direct controller on
@@ -3024,6 +3039,13 @@ them. So ours keeps that controller's shape on the REST client
 API's names, and patches only the fields that differ
 (`datasets.patch`; a `datasets.update` of the dataset as read when a
 label is removed). mockgcp patch 0073; live pending
+(`docs/kinds/BigQueryDataset.md`).
+
+The 2026-12-30 pin also carries upstream's BigQuery cross-region replica
+schema, status and reconciliation, including backfill, opt-in failover,
+reservation detachment and checks for dataset contents before deletion.
+The label-removal whole-dataset update reads again after detachment. Fake
+coverage passes; live replication and failover remain pending
 (`docs/kinds/BigQueryDataset.md`).
 
 Row 6 (Cloud Run jobs), measured by hand: the really missing fields are
@@ -3048,8 +3070,8 @@ no open pull request touches them. Built: `metadata.labels` and
 `gpuZonalRedundancyDisabled`, the gRPC probe (our `RunService`'s container
 type), and `binaryAuthorization.policy`. `baseImageUri`, on the measured list, is
 no gap for a job: the API takes it only for services, and a CEL rule
-refuses it with the service-only `cpuIdle` and `startupCPUBoost`. Not built: `volumeMounts[].subPath` (mockgcp's protos
-lack it, so the fake cannot show it; section 7 item 54). mockgcp patch
+refuses it with the service-only `cpuIdle` and `startupCPUBoost`. `volumeMounts[].subPath` was added in the 2026-12-30 pin (mockgcp patch
+0083); live verification is pending. mockgcp patch
 0069 makes `UpdateJob` replace the job's settable fields, not only its
 template. Fake only; live pending (`docs/kinds/RunJob.md`).
 
@@ -3063,9 +3085,9 @@ the kind is alpha only (decision 26 makes ours the stable equivalent).
 Upstream as for jobs: master's `RunWorkerPool` is the pin's, alpha, and
 no open pull request touches it. Built: the stable kind, the template's
 `labels` and `binaryAuthorization.policy` (shared with `RunService`, which
-gains it). Not built: `gpuZonalRedundancyDisabled` and `subPath` (mockgcp's
-protos lack them), `template.client` and `clientVersion` (newer than the
-pinned Go client). mockgcp needed no patch. Fake only; live pending
+gains it). The 2026-12-30 pin adds `subPath` (mockgcp patch 0083); live verification
+is pending. Not built: `gpuZonalRedundancyDisabled` (the fake proto lacks
+it), `template.client` and `clientVersion` (newer than the pinned Go client). Fake only; live pending
 (`docs/kinds/RunWorkerPool.md`).
 
 Rows 2 and 8, decided (2026-11-23), which ends the application queue for
@@ -3085,7 +3107,7 @@ Run v1, so it needs a fake of our own, and a live run needs a domain
 verified for the live-test account; no tracked module creates one and the
 feature is in preview. Built when a workload asks, the domain first.
 
-Row 2 again (2026-11-29, HFL-910), under decision 39 (never wait):
+Row 2 again (2026-11-29), under decision 39 (never wait):
 `StorageBucketFields` (`storage.gcp.hfl.dev/v1alpha1`, a field kind) owns
 `rpo` and the three encryption enforcement configs, the fields of the
 still-open pull requests #13713 and #15145 (read 2026-11-29, heads
@@ -3096,7 +3118,7 @@ when it has none (Terraform's `encryption` is not computed, so it nulls an
 encryption object it did not write on every resync), so ours refuses
 encryption there. Delete turns turbo replication off and leaves the
 enforcement configs (lifting a restriction unasked is the worse failure).
-Decided with a review agent (HFL-910's rule for questions). Fake tested;
+Decided with a review agent. Fake tested;
 live pending (`docs/kinds/StorageBucketFields.md`). Still not built:
 `hierarchicalNamespace` and `objectRetention` (insert only),
 `sizeAboveBytes` and `sizeBelowBytes`, and `softDeletePolicy.hardDeletePause`
@@ -3179,7 +3201,7 @@ To raise confidence in the kinds:
 10. Done 2026-11-10: fifteen mockgcp patches offered upstream, 0001 and
     0002 among them (UPSTREAM.md, "Pull requests we opened upstream").
     The comment on PR #7148 with the revoke semantics and the mockgcp
-    change is drafted and waits for the builder's approval.
+    change is drafted and waits for the maintainer's approval.
 
 Housekeeping:
 
@@ -3382,7 +3404,7 @@ To raise confidence in `ArtifactRegistryRepository`:
     as the fake does (the controller uses the recorded number once the
     feed exists); the sweeper does not list feeds (the test deletes its
     own); a folder's and an organization's feed live.
-42. Low priority, not started (the builder's RECPF answer, 2026-11-15:
+42. Low priority, not started (the maintainer's RECPF answer, 2026-11-15:
     "SCC v2 mute config and project SHA module kinds at low priority"),
     for the catalog's `scc_mute_configs` and `scc_sha_custom_modules`
     (its `variables.csv`, `project` and `folder` rows):
@@ -3440,7 +3462,7 @@ To raise confidence in `ArtifactRegistryRepository`:
     kind for it would send REST (`google.golang.org/api` has the field)
     and need an HTTP-layer fake that keeps a field the protos lack; wait
     for the pin's Go client to have it (a newer client than Config
-    Connector's pin would be a dependency change, the builder's call);
+    Connector's pin would be a dependency change, the maintainer's call);
     the authority's `subordinateConfig` (activation of a subordinate
     authority) and the subject's `rdnSequence`; and
     `allowRequesterSpecifiedNotBeforeTime` (not in the pinned Go client).
@@ -3621,10 +3643,8 @@ To raise confidence in `ArtifactRegistryRepository`:
     the server defaults the API gives a job beyond mockgcp's (each must be
     taken from what was read, as `RunService`'s ports and startup probe
     were), whether the API takes probes on a job's container, and
-    `maxRetries` 0. Not built: `volumeMounts[].subPath`, which the pinned
-    Go client has but mockgcp's protos do not (the fake would drop it):
-    it needs mockgcp's Cloud Run protos regenerated, as a patch, or a
-    live-only case; and the preview fields. Promote to `v1beta1` after a
+    `maxRetries` 0. `volumeMounts[].subPath` is built with mockgcp patch 0083; live
+    verification is pending. The preview fields are not built. Promote to `v1beta1` after a
     live pass (decision 27).
 
 55. `RunWorkerPool` (ours, `run.gcp.hfl.dev/v1beta1`, decision 26,
@@ -3634,11 +3654,10 @@ To raise confidence in `ArtifactRegistryRepository`:
     server defaults the API gives a worker pool beyond mockgcp's, a
     `binary_authorization` update mask, and `RunService`'s new
     `binaryAuthorization.policy` with a real cloudRun platform policy.
-    Not built: the template's `gpuZonalRedundancyDisabled` and
-    `volumeMounts[].subPath` (the pinned Go client has them, mockgcp's
-    protos do not: they need the protos regenerated in a patch, or a
-    live-only case), and `template.client` and `clientVersion` (newer
-    than the pinned Go client).
+    `volumeMounts[].subPath` is built with mockgcp patch 0083; live
+    verification is pending. Not built: the template's
+    `gpuZonalRedundancyDisabled` (the fake proto lacks it), and
+    `template.client` and `clientVersion` (newer than the pinned Go client).
 
 43. A delete that still needs a reference (2026-11-16, `pkg/deleting`;
     updated 2026-11-17). Every kind now deletes by its recorded name and
@@ -3655,7 +3674,7 @@ To raise confidence in `ArtifactRegistryRepository`:
     gained `status.externalRef` and now delete from it without resolving
     references; `noRecord` is no longer needed on any kind in
     `pkg/controller`.)
-56. Secret fields left plain (2026-11-27, HFL-699). The secret guard
+56. Secret fields left plain (2026-11-27). The secret guard
     (`hack/discokind/secrets_test.go`, run by `go test ./...`) holds a
     spec field secret when its name says so (`password`, `rawKey`,
     `rsaEncryptedKey`, `sharedSecret`, `privateKey`, `clientSecret`,
@@ -3668,7 +3687,7 @@ To raise confidence in `ArtifactRegistryRepository`:
     and `LookerInstance.oauthConfig.clientSecret` are secrets;
     `StorageBucketObject.content` has `contentFrom`. One kind is
     waived and still open, and one is resolved:
-    - `ComputeRegionInstanceTemplate` (resolved 2026-11-27, HFL-699):
+    - `ComputeRegionInstanceTemplate` (resolved 2026-11-27):
       the six customer-supplied key fields under `properties.disks[]`
       (`diskEncryptionKey`, `sourceImageEncryptionKey`,
       `sourceSnapshotEncryptionKey`; each `rawKey` and
@@ -3713,7 +3732,8 @@ To raise confidence in `ArtifactRegistryRepository`:
    request, owning the whole object, is now the accepted pattern when a
    foundation chart is blocked; a deprecation path for our kinds, for
    when upstream ships theirs, will be designed separately (decided
-   2026-11-09) and is not built.
+   2026-11-09). What is built is the first step of section 3.4, the
+   deprecation warning on a generated kind.
 6. **The fake-cloud switch exists only in test builds.**
    - `--fake-cloud-url` and `pkg/fakecloud` are compiled into the manager
      only with `-tags fakecloud` (`cmd/manager/fakecloud.go`).
@@ -3794,7 +3814,7 @@ To raise confidence in `ArtifactRegistryRepository`:
     releases.
 15. **Billing account log sink: build `LoggingBillingAccountSink` now**
     (decided 2026-11-09). Its live test needs billing-account
-    access the builder has not granted: mark it "live: pending, needs
+    access the maintainer has not granted: mark it "live: pending, needs
     billing account access" and prove it on the fake.
 16. **Security Command Center at folder and project level: build ours
     with all three parents** (decided 2026-11-09): organization, folder and project, accepting that
@@ -3849,11 +3869,7 @@ To raise confidence in `ArtifactRegistryRepository`:
     is added for it.
 21. **A remote `ArtifactRegistryRepository` whose upstream URI changes is
     deleted and made again** (confirmed 2026-11-10, G3; built 2026-11-16,
-    ARURI). The builder, 2026-11-16, verbatim: "ARURI: as recommended
-    (Replace it, as decision 21 (2026-11-10) already says and Terraform
-    does: a remote repository holds only a cache of the upstream, so
-    replacing loses nothing that can't be refetched. Build it in
-    config-connector-extensions.)"
+    ARURI).
     Built in the controller (`pkg/controller/direct/artifactregistry/replace.go`),
     not the CRD: when the repository in the cloud is a remote one and
     the spec's `customRepository.uri` (Docker, Maven, npm or Python)
@@ -3899,14 +3915,14 @@ To raise confidence in `ArtifactRegistryRepository`:
     a window is section 10, question 4.
 
 25. **Version slots use Config Connector's own annotations, plus an opt-in
-    slot guard** (2026-11-12, for Bundt's hosted slots): release is
+    slot guard** (2026-11-12, for the deploying platform's hosted slots): release is
     `deletion-policy: abandon`, adopt is acquire by name, pause is
     `actuation-mode: Paused`, all upstream's and already honoured; the
     guard (section 2.5) adds `hfl.dev/slot` on the object and
     `hfl-dev-slot` on labelled resources, refuses writes to a resource
     another slot holds, and lets `hfl.dev/slot-takeover` hand a resource
     over. Config Connector's own lease (`cnrm.cloud.google.com/management-conflict-prevention-policy`)
-    is not used: it covers only some kinds, and Bundt decided against it.
+    is not used: it covers only some kinds, and the deploying platform decided against it.
 
 26. **Where Config Connector has only an alpha kind, ours is a stable
     (`v1beta1`) equivalent** (the coordinator's direction, 2026-11-12,
@@ -3922,7 +3938,7 @@ To raise confidence in `ArtifactRegistryRepository`:
     first half of question 6, still open.
 
 27. **Our own kinds are promoted to `v1beta1` once they pass live**
-    (the builder, 2026-11-13, answering the first half of section 10
+    (the maintainer, 2026-11-13, answering the first half of section 10
     question 6: "Q6 yes" and "promote those three"). A kind of ours for a
     gap Config Connector has no kind for (`ComputeRouterRoutePolicy`,
     `ComputeRegionNetworkEndpoint`, `StorageBucketObject`, `IAMMember`
@@ -3942,7 +3958,7 @@ To raise confidence in `ArtifactRegistryRepository`:
     `LoggingSettings` and `SecurityCenterMuteConfig` have not run live:
     each waits on a prerequisite (a test folder and KMS key; Security
     Command Center on the test project, `docs/live-runs.md`), so they
-    were promoted on the builder's explicit "promote those three", ahead
+    were promoted on the maintainer's explicit "promote those three", ahead
     of the rule; their first live run is still owed. `ComputeRouterRoutePolicy`
     stays `v1alpha1` and finds our router at `v1beta1`.
     The rest of our `v1alpha1` kinds, checked 2026-11-15 against the
@@ -3992,22 +4008,22 @@ To raise confidence in `ArtifactRegistryRepository`:
     top-level tests across `pkg/controller/direct/...` and
     `pkg/discokind/...`, in 47 packages instead of 40.
 
-29. **Every patch is numbered** (the builder, 2026-11-13: "patches: the
+29. **Every patch is numbered** (the maintainer, 2026-11-13: "patches: the
     guard wins (always numbered), fix CONTRIBUTING.md"). `task
     upstream:yaml-check` reads only numbered names, so a new patch takes
     the next number from `main`, whatever files it touches;
     `CONTRIBUTING.md` and `docs/handoff.md` say so.
 
 30. **Container Registry maps to Artifact Registry; no kind is built**
-    (the builder, 2026-11-13: "Container Registry: map to Artifact
+    (the maintainer, 2026-11-13: "Container Registry: map to Artifact
     Registry"). Google's Container Registry is shut down. The catalog maps
     Terraform's `google_container_registry` to an Artifact Registry
     `gcr.io` repository (Config Connector's `ArtifactRegistryRepository`)
     rather than a kind here.
 
 31. **A refusal for quota requeues and never marks an object failed**
-    (the builder, 2026-11-14, after the catalog's live runs in
-    hfl-dev-514205: Dataplex's 10 requests a minute per user and region
+    (the maintainer, 2026-11-14, after the catalog's live runs in
+    my-project: Dataplex's 10 requests a minute per user and region
     refused `DataplexLake`, `DataplexZone` and `DataplexAsset`, an asset
     never went Ready and deletes stalled for more than 25 minutes; IAM's
     `GetAccessPolicy`, 5 a minute per project, refused
@@ -4021,7 +4037,7 @@ To raise confidence in `ArtifactRegistryRepository`:
     long again each time, up to 30 s), and a read refused for quota does
     not end the wait. A quota that never comes back (a project's CPUs)
     is then only an event and a log line, never a failed condition, as
-    the builder asked ("never mark the object failed").
+    the maintainer asked ("never mark the object failed").
 32. **A 403 while deleting a `missingIs403` kind counts as gone only
     when a listing proves it** (2026-11-14). The krm-packages repository's
     live run `cat-11141549-4cb0` deleted its `biglake-catalog` chart at
@@ -4029,7 +4045,7 @@ To raise confidence in `ArtifactRegistryRepository`:
     and their reads and deletes then answered 403, which BigLake gives
     for a missing resource even to an admin. `Find` took that 403 for a
     denial while deleting, and both finalizers held for 30 minutes; a
-    Bundt component's delete would do the same. Now, while deleting, a
+    the deploying platform component's delete would do the same. Now, while deleting, a
     403 on the read before the delete or on the delete itself starts a
     proof (`GoneAfter403`, `pkg/discokind/gone403.go`): the resource's
     collection is listed, and the resource is gone if the list does not
@@ -4064,10 +4080,7 @@ To raise confidence in `ArtifactRegistryRepository`:
     proven gone by its own collection).
 
 33. **`LookerInstance`'s OAuth client secret comes from a Kubernetes
-    Secret** (2026-11-15, RECLOOK). The builder, 2026-11-15, verbatim:
-    "RECLOOK: as recommended (Yes. Add a secretKeyRef for
-    oauthConfig.clientSecret, then the chart takes client_secret from a
-    Kubernetes Secret, as bigquery-connection does.)"
+    Secret** (2026-11-15, RECLOOK).
     Built: `spec.oauthConfig.clientSecret` is Config Connector's
     `refs/v1beta1/secret.Legacy`, the shape of `SQLUser`'s `password`
     and `SQLInstance`'s root password: `value`, or
@@ -4101,7 +4114,7 @@ To raise confidence in `ArtifactRegistryRepository`:
     billed by the year and takes about an hour, and the Looker API is
     not on in the live-test project.
 
-34. **Decision 27 covers our field-gap kinds** (the builder, 2026-11-15,
+34. **Decision 27 covers our field-gap kinds** (the maintainer, 2026-11-15,
     EXTQ6-1, answering section 10 question 9: "as recommended (Yes:
     promote field-gap kinds under the same rule. The catalog's charts
     refuse alpha kinds whatever gap a kind fills.)"). A kind of ours that
@@ -4147,7 +4160,7 @@ To raise confidence in `ArtifactRegistryRepository`:
 35. **IAMBinding and IAMMember take a `CloudFunctionsFunction`; AssetFeed's
     parent comparison is fixed; Cloud Armor gets a stable association;
     SCC v2 mute configs and project Security Health Analytics custom
-    modules are low priority** (the builder, 2026-11-15, RECPF, the parts
+    modules are low priority** (the maintainer, 2026-11-15, RECPF, the parts
     for this repository: "yes to config-connector-extensions' IAMBinding
     taking CloudFunctionsFunction, AssetFeed's parent comparison fix, and
     a stable Cloud Armor association; SCC v2 mute config and project SHA
@@ -4160,10 +4173,10 @@ To raise confidence in `ArtifactRegistryRepository`:
     module kinds are not started.
 
 36. **One served version; the catalog's folder, organization and logging
-    gaps** (the builder, 2026-11-15, CCEQ, answering section 10 questions
+    gaps** (the maintainer, 2026-11-15, CCEQ, answering section 10 questions
     4 and 7: "as recommended (Q4 keep one served version (decision 24).
     Q7: our own LoggingLogSink (v1beta1); no Folder kind (deletion-policy
-    abandon or Bundt's guard); our own OrgPolicyPolicy only if the catalog
+    abandon or the deploying platform's guard); our own OrgPolicyPolicy only if the catalog
     can't order deletes; build the service-agents config under decision
     18. Artifact Registry URI change: none written.)").
     - **Q4:** decision 24 stands as built: `IAMBinding`, and every kind
@@ -4175,7 +4188,7 @@ To raise confidence in `ArtifactRegistryRepository`:
       built in its own pull request (#137, branch `agent/r2-logsink`).
     - **No `Folder` kind.** The catalog maps
       `deletion_protection = true` to
-      `cnrm.cloud.google.com/deletion-policy: abandon`, or to Bundt's
+      `cnrm.cloud.google.com/deletion-policy: abandon`, or to the deploying platform's
       deletion guard for "refuse to delete".
     - **`OrgPolicyPolicy` is not built while the catalog can order
       deletes.** What the catalog does today (its `folder` and
@@ -4187,7 +4200,7 @@ To raise confidence in `ArtifactRegistryRepository`:
       organization by `organizationRef.external`, never an object, so
       they do not hit the bug (a policy on a custom constraint of the same
       component still needs the constraint until it is gone). So the
-      order has to come from the catalog or from Bundt's delete order
+      order has to come from the catalog or from the deploying platform's delete order
       (waves); if neither can give it, this repository builds
       `OrgPolicyPolicy` (`orgpolicy.gcp.hfl.dev`, `v1beta1`, decision 19).
     - **The service-agents config is our `ServiceIdentity`** (decision
@@ -4217,14 +4230,14 @@ To raise confidence in `ArtifactRegistryRepository`:
       `service-agents.yaml` templates); and its `variables.csv` rows
       corrected (the organization row says "`ServiceIdentity` takes only
       a project", which is Config Connector's kind, not ours).
-    - **Artifact Registry URI change:** nothing to build. The builder's
+    - **Artifact Registry URI change:** nothing to build. The maintainer's
       note says "none written", as the item did. Decision 21 (confirmed
       2026-11-10) already says a remote `ArtifactRegistryRepository` whose
       upstream URI changes is deleted and made again; that replacement is
       not built (section 7, item 14: the object goes not Ready and the
       repository keeps its URI).
 
-37. **A field kind is `<Config Connector kind>Fields`** (the builder,
+37. **A field kind is `<Config Connector kind>Fields`** (the maintainer,
     2026-11-16, CCEQ5, answering section 10 question 5: "as recommended
     (`<Config Connector kind>Fields` in our group, with a resourceRef to
     Config Connector's object and the API's field names, e.g.
@@ -4268,7 +4281,7 @@ To raise confidence in `ArtifactRegistryRepository`:
     settings, `memoryManager`, `topologyManager` and
     `singleProcessOomKill` (no upstream field or pull request); fake
     tested, live pending. Patches 0052 and 0053 teach mockgcp the writes.
-    2026-11-28 (HFL-908, decision 39): `ContainerClusterFields` also owns
+    2026-11-28 (decision 39): `ContainerClusterFields` also owns
     the Ray Operator, high scale checkpointing and Managed Lustre CSI
     add-ons (Lustre has upstream PR #12906; ours retires when it is
     released), the default kubelet config of new node pools, the
@@ -4333,7 +4346,7 @@ To raise confidence in `ArtifactRegistryRepository`:
     kind has, replaces it.
 
 38. **A secret the API returns goes to a Kubernetes Secret, never to
-    status** (the builder, 2026-11-23, answering section 10 question 11:
+    status** (the maintainer, 2026-11-23, answering section 10 question 11:
     option (b), as recommended). A generated kind whose API returns a
     secret writes it to a Secret in the object's namespace, owned by the
     object, named by a new `spec.secretOutput.name` (default the object's
@@ -4413,17 +4426,9 @@ To raise confidence in `ArtifactRegistryRepository`:
     7, item 44).
 
 39. **Track upstream `master`; never wait on an upstream pull request or
-    release** (the builder, 2026-11-24, reversing decision 5 and what
+    release** (the maintainer, 2026-11-24, reversing decision 5 and what
     was left of it after decision 19, for all of the KRM extensions
-    repositories). The builder, verbatim: "I think we shoudl not wait and
-    make the extensions repo take these or build them and pull ahead. we
-    can afford right now to have some churn in having folks transition
-    and actually want to see what that experience looks like" and "let's
-    reverse the earlier decision. I think if it's in PR we have no idea
-    how long it'll take to land. for all krm extnsions repos let's take
-    changes that land on main and of course those on official releases
-    but our latest build should have the contents of their main + any
-    fixes + what we extend". So:
+    repositories). The build includes upstream main, fixes and extensions:
     - **A gap with an upstream pull request is built now**, from the
       pull request's code where it works, otherwise here. "Wait for the
       release" and "wait for #NNNN" are no longer reasons to skip a
@@ -4438,24 +4443,13 @@ To raise confidence in `ArtifactRegistryRepository`:
       extensions.** What `master` has and no release has yet ships in
       our build; what we fixed ships as `patches/`; what we extend ships
       as our kinds.
-      The builder, 2026-11-24, on what the build carries, verbatim: "our
-      build has the contents of their main - if there are merged but
-      unreleased contents in their repo that we coudl use to fill in gaps
-      on attributes or resources, we shoudl take them and publish them on
-      our extensions controller". So upstream stays installed beside us at
+      Upstream stays installed beside us at
       its release, and our extensions controller serves what upstream has
       merged on its main branch but not released, wherever it fills a gap
       in resources or attributes: as our own kinds in our API group
       (copied by the copy-upstream rule), or as field kinds on upstream's
       kinds. When upstream releases it, ours retires.
-    - **Versions follow upstream's.** The builder, 2026-11-24, verbatim:
-      "this raises the crtiicality of tracking main through automation
-      across all of our extensions providers. we shuld probably match the
-      versions of the upstream if we're going to do this - e.g. perhaps we
-      would ship  1.162.0-1, 1.162.0-2, and 1.162.0-3 as we ship our
-      extensions from their main"; asked how, given that semver sorts
-      1.162.0-1 below 1.162.0, the builder chose "1.162.1-hfl.N". So a
-      build of ours is versioned `X.Y.(Z+1)-hfl.N`: X.Y.Z is Config
+    - **Versions follow upstream's.** A build of ours is versioned `X.Y.(Z+1)-hfl.N`: X.Y.Z is Config
       Connector's nearest release at or before the pinned main commit
       (`UPSTREAM.md`'s "Nearest release" row), and N counts our builds
       since that release, from 1. Config Connector 1.162.0 plus main gives
@@ -4464,8 +4458,7 @@ To raise confidence in `ArtifactRegistryRepository`:
       sorts after upstream's X.Y.Z and before its next release in every
       semver tool (Helm, Go, image tags), as Go's pseudo-versions do. The
       git tag is `v` plus the version; images and the install manifest
-      carry the same. Tracking main is automated (factory), not left to an
-      agent remembering to.
+      carry the same. The pin must be checked at least weekly.
     - **Transition is expected.** When upstream ships a field or kind we
       carry, it retires ours by section 3.4. Users moving across is
       accepted churn, and the experience is something to observe and
@@ -4477,27 +4470,21 @@ To raise confidence in `ArtifactRegistryRepository`:
       the queue text in `hack/coverage/foundation.yaml` that says "wait"
       is superseded by this decision until it is regenerated.
 
-40. **Coverage counts what upstream has released** (the builder,
-    2026-11-24, verbatim: "I think coverage should only include for
-    upstream what they've released, and we can compare that to what
-    we've released."). `docs/coverage` measures official at the nearest
-    release in `UPSTREAM.md` (now v1.162.0), not at the pin: kinds and
+40. **Coverage counts what upstream has released** (2026-11-24). `docs/coverage` measures official at the nearest
+    release in `UPSTREAM.md`, not at the pin: kinds and
     fields on `master` that no release carries are ours where our build
     ships them (decision 39), and uncovered otherwise. Ours is this
     repository's CRDs, which is what our next build releases.
 
 41. **MPL is linked unmodified, never copied; no BSL; our kinds are
-    direct** (the builder, 2026-11-25, for HFL-714, agreeing to four
-    rules: "these seem like the right recommendations. let's move ahead
-    under those rules"). Config Connector's Terraform-based controllers
+    direct** (2026-11-25). Config Connector's Terraform-based controllers
     link `terraform-provider-google-beta` and HashiCorp's plugin
     libraries, which are MPL-2.0. MPL allows that in a larger work under
     another licence. The cost is file-level copyleft on whatever is
     modified or copied, and a review step in adopters' licence policies.
-    The builder asked how far a startup aiming at broad adoption should
-    stay from MPL. The answer, now the rule:
+    The rules:
     - **Linked, unmodified, as upstream does.** This repository stays as
-      it is and was not part of the HFL-714 rebuild. No patch touches
+      it is and was not part of the rebuild. No patch touches
       `third_party/github.com/hashicorp/`.
     - **Nothing copied**: code, comments or documentation text. Facts are
       taken from Google's API reference and protos first. The three
@@ -4742,7 +4729,7 @@ nothing from this project.
 
 ## 10. Open questions
 
-A question for the builder goes here, with a recommendation; the answer
+A question for the maintainer goes here, with a recommendation; the answer
 moves to section 8.
 
 1. Answered 2026-11-09: the kind is `IAMBinding`, first built as
@@ -4812,7 +4799,7 @@ moves to section 8.
      `google_folder.deletion_protection` is a client-side guard.
      Recommendation: no kind; the catalog maps it to
      `cnrm.cloud.google.com/deletion-policy: abandon` (which keeps the
-     folder) or, for "refuse to delete", to Bundt's own deletion guard.
+     folder) or, for "refuse to delete", to the deploying platform's own deletion guard.
    - Config Connector's `OrgPolicyPolicy` cannot be deleted once the
      folder or organization object it names is gone (the parent-gone rule
      of PRs #109 and #111). It is Config Connector's controller, which
@@ -4854,7 +4841,7 @@ moves to section 8.
     Workloads with Key Access Justifications is a paid, organization-level
     setup); keep the kind fake-tested and `v1alpha1`, let a catalog chart
     render it only behind `allow_alpha`, and run it live (`E2E_KMS_KAJ=true`)
-    in the first enrolled project a customer or the builder has.
+    in the first enrolled project a customer or the maintainer has.
 
     **Answered** 2026-11-17 (CCEQ8): "CCEQ8: as recommended (Don't enroll a
     project just for tests. Keep KMSCryptoKeyFields tested on the fake cloud
@@ -4913,8 +4900,7 @@ moves to section 8.
     `AccessContextManagerGCPUserAccessBinding`, and until it is removed
     refuse it in the CRD (a CEL rule pointing to `scopedAccessSettings`)
     rather than drop it; a live run would show whether the real API still
-    takes it. The builder, 2026-11-24: "Yes, this sounds correct to me,
-    but maybe it's worth a discussion." Left open for that discussion.
+    takes it. This recommendation remains open for discussion.
 
 13. **How to serve Config Connector `master`'s unreleased kinds**
     (2026-11-24, section 6.8). 21 new kinds on `master` have direct
@@ -4925,12 +4911,12 @@ moves to section 8.
     second, after a spike on LustreInstance and BigLakeIcebergNamespace
     against mockgcp; kinds it cannot serve without a large patch fall
     back to copying. It changes how decision 39's "our kinds" are made,
-    so it is the builder's call.
+    so it is the maintainer's call.
 
-14. **The strings beside the references** (2026-11-28, HFL-699, section
+14. **The strings beside the references** (2026-11-28, section
     2.4 "References"). A generated kind's field the API fills from another
     resource now takes `<field>Ref` beside the string, and the string stays
-    so no manifest or chart breaks. Two calls are the builder's: whether
+    so no manifest or chart breaks. Two calls are the maintainer's: whether
     the strings are deprecated once the catalog's charts use the
     references (a breaking change for any manifest that keeps them), and
     whether the references keep their mechanical names (`networkUrlRef`
@@ -4941,7 +4927,7 @@ moves to section 8.
     when a kind moves to Config Connector's own (section 3.4), whose names
     then win.
 
-15. **Live runs stop in the sweeper** (2026-12-12, BND-502). The sweeper
+15. **Live runs stop in the sweeper** (2026-12-12). The sweeper
     lists Binary Authorization platform policies, and
     `binaryauthorization.googleapis.com` is off in the live-test project,
     so every `task test-live` fails before its first test. Options: turn
@@ -4958,7 +4944,7 @@ moves to section 8.
     regional endpoints resolve publicly on offload VMs. The matrix ran live
     (`docs/kcc-mutation-matrix.md`).
 
-16. **The sweeper cannot see monitoring leftovers** (2026-12-13, BND-502).
+16. **The sweeper cannot see monitoring leftovers** (2026-12-13).
     `cce-live-tests` is refused `monitoring.uptimeCheckConfigs.list` and the
     alert policy list, and the sweeper prints the error, counts nothing and
     reports success. Options: grant the account

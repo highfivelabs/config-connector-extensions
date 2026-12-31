@@ -86,6 +86,9 @@ func ReasoningEngineSpec_FromProto(mapCtx *direct.MapContext, in *pb.ReasoningEn
 		out.ServiceAccountRef = &refsv1beta1.IAMServiceAccountRef{External: in.GetServiceAccount()}
 	}
 	out.PackageSpec = ReasoningEngineSpec_PackageSpec_FromProto(mapCtx, in.GetPackageSpec())
+	if container := in.GetContainerSpec(); container != nil {
+		out.ContainerSpec = &upstream.ReasoningEngineSpec_ContainerSpec{ImageURI: direct.LazyPtr(container.GetImageUri())}
+	}
 	out.DeploymentSpec = ReasoningEngineSpec_DeploymentSpec_FromProto(mapCtx, in.GetDeploymentSpec())
 	out.AgentFramework = direct.LazyPtr(in.GetAgentFramework())
 	return out
@@ -100,6 +103,11 @@ func ReasoningEngineSpec_ToProto(mapCtx *direct.MapContext, in *krm.ReasoningEng
 		out.ServiceAccount = direct.LazyPtr(in.ServiceAccountRef.External)
 	}
 	out.PackageSpec = ReasoningEngineSpec_PackageSpec_ToProto(mapCtx, in.PackageSpec)
+	if in.ContainerSpec != nil {
+		out.DeploymentSource = &pb.ReasoningEngineSpec_ContainerSpec_{
+			ContainerSpec: &pb.ReasoningEngineSpec_ContainerSpec{ImageUri: direct.ValueOf(in.ContainerSpec.ImageURI)},
+		}
+	}
 	out.DeploymentSpec = ReasoningEngineSpec_DeploymentSpec_ToProto(mapCtx, in.DeploymentSpec)
 	out.AgentFramework = direct.ValueOf(in.AgentFramework)
 	return out

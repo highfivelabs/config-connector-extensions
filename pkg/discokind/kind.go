@@ -430,7 +430,7 @@ func LocationBaseURL(base, name string) string {
 	loc := LocationOf(name)
 	if loc == "" || loc == "global" || !strings.HasPrefix(base, "https://") || !locationRE.MatchString(loc) {
 		// A location that is not a location's name never becomes part of
-		// a host (Render refuses one first; HFL-909 review).
+		// a host (Render refuses one first).
 		return base
 	}
 	return "https://" + loc + "-" + strings.TrimPrefix(base, "https://")
