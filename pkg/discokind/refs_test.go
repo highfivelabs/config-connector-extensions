@@ -201,6 +201,42 @@ func TestResolveRefsRefuses(t *testing.T) {
 	}
 }
 
+// Config Connector's Kafka cluster (its reference type is not the kind the
+// others are, kafkaref.go): by name from status.externalRef, or an external
+// that is a cluster's name.
+func TestResolveRefsManagedKafkaCluster(t *testing.T) {
+	withOurKinds(t)
+	cluster := schema.GroupVersionKind{Group: "managedkafka.cnrm.cloud.google.com", Version: "v1beta1", Kind: "ManagedKafkaCluster"}
+	const name = "projects/p/locations/us-central1/clusters/c"
+	k := &Kind{GVK: schema.GroupVersionKind{Kind: "TestKind"}, Refs: []Ref{{Path: "kafkaCluster", Target: "ManagedKafkaCluster"}}}
+	c := refClient(t,
+		obj(cluster, "ns", "c", map[string]any{"externalRef": name}),
+		obj(cluster, "ns", "pending", nil),
+	)
+	for _, ref := range []map[string]any{{"name": "c"}, {"name": "c", "namespace": "ns"}, {"external": name}} {
+		body := map[string]any{"kafkaClusterRef": ref}
+		if err := k.ResolveRefs(context.Background(), c, "ns", body); err != nil {
+			t.Fatalf("%v: %v", ref, err)
+		}
+		if want := map[string]any{"kafkaCluster": name}; !reflect.DeepEqual(body, want) {
+			t.Errorf("%v resolved to %v, want %v", ref, body, want)
+		}
+	}
+	err := k.ResolveRefs(context.Background(), c, "ns", map[string]any{"kafkaClusterRef": map[string]any{"external": "clusters/c"}})
+	if err == nil || !strings.Contains(err.Error(), "spec.kafkaClusterRef.external") {
+		t.Errorf("an external that is no cluster name: %v", err)
+	}
+	err = k.ResolveRefs(context.Background(), c, "ns", map[string]any{"kafkaClusterRef": map[string]any{"name": "missing"}})
+	if err == nil || !k8s.IsReferenceNotFoundError(err) {
+		t.Errorf("a cluster that is not there: %v", err)
+	}
+	err = k.ResolveRefs(context.Background(), c, "ns", map[string]any{"kafkaClusterRef": map[string]any{"name": "pending"}})
+	var notReady *k8s.ReferenceNotReadyError
+	if !errors.As(err, &notReady) {
+		t.Errorf("a cluster that is not ready: %v", err)
+	}
+}
+
 // TestRefTargetsResolve: every generated kind's references name a target
 // this package can resolve, with a known format (the registry is
 // pkg/controller's; this checks the table refs.go holds).

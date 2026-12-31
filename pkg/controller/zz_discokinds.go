@@ -1280,6 +1280,7 @@ var discoKinds = []*discokind.Kind{
 		Refs: []discokind.Ref{
 			{Path: "gcpConfig.accessConfig.networkConfigs[].additionalSubnets", List: true, Target: "ComputeSubnetwork", Upjet: "google_compute_subnetwork"},
 			{Path: "gcpConfig.accessConfig.networkConfigs[].primarySubnet", Target: "ComputeSubnetwork", Upjet: "google_compute_subnetwork"},
+			{Path: "kafkaCluster", Target: "ManagedKafkaCluster", Upjet: "google_managed_kafka_cluster"},
 		},
 	},
 	{

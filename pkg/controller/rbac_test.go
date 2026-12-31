@@ -19,7 +19,9 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	rbacv1 "k8s.io/api/rbac/v1"
@@ -137,9 +139,12 @@ func TestManagerRoleReadsEveryReferencedKind(t *testing.T) {
 				continue
 			}
 			for _, gvk := range discokind.RefTargetGVKs(r.Target) {
+				// A rule may name the one resource instead of the group's "*".
+				plural := strings.ToLower(gvk.Kind) + "s"
 				readable := false
 				for _, rule := range role.Rules {
-					if slices.Contains(rule.APIGroups, gvk.Group) && slices.Contains(rule.Resources, "*") && slices.Contains(rule.Verbs, "get") {
+					if slices.Contains(rule.APIGroups, gvk.Group) && slices.Contains(rule.Verbs, "get") &&
+						(slices.Contains(rule.Resources, "*") || slices.Contains(rule.Resources, plural)) {
 						readable = true
 					}
 				}
@@ -148,5 +153,26 @@ func TestManagerRoleReadsEveryReferencedKind(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// The manager's rights on Config Connector's Kafka group are exactly these:
+// it reads clusters, for ManagedKafkaConnectCluster's kafkaClusterRef
+// (approved by a person, HFL-709). No other resource, no write.
+func TestManagerRoleKafkaRights(t *testing.T) {
+	const group = "managedkafka.cnrm.cloud.google.com"
+	var got []rbacv1.PolicyRule
+	for _, rule := range managerRole(t).Rules {
+		if slices.Contains(rule.APIGroups, group) || slices.Contains(rule.APIGroups, "*") {
+			got = append(got, rule)
+		}
+	}
+	want := []rbacv1.PolicyRule{{
+		APIGroups: []string{group},
+		Resources: []string{"managedkafkaclusters"},
+		Verbs:     []string{"get", "list", "watch"},
+	}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("rules on %s: %v, want %v", group, got, want)
 	}
 }

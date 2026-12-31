@@ -1203,8 +1203,7 @@
   refs:
     gcpConfig.accessConfig.networkConfigs[].additionalSubnets: {target: ComputeSubnetwork}
     gcpConfig.accessConfig.networkConfigs[].primarySubnet: {target: ComputeSubnetwork}
-  refWaivers:
-    kafkaCluster: "it names Config Connector's ManagedKafkaCluster, which the manager has no right to read; giving it that right is a person's decision"
+    kafkaCluster: {target: ManagedKafkaCluster}
 
 - kind: ManagedKafkaConnector
   group: managedkafka.gcp.hfl.dev

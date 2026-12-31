@@ -245,6 +245,45 @@ spec:
                 x-kubernetes-validations:
                 - message: kafkaCluster is immutable
                   rule: self == oldSelf
+              kafkaClusterRef:
+                description: 'A reference to the ManagedKafkaCluster that fills kafkaCluster,
+                  in its place: external (the value kafkaCluster takes), or the name
+                  (and namespace) of a ManagedKafkaCluster object, this repository''s
+                  kind of that name first, then Config Connector''s. Set kafkaCluster
+                  or this, not both.'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: 'The value itself, as the string field beside the
+                      reference takes it: the resource''s name, or for a service account
+                      its email.'
+                    type: string
+                  name:
+                    description: 'The name of an object of the referenced kind: this
+                      repository''s kind of that name first, then Config Connector''s.
+                      The controller takes the value from the object''s status.'
+                    type: string
+                  namespace:
+                    description: The object's namespace; the referencing object's
+                      when unset.
+                    type: string
+                type: object
+                x-kubernetes-validations:
+                - message: kafkaClusterRef is immutable
+                  rule: self == oldSelf
               labels:
                 additionalProperties:
                   type: string
@@ -302,10 +341,12 @@ spec:
             required:
             - capacityConfig
             - gcpConfig
-            - kafkaCluster
             - location
             - projectRef
             type: object
+            x-kubernetes-validations:
+            - message: exactly one of kafkaCluster and kafkaClusterRef is required
+              rule: has(self.kafkaCluster) != has(self.kafkaClusterRef)
           status:
             properties:
               conditions:
