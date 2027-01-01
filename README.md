@@ -195,6 +195,11 @@ writing every Secret in cluster mode. `docs/design.md` sections 9.2 and
 ## Permissions and removal
 
 The [RBAC manifests](config/operator/rbac.yaml) are the permission reference.
+The extensions read Config Connector's kinds, and only read them (`get`,
+`list` and `watch`): a reference from one of our objects to one of Config
+Connector's is resolved by reading that object. No role here writes anything of
+Config Connector's.
+
 The operator reads Config Connector configuration and manages Deployments,
 service accounts and role bindings. Managers can reconcile extension objects,
 read referenced Config Connector objects and Secrets, and create or update

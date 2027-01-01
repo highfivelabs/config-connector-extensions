@@ -6,6 +6,16 @@ has been released yet; each release moves its entries out of
 
 ## Unreleased
 
+### Fixed
+
+- **Two references by name could not resolve on a real install**:
+  `LoggingBillingAccountSink.spec.billingAccountRef` and
+  `FirestoreBackupSchedule.spec.databaseRef`. A
+  `ChronicleRuleDeployment.spec.ruleRef` that names no `ChronicleRule` of
+  ours now reports the reference as not found instead of forbidden. The
+  manager's role now reads (`get`, `list`, `watch`) Config Connector's
+  `billingaccounts`, `chroniclerules` and `firestoredatabases`.
+
 ### Security
 
 - **A location is checked before it becomes part of an API host**, for `SecretManagerSecret` and its versions, IAM grants on
