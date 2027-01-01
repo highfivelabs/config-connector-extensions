@@ -166,6 +166,42 @@ tasks:
     cmds:
       - hack/coverage/run.sh --inventory
 
+  # golangci-lint, as CI's lint job runs it: on the packages a change touches
+  # (hack/ci/lint-packages.sh). The whole tree takes more than 15 minutes, so
+  # that is lint-weekly.yml's job. The rules are krm-ci's ci/krm/golangci.yml
+  # unless this repository gains a .golangci.yml; CONFIG names the file, and
+  # without it a krm-ci checkout beside this one is used. Not part of check:
+  # it needs golangci-lint on PATH.
+  lint:
+    desc: 'golangci-lint on all packages, or PKGS="./pkg/..." , or BASE=origin/main for what changed since then; CONFIG=<golangci.yml> (needs golangci-lint on PATH).'
+    cmds:
+      - task: upstream-check
+      - |
+        cfg="{{.CONFIG}}"
+        if [[ -z "${cfg}" ]]; then
+          common="$(git rev-parse --path-format=absolute --git-common-dir)"
+          for f in .golangci.yml "${common%/*}/../krm-ci/ci/krm/golangci.yml"; do
+            if [[ -f "${f}" ]]; then cfg="${f}"; break; fi
+          done
+        fi
+        if [[ -z "${cfg}" ]]; then
+          echo "lint: no golangci.yml found; pass CONFIG=<path to highfivelabs/krm-ci's ci/krm/golangci.yml>" >&2
+          exit 1
+        fi
+        pkgs="{{.PKGS}}"
+        args=(run --config "${cfg}")
+        if [[ -n "{{.BASE}}" ]]; then
+          pkgs="$(hack/ci/lint-packages.sh "{{.BASE}}" HEAD)"
+          if [[ -z "${pkgs}" ]]; then
+            echo "lint: no Go package changed since {{.BASE}} needs linting"
+            exit 0
+          fi
+          args+=(--new-from-merge-base "$(git merge-base "{{.BASE}}" HEAD)")
+        fi
+        [[ -n "${pkgs}" ]] || pkgs="./..."
+        # shellcheck disable=SC2086
+        golangci-lint "${args[@]}" {{.CLI_ARGS}} ${pkgs}
+
   build:
     desc: Build bin/manager, bin/operator, bin/fakegcp and bin/fakecloud.
     cmds:
@@ -264,6 +300,7 @@ tasks:
       - hack/check-spdx.sh
       - hack/check-mpl.sh
       - hack/check-shell.sh
+      - hack/ci/test-lint-packages.sh
       - go run ./hack/kinddocs -check
 
   # Some packages' tests, as test-mock runs them: what CI runs for a pull
