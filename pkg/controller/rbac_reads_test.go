@@ -71,7 +71,9 @@ var refTypes = map[string][]string{
 	"vpcaccess/v1beta1.VPCAccessConnectorRef":              {"vpcaccess/VPCAccessConnector"},
 	// The kinds pkg/iampolicy's table holds, checked below.
 	"iam/v1beta1.IAMResourceReference": nil,
-	// Our kinds.
+	// Our kinds. The generated kinds' ResourceRefs are read through
+	// discokind, below; a hand-written kind that points one at a Config
+	// Connector kind needs its group and kind in a literal.
 	"common/v1alpha1.ResourceRef":                           nil,
 	"compute/v1alpha1.ComputeRegionSecurityPolicyRef":       nil,
 	"compute/v1beta1.ComputeRegionNetworkFirewallPolicyRef": nil,
@@ -232,7 +234,7 @@ func TestManagerRoleReadsEveryConfigConnectorTarget(t *testing.T) {
 		plural, _ := meta.UnsafeGuessKindToResource(gk.WithVersion("v1beta1"))
 		for _, verb := range []string{"get", "list", "watch"} {
 			if !slices.ContainsFunc(role.Rules, func(r rbacv1.PolicyRule) bool {
-				return slices.Contains(r.APIGroups, gk.Group) && slices.Contains(r.Verbs, verb) &&
+				return len(r.ResourceNames) == 0 && slices.Contains(r.APIGroups, gk.Group) && slices.Contains(r.Verbs, verb) &&
 					(slices.Contains(r.Resources, "*") || slices.Contains(r.Resources, plural.Resource))
 			}) {
 				missing = append(missing, fmt.Sprintf("%s.%s (%s)", plural.Resource, gk.Group, why))
@@ -246,8 +248,24 @@ func TestManagerRoleReadsEveryConfigConnectorTarget(t *testing.T) {
 	}
 }
 
-// No role we ship writes anything of Config Connector's: its kinds are only
-// read.
+// wholeGroups are the Config Connector groups the manager already read every
+// kind of when this test was written. A new grant names its kinds.
+var wholeGroups = []string{
+	"accesscontextmanager", "aiplatform", "apigateway", "apigee", "apphub", "artifactregistry",
+	"backupdr", "bigquery", "bigqueryanalyticshub", "bigqueryconnection", "bigquerydatapolicy",
+	"bigqueryreservation", "bigtable", "binaryauthorization", "certificatemanager", "cloudbuild",
+	"clouddeploy", "cloudfunctions", "cloudfunctions2", "cloudtasks", "compute", "connectors",
+	"container", "containeranalysis", "datacatalog", "dataform", "datafusion", "dataplex", "dataproc",
+	"discoveryengine", "dns", "eventarc", "gkebackup", "gkehub", "healthcare", "iam",
+	"identityplatform", "kms", "logging", "metastore", "monitoring", "networkconnectivity",
+	"networkmanagement", "networksecurity", "networkservices", "privateca", "pubsub",
+	"resourcemanager", "run", "secretmanager", "securesourcemanager", "securitycenter",
+	"servicedirectory", "spanner", "sql", "storage", "tags", "vertexai", "vmwareengine", "vpcaccess",
+	"workstations",
+}
+
+// No role we ship writes anything of Config Connector's, and none reads more
+// of it than it did: its kinds are only read.
 func TestRolesNeverWriteConfigConnectorKinds(t *testing.T) {
 	for _, role := range shippedClusterRoles(t) {
 		for _, rule := range role.Rules {
@@ -255,6 +273,14 @@ func TestRolesNeverWriteConfigConnectorKinds(t *testing.T) {
 				return g == "*" || strings.HasSuffix(g, configConnectorSuffix)
 			}) {
 				continue
+			}
+			if slices.Contains(rule.APIGroups, "*") {
+				t.Errorf("ClusterRole %s names every group: %v %v", role.Name, rule.Resources, rule.Verbs)
+			}
+			if slices.Contains(rule.Resources, "*") && slices.ContainsFunc(rule.APIGroups, func(g string) bool {
+				return !slices.Contains(wholeGroups, strings.TrimSuffix(g, configConnectorSuffix))
+			}) {
+				t.Errorf("ClusterRole %s reads every kind of %v: name the kinds", role.Name, rule.APIGroups)
 			}
 			for _, verb := range rule.Verbs {
 				if verb != "get" && verb != "list" && verb != "watch" {

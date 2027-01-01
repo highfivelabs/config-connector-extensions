@@ -8,12 +8,13 @@ has been released yet; each release moves its entries out of
 
 ### Fixed
 
-- **Three references could not resolve on a real install**:
-  `LoggingBillingAccountSink.spec.billingAccountRef`,
-  `ChronicleRuleDeployment.spec.ruleRef` and
-  `FirestoreBackupSchedule.spec.databaseRef` by name. The manager's role now
-  reads (`get`, `list`, `watch`) Config Connector's `billingaccounts`,
-  `chroniclerules` and `firestoredatabases`.
+- **Two references by name could not resolve on a real install**:
+  `LoggingBillingAccountSink.spec.billingAccountRef` and
+  `FirestoreBackupSchedule.spec.databaseRef`. A
+  `ChronicleRuleDeployment.spec.ruleRef` that names no `ChronicleRule` of
+  ours now reports the reference as not found instead of forbidden. The
+  manager's role now reads (`get`, `list`, `watch`) Config Connector's
+  `billingaccounts`, `chroniclerules` and `firestoredatabases`.
 
 ### Security
 
