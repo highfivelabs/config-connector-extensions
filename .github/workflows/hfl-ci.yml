@@ -20,7 +20,56 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  lint-packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      golangci: ${{ steps.select.outputs.golangci }}
+      go-packages: ${{ steps.select.outputs.go-packages }}
+    steps:
+      - if: github.event_name == 'pull_request' || github.event_name == 'push'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # The same range krm-ci.yml's lint job judges: a push on what it
+          # pushed. With no usable before (a new branch, a forced push whose
+          # old head is gone) it lints everything.
+          if [[ "${EVENT}" == "push" && -n "${BEFORE}" && ! "${BEFORE}" =~ ^0+$ ]] \
+            && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            BASE="${BEFORE}"
+            HEAD="${AFTER}"
+          fi
+          if [[ -z "${BASE}" || -z "${HEAD}" ]]; then
+            echo "golangci=true" >> "${GITHUB_OUTPUT}"
+            echo "go-packages=./..." >> "${GITHUB_OUTPUT}"
+            echo "lint-packages: ${EVENT}; linting ./..."
+            exit 0
+          fi
+          pkgs="$(hack/ci/lint-packages.sh "${BASE}" "${HEAD}")"
+          if [[ -z "${pkgs}" ]]; then
+            echo "golangci=false" >> "${GITHUB_OUTPUT}"
+            echo "go-packages=./..." >> "${GITHUB_OUTPUT}"
+            echo "lint-packages: no root-module Go packages changed; skipping golangci-lint"
+          else
+            echo "golangci=true" >> "${GITHUB_OUTPUT}"
+            echo "go-packages=${pkgs}" >> "${GITHUB_OUTPUT}"
+            echo "lint-packages: ${pkgs}"
+          fi
+
   krm:
+    needs: [lint-packages]
     uses: highfivelabs/krm-ci/.github/workflows/krm-ci.yml@96f4a0cb5544765a997a07b01fa90644d15ebcf1 # v1.10.1
     permissions:
       contents: read
@@ -37,6 +86,8 @@ jobs:
       timeout-minutes: 180
       sibling-repo: ""
       sibling-ref: ""
+      golangci: ${{ needs.lint-packages.outputs.golangci == 'true' }}
+      go-packages: ${{ needs.lint-packages.outputs.go-packages }}
       licenses-packages: "./cmd/manager ./cmd/operator"
       govulncheck-packages: "./cmd/manager ./cmd/operator"
       test-shards: 3
