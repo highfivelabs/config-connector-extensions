@@ -17,6 +17,7 @@ package controller
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -212,7 +213,8 @@ func shippedClusterRoles(t *testing.T) []rbacv1.ClusterRole {
 	dec := yaml.NewYAMLOrJSONDecoder(bytes.NewReader(data), 4096)
 	for {
 		var r rbacv1.ClusterRole
-		if err := dec.Decode(&r); err == io.EOF {
+		err := dec.Decode(&r)
+		if errors.Is(err, io.EOF) {
 			return roles
 		} else if err != nil {
 			t.Fatal(err)
