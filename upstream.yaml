@@ -18,11 +18,11 @@ pins:
   - name: k8s-config-connector
     repo: GoogleCloudPlatform/k8s-config-connector
     branch: master
-    commit: 358d2040e28db7d29d131f5e40ee5579b8faab4d
-    commit_date: "2026-12-31T10:58:30Z"
+    commit: a843b6f14966a6fc3f9ff8720d89bd0b384c3705
+    commit_date: "2027-01-02T02:09:49Z"
     nearest_release: v1.163.0
     nearest_release_commit: 691813d14b4616156ed3783358e4afba0cff27a7
-    pinned_on: "2026-12-31"
+    pinned_on: "2027-01-02"
     patches: patches/k8s-config-connector
     use: go.mod replace of third_party/k8s-config-connector (hack/upstream.sh)
 
